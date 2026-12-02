@@ -20,7 +20,7 @@ namespace ModAdvancedGameChanges
                 return true;
             }
 
-                GameDBDepartment trainingDepartment = Database.Instance.GetEntry<GameDBDepartment>(Constants.Departments.Mod.TrainingDepartment);
+            GameDBDepartment trainingDepartment = Database.Instance.GetEntry<GameDBDepartment>(Constants.Departments.Mod.TrainingDepartment);
             if ((trainingDepartment != null) && (department.m_departmentPersistentData.m_departmentType.Entry == trainingDepartment))
             {
                 var m_staffClinicSegmentDoctorsHelper = new PrivateFieldAccessHelper<DepartmentManagementLogisticsHybridController, GameObject>("m_staffClinicSegmentDoctors", __instance);
