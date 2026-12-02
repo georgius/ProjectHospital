@@ -126,8 +126,7 @@ namespace ModAdvancedGameChanges .Lopital
 
             if (forceAllcharacters || characterType == LopitalTypes.CharacterVendorJanitor)
             {
-                availableCharacters.m_availableVendorJanitors?.Clear();
-                
+                availableCharacters.m_availableVendorJanitors?.Clear();                
             }
 
             if (forceAllcharacters || characterType == LopitalTypes.CharacterManagerJanitor)
