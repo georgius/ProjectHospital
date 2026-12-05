@@ -607,35 +607,35 @@ namespace ModAdvancedGameChanges .Lopital
                 // allow original method to run
                 return true;
             }
-
-            if (janitorCheck)
+            
+            if (__instance.m_state.m_department.GetEntity().GetDepartmentType() == Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment))
             {
-                Hospital.Instance.UpdateJanitorBosses();
-                return false;
-            }
+                // employee is in training department
 
-            if (
-                (__instance.m_state.m_department.GetEntity().GetDepartmentType() == Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.Radiology))
-                || (__instance.m_state.m_department.GetEntity().GetDepartmentType() == Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.MedicalLaboratories))
-                || (__instance.m_state.m_department.GetEntity().GetDepartmentType() == Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.AdministrativeDepartment))
-                || (__instance.m_state.m_department.GetEntity().GetDepartmentType() == Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment))
-                )
-            {
-                Department emergencyDepartment = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.Emergency));
+                GameDBRoomType homeRoomType = __instance.GetHomeRoomType();
 
-                if (emergencyDepartment.m_departmentPersistentData.m_chiefDoctor != null)
+                if ((homeRoomType != null)
+                    && (
+                        homeRoomType.HasTag(Tags.Mod.DoctorTrainingWorkspace)
+                        || homeRoomType.HasTag(Tags.Mod.NurseTrainingWorkspace)
+                        || homeRoomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace)
+                        || homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace)
+                    ))
                 {
-                    __instance.m_state.m_supervisor = emergencyDepartment.m_departmentPersistentData.m_chiefDoctor;
+                    __instance.m_state.m_supervisor = __instance.m_state.m_department.GetEntity().m_departmentPersistentData.m_chiefDoctor;
                     __instance.CheckBossModifiers();
+
+                    return false;
+                }
+
+                if (janitorCheck)
+                {
+                    Hospital.Instance.UpdateJanitorBosses();
+                    return false;
                 }
             }
-            else
-            {
-                __instance.m_state.m_supervisor = __instance.m_state.m_department.GetEntity().m_departmentPersistentData.m_chiefDoctor;
-                __instance.CheckBossModifiers();
-            }
 
-            return false;
+            return true;
         }
 
         [HarmonyPrefix]

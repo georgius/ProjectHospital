@@ -62,15 +62,73 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             Department department = janitor.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity();
-            Department departmentOfType = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.Emergency));
+            Department emergencyDepartment = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.Emergency));
+            EmployeeComponent employeeComponent = janitor.GetComponent<EmployeeComponent>();
+            Entity janitorManager = Hospital.Instance.GetJanitorManager();
 
-            if (department.m_departmentPersistentData.m_chiefDoctor != null)
+            if (employeeComponent.m_state.m_department.GetEntity().GetDepartmentType() == Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment))
             {
-                janitor.GetComponent<EmployeeComponent>().m_state.m_supervisor = department.m_departmentPersistentData.m_chiefDoctor;
+                // employee is in training department
+
+                GameDBRoomType homeRoomType = employeeComponent.GetHomeRoomType();
+
+                if ((homeRoomType != null) && homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace))
+                {
+                    // employee is in janitor training workspace
+                    // we will set supervisor to chief doctor of training department
+
+                    employeeComponent.m_state.m_supervisor = department.m_departmentPersistentData.m_chiefDoctor;
+
+                    return false;
+                }
+
+                // employee does not have a home room type or is not in janitor training workspace
+                if (janitorManager != null)
+                {
+                    employeeComponent.m_state.m_supervisor = janitorManager;
+                }
+                else if (department.m_departmentPersistentData.m_chiefDoctor != null)
+                {
+                    employeeComponent.m_state.m_supervisor = department.m_departmentPersistentData.m_chiefDoctor;
+                }
+
+                return false;
             }
-            else if (departmentOfType.m_departmentPersistentData.m_chiefDoctor != null)
+
+            // other departments, we will use original method logic
+            if (janitorManager != null)
             {
-                janitor.GetComponent<EmployeeComponent>().m_state.m_supervisor = departmentOfType.m_departmentPersistentData.m_chiefDoctor;
+                employeeComponent.m_state.m_supervisor = janitorManager;
+            }
+            else if (department.m_departmentPersistentData.m_chiefDoctor != null)
+            {
+                employeeComponent.m_state.m_supervisor = department.m_departmentPersistentData.m_chiefDoctor;
+            }
+            else if (emergencyDepartment.m_departmentPersistentData.m_chiefDoctor != null)
+            {
+                employeeComponent.m_state.m_supervisor = emergencyDepartment.m_departmentPersistentData.m_chiefDoctor;
+            }
+
+            return false;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(Hospital), nameof(Hospital.UpdateJanitorBosses))]
+        public static bool UpdateJanitorBossesPrefix(Hospital __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            foreach (Entity entity in Hospital.Instance.m_characters)
+            {
+                if (entity.GetComponent<BehaviorJanitor>() != null)
+                {
+                    __instance.CheckDepartmentJanitorBoss(entity);
+                    entity.GetComponent<EmployeeComponent>().CheckBossModifiers();
+                }
             }
 
             return false;
