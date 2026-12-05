@@ -68,11 +68,7 @@ namespace ModAdvancedGameChanges
                         boolFlags.Add(ViewSettingsPatch.m_patientsThroughEmergency[__instance]);
                         boolFlags.Add(ViewSettingsPatch.m_staffShiftsEqual[__instance]);
                         boolFlags.Add(ViewSettingsPatch.m_staffLunchNight[__instance]);
-
-                        if (Tweakable.Vanilla.DlcHospitalServicesEnabled())
-                        {
-                            boolFlags.Add(ViewSettingsPatch.m_enablePedestriansGoToPharmacy[__instance]);
-                        }
+                        boolFlags.Add(ViewSettingsPatch.m_enablePedestriansGoToPharmacy[__instance]);
 
                         __instance.m_allBoolFlags = boolFlags.ToArray();
                     }
