@@ -713,17 +713,17 @@ namespace ModAdvancedGameChanges .Lopital
                 {
                     case Levels.Nurses.NursingIntern:
                         {
-                            __result = Tweakable.Mod.JanitorLevelPoints(1) + Tweakable.Mod.JanitorLevelPoints(2);
+                            __result = Tweakable.Mod.NurseLevelPoints(1) + Tweakable.Mod.NurseLevelPoints(2);
                         }
                         break;
                     case Levels.Nurses.RegisteredNurse:
                         {
-                            __result = Tweakable.Mod.JanitorLevelPoints(3) + Tweakable.Mod.JanitorLevelPoints(4);
+                            __result = Tweakable.Mod.NurseLevelPoints(3) + Tweakable.Mod.NurseLevelPoints(4);
                         }
                         break;
                     default:
                         {
-                            __result = Tweakable.Mod.JanitorLevelPoints(4);
+                            __result = Tweakable.Mod.NurseLevelPoints(4);
                         }
                         break;
                 }
