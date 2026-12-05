@@ -2,7 +2,9 @@
 using Lopital;
 using ModAdvancedGameChanges.Constants;
 using ModAdvancedGameChanges.Helpers;
+using System.Collections.Generic;
 using System.Linq;
+using System.Reflection.Emit;
 using UnityEngine;
 
 namespace ModAdvancedGameChanges
@@ -340,6 +342,86 @@ namespace ModAdvancedGameChanges
             }
 
             return true;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(DepartmentManagementLogisticsHybridController), nameof(DepartmentManagementLogisticsHybridController.UpdateCertaintyUI))]
+        public static bool UpdateCertaintyUIPrefix(DepartmentManagementLogisticsHybridController __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            Department activeDepartment = Hospital.Instance.GetActiveDepartment();
+            if (activeDepartment.GetDepartmentType() == Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment))
+            {
+                __instance.m_certaintyNotAvailable.SetActive(true);
+                __instance.m_buttonCertaintyLow.SetActive(false);
+                __instance.m_buttonCertaintyMedium.SetActive(false);
+                __instance.m_buttonCertaintyHigh.SetActive(false);
+                __instance.m_textCertainty.SetActive(false);
+
+                return false;
+            }
+
+            return true;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(DepartmentManagementLogisticsHybridController), "UpdateLayout")]
+        public static bool UpdateLayoutPrefix(Department department, DepartmentManagementLogisticsHybridController __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            if (department.GetDepartmentType() == Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment))
+            {
+                __instance.m_panelClinic.SetActive(true);
+                __instance.m_panelRight.SetActive(false);
+                __instance.m_panelStatistics.SetActive(true);
+                __instance.m_panelStatistics.GetComponent<RectTransform>().anchoredPosition = new Vector2(__instance.m_panelStatistics.GetComponent<RectTransform>().anchoredPosition.x, -508f);
+                __instance.m_panelBottom.GetComponent<RectTransform>().anchoredPosition = new Vector2(__instance.m_panelBottom.GetComponent<RectTransform>().anchoredPosition.x, -638f);
+                __instance.GetComponent<RectTransform>().sizeDelta = new Vector2(241f, 672f);
+
+                return false;
+            }
+
+            return true;
+        }
+
+        // Original Update() starts with:
+        //   this.m_panelStatistics.SetActive(!activeDepartment...m_departmentType.Entry.NoDiagnoses);
+        // Re-enabling the panel afterwards (postfix) toggles it every frame, which fires OnDisable/OnEnable on its children.
+        // SelectCharacterFloatingController.OnEnable() recreates its buttons, so the chief doctor popup was rebuilt every frame
+        // and clicks never registered. Instead, replace that single NoDiagnoses read, so the panel is never deactivated.
+        [HarmonyTranspiler]
+        [HarmonyPatch(typeof(DepartmentManagementLogisticsHybridController), nameof(DepartmentManagementLogisticsHybridController.Update))]
+        public static IEnumerable<CodeInstruction> UpdateTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return new CodeMatcher(instructions)
+                .MatchStartForward(new CodeMatch(OpCodes.Ldfld, AccessTools.Field(typeof(DepartmentManagementLogisticsHybridController), "m_panelStatistics")))
+                .ThrowIfInvalid("DepartmentManagementLogisticsHybridController.Update: m_panelStatistics load not found")
+                .MatchStartForward(new CodeMatch(OpCodes.Callvirt, AccessTools.PropertyGetter(typeof(GameDBDepartment), nameof(GameDBDepartment.NoDiagnoses))))
+                .ThrowIfInvalid("DepartmentManagementLogisticsHybridController.Update: NoDiagnoses getter not found")
+                .SetInstruction(new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(DepartmentManagementLogisticsHybridControllerPatch), nameof(ShouldHideStatisticsPanel))))
+                .InstructionEnumeration();
+        }
+
+        // Replaces GameDBDepartment.NoDiagnoses in the m_panelStatistics.SetActive(...) call; same stack signature (GameDBDepartment -> bool).
+        public static bool ShouldHideStatisticsPanel(GameDBDepartment departmentType)
+        {
+            if (ViewSettingsPatch.m_enabled
+                && (departmentType == Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment)))
+            {
+                return false;
+            }
+
+            return departmentType.NoDiagnoses;
         }
     }
 }
