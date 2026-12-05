@@ -100,6 +100,11 @@ namespace ModAdvancedGameChanges.Lopital
                     ProcedureScriptControlNurseFreeTimePatch.UpdateStateGamerSitOnRestObject(__instance);
                     break;
 
+                // generic
+                case ProcedureScriptControlNurseFreeTimePatch.STATE_STAND_UP:
+                    ProcedureScriptControlNurseFreeTimePatch.UpdateStateStandUp(__instance);
+                    break;
+
                 default:
                     break;
             }
@@ -313,8 +318,9 @@ namespace ModAdvancedGameChanges.Lopital
                 mainCharacter.GetComponent<PropComponent>().m_state.m_prop = null;
                 mainCharacter.GetComponent<SpeechComponent>().HideBubble();
 
-                // we are done
-                instance.SwitchState(ProcedureScriptControlNurseFreeTime.STATE_IDLE);
+                // stand up
+                mainCharacter.GetComponent<WalkComponent>().StandUp();
+                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_STAND_UP);
             }
         }
 
@@ -429,8 +435,9 @@ namespace ModAdvancedGameChanges.Lopital
                     mainCharacter.GetComponent<PerkComponent>().m_perkSet.RevealPerk(Perks.Vanilla.HardWorker);
                 }
 
-                // we are done
-                instance.SwitchState(ProcedureScriptControlNurseFreeTime.STATE_IDLE);
+                // stand up
+                mainCharacter.GetComponent<WalkComponent>().StandUp();
+                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_STAND_UP);
             }
         }
 
@@ -619,8 +626,9 @@ namespace ModAdvancedGameChanges.Lopital
                     mainCharacter.GetComponent<PerkComponent>().m_perkSet.RevealPerk(Perks.Vanilla.HardWorker);
                 }
 
-                // we are done
-                instance.SwitchState(ProcedureScriptControlNurseFreeTime.STATE_IDLE);
+                // stand up
+                mainCharacter.GetComponent<WalkComponent>().StandUp();
+                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_STAND_UP);
             }
         }
 
@@ -682,6 +690,18 @@ namespace ModAdvancedGameChanges.Lopital
             }
         }
 
+        public static void UpdateStateStandUp(ProcedureScriptControlNurseFreeTime instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+
+            if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
+            {
+                // we are done
+                mainCharacter.GetComponent<AnimModelComponent>().PlayAnimation(Animations.Vanilla.StandIdle, false);
+                instance.SwitchState(ProcedureScriptControlNurseFreeTime.STATE_IDLE);
+            }
+        }
+
         public const string STATE_GAMER_GOING_TO_OBJECT = "STATE_GAMER_GOING_TO_OBJECT";
         public const string STATE_GAMER_BLOCKED = "STATE_GAMER_BLOCKED";
         public const string STATE_GAMER_RESTING = "STATE_GAMER_RESTING";
@@ -698,6 +718,7 @@ namespace ModAdvancedGameChanges.Lopital
         public const string STATE_SCHOLAR_SIT_ON_REST_OBJECT = "STATE_SCHOLAR_SIT_ON_REST_OBJECT";
         public const string STATE_SCHOLAR_BLOCKED = "STATE_SCHOLAR_BLOCKED";
         public const string STATE_SCHOLAR_RESTING = "STATE_SCHOLAR_RESTING";
+        public const string STATE_STAND_UP = "STATE_STAND_UP";
 
         public const int PARAM_EDUCATION_OBJECT_NOT_FOUND = 0;
     }
