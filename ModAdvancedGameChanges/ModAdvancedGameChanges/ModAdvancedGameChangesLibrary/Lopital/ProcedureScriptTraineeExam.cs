@@ -23,8 +23,7 @@ namespace ModAdvancedGameChanges.Lopital
 
         public override bool IsIdle()
         {
-            //return this.m_stateData.m_state == ProcedureScriptTraineeExam.STATE_IDLE;
-            return false;
+            return this.m_stateData.m_state == ProcedureScriptTraineeExam.STATE_IDLE;
         }
 
         public override void ScriptUpdate(float deltaTime)
