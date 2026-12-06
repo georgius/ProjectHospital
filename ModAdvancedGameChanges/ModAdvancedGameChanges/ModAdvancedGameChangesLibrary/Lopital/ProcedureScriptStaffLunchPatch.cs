@@ -597,7 +597,7 @@ namespace ModAdvancedGameChanges.Lopital
 
                 instance.SetParam(
                     ProcedureScriptStaffLunchPatch.PARAM_PAY,
-                    instance.GetParam(ProcedureScriptStaffLunchPatch.PARAM_PAY) + UnityEngine.Random.Range(Tweakable.Mod.NeedHungerLunchPaymentMealMinimum(), Tweakable.Mod.NeedHungerLunchPaymentMealMaximum()));
+                    instance.GetParam(ProcedureScriptStaffLunchPatch.PARAM_PAY) + UnityEngine.Random.Range(Tweakable.Mod.NeedHungerLunchPaymentMealMinimum(), Tweakable.Mod.NeedHungerLunchPaymentMealMaximum() + 1));
 
                 Room currentRoom = MapScriptInterface.Instance.GetRoomAt(mainCharacter.GetComponent<WalkComponent>());
 
@@ -726,7 +726,7 @@ namespace ModAdvancedGameChanges.Lopital
 
                 instance.SetParam(
                     ProcedureScriptStaffLunchPatch.PARAM_PAY,
-                    instance.GetParam(ProcedureScriptStaffLunchPatch.PARAM_PAY) + UnityEngine.Random.Range(Tweakable.Mod.NeedHungerLunchPaymentSnackMinimum(), Tweakable.Mod.NeedHungerLunchPaymentSnackMaximum()));
+                    instance.GetParam(ProcedureScriptStaffLunchPatch.PARAM_PAY) + UnityEngine.Random.Range(Tweakable.Mod.NeedHungerLunchPaymentSnackMinimum(), Tweakable.Mod.NeedHungerLunchPaymentSnackMaximum() + 1));
 
                 instance.SwitchState(ProcedureScriptStaffLunchPatch.STATE_CAFETERIA_FINISHED_SNACK);
             }
@@ -782,7 +782,7 @@ namespace ModAdvancedGameChanges.Lopital
 
                 instance.SetParam(
                     ProcedureScriptStaffLunchPatch.PARAM_PAY,
-                    instance.GetParam(ProcedureScriptStaffLunchPatch.PARAM_PAY) + UnityEngine.Random.Range(Tweakable.Mod.NeedHungerLunchPaymentJuiceMinimum(), Tweakable.Mod.NeedHungerLunchPaymentJuiceMaximum()));
+                    instance.GetParam(ProcedureScriptStaffLunchPatch.PARAM_PAY) + UnityEngine.Random.Range(Tweakable.Mod.NeedHungerLunchPaymentJuiceMinimum(), Tweakable.Mod.NeedHungerLunchPaymentJuiceMaximum() + 1));
 
                 instance.SwitchState(ProcedureScriptStaffLunchPatch.STATE_CAFETERIA_FINISHED_JUICE);
             }
@@ -836,7 +836,7 @@ namespace ModAdvancedGameChanges.Lopital
 
                 instance.SetParam(
                     ProcedureScriptStaffLunchPatch.PARAM_PAY, 
-                    instance.GetParam(ProcedureScriptStaffLunchPatch.PARAM_PAY) + UnityEngine.Random.Range(Tweakable.Mod.NeedHungerLunchPaymentCoffeeMinimum(), Tweakable.Mod.NeedHungerLunchPaymentCoffeeMaximum()));
+                    instance.GetParam(ProcedureScriptStaffLunchPatch.PARAM_PAY) + UnityEngine.Random.Range(Tweakable.Mod.NeedHungerLunchPaymentCoffeeMinimum(), Tweakable.Mod.NeedHungerLunchPaymentCoffeeMaximum() + 1));
 
                 Room currentRoom = MapScriptInterface.Instance.GetRoomAt(mainCharacter.GetComponent<WalkComponent>());
 

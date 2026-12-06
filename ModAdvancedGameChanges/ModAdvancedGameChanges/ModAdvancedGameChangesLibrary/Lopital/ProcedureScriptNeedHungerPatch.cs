@@ -151,8 +151,8 @@ namespace ModAdvancedGameChanges.Lopital
                     EmployeeComponent employee = mainCharacter.GetComponent<EmployeeComponent>();
 
                     int payment = (patient != null)
-                        ? UnityEngine.Random.Range(Tweakable.Mod.VendingPaymentPatientMinimum(), Tweakable.Mod.VendingPaymentPatientMaximum())
-                        : UnityEngine.Random.Range(Tweakable.Mod.VendingPaymentEmployeeMinimum(), Tweakable.Mod.VendingPaymentEmployeeMaximum());
+                        ? UnityEngine.Random.Range(Tweakable.Mod.VendingPaymentPatientMinimum(), Tweakable.Mod.VendingPaymentPatientMaximum() + 1)
+                        : UnityEngine.Random.Range(Tweakable.Mod.VendingPaymentEmployeeMinimum(), Tweakable.Mod.VendingPaymentEmployeeMaximum() + 1);
 
                     if (payment > 0)
                     {

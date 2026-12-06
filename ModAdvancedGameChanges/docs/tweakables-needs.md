@@ -1,0 +1,62 @@
+# Needs tweakables
+The needs (bladder, boredom, hunger, rest) have values from 0 (fulfilled) to 100 (critical).
+When a need is reduced by some value, the value is multiplied by a random percentage between `AGC_TWEAKABLE_FULFILL_NEEDS_REDUCTION_MINIMUM` and `AGC_TWEAKABLE_FULFILL_NEEDS_REDUCTION_MAXIMUM`.
+
+The penalties of needs to employee efficiency are described in [Action time calculation](action-time-calculation.md).
+
+## Fulfilling needs
+
+| Tweakable | Type | Default | Minimum | Maximum | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD | float | 50 | 0 | 100 | The need threshold. A character with need above a random value between this threshold and 100 goes to fulfill the need. A need reduced below this threshold adds the *satisfied* satisfaction modifier of the need. Employee's free time with rest need above this threshold is spent by preferred activity (see `AGC_TWEAKABLE_NEED_REST_PREFERRED`). |
+| AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL | float | 85 | AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD | 100 | The critical need threshold. A character with need above this threshold always goes to fulfill the need, an employee with any need at or above this threshold is not free for work. A need reduced below this threshold removes the *critical* satisfaction modifier of the need. *Hard worker* employees do not take free time for rest need unless it is above this threshold. |
+| AGC_TWEAKABLE_FULFILL_NEEDS_REDUCTION_MINIMUM | float | 50 | 0 | 100 | The minimum percentage of the value by which the need is reduced. |
+| AGC_TWEAKABLE_FULFILL_NEEDS_REDUCTION_MAXIMUM | float | 100 | AGC_TWEAKABLE_FULFILL_NEEDS_REDUCTION_MINIMUM | 100 | The maximum percentage of the value by which the need is reduced. |
+
+## Bladder
+
+| Tweakable | Type | Default | Minimum | Maximum | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| AGC_TWEAKABLE_NEED_BLADDER | float | 70 | 0 | | The value by which the bladder need is reduced after using toilet. |
+
+## Boredom
+
+| Tweakable | Type | Default | Minimum | Maximum | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| AGC_TWEAKABLE_NEED_BOREDOM_USING_OBJECT | float | 70 | 0 | | The value by which the boredom need of patient is reduced after using an object (e.g. reading magazine, watching TV). |
+| AGC_TWEAKABLE_NEED_BOREDOM_USING_PHONE | float | 30 | 0 | | The value by which the boredom need of patient is reduced after using phone. |
+| AGC_TWEAKABLE_NEED_BOREDOM_YAWNING | float | 10 | 0 | | The value by which the boredom need of patient is reduced after yawning (when there is nothing else to do). |
+
+## Hunger
+
+| Tweakable | Type | Default | Minimum | Maximum | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| AGC_TWEAKABLE_NEED_HUNGER | float | 70 | 0 | | The value by which the hunger need is reduced after using vending machine. |
+| AGC_TWEAKABLE_VENDING_PAYMENT_PATIENT_MINIMUM | int | 5 | 0 | | The minimum payment of patient for using vending machine. |
+| AGC_TWEAKABLE_VENDING_PAYMENT_PATIENT_MAXIMUM | int | 10 | AGC_TWEAKABLE_VENDING_PAYMENT_PATIENT_MINIMUM | | The maximum payment of patient for using vending machine. |
+| AGC_TWEAKABLE_VENDING_PAYMENT_EMPLOYEE_MINIMUM | int | 2 | 0 | | The minimum payment of employee for using vending machine. |
+| AGC_TWEAKABLE_VENDING_PAYMENT_EMPLOYEE_MAXIMUM | int | 5 | AGC_TWEAKABLE_VENDING_PAYMENT_EMPLOYEE_MINIMUM | | The maximum payment of employee for using vending machine. |
+
+## Staff lunch
+
+| Tweakable | Type | Default | Minimum | Maximum | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| AGC_TWEAKABLE_NEED_HUNGER_LUNCH | float | 150 | 0 | | The value by which the hunger need of employee is reduced after eating lunch. |
+| AGC_TWEAKABLE_NEED_HUNGER_LUNCH_EATING_TIME_MINUTES | float | 20 | 0 | | The time in game minutes of eating lunch. Employees with *Hedonist* perk eat twice as long. |
+| AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COFFEE_TIME_MINUTES | float | 10 | 0 | | The time in game minutes of drinking coffee after lunch. Drinking coffee reduces rest need by `AGC_TWEAKABLE_NEED_REST_OTHER`. |
+| AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_MEAL_MINIMUM | int | 5 | 0 | | The minimum payment of employee for meal. |
+| AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_MEAL_MAXIMUM | int | 10 | AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_MEAL_MINIMUM | | The maximum payment of employee for meal. |
+| AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_SNACK_MINIMUM | int | 2 | 0 | | The minimum payment of employee for snack. |
+| AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_SNACK_MAXIMUM | int | 6 | AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_SNACK_MINIMUM | | The maximum payment of employee for snack. |
+| AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_JUICE_MINIMUM | int | 0 | 0 | | The minimum payment of employee for juice. |
+| AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_JUICE_MAXIMUM | int | 2 | AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_JUICE_MINIMUM | | The maximum payment of employee for juice. |
+| AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_COFFEE_MINIMUM | int | 2 | 0 | | The minimum payment of employee for coffee. |
+| AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_COFFEE_MAXIMUM | int | 6 | AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_COFFEE_MINIMUM | | The maximum payment of employee for coffee. |
+
+## Rest
+
+| Tweakable | Type | Default | Minimum | Maximum | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| AGC_TWEAKABLE_NEED_REST_MINUTES | float | 20 | 0 | | The time in game minutes of employee's free time activity (resting, studying, playing games). |
+| AGC_TWEAKABLE_NEED_REST_PREFERRED | float | 70 | 0 | | The value by which the rest need is reduced after preferred free time activity: studying for employees with *Scholar* perk, playing games for employees with *Gamer* perk, resting for other employees. |
+| AGC_TWEAKABLE_NEED_REST_OTHER | float | 50 | 0 | | The value by which the rest need is reduced after other free time activity and after drinking coffee at lunch. |
