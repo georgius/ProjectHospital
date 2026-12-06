@@ -24,7 +24,7 @@ Some options require restart of game after changing.
 | -- | -- | -- | -- |
 | [AGC] Debug output | no | off | Enables or disabled verbose output of mod to game log file. |
 | [AGC] Enable mod changes | yes | on | Enables or disables **ALL changes** introduced by mod. It is useful when player wants to play game without mod modifications. In such case it is not needed to uninstall mod. |
-| [AGC] Non-linear skill leveling | no | on | Enables or disables non-linear skill leveling and employee leveling. See more at [Non-linear employee leveling](docs/non-linear-employee-leveling.md). |
+| [AGC] Non-linear skill leveling | no | on | Enables or disables both non-linear skill leveling and non-linear employee leveling (one option controls both). When turned off, the vanilla skill and employee leveling is used. See more at [Non-linear skill leveling](docs/non-linear-skill-leveling.md) and [Non-linear employee leveling](docs/non-linear-employee-leveling.md). |
 | [AGC] Enable pedestrians go to pharmacy | no| on | Enables or disables pedestrians to go to pharmacy to buy medicine. See more at [Pedestrians going to pharmacy](docs/pharmacy-behavior.md#pedestrians). |
 | [AGC] Force employee lowest hire level | no | on | Forces hiring of all employes with lowest level. |
 | [AGC] Biochemistry lab employee | yes | on | Forces lab specialists in *Medical laboratories* department to have *Advanced biochemistry* skill. |
