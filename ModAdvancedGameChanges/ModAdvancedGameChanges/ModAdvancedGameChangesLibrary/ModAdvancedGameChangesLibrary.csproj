@@ -57,6 +57,7 @@
     <Compile Include="Helpers\MethodAccessHelper.cs" />
     <Compile Include="Helpers\PrivateFieldAccessHelper.cs" />
     <Compile Include="Helpers\ProcedureScriptHelper.cs" />
+    <Compile Include="Helpers\TraineeExamHelper.cs" />
     <Compile Include="Helpers\WorkplaceHelper.cs" />
     <Compile Include="Lopital\BehaviorDoctorPatch.cs" />
     <Compile Include="Lopital\BehaviorJanitorPatch.cs" />
@@ -75,6 +76,7 @@
     <Compile Include="Lopital\InsuranceCompanyPatch.cs" />
     <Compile Include="Lopital\LopitalEntityFactoryPatch.cs" />
     <Compile Include="Lopital\MapScriptInterfacePatch.cs" />
+    <Compile Include="Lopital\MoodComponentPatch.cs" />
     <Compile Include="Lopital\NeedPatch.cs" />
     <Compile Include="Lopital\ProcedureComponentPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptControlCallPatientPatch.cs" />

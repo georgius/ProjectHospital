@@ -766,7 +766,7 @@ namespace ModAdvancedGameChanges.Lopital
             return false;
         }
 
-        private static bool IsNeededHandleGoHome(BehaviorDoctor instance)
+        public static bool IsNeededHandleGoHome(BehaviorDoctor instance)
         {
             if (instance.GetReserved())
             {

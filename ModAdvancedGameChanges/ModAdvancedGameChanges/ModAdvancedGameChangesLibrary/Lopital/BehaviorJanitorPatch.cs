@@ -897,7 +897,7 @@ namespace ModAdvancedGameChanges .Lopital
             return false;
         }
 
-        private static bool IsNeededHandleGoHome(BehaviorJanitor instance)
+        public static bool IsNeededHandleGoHome(BehaviorJanitor instance)
         {
             EmployeeComponent employeeComponent = instance.GetComponent<EmployeeComponent>();
 

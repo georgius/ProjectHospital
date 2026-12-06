@@ -157,6 +157,11 @@
 			</GameDBLocalizedString>
 
 			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_PENDING</LocID>
+				<Text>waiting for trainee exam</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_GOING_TO_WORKPLACE</LocID>
 				<Text>Trainee exam: going to workplace</Text>
 			</GameDBLocalizedString>

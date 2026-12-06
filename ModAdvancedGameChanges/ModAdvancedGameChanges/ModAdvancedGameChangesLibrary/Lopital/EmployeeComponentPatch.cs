@@ -2,6 +2,7 @@
 using HarmonyLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
+using ModAdvancedGameChanges.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -819,7 +820,16 @@ namespace ModAdvancedGameChanges .Lopital
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, in training workplace");
 
-                if (procedureComponent.GetProcedureAvailabilty(staffTraining, __instance.m_entity, trainingDepartment, AccessRights.STAFF, EquipmentListRules.ONLY_FREE) == ProcedureSceneAvailability.AVAILABLE)
+                if (TraineeExamHelper.IsExamPending(__instance.m_entity) && EmployeeComponentPatch.StartTraineeExam(procedureComponent, __instance))
+                {
+                    // interrupted trainee exam (go home, needs) is taken again before next training
+                    // trainee waits in training state until exam is finished
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, pending trainee exam");
+
+                    __result = true;
+                }
+                else if (procedureComponent.GetProcedureAvailabilty(staffTraining, __instance.m_entity, trainingDepartment, AccessRights.STAFF, EquipmentListRules.ONLY_FREE) == ProcedureSceneAvailability.AVAILABLE)
                 {
                     procedureComponent.StartProcedure(staffTraining, __instance.m_entity, trainingDepartment, AccessRights.STAFF, EquipmentListRules.ONLY_FREE);
 
@@ -1478,9 +1488,15 @@ namespace ModAdvancedGameChanges .Lopital
                 if (levelAfter > levelBefore)
                 {
                     // employee gained new level (real or virtual), trainee exam follows
+                    // only one pending exam, regardless of count of gained levels
 
                     Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, level {levelBefore.ToString(CultureInfo.InvariantCulture)} -> {levelAfter.ToString(CultureInfo.InvariantCulture)}, trainee exam");
 
+                    TraineeExamHelper.SetExamPending(__instance.m_entity);
+                }
+
+                if (TraineeExamHelper.IsExamPending(__instance.m_entity))
+                {
                     if (EmployeeComponentPatch.StartTraineeExam(procedureComponent, __instance))
                     {
                         // wait until exam is finished

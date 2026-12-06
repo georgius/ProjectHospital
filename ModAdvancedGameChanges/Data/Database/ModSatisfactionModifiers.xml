@@ -1,0 +1,8 @@
+<Database>
+
+	<!-- marker of pending trainee exam, no effect on satisfaction -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_TRAINEE_EXAM_PENDING">
+		<Value>0</Value>
+	</GameDBSatisfactionModifier>
+
+</Database>

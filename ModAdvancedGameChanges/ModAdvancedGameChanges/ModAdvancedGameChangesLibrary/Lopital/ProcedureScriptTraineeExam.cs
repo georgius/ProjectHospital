@@ -33,11 +33,53 @@ namespace ModAdvancedGameChanges.Lopital
             switch (this.m_stateData.m_state)
             {
                 case ProcedureScriptTraineeExam.STATE_GOING_TO_WORKPLACE:
-                    this.UpdateStateGoingToWorkplace();
+                    if (!this.InterruptIfNeeded(false))
+                    {
+                        this.UpdateStateGoingToWorkplace();
+                    }
+                    break;
+                case ProcedureScriptTraineeExam.STATE_AT_WORKPLACE:
+                    this.InterruptIfNeeded(true);
                     break;
                 default:
                     break;
             }
+        }
+
+        /// <summary>
+        /// Interrupts the exam, when the trainee has to go home or to fulfill needs.
+        /// The exam stays pending and is taken again before the next training (see EmployeeComponentPatch.GoToTrainingPrefix).
+        /// Going home and fulfilling needs are handled by employee behavior after the exam script is finished.
+        /// </summary>
+        /// <returns><c>true</c> when the exam was interrupted.</returns>
+        private bool InterruptIfNeeded(bool checkNeeds)
+        {
+            Entity mainCharacter = this.m_stateData.m_procedureScene.MainCharacter;
+
+            if (TraineeExamHelper.IsNeededGoHome(mainCharacter))
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, trainee exam interrupted, going home");
+
+                this.SwitchState(ProcedureScriptTraineeExam.STATE_IDLE);
+                return true;
+            }
+
+            // needs are checked periodically, if a need procedure is not available,
+            // the trainee returns to the exam and waits until next check
+            if (checkNeeds && (DayTime.Instance.RealTimeSecondsToIngameTimeHours(this.m_stateData.m_timeInState) >= ProcedureScriptTraineeExam.NEEDS_CHECK_INTERVAL_HOURS))
+            {
+                this.m_stateData.m_timeInState = 0f;
+
+                if (TraineeExamHelper.IsNeededFulfillNeeds(mainCharacter))
+                {
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, trainee exam interrupted, fulfilling needs");
+
+                    this.SwitchState(ProcedureScriptTraineeExam.STATE_IDLE);
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         public override string GetStatusText()
@@ -74,6 +116,10 @@ namespace ModAdvancedGameChanges.Lopital
                     break;
             }
         }
+
+        // when the exam is passed (not interrupted), TraineeExamHelper.ClearExamPending() has to be called
+
+        private const float NEEDS_CHECK_INTERVAL_HOURS = 10f / 60f;
 
         // states
 

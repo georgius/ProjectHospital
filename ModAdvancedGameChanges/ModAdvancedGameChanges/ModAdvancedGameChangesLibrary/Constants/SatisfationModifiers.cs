@@ -2,6 +2,12 @@
 {
     public static class SatisfationModifiers
     {
+        public static class Mod
+        {
+            /// <summary>Marker (value 0) of pending trainee exam, satisfaction modifiers are saved with the game.</summary>
+            public const string TraineeExamPending = "AGC_SAT_MOD_TRAINEE_EXAM_PENDING";
+        }
+
         public static class Vanilla
         {
             public const string Bored = "SAT_MOD_BORED";

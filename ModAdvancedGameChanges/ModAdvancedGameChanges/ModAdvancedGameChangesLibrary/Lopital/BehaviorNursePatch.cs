@@ -675,7 +675,7 @@ namespace ModAdvancedGameChanges.Lopital
             return false;
         }
 
-        private static bool IsNeededHandleGoHome(BehaviorNurse instance)
+        public static bool IsNeededHandleGoHome(BehaviorNurse instance)
         {
             if (instance.GetReserved())
             {
