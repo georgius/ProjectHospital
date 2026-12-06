@@ -2,6 +2,7 @@
 using HarmonyLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
+using ModAdvancedGameChanges.Helpers;
 
 namespace ModAdvancedGameChanges.Lopital
 {
@@ -21,13 +22,19 @@ namespace ModAdvancedGameChanges.Lopital
             Entity mainCharacter = __instance.m_stateData.m_procedureScene.MainCharacter;
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, activating script {__instance.m_stateData.m_scriptName}");
 
+            __instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_NEED_REDUCTION, Tweakable.Mod.NeedRestSit());
+
             if (mainCharacter.GetComponent<PerkComponent>().m_perkSet.HasPerk(Perks.Vanilla.Scholar))
             {
+                __instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_NEED_REDUCTION, Tweakable.Mod.NeedRestStudy());
                 __instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_EDUCATION_OBJECT_NOT_FOUND, 0f);
+
                 ProcedureScriptControlNurseFreeTimePatch.ScholarChooseRoomAndEquipment(__instance);
             }
             else if (mainCharacter.GetComponent<PerkComponent>().m_perkSet.HasPerk(Perks.Vanilla.Gamer))
             {
+                __instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_NEED_REDUCTION, Tweakable.Mod.NeedRestPlayGame());
+
                 ProcedureScriptControlNurseFreeTimePatch.GamerChooseRoomAndEquipment(__instance);
             }
             else
@@ -101,8 +108,14 @@ namespace ModAdvancedGameChanges.Lopital
                     break;
 
                 // generic
-                case ProcedureScriptControlNurseFreeTimePatch.STATE_STAND_UP:
-                    ProcedureScriptControlNurseFreeTimePatch.UpdateStateStandUp(__instance);
+                case ProcedureScriptControlNurseFreeTimePatch.STATE_STANDING_UP:
+                    ProcedureScriptControlNurseFreeTimePatch.UpdateStateStandingUp(__instance);
+                    break;
+                case ProcedureScriptControlNurseFreeTimePatch.STATE_WANDERING:
+                    ProcedureScriptControlNurseFreeTimePatch.UpdateStateWandering(__instance);
+                    break;
+                case ProcedureScriptControlNurseFreeTimePatch.STATE_STANDING:
+                    ProcedureScriptControlNurseFreeTimePatch.UpdateStateStanding(__instance);
                     break;
 
                 default:
@@ -112,8 +125,464 @@ namespace ModAdvancedGameChanges.Lopital
             return false;
         }
 
-        public static TileObject FindClosestFreeObject(ProcedureScriptControlNurseFreeTime instance, string tag)
+        public static void GamerChooseRoomAndEquipment(ProcedureScriptControlNurseFreeTime instance)
         {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+
+            if (!ProcedureScriptHelper.ChooseRestObject(instance,
+                ProcedureScriptControlNurseFreeTimePatch.EQUIPMENT_SIT,
+                ProcedureScriptControlNurseFreeTimePatch.STATE_GAMER_GOING_TO_OBJECT,
+                ProcedureScriptControlNurseFreeTimePatch.STATE_GAMER_SIT_ON_REST_OBJECT,
+                ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObject))
+            {
+                if (mainCharacter.GetComponent<MoodComponent>().HasSatisfactionModifier(SatisfationModifiers.Vanilla.Entertained))
+                {
+                    mainCharacter.GetComponent<MoodComponent>().RemoveSatisfactionModifier(SatisfationModifiers.Vanilla.Entertained);
+                }
+
+                if (!mainCharacter.GetComponent<MoodComponent>().HasSatisfactionModifier(SatisfationModifiers.Vanilla.Bored))
+                {
+                    mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Bored, 5f);
+                    mainCharacter.GetComponent<MoodComponent>().AddSatisfactionModifier(SatisfationModifiers.Vanilla.Bored);
+                }
+
+                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_GAMER_BLOCKED);
+            }
+        }
+
+        public static void UpdateStateGamerBlocked(ProcedureScriptControlNurseFreeTime instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+            Department department = mainCharacter.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity();
+
+            if (instance.m_stateData.m_timeInState < DayTime.Instance.IngameTimeHoursToRealTimeSeconds(Tweakable.Mod.NeedRestMinutes() / 60f))
+            {
+                ProcedureScriptControlNurseFreeTimePatch.GamerChooseRoomAndEquipment(instance);
+            }
+            else
+            {
+                // not rested, finish procedure script
+                instance.SwitchState(ProcedureScriptControlNurseFreeTime.STATE_IDLE);
+            }
+        }
+
+        public static void UpdateStateGamerGoingToObject(ProcedureScriptControlNurseFreeTime instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+
+            if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
+            {
+                if (instance.GetEquipment(ProcedureScriptControlNurseFreeTimePatch.EQUIPMENT_SIT).User == null)
+                {
+                    // object is not reserved
+                    mainCharacter.GetComponent<UseComponent>().ReserveObject(instance.GetEquipment(ProcedureScriptControlNurseFreeTimePatch.EQUIPMENT_SIT));
+
+                    // sit on object
+                    ProcedureScriptHelper.GoSitOrStay(mainCharacter, instance.GetEquipment(ProcedureScriptControlNurseFreeTimePatch.EQUIPMENT_SIT));
+
+                    instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_GAMER_SIT_ON_REST_OBJECT);
+                }
+                else
+                {
+                    mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Question, -1f);
+                    instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_GAMER_BLOCKED);
+                }
+            }
+        }
+
+        public static void UpdateStateGamerResting(ProcedureScriptControlNurseFreeTime instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+
+            if (DayTime.Instance.IngameTimeHoursToRealTimeSeconds(Tweakable.Mod.NeedRestMinutes() / 60f) < instance.m_stateData.m_timeInState)
+            {
+                mainCharacter.GetComponent<PropComponent>().m_state.m_prop = null;
+                mainCharacter.GetComponent<SpeechComponent>().HideBubble();
+
+                mainCharacter.GetComponent<WalkComponent>().StandUp();
+                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_STANDING_UP);
+            }
+        }
+
+        public static void UpdateStateGamerSitOnRestObject(ProcedureScriptControlNurseFreeTime instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+
+            if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
+            {
+                mainCharacter.GetComponent<PropComponent>().m_state.m_prop = "phone";
+                mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Game, -1f);
+
+                mainCharacter.GetComponent<AnimModelComponent>().PlayAnimation(Animations.Vanilla.SitIdleHoldPhone, true);
+
+                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_GAMER_RESTING);
+            }
+        }
+
+        public static void RestChooseRoomAndEquipment(ProcedureScriptControlNurseFreeTime instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+
+            if (!ProcedureScriptHelper.ChooseRestObject(instance,
+                    ProcedureScriptControlNurseFreeTimePatch.EQUIPMENT_SIT,
+                    ProcedureScriptControlNurseFreeTimePatch.STATE_REST_GOING_TO_OBJECT,
+                    ProcedureScriptControlNurseFreeTimePatch.STATE_REST_SIT_ON_REST_OBJECT,
+                    ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObject))
+            {
+                if (mainCharacter.GetComponent<MoodComponent>().HasSatisfactionModifier(SatisfationModifiers.Vanilla.Entertained))
+                {
+                    mainCharacter.GetComponent<MoodComponent>().RemoveSatisfactionModifier(SatisfationModifiers.Vanilla.Entertained);
+                }
+
+                if (!mainCharacter.GetComponent<MoodComponent>().HasSatisfactionModifier(SatisfationModifiers.Vanilla.Bored))
+                {
+                    mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Bored, 5f);
+                    mainCharacter.GetComponent<MoodComponent>().AddSatisfactionModifier(SatisfationModifiers.Vanilla.Bored);
+                }
+
+                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_REST_BLOCKED);
+            }
+        }
+
+        public static void UpdateStateRestBlocked(ProcedureScriptControlNurseFreeTime instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+            Department department = mainCharacter.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity();
+
+            if (instance.m_stateData.m_timeInState < DayTime.Instance.IngameTimeHoursToRealTimeSeconds(Tweakable.Mod.NeedRestMinutes() / 60f))
+            {
+                ProcedureScriptControlNurseFreeTimePatch.RestChooseRoomAndEquipment(instance);
+            }
+            else
+            {
+                // not rested, finish procedure script
+                instance.SwitchState(ProcedureScriptControlNurseFreeTime.STATE_IDLE);
+            }
+        }
+
+        public static void UpdateStateRestGoingToObject(ProcedureScriptControlNurseFreeTime instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+
+            if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
+            {
+                if (instance.GetEquipment(ProcedureScriptControlNurseFreeTimePatch.EQUIPMENT_SIT).User == null)
+                {
+                    // object is not reserved
+                    mainCharacter.GetComponent<UseComponent>().ReserveObject(instance.GetEquipment(ProcedureScriptControlNurseFreeTimePatch.EQUIPMENT_SIT));
+
+                    // sit on object
+                    ProcedureScriptHelper.GoSitOrStay(mainCharacter, instance.GetEquipment(ProcedureScriptControlNurseFreeTimePatch.EQUIPMENT_SIT));
+
+                    instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_REST_SIT_ON_REST_OBJECT);
+                }
+                else
+                {
+                    mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Question, -1f);
+                    instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_REST_BLOCKED);
+                }
+            }
+        }
+
+        public static void UpdateStateRestResting(ProcedureScriptControlNurseFreeTime instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+
+            if (DayTime.Instance.IngameTimeHoursToRealTimeSeconds(Tweakable.Mod.NeedRestMinutes() / 60f) < instance.m_stateData.m_timeInState)
+            {
+                mainCharacter.GetComponent<WalkComponent>().StandUp();
+                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_STANDING_UP);
+            }
+        }
+
+        public static void UpdateStateRestSitOnRestObject(ProcedureScriptControlNurseFreeTime instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+
+            if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
+            {
+                // find TV
+                Department department = mainCharacter.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity();
+                TileObject television = MapScriptInterface.Instance.FindClosestObjectWithTag(
+                    mainCharacter.GetComponent<WalkComponent>().GetCurrentTile(), mainCharacter.GetComponent<WalkComponent>().GetFloorIndex(),
+                    department, Tags.Vanilla.Television, AccessRights.STAFF, null, false, true, false, false);
+
+                if ((television != null) && (!television.m_state.m_lightEnabled))
+                {
+                    television.SetLightEnabled(true);
+                    television.GetComponent<AnimatedObjectComponent>().ForceFrame(1);
+                    television.PlayStartUseSound();
+                    mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Television, 3f);
+                }
+                else
+                {
+                    mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.FreeTime, 3f);
+                }
+
+                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_REST_RESTING);
+            }
+        }
+
+        public static void ScholarChooseRoomAndEquipment(ProcedureScriptControlNurseFreeTime instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+            Department department = mainCharacter.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity();
+
+            instance.m_stateData.m_procedureScene.m_equipment[EQUIPMENT_EDUCATION] = ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObject(instance, Tags.Vanilla.Education);
+
+            if (instance.m_stateData.m_procedureScene.m_equipment[EQUIPMENT_EDUCATION] != null)
+            {
+                instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_EDUCATION_OBJECT_NOT_FOUND, 0f);
+
+                instance.MoveCharacter(mainCharacter, instance.GetEquipment(0).GetDefaultUsePosition(), instance.GetEquipment(0).GetFloorIndex());
+                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_GOING_TO_EDUCATION_OBJECT);
+            }
+            else
+            {
+                if (mainCharacter.GetComponent<MoodComponent>().HasSatisfactionModifier(SatisfationModifiers.Vanilla.Entertained))
+                {
+                    mainCharacter.GetComponent<MoodComponent>().RemoveSatisfactionModifier(SatisfationModifiers.Vanilla.Entertained);
+                }
+
+                if (!mainCharacter.GetComponent<MoodComponent>().HasSatisfactionModifier(SatisfationModifiers.Vanilla.Bored))
+                {
+                    mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Bored, 5f);
+                    mainCharacter.GetComponent<MoodComponent>().AddSatisfactionModifier(SatisfationModifiers.Vanilla.Bored);
+                }
+
+                // not found education object
+                // just try to rest
+
+                instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_EDUCATION_OBJECT_NOT_FOUND, 1f);
+
+                if (!ProcedureScriptHelper.ChooseRestObject(instance,
+                    ProcedureScriptControlNurseFreeTimePatch.EQUIPMENT_SIT,
+                    ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_GOING_TO_REST_OBJECT,
+                    ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_SIT_ON_REST_OBJECT,
+                    ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObject))
+                {
+                    instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_BLOCKED);
+                }
+            }
+        }
+
+        public static void UpdateStateScholarBlocked(ProcedureScriptControlNurseFreeTime instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+            Department department = mainCharacter.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity();
+
+            if (instance.m_stateData.m_timeInState < DayTime.Instance.IngameTimeHoursToRealTimeSeconds(Tweakable.Mod.NeedRestMinutes() / 60f))
+            {
+                ProcedureScriptControlNurseFreeTimePatch.ScholarChooseRoomAndEquipment(instance);
+            }
+            else
+            {
+                // not rested, finish procedure script
+                instance.SwitchState(ProcedureScriptControlNurseFreeTime.STATE_IDLE);
+            }
+        }
+
+        public static void UpdateStateScholarGoingToEducationObject(ProcedureScriptControlNurseFreeTime instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+
+            if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
+            {
+                if (instance.GetEquipment(ProcedureScriptControlNurseFreeTimePatch.EQUIPMENT_EDUCATION).User == null)
+                {
+                    // object is not reserved
+                    mainCharacter.GetComponent<UseComponent>().ReserveObject(instance.GetEquipment(ProcedureScriptControlNurseFreeTimePatch.EQUIPMENT_EDUCATION));
+
+                    mainCharacter.GetComponent<UseComponent>().Activate(UseComponentMode.SINGLE_USE);
+                    instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_USING_EDUCATION_OBJECT);
+                }
+                else
+                {
+                    mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Question, -1f);
+                    instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_BLOCKED);
+                }
+            }
+        }
+
+        public static void UpdateStateScholarGoingToRestObject(ProcedureScriptControlNurseFreeTime instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+
+            if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
+            {
+                if (instance.GetEquipment(ProcedureScriptControlNurseFreeTimePatch.EQUIPMENT_SIT).User == null)
+                {
+                    // object is not reserved
+                    mainCharacter.GetComponent<UseComponent>().ReserveObject(instance.GetEquipment(ProcedureScriptControlNurseFreeTimePatch.EQUIPMENT_SIT));
+
+                    // sit on object
+                    ProcedureScriptHelper.GoSitOrStay(mainCharacter, instance.GetEquipment(ProcedureScriptControlNurseFreeTimePatch.EQUIPMENT_SIT));
+
+                    instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_SIT_ON_REST_OBJECT);
+                }
+                else
+                {
+                    mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Question, -1f);
+                    instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_BLOCKED);
+                }
+            }
+        }
+
+        public static void UpdateStateScholarResting(ProcedureScriptControlNurseFreeTime instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+
+            if (DayTime.Instance.IngameTimeHoursToRealTimeSeconds(Tweakable.Mod.NeedRestMinutes() / 60f) < instance.m_stateData.m_timeInState)
+            {
+                if (instance.GetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_EDUCATION_OBJECT_NOT_FOUND) == 0f)
+                {
+                    int points = (int)((float)Tweakable.Vanilla.RepeatActionFreeTimeSkillPoints() * UnityEngine.Random.Range(0f, 1f));
+
+                    if (mainCharacter.GetComponent<BehaviorNurse>() != null)
+                    {
+                        mainCharacter.GetComponent<EmployeeComponent>().AddSkillPoints(Skills.Vanilla.SKILL_NURSE_QUALIF_PATIENT_CARE, points, true);
+                    }
+                    else if (mainCharacter.GetComponent<BehaviorDoctor>() != null)
+                    {
+                        mainCharacter.GetComponent<EmployeeComponent>().AddSkillPoints(Skills.Vanilla.SKILL_DOC_QUALIF_GENERAL_MEDICINE, points, true);
+                    }
+                    else if (mainCharacter.GetComponent<BehaviorLabSpecialist>() != null)
+                    {
+                        mainCharacter.GetComponent<EmployeeComponent>().AddSkillPoints(Skills.Vanilla.SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION, points, true);
+                    }
+                    else if (mainCharacter.GetComponent<BehaviorJanitor>() != null)
+                    {
+                        mainCharacter.GetComponent<EmployeeComponent>().AddSkillPoints(Skills.Vanilla.SKILL_JANITOR_QUALIF_EFFICIENCY, points, true);
+                    }
+                }
+
+                mainCharacter.GetComponent<WalkComponent>().StandUp();
+                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_STANDING_UP);
+            }
+        }
+
+        public static void UpdateStateScholarSitOnRestObject(ProcedureScriptControlNurseFreeTime instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+
+            if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
+            {
+                if (instance.GetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_EDUCATION_OBJECT_NOT_FOUND) == 0f)
+                {
+                    mainCharacter.GetComponent<AnimModelComponent>().PlayAnimation(Animations.Vanilla.SitReadIdle, true);
+                }
+                else
+                {
+                    // find TV
+                    Department department = mainCharacter.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity();
+                    TileObject television = MapScriptInterface.Instance.FindClosestObjectWithTag(
+                        mainCharacter.GetComponent<WalkComponent>().GetCurrentTile(), mainCharacter.GetComponent<WalkComponent>().GetFloorIndex(),
+                        department, Tags.Vanilla.Television, AccessRights.STAFF, null, false, true, false, false);
+
+                    if ((television != null) && (!television.m_state.m_lightEnabled))
+                    {
+                        television.SetLightEnabled(true);
+                        television.GetComponent<AnimatedObjectComponent>().ForceFrame(1);
+                        television.PlayStartUseSound();
+                        mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Television, 3f);
+                    }
+                    else
+                    {
+                        mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.FreeTime, 3f);
+                    }
+                }
+
+                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_RESTING);
+            }
+        }
+
+        public static void UpdateStateScholarUsingEducationObject(ProcedureScriptControlNurseFreeTime instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+
+            if (!mainCharacter.GetComponent<UseComponent>().IsBusy())
+            {
+                // free reserved object
+                instance.GetEquipment(ProcedureScriptControlNurseFreeTimePatch.EQUIPMENT_SIT).User = null;
+
+                if (!ProcedureScriptHelper.ChooseRestObject(instance,
+                    ProcedureScriptControlNurseFreeTimePatch.EQUIPMENT_SIT,
+                    ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_GOING_TO_REST_OBJECT,
+                    ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_SIT_ON_REST_OBJECT,
+                    ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObject))
+                {
+                    instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_BLOCKED);
+                }
+            }
+        }
+
+        public static void UpdateStateStandingUp(ProcedureScriptControlNurseFreeTime instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+
+            if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
+            {
+                mainCharacter.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.REST_REDUCED, instance.GetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_NEED_REDUCTION)));
+
+                if (mainCharacter.GetComponent<MoodComponent>().HasSatisfactionModifier(SatisfationModifiers.Vanilla.Bored))
+                {
+                    mainCharacter.GetComponent<MoodComponent>().RemoveSatisfactionModifier(SatisfationModifiers.Vanilla.Bored);
+                }
+                mainCharacter.GetComponent<MoodComponent>().AddSatisfactionModifier(SatisfationModifiers.Vanilla.Entertained);
+
+                if (mainCharacter.GetComponent<PerkComponent>().m_perkSet.HasHiddenPerk(Perks.Vanilla.Spartan))
+                {
+                    mainCharacter.GetComponent<PerkComponent>().m_perkSet.RevealPerk(Perks.Vanilla.Spartan);
+                }
+                if (mainCharacter.GetComponent<PerkComponent>().m_perkSet.HasHiddenPerk(Perks.Vanilla.HardWorker))
+                {
+                    mainCharacter.GetComponent<PerkComponent>().m_perkSet.RevealPerk(Perks.Vanilla.HardWorker);
+                }
+
+                ProcedureScriptHelper.ReleaseObject(mainCharacter, instance.GetEquipment(ProcedureScriptControlNurseFreeTimePatch.EQUIPMENT_SIT));
+                
+                Room room = MapScriptInterface.Instance.GetRoomAt(mainCharacter.GetComponent<WalkComponent>().GetCurrentTile(), mainCharacter.GetComponent<WalkComponent>().GetFloorIndex());
+                Vector2i position = MapScriptInterface.Instance.GetRandomFreePosition(room, AccessRights.STAFF_ONLY);
+
+                instance.MoveCharacter(mainCharacter, position, room.GetFloorIndex());
+                
+                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_WANDERING);
+            }
+        }
+
+        public static void UpdateStateWandering(ProcedureScriptControlNurseFreeTime instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+
+            if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
+            {
+                mainCharacter.GetComponent<AnimModelComponent>().PlayAnimation(Animations.Vanilla.StandIdle, true);
+                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_STANDING);
+            }
+        }
+
+        public static void UpdateStateStanding(ProcedureScriptControlNurseFreeTime instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+            
+            if (DayTime.Instance.IngameTimeHoursToRealTimeSeconds(1f / 60f) < instance.m_stateData.m_timeInState)
+            {
+                instance.SwitchState(ProcedureScriptControlNurseFreeTime.STATE_IDLE);
+            }
+        }
+
+        private static TileObject FindClosestFreeObject(ProcedureScript instance, string tag)
+        {
+            return ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObject(instance as ProcedureScriptControlNurseFreeTime, tag);
+        }
+
+        private static TileObject FindClosestFreeObject(ProcedureScriptControlNurseFreeTime instance, string tag)
+        {
+            if (instance == null)
+            {
+                return null;
+            }
+
             Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
             Department department = mainCharacter.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity();
 
@@ -219,489 +688,6 @@ namespace ModAdvancedGameChanges.Lopital
             return result;
         }
 
-        public static void GamerChooseRoomAndEquipment(ProcedureScriptControlNurseFreeTime instance)
-        {
-            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
-            Department department = mainCharacter.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity();
-
-            instance.m_stateData.m_procedureScene.m_equipment[0] = ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObject(instance, Tags.Vanilla.Rest);
-
-            if (instance.m_stateData.m_procedureScene.m_equipment[0] != null)
-            {
-                instance.MoveCharacter(mainCharacter, instance.GetEquipment(0).GetDefaultUsePosition(), instance.GetEquipment(0).GetFloorIndex());
-                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_GAMER_GOING_TO_OBJECT);
-            }
-            else
-            {
-                if (mainCharacter.GetComponent<MoodComponent>().HasSatisfactionModifier(SatisfationModifiers.Vanilla.Entertained))
-                {
-                    mainCharacter.GetComponent<MoodComponent>().RemoveSatisfactionModifier(SatisfationModifiers.Vanilla.Entertained);
-                }
-
-                if (!mainCharacter.GetComponent<MoodComponent>().HasSatisfactionModifier(SatisfationModifiers.Vanilla.Bored))
-                {
-                    mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Bored, 5f);
-                    mainCharacter.GetComponent<MoodComponent>().AddSatisfactionModifier(SatisfationModifiers.Vanilla.Bored);
-                }
-
-                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_GAMER_BLOCKED);
-            }
-        }
-
-        public static void UpdateStateGamerBlocked(ProcedureScriptControlNurseFreeTime instance)
-        {
-            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
-            Department department = mainCharacter.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity();
-
-            if (instance.m_stateData.m_timeInState < DayTime.Instance.IngameTimeHoursToRealTimeSeconds(Tweakable.Mod.NeedRestMinutes() / 60f))
-            {
-                ProcedureScriptControlNurseFreeTimePatch.GamerChooseRoomAndEquipment(instance);
-            }
-            else
-            {
-                // not rested, finish procedure script
-                instance.SwitchState(ProcedureScriptControlNurseFreeTime.STATE_IDLE);
-            }
-        }
-
-        public static void UpdateStateGamerGoingToObject(ProcedureScriptControlNurseFreeTime instance)
-        {
-            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
-
-            if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
-            {
-                if (instance.GetEquipment(0).User == null)
-                {
-                    // object is not reserved
-                    mainCharacter.GetComponent<UseComponent>().ReserveObject(instance.GetEquipment(0));
-
-                    // sit on object
-                    mainCharacter.GetComponent<WalkComponent>().GoSit(instance.GetEquipment(0), MovementType.WALKING);
-
-                    instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_GAMER_SIT_ON_REST_OBJECT);
-                }
-                else
-                {
-                    mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Question, -1f);
-                    instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_GAMER_BLOCKED);
-                }
-            }
-        }
-
-        public static void UpdateStateGamerResting(ProcedureScriptControlNurseFreeTime instance)
-        {
-            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
-
-            if (DayTime.Instance.IngameTimeHoursToRealTimeSeconds(Tweakable.Mod.NeedRestMinutes() * UnityEngine.Random.Range(0.33f, 0.66f) / 60f) < instance.m_stateData.m_timeInState)
-            {
-                mainCharacter.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.REST_REDUCED, Tweakable.Mod.NeedRestPlayGame()));
-                instance.m_stateData.m_timeInState = 0f;
-
-                // free reserved object
-                instance.GetEquipment(0).User = null;
-
-                if (mainCharacter.GetComponent<MoodComponent>().HasSatisfactionModifier(SatisfationModifiers.Vanilla.Bored))
-                {
-                    mainCharacter.GetComponent<MoodComponent>().RemoveSatisfactionModifier(SatisfationModifiers.Vanilla.Bored);
-                }
-                mainCharacter.GetComponent<MoodComponent>().AddSatisfactionModifier(SatisfationModifiers.Vanilla.Entertained);
-
-                if (mainCharacter.GetComponent<PerkComponent>().m_perkSet.HasHiddenPerk(Perks.Vanilla.Spartan))
-                {
-                    mainCharacter.GetComponent<PerkComponent>().m_perkSet.RevealPerk(Perks.Vanilla.Spartan);
-                }
-                if (mainCharacter.GetComponent<PerkComponent>().m_perkSet.HasHiddenPerk(Perks.Vanilla.HardWorker))
-                {
-                    mainCharacter.GetComponent<PerkComponent>().m_perkSet.RevealPerk(Perks.Vanilla.HardWorker);
-                }
-
-                mainCharacter.GetComponent<PropComponent>().m_state.m_prop = null;
-                mainCharacter.GetComponent<SpeechComponent>().HideBubble();
-
-                // stand up
-                mainCharacter.GetComponent<WalkComponent>().StandUp();
-                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_STAND_UP);
-            }
-        }
-
-        public static void UpdateStateGamerSitOnRestObject(ProcedureScriptControlNurseFreeTime instance)
-        {
-            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
-
-            if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
-            {
-                mainCharacter.GetComponent<PropComponent>().m_state.m_prop = "phone";
-                mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Game, -1f);
-
-                mainCharacter.GetComponent<AnimModelComponent>().PlayAnimation(Animations.Vanilla.SitIdleHoldPhone, true);
-
-                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_GAMER_RESTING);
-            }
-        }
-
-        public static void RestChooseRoomAndEquipment(ProcedureScriptControlNurseFreeTime instance)
-        {
-            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
-            Department department = mainCharacter.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity();
-
-            instance.m_stateData.m_procedureScene.m_equipment[0] = ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObject(instance, Tags.Vanilla.Rest);
-
-            if (instance.m_stateData.m_procedureScene.m_equipment[0] != null)
-            {
-                instance.MoveCharacter(mainCharacter, instance.GetEquipment(0).GetDefaultUsePosition(), instance.GetEquipment(0).GetFloorIndex());
-                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_REST_GOING_TO_OBJECT);
-            }
-            else
-            {
-                if (mainCharacter.GetComponent<MoodComponent>().HasSatisfactionModifier(SatisfationModifiers.Vanilla.Entertained))
-                {
-                    mainCharacter.GetComponent<MoodComponent>().RemoveSatisfactionModifier(SatisfationModifiers.Vanilla.Entertained);
-                }
-
-                if (!mainCharacter.GetComponent<MoodComponent>().HasSatisfactionModifier(SatisfationModifiers.Vanilla.Bored))
-                {
-                    mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Bored, 5f);
-                    mainCharacter.GetComponent<MoodComponent>().AddSatisfactionModifier(SatisfationModifiers.Vanilla.Bored);
-                }
-
-                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_REST_BLOCKED);
-            }
-        }
-
-        public static void UpdateStateRestBlocked(ProcedureScriptControlNurseFreeTime instance)
-        {
-            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
-            Department department = mainCharacter.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity();
-
-            if (instance.m_stateData.m_timeInState < DayTime.Instance.IngameTimeHoursToRealTimeSeconds(Tweakable.Mod.NeedRestMinutes() / 60f))
-            {
-                ProcedureScriptControlNurseFreeTimePatch.RestChooseRoomAndEquipment(instance);
-            }
-            else
-            {
-                // not rested, finish procedure script
-                instance.SwitchState(ProcedureScriptControlNurseFreeTime.STATE_IDLE);
-            }
-        }
-
-        public static void UpdateStateRestGoingToObject(ProcedureScriptControlNurseFreeTime instance)
-        {
-            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
-
-            if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
-            {
-                if (instance.GetEquipment(0).User == null)
-                {
-                    // object is not reserved
-                    mainCharacter.GetComponent<UseComponent>().ReserveObject(instance.GetEquipment(0));
-
-                    // sit on object
-                    mainCharacter.GetComponent<WalkComponent>().GoSit(instance.GetEquipment(0), MovementType.WALKING);
-                    
-                    instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_REST_SIT_ON_REST_OBJECT);
-                }
-                else
-                {
-                    mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Question, -1f);
-                    instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_REST_BLOCKED);
-                }
-            }
-        }
-
-        public static void UpdateStateRestResting(ProcedureScriptControlNurseFreeTime instance)
-        {
-            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
-
-            if (DayTime.Instance.IngameTimeHoursToRealTimeSeconds(Tweakable.Mod.NeedRestMinutes() / 60f) < instance.m_stateData.m_timeInState)
-            {
-                mainCharacter.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.REST_REDUCED, Tweakable.Mod.NeedRestSit()));
-                instance.m_stateData.m_timeInState = 0f;
-
-                // free reserved object
-                instance.GetEquipment(0).User = null;
-
-                if (mainCharacter.GetComponent<MoodComponent>().HasSatisfactionModifier(SatisfationModifiers.Vanilla.Bored))
-                {
-                    mainCharacter.GetComponent<MoodComponent>().RemoveSatisfactionModifier(SatisfationModifiers.Vanilla.Bored);
-                }
-                mainCharacter.GetComponent<MoodComponent>().AddSatisfactionModifier(SatisfationModifiers.Vanilla.Entertained);
-
-                if (mainCharacter.GetComponent<PerkComponent>().m_perkSet.HasHiddenPerk(Perks.Vanilla.Spartan))
-                {
-                    mainCharacter.GetComponent<PerkComponent>().m_perkSet.RevealPerk(Perks.Vanilla.Spartan);
-                }
-                if (mainCharacter.GetComponent<PerkComponent>().m_perkSet.HasHiddenPerk(Perks.Vanilla.HardWorker))
-                {
-                    mainCharacter.GetComponent<PerkComponent>().m_perkSet.RevealPerk(Perks.Vanilla.HardWorker);
-                }
-
-                // stand up
-                mainCharacter.GetComponent<WalkComponent>().StandUp();
-                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_STAND_UP);
-            }
-        }
-
-        public static void UpdateStateRestSitOnRestObject(ProcedureScriptControlNurseFreeTime instance)
-        {
-            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
-
-            if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
-            {
-                // find TV
-                Department department = mainCharacter.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity();
-                TileObject television = MapScriptInterface.Instance.FindClosestObjectWithTag(
-                    mainCharacter.GetComponent<WalkComponent>().GetCurrentTile(), mainCharacter.GetComponent<WalkComponent>().GetFloorIndex(),
-                    department, Tags.Vanilla.Television, AccessRights.STAFF, null, false, true, false, false);
-
-                if ((television != null) && (!television.m_state.m_lightEnabled))
-                {
-                    television.SetLightEnabled(true);
-                    television.GetComponent<AnimatedObjectComponent>().ForceFrame(1);
-                    television.PlayStartUseSound();
-                    mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Television, 3f);
-                }
-                else
-                {
-                    mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.FreeTime, 3f);
-                }
-
-                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_REST_RESTING);
-            }
-        }
-
-        public static void ScholarChooseRoomAndEquipment(ProcedureScriptControlNurseFreeTime instance)
-        {
-            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
-            Department department = mainCharacter.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity();
-
-            instance.m_stateData.m_procedureScene.m_equipment[0] = ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObject(instance, Tags.Vanilla.Education);
-
-            if (instance.m_stateData.m_procedureScene.m_equipment[0] != null)
-            {
-                instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_EDUCATION_OBJECT_NOT_FOUND, 0f);
-
-                instance.MoveCharacter(mainCharacter, instance.GetEquipment(0).GetDefaultUsePosition(), instance.GetEquipment(0).GetFloorIndex());
-                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_GOING_TO_EDUCATION_OBJECT);
-            }
-            else
-            {
-                if (mainCharacter.GetComponent<MoodComponent>().HasSatisfactionModifier(SatisfationModifiers.Vanilla.Entertained))
-                {
-                    mainCharacter.GetComponent<MoodComponent>().RemoveSatisfactionModifier(SatisfationModifiers.Vanilla.Entertained);
-                }
-
-                if (!mainCharacter.GetComponent<MoodComponent>().HasSatisfactionModifier(SatisfationModifiers.Vanilla.Bored))
-                {
-                    mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Bored, 5f);
-                    mainCharacter.GetComponent<MoodComponent>().AddSatisfactionModifier(SatisfationModifiers.Vanilla.Bored);
-                }
-
-                // not found education object
-                // just try to rest
-
-                instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_EDUCATION_OBJECT_NOT_FOUND, 1f);
-
-                instance.m_stateData.m_procedureScene.m_equipment[0] = ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObject(instance, Tags.Vanilla.Rest);
-
-                if (instance.m_stateData.m_procedureScene.m_equipment[0] != null)
-                {
-                    instance.MoveCharacter(mainCharacter, instance.GetEquipment(0).GetDefaultUsePosition(), instance.GetEquipment(0).GetFloorIndex());
-                    instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_GOING_TO_REST_OBJECT);
-                }
-                else
-                {
-                    instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_BLOCKED);
-                }
-            }
-        }
-
-        public static void UpdateStateScholarBlocked(ProcedureScriptControlNurseFreeTime instance)
-        {
-            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
-            Department department = mainCharacter.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity();
-
-            if (instance.m_stateData.m_timeInState < DayTime.Instance.IngameTimeHoursToRealTimeSeconds(Tweakable.Mod.NeedRestMinutes() / 60f))
-            {
-                ProcedureScriptControlNurseFreeTimePatch.ScholarChooseRoomAndEquipment(instance);
-            }
-            else
-            {
-                // not rested, finish procedure script
-                instance.SwitchState(ProcedureScriptControlNurseFreeTime.STATE_IDLE);
-            }
-        }
-
-        public static void UpdateStateScholarGoingToEducationObject(ProcedureScriptControlNurseFreeTime instance)
-        {
-            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
-
-            if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
-            {
-                if (instance.GetEquipment(0).User == null)
-                {
-                    // object is not reserved
-                    mainCharacter.GetComponent<UseComponent>().ReserveObject(instance.GetEquipment(0));
-
-                    mainCharacter.GetComponent<UseComponent>().Activate(UseComponentMode.SINGLE_USE);
-                    instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_USING_EDUCATION_OBJECT);
-                }
-                else
-                {
-                    mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Question, -1f);
-                    instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_BLOCKED);
-                }
-            }
-        }
-
-        public static void UpdateStateScholarGoingToRestObject(ProcedureScriptControlNurseFreeTime instance)
-        {
-            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
-
-            if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
-            {
-                if (instance.GetEquipment(0).User == null)
-                {
-                    // object is not reserved
-                    mainCharacter.GetComponent<UseComponent>().ReserveObject(instance.GetEquipment(0));
-
-                    // sit on object
-                    mainCharacter.GetComponent<WalkComponent>().GoSit(instance.GetEquipment(0), MovementType.WALKING);
-
-                    instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_SIT_ON_REST_OBJECT);
-                }
-                else
-                {
-                    mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Question, -1f);
-                    instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_BLOCKED);
-                }
-            }
-        }
-
-        public static void UpdateStateScholarResting(ProcedureScriptControlNurseFreeTime instance)
-        {
-            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
-
-            if (DayTime.Instance.IngameTimeHoursToRealTimeSeconds(Tweakable.Mod.NeedRestMinutes() / 60f) < instance.m_stateData.m_timeInState)
-            {
-                mainCharacter.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.REST_REDUCED, Tweakable.Mod.NeedRestStudy()));
-                instance.m_stateData.m_timeInState = 0f;
-
-                // free reserved object
-                instance.GetEquipment(0).User = null;
-
-                if (instance.GetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_EDUCATION_OBJECT_NOT_FOUND) == 0f)
-                {
-                    if (mainCharacter.GetComponent<MoodComponent>().HasSatisfactionModifier(SatisfationModifiers.Vanilla.Bored))
-                    {
-                        mainCharacter.GetComponent<MoodComponent>().RemoveSatisfactionModifier(SatisfationModifiers.Vanilla.Bored);
-                    }
-                    mainCharacter.GetComponent<MoodComponent>().AddSatisfactionModifier(SatisfationModifiers.Vanilla.Entertained);
-
-                    int points = (int)((float)Tweakable.Vanilla.RepeatActionFreeTimeSkillPoints() * UnityEngine.Random.Range(0f, 1f));
-
-                    if (mainCharacter.GetComponent<BehaviorNurse>() != null)
-                    {
-                        mainCharacter.GetComponent<EmployeeComponent>().AddSkillPoints(Skills.Vanilla.SKILL_NURSE_QUALIF_PATIENT_CARE, points, true);
-                    }
-                    else if (mainCharacter.GetComponent<BehaviorDoctor>() != null)
-                    {
-                        mainCharacter.GetComponent<EmployeeComponent>().AddSkillPoints(Skills.Vanilla.SKILL_DOC_QUALIF_GENERAL_MEDICINE, points, true);
-                    }
-                    else if (mainCharacter.GetComponent<BehaviorLabSpecialist>() != null)
-                    {
-                        mainCharacter.GetComponent<EmployeeComponent>().AddSkillPoints(Skills.Vanilla.SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION, points, true);
-                    }
-                    else if (mainCharacter.GetComponent<BehaviorJanitor>() != null)
-                    {
-                        mainCharacter.GetComponent<EmployeeComponent>().AddSkillPoints(Skills.Vanilla.SKILL_JANITOR_QUALIF_EFFICIENCY, points, true);
-                    }
-                }
-
-                if (mainCharacter.GetComponent<PerkComponent>().m_perkSet.HasHiddenPerk(Perks.Vanilla.Spartan))
-                {
-                    mainCharacter.GetComponent<PerkComponent>().m_perkSet.RevealPerk(Perks.Vanilla.Spartan);
-                }
-                if (mainCharacter.GetComponent<PerkComponent>().m_perkSet.HasHiddenPerk(Perks.Vanilla.HardWorker))
-                {
-                    mainCharacter.GetComponent<PerkComponent>().m_perkSet.RevealPerk(Perks.Vanilla.HardWorker);
-                }
-
-                // stand up
-                mainCharacter.GetComponent<WalkComponent>().StandUp();
-                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_STAND_UP);
-            }
-        }
-
-        public static void UpdateStateScholarSitOnRestObject(ProcedureScriptControlNurseFreeTime instance)
-        {
-            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
-
-            if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
-            {
-                if (instance.GetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_EDUCATION_OBJECT_NOT_FOUND) == 0f)
-                {
-                    mainCharacter.GetComponent<AnimModelComponent>().PlayAnimation(Animations.Vanilla.SitReadIdle, true);
-                }
-                else
-                {
-                    // find TV
-                    Department department = mainCharacter.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity();
-                    TileObject television = MapScriptInterface.Instance.FindClosestObjectWithTag(
-                        mainCharacter.GetComponent<WalkComponent>().GetCurrentTile(), mainCharacter.GetComponent<WalkComponent>().GetFloorIndex(),
-                        department, Tags.Vanilla.Television, AccessRights.STAFF, null, false, true, false, false);
-
-                    if ((television != null) && (!television.m_state.m_lightEnabled))
-                    {
-                        television.SetLightEnabled(true);
-                        television.GetComponent<AnimatedObjectComponent>().ForceFrame(1);
-                        television.PlayStartUseSound();
-                        mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Television, 3f);
-                    }
-                    else
-                    {
-                        mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.FreeTime, 3f);
-                    }
-                }
-
-                instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_RESTING);
-            }
-        }
-
-        public static void UpdateStateScholarUsingEducationObject(ProcedureScriptControlNurseFreeTime instance)
-        {
-            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
-
-            if (!mainCharacter.GetComponent<UseComponent>().IsBusy())
-            {
-                // free reserved object
-                instance.GetEquipment(0).User = null;
-
-                instance.m_stateData.m_procedureScene.m_equipment[0] = ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObject(instance, Tags.Vanilla.Rest);
-
-                if (instance.m_stateData.m_procedureScene.m_equipment[0] != null)
-                {
-                    instance.MoveCharacter(mainCharacter, instance.GetEquipment(0).GetDefaultUsePosition(), instance.GetEquipment(0).GetFloorIndex());
-                    instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_GOING_TO_REST_OBJECT);
-                }
-                else
-                {
-                    instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_BLOCKED);
-                }
-            }
-        }
-
-        public static void UpdateStateStandUp(ProcedureScriptControlNurseFreeTime instance)
-        {
-            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
-
-            if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
-            {
-                // we are done
-                mainCharacter.GetComponent<AnimModelComponent>().PlayAnimation(Animations.Vanilla.StandIdle, false);
-                instance.SwitchState(ProcedureScriptControlNurseFreeTime.STATE_IDLE);
-            }
-        }
-
         public const string STATE_GAMER_GOING_TO_OBJECT = "STATE_GAMER_GOING_TO_OBJECT";
         public const string STATE_GAMER_BLOCKED = "STATE_GAMER_BLOCKED";
         public const string STATE_GAMER_RESTING = "STATE_GAMER_RESTING";
@@ -718,8 +704,15 @@ namespace ModAdvancedGameChanges.Lopital
         public const string STATE_SCHOLAR_SIT_ON_REST_OBJECT = "STATE_SCHOLAR_SIT_ON_REST_OBJECT";
         public const string STATE_SCHOLAR_BLOCKED = "STATE_SCHOLAR_BLOCKED";
         public const string STATE_SCHOLAR_RESTING = "STATE_SCHOLAR_RESTING";
-        public const string STATE_STAND_UP = "STATE_STAND_UP";
 
-        public const int PARAM_EDUCATION_OBJECT_NOT_FOUND = 0;
+        public const string STATE_STANDING_UP = "STATE_STANDING_UP";
+        public const string STATE_WANDERING = "STATE_WANDERING";
+        public const string STATE_STANDING = "STATE_STANDING";
+
+        public const int PARAM_NEED_REDUCTION = 0;
+        public const int PARAM_EDUCATION_OBJECT_NOT_FOUND = 1;
+
+        public const int EQUIPMENT_SIT = 0;
+        public const int EQUIPMENT_EDUCATION = 0;
     }
 }
