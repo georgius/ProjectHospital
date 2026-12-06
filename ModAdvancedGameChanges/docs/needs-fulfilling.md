@@ -1,0 +1,95 @@
+# Needs fulfilling
+The fulfilling of needs of patients and employees is completely changed.
+The needs are affected by several tweakables, see [Needs tweakables](tweakables-needs.md).
+
+## Needs
+The needs have values from 0 (fulfilled) to 100 (critical) and grow over time:
+
+| Need | Characters | Fulfilled by |
+| :-- | :-- | :-- |
+| Bladder | patients, employees | using toilet |
+| Boredom | patients | using distraction object, using phone, yawning |
+| Hunger | patients, employees | using vending machine, staff lunch (employees only) |
+| Rest | employees | free time |
+
+The mod doubles the growth of rest need compared to the vanilla game.
+
+## When characters go to fulfill needs
+The needs are checked from the most critical one. A character goes to fulfill a need when:
+- the need is above a random value between `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD` and 100, or
+- the need is above `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`,
+
+and the procedure fulfilling the need is available (e.g. there is a free toilet on the same floor, a room of character's department is preferred).
+
+The procedure is planned (the objects are reserved) and it starts when the character has nothing else to do:
+- **patients** check their needs when they are idle or waiting standing in waiting room,
+- **employees** check their needs when they are free, before going to workplace or training. An employee with any need at or above `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL` is not free for work.
+
+Employees with *Hard worker* perk do not take free time for rest need, until the need is above `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`.
+
+## Need reduction
+When a need is fulfilled, it is reduced by a value specified by tweakable of the activity (e.g. `AGC_TWEAKABLE_NEED_BLADDER`),
+multiplied by a random percentage between `AGC_TWEAKABLE_FULFILL_NEEDS_REDUCTION_MINIMUM` and `AGC_TWEAKABLE_FULFILL_NEEDS_REDUCTION_MAXIMUM`.
+
+When the need is reduced:
+- below `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`, the *critical* satisfaction modifier of the need is removed (e.g. *Tired*),
+- below `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD`, the *satisfied* satisfaction modifier of the need is added (e.g. *Rested*).
+
+## Bladder
+The character uses toilet, the bladder need is reduced by `AGC_TWEAKABLE_NEED_BLADDER`.
+
+## Boredom
+The patient:
+- when sitting, uses phone for a while, the boredom need is reduced by `AGC_TWEAKABLE_NEED_BOREDOM_USING_PHONE`, the patient is *Entertained*,
+- otherwise uses the closest free distraction object in the room (e.g. magazines, TV), the boredom need is reduced by `AGC_TWEAKABLE_NEED_BOREDOM_USING_OBJECT`, the patient is *Entertained*,
+- otherwise sits on the closest free chair in the room and uses phone,
+- otherwise yawns for a while, the boredom need is reduced by `AGC_TWEAKABLE_NEED_BOREDOM_YAWNING`, the patient is *Bored*.
+
+## Hunger
+### Vending machine
+The character uses vending machine, the hunger need is reduced by `AGC_TWEAKABLE_NEED_HUNGER`.
+
+The character pays for vending machine:
+- patient pays between `AGC_TWEAKABLE_VENDING_PAYMENT_PATIENT_MINIMUM` and `AGC_TWEAKABLE_VENDING_PAYMENT_PATIENT_MAXIMUM` (only if patient should pay),
+- employee pays between `AGC_TWEAKABLE_VENDING_PAYMENT_EMPLOYEE_MINIMUM` and `AGC_TWEAKABLE_VENDING_PAYMENT_EMPLOYEE_MAXIMUM`.
+
+The payment is income of character's department (food category).
+
+### Staff lunch
+The employee goes to lunch once per shift, when hungry at the staff lunch time. The night shift lunch can be disabled by option *[AGC] Night shift staff lunch*.
+If lunch is not possible, the employee uses vending machine.
+
+The eating takes `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_EATING_TIME_MINUTES` (twice as long for employees with *Hedonist* perk), then the hunger need is reduced by `AGC_TWEAKABLE_NEED_HUNGER_LUNCH` and the employee *Had lunch*.
+
+In **cafeteria** the employee:
+1. looks at cafeteria board,
+2. takes meal from meal counter (pays between `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_MEAL_MINIMUM` and `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_MEAL_MAXIMUM`),
+3. eats on a free chair,
+4. takes a snack (fruit or donut) if available (pays between `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_SNACK_MINIMUM` and `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_SNACK_MAXIMUM`),
+5. takes a juice if available (pays between `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_JUICE_MINIMUM` and `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_JUICE_MAXIMUM`),
+6. takes a coffee if coffee machine is available (pays between `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_COFFEE_MINIMUM` and `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_COFFEE_MAXIMUM`) and drinks it on a sofa,
+7. pays for everything, the payment is income of employee's department (food category).
+
+In **common room** the employee:
+1. takes food from fridge,
+2. eats on a free chair (or standing, if there is no free chair),
+3. takes a coffee if coffee machine is available and drinks it on a sofa.
+
+The lunch in common room is free.
+
+Drinking coffee takes `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COFFEE_TIME_MINUTES`, then the rest need is reduced by `AGC_TWEAKABLE_NEED_REST_OTHER` and the employee *Had coffee*.
+
+## Rest
+The employee fulfills rest need by free time in common room. The free time is also used when the employee has nothing to do.
+
+The free time activity is one of:
+- **resting** - watching TV or resting on a sofa,
+- **studying** - using an education object, the employee gets random skill points (up to vanilla `TWEAKABLE_REPEAT_ACTION_FREE_TIME_SKILL_POINTS`) to qualification skill (doctors: general medicine, nurses: patient care, lab specialists: science education, janitors: efficiency),
+- **playing games** - playing games on phone.
+
+When the rest need is above `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD`, the employee chooses the preferred activity: studying for employees with *Scholar* perk, playing games for employees with *Gamer* perk, resting for other employees.
+Otherwise the activity is random.
+
+The activity takes `AGC_TWEAKABLE_NEED_REST_MINUTES`, then the rest need is reduced by:
+- `AGC_TWEAKABLE_NEED_REST_PREFERRED` after the preferred activity,
+- `AGC_TWEAKABLE_NEED_REST_OTHER` after other activity.

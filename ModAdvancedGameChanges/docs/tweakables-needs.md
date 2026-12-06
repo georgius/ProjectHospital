@@ -1,4 +1,6 @@
 # Needs tweakables
+See more about needs in [Needs fulfilling](needs-fulfilling.md).
+
 The needs (bladder, boredom, hunger, rest) have values from 0 (fulfilled) to 100 (critical).
 When a need is reduced by some value, the value is multiplied by a random percentage between `AGC_TWEAKABLE_FULFILL_NEEDS_REDUCTION_MINIMUM` and `AGC_TWEAKABLE_FULFILL_NEEDS_REDUCTION_MAXIMUM`.
 
