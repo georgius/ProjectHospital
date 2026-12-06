@@ -423,5 +423,56 @@ namespace ModAdvancedGameChanges
 
             return departmentType.NoDiagnoses;
         }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(DepartmentManagementLogisticsHybridController), "UpdateValidity")]
+        public static bool UpdateValidityPrefix(Department department, DepartmentManagementLogisticsHybridController __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            if (department.GetDepartmentType() == Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment))
+            {
+                __instance.m_validityIconClinicStaff.GetComponent<IconController>().SetIcon(IconManager.ICON_CHECKED);
+                __instance.m_validityIconClinicRooms.GetComponent<IconController>().SetIcon((!department.m_departmentPersistentData.m_departmentValidity.m_outpatientRooms) ? IconManager.ICON_WARNING_RED : IconManager.ICON_CHECKED);
+                __instance.m_validityIconDepartment.GetComponent<IconController>().SetIcon((!department.m_departmentPersistentData.m_departmentValidity.m_outpatientRooms) ? IconManager.ICON_WARNING_RED : IconManager.ICON_CHECKED);
+
+                if (__instance.m_validityIconClinicStaff.GetComponent<HoverTooltipDelay>().ShouldShowToolTip())
+                {
+                    TooltipManager.Instance.GetTooltipComponent<TooltipText>().SetText(Tooltips.Vanilla.TOOLTIP_MANAGEMENT_OK, null);
+                }
+
+                if (__instance.m_validityIconClinicRooms.GetComponent<HoverTooltipDelay>().ShouldShowToolTip())
+                {
+                    if (department.m_departmentPersistentData.m_departmentValidity.m_outpatientRooms)
+                    {
+                        TooltipManager.Instance.GetTooltipComponent<TooltipText>().SetText(Tooltips.Vanilla.TOOLTIP_MANAGEMENT_OK, null);
+                    }
+                    else
+                    {
+                        TooltipManager.Instance.GetTooltipComponent<TooltipText>().SetText(Tooltips.Vanilla.TOOLTIP_MANAGEMENT_MISSING_ROOMS, null);
+                    }
+                }
+
+                if (__instance.m_validityIconDepartment.GetComponent<HoverTooltipDelay>().ShouldShowToolTip())
+                {
+                    if (department.m_departmentPersistentData.m_departmentValidity.m_outpatientRooms)
+                    {
+                        TooltipManager.Instance.GetTooltipComponent<TooltipText>().SetText(Tooltips.Vanilla.TOOLTIP_MANAGEMENT_OK, null);
+                    }
+                    else
+                    {
+                        TooltipManager.Instance.GetTooltipComponent<TooltipText>().SetText(Tooltips.Vanilla.TOOLTIP_MANAGEMENT_MISSING_ROOMS, null);
+                    }
+                }
+
+                return false;
+            }
+
+            return true;
+        }
     }
 }
