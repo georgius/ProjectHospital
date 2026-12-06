@@ -38,4 +38,4 @@ The skill level never goes above 5.0.
 | AGC_TWEAKABLE_SKILL_POINTS_2 | int | 1200 | 1 | | The skill points needed to fill the interval 2 (with default values skill level 2.6 - 3.4). |
 | AGC_TWEAKABLE_SKILL_POINTS_3 | int | 2400 | 1 | | The skill points needed to fill the interval 3 (with default values skill level 3.4 - 4.2). |
 | AGC_TWEAKABLE_SKILL_POINTS_4 | int | 4800 | 1 | | The skill points needed to fill the interval 4 (with default values skill level 4.2 - 5.0). |
-| AGC_TWEAKABLE_ENABLE_EXTRA_LEVELING_PERCENT | int | 0 | 0 | 1 | Enables (1) or disables (0) the extra leveling percent specified in game files for skill. |
+| AGC_TWEAKABLE_ENABLE_EXTRA_LEVELING_PERCENT | int | 0 | 0 | 1 | Enables (1) or disables (0) the extra leveling percent specified in game files for skill. When enabled, the skill points are multiplied by (100 + extra leveling percent) / 100. |

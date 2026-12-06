@@ -1,6 +1,17 @@
 # Miscellaneous tweakables
+The tweakable `AGC_TWEAKABLE_ENABLE_EXTRA_LEVELING_PERCENT` is described in [Non-linear skill leveling](non-linear-skill-leveling.md).
 
 | Tweakable | Type | Default | Minimum | Maximum | Description |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| AGC_TWEAKABLE_ENABLE_EXTRA_LEVELING_PERCENT | int | 0 | 0 | 1 | Enables (1) or disables (0) the extra leveling percent specified in game files for skill. |
-| AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS | int | 10 | 1 | | The base value of skill points to be added after hour in training for trainees in training department. |
+| AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS | int | 10 | 1 | | The base value of skill points for trainees in *Training department*, added after each training session. See [Training](#training). |
+
+## Training
+When a training session of an employee in training workspace of *Training department* finishes:
+1. one of trained skills is chosen randomly,
+2. the skill points are `AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS` multiplied by random value between 0 and 3,
+3. if the employee has a supervisor, the points are multiplied by random value between 0 and supervisor's skill level
+   (SKILL_DOC_QUALIF_GENERAL_MEDICINE for chief doctor, DLC_SKILL_JANITOR_SPEC_MANAGER for janitor manager),
+4. the points are added to the chosen skill (see [Non-linear skill leveling](non-linear-skill-leveling.md)) and as experience points to employee's level (see [Non-linear employee leveling](non-linear-employee-leveling.md)),
+5. if the chosen skill reaches maximum level (5.0), it is removed from training and the player is notified.
+
+With default value, the trainee gets on average 15 skill points per session without supervisor, and about 37 skill points per session with supervisor with skill level 5.

@@ -158,8 +158,12 @@ namespace ModAdvancedGameChanges
 
             new TweakableValidation(() =>
             {
-                // the AGC_TWEAKABLE_ENABLE_EXTRA_LEVELING_PERCENT value is not relevant, we test it against 1
-                TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_ENABLE_EXTRA_LEVELING_PERCENT);
+                // 0 = disabled, 1 = enabled
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_ENABLE_EXTRA_LEVELING_PERCENT);
+                if ((value.Value < 0) || (value.Value > 1))
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_ENABLE_EXTRA_LEVELING_PERCENT}' must be 0 or 1.");
+                }
             }),
 
             new TweakableValidation(() =>
