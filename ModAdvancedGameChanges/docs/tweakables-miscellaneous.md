@@ -19,6 +19,9 @@ When a training session of an employee in training workspace of *Training depart
 3. if the employee has a supervisor, the points are multiplied by random value between 0 and supervisor's skill level
    (SKILL_DOC_QUALIF_GENERAL_MEDICINE for chief doctor, DLC_SKILL_JANITOR_SPEC_MANAGER for janitor manager),
 4. the points are added to the chosen skill (see [Non-linear skill leveling](non-linear-skill-leveling.md)) and as experience points to employee's level (see [Non-linear employee leveling](non-linear-employee-leveling.md)),
-5. if the chosen skill reaches maximum level (5.0), it is removed from training and the player is notified.
+5. if the chosen skill reaches maximum level (5.0), it is removed from training and the player is notified,
+6. if the employee gained a new level (real or virtual, see [Non-linear employee leveling](non-linear-employee-leveling.md)), the employee takes a trainee exam
+   (procedure `AGC_TRAINEE_EXAM` in a room with `exam_workspace` tag of *Training department*) before the next training session.
+   If no such room is available, the employee waits for it.
 
 With default value, the trainee gets on average 15 skill points per session without supervisor, and about 37 skill points per session with supervisor with skill level 5.

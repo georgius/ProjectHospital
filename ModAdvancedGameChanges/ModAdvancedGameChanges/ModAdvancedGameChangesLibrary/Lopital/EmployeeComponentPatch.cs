@@ -3,6 +3,7 @@ using HarmonyLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
@@ -1344,7 +1345,22 @@ namespace ModAdvancedGameChanges .Lopital
 
             if (procedureComponent.IsBusy())
             {
+                if (procedureComponent.m_state.m_currentProcedureScript.GetEntity() is ProcedureScriptTraineeExam)
+                {
+                    // trainee is in exam, remember it (also after loading saved game)
+                    EmployeeComponentPatch.m_traineesInExam.Add(__instance.m_entity);
+                }
+
                 __result = false;
+                return false;
+            }
+
+            if (EmployeeComponentPatch.m_traineesInExam.Remove(__instance.m_entity))
+            {
+                // trainee exam finished, training session was already evaluated
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, trainee exam finished");
+
+                __result = true;
                 return false;
             }
 
@@ -1429,8 +1445,12 @@ namespace ModAdvancedGameChanges .Lopital
                     }
                 }
 
+                int levelBefore = EmployeeComponentPatch.GetLevelIncludingVirtual(__instance);
+
                 skill.AddPoints((int)points, __instance.m_entity);
                 __instance.AddExperiencePoints((int)points);
+
+                int levelAfter = EmployeeComponentPatch.GetLevelIncludingVirtual(__instance);
 
                 if (skill.m_level >= Skills.SkillLevelMaximum)
                 {
@@ -1453,6 +1473,20 @@ namespace ModAdvancedGameChanges .Lopital
                     }
                 }
 
+                if (levelAfter > levelBefore)
+                {
+                    // employee gained new level (real or virtual), trainee exam follows
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, level {levelBefore.ToString(CultureInfo.InvariantCulture)} -> {levelAfter.ToString(CultureInfo.InvariantCulture)}, trainee exam");
+
+                    if (EmployeeComponentPatch.StartTraineeExam(procedureComponent, __instance))
+                    {
+                        // wait until exam is finished
+                        __result = false;
+                        return false;
+                    }
+                }
+
                 __result = true;
                 return false;
             }
@@ -1460,6 +1494,75 @@ namespace ModAdvancedGameChanges .Lopital
             // employee not in training department
             // training was requested by player
             // return to original code
+            return true;
+        }
+
+        // trainees, which are in trainee exam
+        // not saved, it is restored by UpdateTrainingPrefix() while exam is running
+        private static readonly HashSet<Entity> m_traineesInExam = new HashSet<Entity>();
+
+        /// <summary>
+        /// Gets employee level including virtual levels (see non-linear employee leveling).
+        /// Doctors have levels 1 - 5, nurses, lab specialists and janitors have
+        /// real level 1 = 1, 2 (virtual), real level 2 = 3, 4 (virtual), real level 3 = 5.
+        /// </summary>
+        private static int GetLevelIncludingVirtual(EmployeeComponent instance)
+        {
+            int level = instance.m_state.m_level;
+
+            if ((!ViewSettingsPatch.m_enableNonLinearLeveling[SettingsManager.Instance.m_viewSettings].m_value)
+                || (instance.m_entity.GetComponent<BehaviorDoctor>() != null))
+            {
+                // vanilla leveling or doctor, no virtual levels
+                return level;
+            }
+
+            Func<int, int> levelPoints = null;
+            if (instance.m_entity.GetComponent<BehaviorNurse>() != null)
+            {
+                levelPoints = Tweakable.Mod.NurseLevelPoints;
+            }
+            else if (instance.m_entity.GetComponent<BehaviorLabSpecialist>() != null)
+            {
+                levelPoints = Tweakable.Mod.LabSpecialistLevelPoints;
+            }
+            else if (instance.m_entity.GetComponent<BehaviorJanitor>() != null)
+            {
+                levelPoints = Tweakable.Mod.JanitorLevelPoints;
+            }
+
+            if (levelPoints == null)
+            {
+                return level;
+            }
+
+            switch (level)
+            {
+                case 1:
+                    return (instance.m_state.m_points >= levelPoints(1)) ? 2 : 1;
+                case 2:
+                    return (instance.m_state.m_points >= levelPoints(3)) ? 4 : 3;
+                default:
+                    return 5;
+            }
+        }
+
+        private static bool StartTraineeExam(ProcedureComponent procedureComponent, EmployeeComponent instance)
+        {
+            GameDBProcedure traineeExam = Database.Instance.GetEntry<GameDBProcedure>(Procedures.Mod.TraineeExam);
+            Department trainingDepartment = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment));
+
+            if ((traineeExam == null) || (trainingDepartment == null))
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, trainee exam procedure or training department not found");
+                return false;
+            }
+
+            // the exam is always started, if no exam room is available, the trainee waits in exam script
+            procedureComponent.StartProcedure(traineeExam, instance.m_entity, trainingDepartment, AccessRights.STAFF, EquipmentListRules.ONLY_FREE);
+            EmployeeComponentPatch.m_traineesInExam.Add(instance.m_entity);
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, trainee exam started");
             return true;
         }
     }
