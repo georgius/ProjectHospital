@@ -54,13 +54,15 @@ namespace ModAdvancedGameChanges.Lopital
             }
             else
             {
-                float restrictedItems = UnityEngine.Random.Range((float)Tweakable.Mod.PedestrianPharmacyBuyRestrictedItemsMinimum(), (float)Tweakable.Mod.PedestrianPharmacyBuyRestrictedItemsMaximum());
+                // integer Random.Range has exclusive maximum, so add 1 to include maximum
+                int unrestrictedItems = UnityEngine.Random.Range(1, Tweakable.Mod.PedestrianPharmacyBuyUnrestrictedItemsMaximum() + 1);
+                int restrictedItems = UnityEngine.Random.Range(Tweakable.Mod.PedestrianPharmacyBuyRestrictedItemsMinimum(), Tweakable.Mod.PedestrianPharmacyBuyRestrictedItemsMaximum() + 1);
 
                 __instance.SetParam(DLCProcedureScriptPharmacyPatch.PARAM_PAY, 0f);
-                __instance.SetParam(DLCProcedureScriptPharmacyPatch.PARAM_BUY_ITEMS, UnityEngine.Random.Range(1f, (float)Tweakable.Mod.PedestrianPharmacyBuyUnrestrictedItemsMaximum()));
-                __instance.SetParam(DLCProcedureScriptPharmacyPatch.PARAM_BUY_RESTRICTED_ITEMS, restrictedItems);
+                __instance.SetParam(DLCProcedureScriptPharmacyPatch.PARAM_BUY_ITEMS, (float)unrestrictedItems);
+                __instance.SetParam(DLCProcedureScriptPharmacyPatch.PARAM_BUY_RESTRICTED_ITEMS, (float)restrictedItems);
 
-                for (float i = restrictedItems; i > 0f; i--)
+                for (int i = 0; i < restrictedItems; i++)
                 {
                     __instance.SetParam(
                         DLCProcedureScriptPharmacyPatch.PARAM_PAY,
