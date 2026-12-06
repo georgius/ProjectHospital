@@ -1,0 +1,59 @@
+# Trainee exam
+An employee in *Training department* takes a trainee exam after gaining a new level (real or virtual, see [Non-linear employee leveling](non-linear-employee-leveling.md)) in a training session (see [Training](tweakables-miscellaneous.md#training)).
+The exam is procedure `AGC_TRAINEE_EXAM` taken in an exam room of *Training department* before an exam committee of 4 members.
+
+The exam itself (after the trainee and the committee sit in the exam room) is not implemented yet, the trainee stays in the exam room until the end of the shift.
+
+## Pending exam
+The employee has at most one pending exam, also when gaining more levels at once.
+The pending exam is shown in employee's satisfaction tooltip as *waiting for trainee exam* (no effect on satisfaction) and it is kept with saved game.
+
+The trainee takes the pending exam before the next training session, also when the exam was interrupted (see [Interruption](#interruption)).
+
+## Waiting at workplace
+The trainee returns to his/her workplace and waits there until a free exam room and the whole committee are available.
+While waiting, the trainee:
+- goes home at the end of shift,
+- checks needs every 10 game minutes and goes to fulfill them (see [Needs fulfilling](needs-fulfilling.md)),
+- checks the exam room and the committee every game minute.
+
+The exam room and the committee are reserved at once, only when both are available. Then the trainee and all committee members go to the exam room and each of them takes a chair.
+
+## Exam room
+The exam room is a valid room of *Training department* with `exam_workspace` tag (*Exam room*). The room is free when:
+- it is not reserved by another exam,
+- it has at least 5 free office chairs (trainee and 4 committee members).
+
+The room and the chairs are released when the exam ends or is interrupted.
+
+## Committee
+The committee consists of:
+1. the chief of *Training department*, if the chief is not the trainee,
+2. the chief of the department of trainee's specialization (second specialization preferred): the department, which has the specialization as first, second or surgery doctor specialization,
+3. pedestrians up to 4 members.
+
+A chief of the opposite shift than the trainee is replaced by a pedestrian.
+A chief of the same shift must be available, otherwise the trainee waits:
+- **chief in training** finishes the current training session and then waits for the exam instead of starting the next session,
+- **other chief** is held for the exam as soon as he/she is free (idle, filing reports or having free time without any procedure, not reserved by patient).
+  Filing reports is interrupted, remaining reports are filed later. The held chief does not take new patients until the exam starts.
+
+A waiting or held chief is released, when no trainee with pending exam in the same shift needs him/her anymore, or when his/her shift is over.
+While waiting or held, the chief does not fulfill needs.
+
+The pedestrians can be waiting off map or walking on the street, pedestrians going to pharmacy or in another committee are not used.
+Committee pedestrians can enter staff only areas, after the exam they walk back.
+
+## Interruption
+The exam is interrupted when the trainee goes home (end of shift) or goes to fulfill needs (only while waiting at workplace).
+The committee is released (chiefs return to work, pedestrians walk back) and the exam stays pending.
+
+## Status
+| Character | Status |
+| :-- | :-- |
+| trainee | *Trainee exam: going to workplace*, *Trainee exam: waiting for exam*, *Trainee exam: going to exam room*, *Trainee exam: waiting for committee*, *Taking trainee exam* |
+| chief | *Exam committee: waiting for exam*, *Exam committee: going to exam room*, *Exam committee: examining trainee* |
+
+## Saved game
+The pending exam, the exam state, the reserved exam room and the committee are kept with saved game.
+A chief in training waiting for the exam is not kept, after loading the game he/she takes one more training session and then waits again.
