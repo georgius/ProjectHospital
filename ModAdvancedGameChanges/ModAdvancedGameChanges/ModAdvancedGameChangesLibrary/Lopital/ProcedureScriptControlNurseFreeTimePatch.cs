@@ -20,26 +20,53 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             Entity mainCharacter = __instance.m_stateData.m_procedureScene.MainCharacter;
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, activating script {__instance.m_stateData.m_scriptName}");
+            Need rest = mainCharacter.GetComponent<MoodComponent>().GetNeed(Needs.Vanilla.Rest);
 
-            __instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_NEED_REDUCTION, Tweakable.Mod.NeedRestSit());
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, activating script {__instance.m_stateData.m_scriptName}, rest need: {rest.m_currentValue}");
+
+            __instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_NEED_REDUCTION, Tweakable.Mod.NeedRestOther());
+            __instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_EDUCATION_OBJECT_NOT_FOUND, 0f);
+            __instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_REST_NEED, rest.m_currentValue);
+            __instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_REST_PERK, ProcedureScriptControlNurseFreeTimePatch.REST_PERK_NONE);
 
             if (mainCharacter.GetComponent<PerkComponent>().m_perkSet.HasPerk(Perks.Vanilla.Scholar))
             {
-                __instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_NEED_REDUCTION, Tweakable.Mod.NeedRestStudy());
-                __instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_EDUCATION_OBJECT_NOT_FOUND, 0f);
-
-                ProcedureScriptControlNurseFreeTimePatch.ScholarChooseRoomAndEquipment(__instance);
+                __instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_REST_PERK, ProcedureScriptControlNurseFreeTimePatch.REST_PERK_SCHOLAR);
             }
-            else if (mainCharacter.GetComponent<PerkComponent>().m_perkSet.HasPerk(Perks.Vanilla.Gamer))
+            if (mainCharacter.GetComponent<PerkComponent>().m_perkSet.HasPerk(Perks.Vanilla.Gamer))
             {
-                __instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_NEED_REDUCTION, Tweakable.Mod.NeedRestPlayGame());
+                __instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_REST_PERK, ProcedureScriptControlNurseFreeTimePatch.REST_PERK_GAMER);
+            }
 
-                ProcedureScriptControlNurseFreeTimePatch.GamerChooseRoomAndEquipment(__instance);
+            float action = UnityEngine.Random.Range(0f, ProcedureScriptControlNurseFreeTimePatch.ACTION_GAMER);
+
+            if (rest.m_currentValue >= Tweakable.Mod.FulfillNeedsThreshold())
+            {
+                action = ProcedureScriptControlNurseFreeTimePatch.ACTION_NONE;
+
+                if (__instance.GetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_REST_PERK) == ProcedureScriptControlNurseFreeTimePatch.REST_PERK_SCHOLAR)
+                {
+                    action = ProcedureScriptControlNurseFreeTimePatch.ACTION_SCHOLAR;
+                }
+                else if (__instance.GetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_REST_PERK) == ProcedureScriptControlNurseFreeTimePatch.REST_PERK_GAMER)
+                {
+                    action = ProcedureScriptControlNurseFreeTimePatch.ACTION_GAMER;
+                }
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, perk: {__instance.GetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_REST_PERK)}, action: {action}");
+
+            if (action <= ProcedureScriptControlNurseFreeTimePatch.ACTION_NONE)
+            {
+                ProcedureScriptControlNurseFreeTimePatch.RestChooseRoomAndEquipment(__instance);
+            }
+            else if (action <= ProcedureScriptControlNurseFreeTimePatch.ACTION_SCHOLAR)
+            {
+                ProcedureScriptControlNurseFreeTimePatch.ScholarChooseRoomAndEquipment(__instance);
             }
             else
             {
-                ProcedureScriptControlNurseFreeTimePatch.RestChooseRoomAndEquipment(__instance);
+                ProcedureScriptControlNurseFreeTimePatch.GamerChooseRoomAndEquipment(__instance);
             }
 
             return false;
@@ -210,6 +237,11 @@ namespace ModAdvancedGameChanges.Lopital
 
             if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
             {
+                if (instance.GetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_REST_PERK) == ProcedureScriptControlNurseFreeTimePatch.REST_PERK_GAMER)
+                {
+                    instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_NEED_REDUCTION, Tweakable.Mod.NeedRestPreferred());
+                }
+
                 mainCharacter.GetComponent<PropComponent>().m_state.m_prop = "phone";
                 mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Game, -1f);
 
@@ -317,6 +349,11 @@ namespace ModAdvancedGameChanges.Lopital
                 else
                 {
                     mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.FreeTime, 3f);
+                }
+
+                if (instance.GetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_REST_PERK) == ProcedureScriptControlNurseFreeTimePatch.REST_PERK_NONE)
+                {
+                    instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_NEED_REDUCTION, Tweakable.Mod.NeedRestPreferred());
                 }
 
                 instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_REST_RESTING);
@@ -436,6 +473,11 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 if (instance.GetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_EDUCATION_OBJECT_NOT_FOUND) == 0f)
                 {
+                    if (instance.GetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_REST_PERK) == ProcedureScriptControlNurseFreeTimePatch.REST_PERK_SCHOLAR)
+                    {
+                        instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_NEED_REDUCTION, Tweakable.Mod.NeedRestPreferred());
+                    }
+
                     int points = (int)((float)Tweakable.Vanilla.RepeatActionFreeTimeSkillPoints() * UnityEngine.Random.Range(0f, 1f));
 
                     if (mainCharacter.GetComponent<BehaviorNurse>() != null)
@@ -711,8 +753,18 @@ namespace ModAdvancedGameChanges.Lopital
 
         public const int PARAM_NEED_REDUCTION = 0;
         public const int PARAM_EDUCATION_OBJECT_NOT_FOUND = 1;
+        public const int PARAM_REST_NEED = 2;
+        public const int PARAM_REST_PERK = 3;
+
+        public const float REST_PERK_NONE = 0f;
+        public const float REST_PERK_SCHOLAR = 1f;
+        public const float REST_PERK_GAMER = 2f;
 
         public const int EQUIPMENT_SIT = 0;
         public const int EQUIPMENT_EDUCATION = 0;
+
+        public const float ACTION_NONE = 33f;
+        public const float ACTION_SCHOLAR = 66f;
+        public const float ACTION_GAMER = 99f;
     }
 }

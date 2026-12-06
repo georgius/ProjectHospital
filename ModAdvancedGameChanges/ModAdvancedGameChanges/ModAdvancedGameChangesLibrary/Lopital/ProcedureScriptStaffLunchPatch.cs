@@ -467,7 +467,7 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 if (mainCharacter.GetComponent<AnimModelComponent>().IsIdle())
                 {
-                    mainCharacter.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.REST_REDUCED, Tweakable.Mod.NeedRestPlayGame()));
+                    mainCharacter.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.REST_REDUCED, Tweakable.Mod.NeedRestOther()));
                     mainCharacter.GetComponent<MoodComponent>().AddSatisfactionModifier(SatisfationModifiers.Vanilla.HadCoffee);
 
                     mainCharacter.GetComponent<WalkComponent>().StandUp();
@@ -882,7 +882,7 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 if (mainCharacter.GetComponent<AnimModelComponent>().IsIdle())
                 {
-                    mainCharacter.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.REST_REDUCED, Tweakable.Mod.NeedRestPlayGame()));
+                    mainCharacter.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.REST_REDUCED, Tweakable.Mod.NeedRestOther()));
                     mainCharacter.GetComponent<MoodComponent>().AddSatisfactionModifier(SatisfationModifiers.Vanilla.HadCoffee);
 
                     mainCharacter.GetComponent<WalkComponent>().StandUp();

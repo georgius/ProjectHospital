@@ -233,15 +233,12 @@
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_REST_MINUTES">
 		<Value>20</Value>
 	</GameDBTweakableFloat>
-	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_REST_PLAY_GAME">
+	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_REST_PREFERRED">
 		<Value>70</Value>
 	</GameDBTweakableFloat>
-	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_REST_SIT">
+	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_REST_OTHER">
 		<Value>50</Value>
 	</GameDBTweakableFloat>
-	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_REST_STUDY">
-		<Value>60</Value>
-	</GameDBTweakableFloat>	
 	
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_VENDING_PAYMENT_PATIENT_MINIMUM">
 		<Value>5</Value>
