@@ -14,7 +14,7 @@ namespace ModAdvancedGameChanges .Lopital
         [HarmonyPatch(typeof(Skill), nameof(Skill.AddPoints))]
         public static bool AddPointsPrefix(int points, Entity character, Skill __instance, ref AddExperienceResult __result)
         {
-            if ((!ViewSettingsPatch.m_enabled) || (!ViewSettingsPatch.m_enableNonLinearSkillLeveling[SettingsManager.Instance.m_viewSettings].m_value))
+            if ((!ViewSettingsPatch.m_enabled) || (!ViewSettingsPatch.m_enableNonLinearLeveling[SettingsManager.Instance.m_viewSettings].m_value))
             {
                 // allow original method to run
                 return true;
@@ -66,7 +66,7 @@ namespace ModAdvancedGameChanges .Lopital
         [HarmonyPatch(typeof(Skill), nameof(Skill.GetPointsNeededForNextLevel))]
         public static bool GetPointsNeededForNextLevelPrefix(Skill __instance, ref int __result)
         {
-            if ((!ViewSettingsPatch.m_enabled) || (!ViewSettingsPatch.m_enableNonLinearSkillLeveling[SettingsManager.Instance.m_viewSettings].m_value))
+            if ((!ViewSettingsPatch.m_enabled) || (!ViewSettingsPatch.m_enableNonLinearLeveling[SettingsManager.Instance.m_viewSettings].m_value))
             {
                 // allow original method to run
                 return true;

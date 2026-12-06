@@ -1,7 +1,7 @@
 # Non-linear skill leveling
 The non-linear skill leveling is similar to non-linear employee level.
 It is controlled by main tweakable `AGC_TWEAKABLE_SKILL_LEVELS` and several other tweakables.
-The option **[AGC] Non-linear skill leveling** controls both non-linear skill leveling and [Non-linear employee leveling](non-linear-employee-leveling.md).
+The option **[AGC] Non-linear leveling** controls both non-linear skill leveling and [Non-linear employee leveling](non-linear-employee-leveling.md).
 When the option is turned off, the vanilla skill and employee leveling is used.
 
 ## Skill intervals

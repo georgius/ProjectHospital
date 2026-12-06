@@ -1,5 +1,5 @@
 # Non-linear employee leveling
-The option **[AGC] Non-linear skill leveling** controls both non-linear employee leveling and [Non-linear skill leveling](non-linear-skill-leveling.md).
+The option **[AGC] Non-linear leveling** controls both non-linear employee leveling and [Non-linear skill leveling](non-linear-skill-leveling.md).
 When the option is turned off, the vanilla employee and skill leveling is used (the clinic doctors level limit still applies, if turned on).
 
 There are several differences between doctors and other staff employee levels, because doctors have 5 levels, while other staff have only 3 levels.

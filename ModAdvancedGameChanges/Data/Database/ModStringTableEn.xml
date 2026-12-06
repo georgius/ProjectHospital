@@ -24,8 +24,8 @@
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
-				<LocID>AGC_OPTION_ENABLE_NON_LINEAR_SKILL_LEVELING</LocID>
-				<Text>[AGC] Non-linear skill leveling</Text>
+				<LocID>AGC_OPTION_ENABLE_NON_LINEAR_LEVELING</LocID>
+				<Text>[AGC] Non-linear leveling</Text>
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>

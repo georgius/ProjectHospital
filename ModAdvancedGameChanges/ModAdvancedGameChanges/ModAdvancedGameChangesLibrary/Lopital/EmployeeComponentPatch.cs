@@ -15,7 +15,7 @@ namespace ModAdvancedGameChanges .Lopital
         [HarmonyPatch(typeof(EmployeeComponent), nameof(EmployeeComponent.AddExperiencePoints))]
         public static bool AddExperiencePointsPrefix(int points, EmployeeComponent __instance)
         {
-            if ((!ViewSettingsPatch.m_enabled) || (!ViewSettingsPatch.m_enableNonLinearSkillLeveling[SettingsManager.Instance.m_viewSettings].m_value))
+            if ((!ViewSettingsPatch.m_enabled) || (!ViewSettingsPatch.m_enableNonLinearLeveling[SettingsManager.Instance.m_viewSettings].m_value))
             {
                 // allow original method to run
                 return true;
@@ -27,7 +27,7 @@ namespace ModAdvancedGameChanges .Lopital
 
             if (ViewSettingsPatch.m_enabled)
             {
-                if (ViewSettingsPatch.m_enableNonLinearSkillLeveling[SettingsManager.Instance.m_viewSettings].m_value)
+                if (ViewSettingsPatch.m_enableNonLinearLeveling[SettingsManager.Instance.m_viewSettings].m_value)
                 {
                     if (__instance.m_entity.GetComponent<BehaviorDoctor>() != null)
                     {
@@ -692,7 +692,7 @@ namespace ModAdvancedGameChanges .Lopital
         [HarmonyPatch(typeof(EmployeeComponent), nameof(EmployeeComponent.GetPointsNeededForNextLevel))]
         public static bool GetPointsNeededForNextLevelPrefix(EmployeeComponent __instance, ref int __result)
         {
-            if ((!ViewSettingsPatch.m_enabled) || (!ViewSettingsPatch.m_enableNonLinearSkillLeveling[SettingsManager.Instance.m_viewSettings].m_value))
+            if ((!ViewSettingsPatch.m_enabled) || (!ViewSettingsPatch.m_enableNonLinearLeveling[SettingsManager.Instance.m_viewSettings].m_value))
             {
                 // allow original method to run
                 return true;
