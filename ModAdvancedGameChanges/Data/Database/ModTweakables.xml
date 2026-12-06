@@ -145,11 +145,11 @@
 	</GameDBTweakableInt>
 	
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_JANITOR_CLEANING_TIME_DIRT_MINUTES">
-		<!-- the cleaning time per dirt unit -->
+		<!-- the base cleaning time in game minutes of tile with dirt (whole tile, regardless of dirt level) -->
 		<Value>1</Value>
 	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_JANITOR_CLEANING_TIME_BLOOD_MINUTES">
-		<!-- the cleaning time per blood unit -->
+		<!-- the base cleaning time in game minutes of tile with blood (whole tile, regardless of dirt level) -->
 		<Value>5</Value>
 	</GameDBTweakableInt>
 	
