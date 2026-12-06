@@ -1,6 +1,8 @@
 # Action time calculation
 Each action in game (e.g. doctors' examinations, doctors' treatments, nurses' actions, 
 lab specialists' actions, janitors' actions) has base time of execution - *base\_action\_time*.
+The base times of actions changed by mod are specified by tweakables, see [Doctors' tweakables](tweakables-doctors.md), [Nurses' tweakables](tweakables-nurses.md),
+[Janitors' tweakables](tweakables-janitors.md) and [Pharmacy tweakables](tweakables-pharmacy.md).
 Also each action time is related to some *skill*, so *skill\_level* is part of calculation formulas.
 Let the $\mathit{skill\\_level} \in \langle 1.0, 5.0 \rangle$ and define *skill\_ratio* as
 
@@ -29,16 +31,18 @@ Define $\mathit{efficiency}$ as
 \mathit{efficiency} = \mathrm{max}(\mathsf{AGC\_TWEAKABLE\_EFFICIENCY\_MINIMUM}, \mathit{mood} + \mathit{chief} + \mathit{shift} - \mathit{needs})
 ```
 
+The efficiency (including all its random parts) is calculated again for each action, so the action time of the same employee varies from action to action.
+
 ##### <ins>Mood</ins>
 
 Define $\mathit{mood}$ as
 
 ```math
-\mathit{mood} = \frac{\mathit{satisfaction}}{100.0} \cdot \mathrm{random} \begin{pmatrix} \mathrm{AGC\_TWEAKABLE\_EFFICIENCY\_SATISFACTION\_MAXIMUM} \\ \mathrm{AGC\_TWEAKABLE\_EFFICIENCY\_SATISFACTION\_MINIMUM} \end{pmatrix}
+\mathit{mood} = \frac{\mathit{satisfaction}}{100.0} \cdot \mathrm{random} \begin{pmatrix} \mathsf{AGC\_TWEAKABLE\_EFFICIENCY\_SATISFACTION\_MAXIMUM} \\ \mathsf{AGC\_TWEAKABLE\_EFFICIENCY\_SATISFACTION\_MINIMUM} \end{pmatrix}
 ```
 
 where $\mathit{satisfaction} \in \langle 0.0, 100.0 \rangle$.
-In other words, higher satisfaction means higher efficiency is increased.
+In other words, higher satisfaction means higher efficiency.
 
 ##### <ins>Chief</ins>
 
@@ -52,6 +56,7 @@ Define $\mathit{chief}$ as
 \end{cases}
 ```
 
+The employee's chief is the employee's supervisor - the chief doctor of employee's department, or the janitor manager for janitors.
 In other words, if employee's chief has perk **Good Boss**, efficiency is increased, otherwise efficiency is not affected.
 
 ##### <ins>Shift</ins>
@@ -59,7 +64,7 @@ In other words, if employee's chief has perk **Good Boss**, efficiency is increa
 Define $\mathit{shift}$ as
 
 ```math
-\mathit{shift} = \mathit{shift\_preference} \cdot \mathrm{random} \begin{pmatrix} \mathrm{AGC\_TWEAKABLE\_EFFICIENCY\_SHIFT\_PREFERENCE\_MAXIMUM} \\ \mathrm{AGC\_TWEAKABLE\_EFFICIENCY\_SHIFT\_PREFERENCE\_MINIMUM} \end{pmatrix}
+\mathit{shift} = \mathit{shift\_preference} \cdot \mathrm{random} \begin{pmatrix} \mathsf{AGC\_TWEAKABLE\_EFFICIENCY\_SHIFT\_PREFERENCE\_MAXIMUM} \\ \mathsf{AGC\_TWEAKABLE\_EFFICIENCY\_SHIFT\_PREFERENCE\_MINIMUM} \end{pmatrix}
 ```
 
 where $\mathit{shift\\_preference}$
@@ -67,13 +72,13 @@ where $\mathit{shift\\_preference}$
 ```math
 \mathit{shift\_preference} = \begin{cases} 
 \text{if employee has perk \textbf{Early Bird}} & \Rightarrow \begin{cases} \text{assigned to day shift} & \Rightarrow 1 \\ \text{assigned to night shift} & \Rightarrow -1 \end{cases} \\
-\text{if employee has perk \textbf{Night Owl}} & \Rightarrow \begin{cases} \text{assigned to day shift} & \Rightarrow -1 \\ \text{assigned night shift} & \Rightarrow 1 \end{cases} \\
+\text{if employee has perk \textbf{Night Owl}} & \Rightarrow \begin{cases} \text{assigned to day shift} & \Rightarrow -1 \\ \text{assigned to night shift} & \Rightarrow 1 \end{cases} \\
 \text{otherwise} & \Rightarrow 0
 \end{cases}
 ```
 
-In other words, if employee has perk **Early Bird** and employee is assigned to day shift, efficiency is increased, otherwise efficiency is decreased.
-The same is for employee with perk **Night Owl**. When employee does not have these perks, efficiency is not affected.
+In other words, if employee has perk **Early Bird**, efficiency is increased in day shift and decreased in night shift.
+If employee has perk **Night Owl**, efficiency is increased in night shift and decreased in day shift. When employee does not have these perks, efficiency is not affected.
 
 ##### <ins>Needs</ins>
 Each employee has several needs - *Hunger*, *Bladder* and *Rest*. 
@@ -84,9 +89,9 @@ Define $\mathit{needs}$ as
 
 ```math
 \begin{align*}
-\mathit{needs} &= \frac{\mathit{bladder}}{100.0} \cdot \mathrm{AGC\_TWEAKABLE\_EFFICIENCY\_NEED\_BLADDER\_PENALTY} \\
-&+ \frac{\mathit{hunger}}{100.0} \cdot \mathrm{AGC\_TWEAKABLE\_EFFICIENCY\_NEED\_HUNGER\_PENALTY} \\
-&+ \frac{\mathit{rest}}{100.0} \cdot \mathrm{AGC\_TWEAKABLE\_EFFICIENCY\_NEED\_REST\_PENALTY}
+\mathit{needs} &= \frac{\mathit{bladder}}{100.0} \cdot \mathsf{AGC\_TWEAKABLE\_EFFICIENCY\_NEED\_BLADDER\_PENALTY} \\
+&+ \frac{\mathit{hunger}}{100.0} \cdot \mathsf{AGC\_TWEAKABLE\_EFFICIENCY\_NEED\_HUNGER\_PENALTY} \\
+&+ \frac{\mathit{rest}}{100.0} \cdot \mathsf{AGC\_TWEAKABLE\_EFFICIENCY\_NEED\_REST\_PENALTY}
 \end{align*}
 ```
 

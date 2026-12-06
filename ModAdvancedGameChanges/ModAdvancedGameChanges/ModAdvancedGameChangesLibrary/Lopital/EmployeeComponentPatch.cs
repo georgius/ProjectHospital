@@ -662,9 +662,12 @@ namespace ModAdvancedGameChanges .Lopital
 
             if (perkComponent.m_perkSet.HasPerk(Perks.Vanilla.EarlyBird) || perkComponent.m_perkSet.HasPerk(Perks.Vanilla.NightOwl))
             {
-                // if multiplier is +1 => add to efficiency
-                // if multiplier is -1 => subtract from efficiency
-                float multiplier = ((__instance.m_state.m_shift == Shift.DAY) && perkComponent.m_perkSet.HasPerk(Perks.Vanilla.EarlyBird)) ? 1f : -1f;
+                // if multiplier is +1 => add to efficiency (early bird in day shift, night owl in night shift)
+                // if multiplier is -1 => subtract from efficiency (early bird in night shift, night owl in day shift)
+                bool dayShift = (__instance.m_state.m_shift == Shift.DAY);
+                float multiplier = perkComponent.m_perkSet.HasPerk(Perks.Vanilla.EarlyBird)
+                    ? (dayShift ? 1f : -1f)
+                    : (dayShift ? -1f : 1f);
 
                 __result += multiplier * UnityEngine.Random.Range(Tweakable.Mod.EfficiencyShiftPreferenceMinimum(), Tweakable.Mod.EfficiencyShiftPreferenceMaximum());
             }
