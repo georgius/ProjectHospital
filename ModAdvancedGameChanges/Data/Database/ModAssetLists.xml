@@ -2,33 +2,38 @@
 
 	<!-- ================================================== Department ================================================== -->
 
-	<GameDBAsset ID="AGC_DPT_ICON_0">
+	<GameDBAsset ID="AGC_ASSET_DPT_ICON_0">
 		<Type>TEXTURE_CUSTOM_SPRITE</Type>
 		<File>MOD_ROOT/Assets/mod_dept_icon_0.png</File>
 	</GameDBAsset>
-	<GameDBAsset ID="AGC_DPT_ICON_1">
+	<GameDBAsset ID="AGC_ASSET_DPT_ICON_1">
 		<Type>TEXTURE_CUSTOM_SPRITE</Type>
 		<File>MOD_ROOT/Assets/mod_dept_icon_1.png</File>
 	</GameDBAsset>
-	<GameDBAsset ID="AGC_DPT_ICON_2">
+	<GameDBAsset ID="AGC_ASSET_DPT_ICON_2">
 		<Type>TEXTURE_CUSTOM_SPRITE</Type>
 		<File>MOD_ROOT/Assets/mod_dept_icon_2.png</File>
 	</GameDBAsset>
-	<GameDBAsset ID="AGC_DPT_ICON_3">
+	<GameDBAsset ID="AGC_ASSET_DPT_ICON_3">
 		<Type>TEXTURE_CUSTOM_SPRITE</Type>
 		<File>MOD_ROOT/Assets/mod_dept_icon_3.png</File>
 	</GameDBAsset>
-	<GameDBAsset ID="AGC_DPT_ICON_4">
+	<GameDBAsset ID="AGC_ASSET_DPT_ICON_4">
 		<Type>TEXTURE_CUSTOM_SPRITE</Type>
 		<File>MOD_ROOT/Assets/mod_dept_icon_4.png</File>
 	</GameDBAsset>
-	<GameDBAsset ID="AGC_DPT_ICON_5">
+	<GameDBAsset ID="AGC_ASSET_DPT_ICON_5">
 		<Type>TEXTURE_CUSTOM_SPRITE</Type>
 		<File>MOD_ROOT/Assets/mod_dept_icon_5.png</File>
 	</GameDBAsset>
-	<GameDBAsset ID="AGC_DPT_ICON_6">
+	<GameDBAsset ID="AGC_ASSET_DPT_ICON_6">
 		<Type>TEXTURE_CUSTOM_SPRITE</Type>
 		<File>MOD_ROOT/Assets/mod_dept_icon_6.png</File>
 	</GameDBAsset>
-
+	<!--
+	<GameDBAsset ID="AGC_ASSET_PREFAB_ROOM_TYPE_EMPLOYEE_DOCTOR">
+		<Type>PREFAB</Type>
+		<File>MOD_ROOT/Prefabs/agc_prefab_doctors_nw.xml</File>
+	</GameDBAsset>
+-->
 </Database>

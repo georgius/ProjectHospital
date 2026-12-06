@@ -102,13 +102,13 @@
 		
 		<DisplayIndex>220</DisplayIndex>
 		
-		<CustomIcon_0_BigAssetRef>AGC_DPT_ICON_0</CustomIcon_0_BigAssetRef>
-		<CustomIcon_1_DarkBackgroundAssetRef>AGC_DPT_ICON_1</CustomIcon_1_DarkBackgroundAssetRef>
-		<CustomIcon_2_LightBackgroundAssetRef>AGC_DPT_ICON_2</CustomIcon_2_LightBackgroundAssetRef>
-		<CustomIcon_3_GrayedOutAssetRef>AGC_DPT_ICON_3</CustomIcon_3_GrayedOutAssetRef>
-		<CustomIcon_4_SmallDarkBackgroundAssetRef>AGC_DPT_ICON_4</CustomIcon_4_SmallDarkBackgroundAssetRef>
-		<CustomIcon_5_SmallGrayedOutAssetRef>AGC_DPT_ICON_5</CustomIcon_5_SmallGrayedOutAssetRef>
-		<CustomIcon_6_SmallLightBackgroundAssetRef>AGC_DPT_ICON_6</CustomIcon_6_SmallLightBackgroundAssetRef>
+		<CustomIcon_0_BigAssetRef>AGC_ASSET_DPT_ICON_0</CustomIcon_0_BigAssetRef>
+		<CustomIcon_1_DarkBackgroundAssetRef>AGC_ASSET_DPT_ICON_1</CustomIcon_1_DarkBackgroundAssetRef>
+		<CustomIcon_2_LightBackgroundAssetRef>AGC_ASSET_DPT_ICON_2</CustomIcon_2_LightBackgroundAssetRef>
+		<CustomIcon_3_GrayedOutAssetRef>AGC_ASSET_DPT_ICON_3</CustomIcon_3_GrayedOutAssetRef>
+		<CustomIcon_4_SmallDarkBackgroundAssetRef>AGC_ASSET_DPT_ICON_4</CustomIcon_4_SmallDarkBackgroundAssetRef>
+		<CustomIcon_5_SmallGrayedOutAssetRef>AGC_ASSET_DPT_ICON_5</CustomIcon_5_SmallGrayedOutAssetRef>
+		<CustomIcon_6_SmallLightBackgroundAssetRef>AGC_ASSET_DPT_ICON_6</CustomIcon_6_SmallLightBackgroundAssetRef>
 
         <ShowInPrefabs>true</ShowInPrefabs>
         <PrefabsTooltipId>TOOLTIP_BUILDING_PREFAB_TRAINING</PrefabsTooltipId>

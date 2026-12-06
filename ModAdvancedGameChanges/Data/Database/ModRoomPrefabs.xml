@@ -96,5 +96,29 @@
         <LayerDoors>true</LayerDoors>
         <LayerObjects>true</LayerObjects>
     </GameDBPrefabObject>
+	
+	<!--
+	<GameDBPrefabObject ID="AGC_PREFAB_ROOM_TYPE_EMPLOYEE_DOCTOR">
+        <AbbreviationLocID>AGC_PREFAB_ROOM_TYPE_EMPLOYEE_DOCTOR_ABBR</AbbreviationLocID>
+        <PrefabNW>agc_prefab_doctors_nw.xml</PrefabNW>
+        <DisplayedSizeX>3</DisplayedSizeX>
+        <DisplayedSizeY>4</DisplayedSizeY>
+        <Cost>2250</Cost>
+
+        <IconIndex>-1</IconIndex>
+        <CustomIconAssetRef>ASSET_PREFAB_ICON_GP_OFFICE_SIMPLE</CustomIconAssetRef>
+
+        <Tags>
+            <Tag>ui_prefab_training</Tag>
+        </Tags>
+
+        <LayerFloors>true</LayerFloors>
+        <LayerWalls>true</LayerWalls>
+        <LayerDoors>true</LayerDoors>
+        <LayerObjects>true</LayerObjects>
+    </GameDBPrefabObject>
+	-->
+	
+	
 
 </Database>
