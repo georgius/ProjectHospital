@@ -23,6 +23,7 @@
                 {
                     public const string AGC_EMPLOYEE_STATE_TRAINEE_EXAM = "AGC_EMPLOYEE_STATE_TRAINEE_EXAM";
                     public const string AGC_EMPLOYEE_STATE_TRAINEE_EXAM_GOING_TO_WORKPLACE = "AGC_EMPLOYEE_STATE_TRAINEE_EXAM_GOING_TO_WORKPLACE";
+                    public const string AGC_EMPLOYEE_STATE_TRAINEE_EXAM_WAITING = "AGC_EMPLOYEE_STATE_TRAINEE_EXAM_WAITING";
                 }
             }
         }

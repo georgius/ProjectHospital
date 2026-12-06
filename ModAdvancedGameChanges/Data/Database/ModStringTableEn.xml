@@ -166,6 +166,11 @@
 				<Text>Trainee exam: going to workplace</Text>
 			</GameDBLocalizedString>
 			
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_WAITING</LocID>
+				<Text>Trainee exam: waiting for exam</Text>
+			</GameDBLocalizedString>
+			
 			<!-- prefabs -->
 			<GameDBLocalizedString>
 				<LocID>TOOLTIP_BUILDING_PREFAB_TRAINING</LocID>

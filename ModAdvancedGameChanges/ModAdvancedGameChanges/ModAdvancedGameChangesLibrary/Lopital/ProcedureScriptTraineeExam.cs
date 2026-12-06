@@ -88,6 +88,8 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 case ProcedureScriptTraineeExam.STATE_GOING_TO_WORKPLACE:
                     return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_GOING_TO_WORKPLACE, new string[0]);
+                case ProcedureScriptTraineeExam.STATE_AT_WORKPLACE:
+                    return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_WAITING, new string[0]);
                 default:
                     return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM, new string[0]);
             }
