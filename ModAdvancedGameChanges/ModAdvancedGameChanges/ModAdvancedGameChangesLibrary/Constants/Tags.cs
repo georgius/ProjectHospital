@@ -8,12 +8,14 @@
             public const string NurseTrainingWorkspace = "nurse_training_workspace";
             public const string LabSpecialistTrainingWorkspace = "lab_specialist_training_workspace";
             public const string JanitorTrainingWorkspace = "janitor_training_workspace";
+            public const string ExamWorkspace = "exam_workspace";
         }
 
         public static class Vanilla
         {
             public const string Cafeteria = "cafeteria";
             public const string CafeteriaBoard = "ui_cafeteria_board";
+            public const string ChairOffice = "ui_chair_office";
             public const string Classroom = "classroom";
             public const string CoffeeMachine = "coffee_machine";
             public const string CommonRoom = "common_room";

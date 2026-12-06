@@ -171,6 +171,31 @@
 				<Text>Trainee exam: waiting for exam</Text>
 			</GameDBLocalizedString>
 			
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_GOING_TO_EXAM_ROOM</LocID>
+				<Text>Trainee exam: going to exam room</Text>
+			</GameDBLocalizedString>
+			
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_WAITING_FOR_COMMITTEE</LocID>
+				<Text>Trainee exam: waiting for committee</Text>
+			</GameDBLocalizedString>
+			
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_WAITING</LocID>
+				<Text>Exam committee: waiting for exam</Text>
+			</GameDBLocalizedString>
+			
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_GOING</LocID>
+				<Text>Exam committee: going to exam room</Text>
+			</GameDBLocalizedString>
+			
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_EXAM</LocID>
+				<Text>Exam committee: examining trainee</Text>
+			</GameDBLocalizedString>
+			
 			<!-- prefabs -->
 			<GameDBLocalizedString>
 				<LocID>TOOLTIP_BUILDING_PREFAB_TRAINING</LocID>

@@ -2,6 +2,9 @@ using GLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
 using ModAdvancedGameChanges.Lopital;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
 
 namespace ModAdvancedGameChanges.Helpers
 {
@@ -36,6 +39,478 @@ namespace ModAdvancedGameChanges.Helpers
                 moodComponent.RemoveSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamPending);
 
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{character.Name}, trainee exam not pending");
+            }
+        }
+
+        /// <summary>
+        /// Count of exam committee members.
+        /// </summary>
+        public const int CommitteeSize = 4;
+
+        /// <summary>
+        /// Finds a free exam room in the training department: valid room with exam workspace tag
+        /// and with at least one office chair for trainee and each committee member, all chairs free.
+        /// </summary>
+        /// <returns>The free office chairs of the room, or <c>null</c> when no exam room is free.</returns>
+        public static List<TileObject> FindFreeExamRoomChairs(Department trainingDepartment, out Room examRoom)
+        {
+            examRoom = null;
+
+            if (trainingDepartment == null)
+            {
+                return null;
+            }
+
+            foreach (EntityIDPointer<Room> roomPointer in trainingDepartment.m_departmentPersistentData.m_rooms)
+            {
+                Room room = roomPointer.GetEntity();
+
+                if ((room == null) || (!room.m_roomPersistentData.m_roomType.Entry.HasTag(Tags.Mod.ExamWorkspace)))
+                {
+                    // not exam room
+                    continue;
+                }
+
+                if ((room.m_roomPersistentData.m_valid != RoomValidity.OK) && (room.m_roomPersistentData.m_valid != RoomValidity.MISSING_STAFF))
+                {
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"exam room {room.GetEntityID()} not valid: {room.m_roomPersistentData.m_valid}");
+                    continue;
+                }
+
+                if (room.m_roomPersistentData.m_currentProcedureOwner.GetEntity() != null)
+                {
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"exam room {room.GetEntityID()} reserved by {room.m_roomPersistentData.m_currentProcedureOwner.GetEntity().Name}");
+                    continue;
+                }
+
+                List<TileObject> chairs = MapScriptInterface.Instance.FindAllObjectWithTags(room, new string[] { Tags.Vanilla.ChairOffice }, AccessRights.STAFF, true);
+                int chairsCount = chairs.Count;
+                chairs.RemoveAll(chair => (chair.User != null) || (chair.Owner != null));
+
+                if (chairs.Count >= (TraineeExamHelper.CommitteeSize + 1))
+                {
+                    examRoom = room;
+                    return chairs;
+                }
+
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"exam room {room.GetEntityID()}, chairs {chairsCount.ToString(CultureInfo.InvariantCulture)}, free chairs {chairs.Count.ToString(CultureInfo.InvariantCulture)}");
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), "no free exam room");
+            return null;
+        }
+
+        /// <summary>
+        /// Gets available exam committee. The committee consists of training department chief (if not the trainee),
+        /// chief of department of trainee's specialization and random pedestrians up to <see cref="CommitteeSize"/> members.
+        /// A chief of the same shift as the trainee must be in hospital and not busy (trainee waits),
+        /// a chief of the opposite shift is replaced by a pedestrian.
+        /// </summary>
+        /// <returns><c>true</c> when the whole committee is available.</returns>
+        public static bool GetAvailableCommittee(Entity trainee, Department trainingDepartment, out List<Entity> chiefs, out List<Entity> pedestrians)
+        {
+            Shift traineeShift = trainee.GetComponent<EmployeeComponent>().m_state.m_shift;
+
+            List<Entity> candidates = new List<Entity>();
+            TraineeExamHelper.AddChief(candidates, trainee, trainingDepartment);
+            TraineeExamHelper.AddChief(candidates, trainee, TraineeExamHelper.GetSpecializationDepartment(trainee));
+
+            chiefs = new List<Entity>();
+            pedestrians = null;
+
+            foreach (Entity chief in candidates)
+            {
+                if (chief.GetComponent<EmployeeComponent>().m_state.m_shift != traineeShift)
+                {
+                    // opposite shift, replaced by pedestrian
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{trainee.Name}, chief {chief.Name} in opposite shift, replaced by pedestrian");
+                    continue;
+                }
+
+                if (!TraineeExamHelper.IsChiefAvailable(chief))
+                {
+                    BehaviorDoctor doctor = chief.GetComponent<BehaviorDoctor>();
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{trainee.Name}, chief {chief.Name} not available, state {((doctor != null) ? doctor.m_state.m_doctorState.ToString() : "NULL")}, reserved {((doctor != null) && doctor.GetReserved())}, procedure busy {chief.GetComponent<ProcedureComponent>().IsBusy()}");
+                    return false;
+                }
+
+                chiefs.Add(chief);
+            }
+
+            int pedestriansCount = TraineeExamHelper.CommitteeSize - chiefs.Count;
+            pedestrians = TraineeExamHelper.GetAvailablePedestrians(pedestriansCount);
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{trainee.Name}, chiefs {chiefs.Count.ToString(CultureInfo.InvariantCulture)}, pedestrians {pedestrians.Count.ToString(CultureInfo.InvariantCulture)} of {pedestriansCount.ToString(CultureInfo.InvariantCulture)}");
+
+            return pedestrians.Count >= pedestriansCount;
+        }
+
+        /// <summary>
+        /// Chiefs in training, which finished training session and wait for exam instead of next training session.
+        /// Not saved, after loading saved game the chief starts next training session and waits again after it.
+        /// </summary>
+        private static readonly HashSet<Entity> m_chiefsWaitingForExam = new HashSet<Entity>();
+
+        public static void StartChiefWaitingForExam(Entity chief)
+        {
+            TraineeExamHelper.m_chiefsWaitingForExam.Add(chief);
+        }
+
+        public static void StopChiefWaitingForExam(Entity chief)
+        {
+            TraineeExamHelper.m_chiefsWaitingForExam.Remove(chief);
+        }
+
+        public static bool IsChiefWaitingForExam(Entity chief)
+        {
+            return TraineeExamHelper.m_chiefsWaitingForExam.Contains(chief);
+        }
+
+        /// <summary>
+        /// Checks if any trainee with pending exam (in the same shift, shift not over) needs the chief in exam committee.
+        /// The trainee may be temporarily away (e.g. fulfilling needs), the chief keeps waiting.
+        /// </summary>
+        public static bool IsChiefNeededForExam(Entity chief)
+        {
+            Shift chiefShift = chief.GetComponent<EmployeeComponent>().m_state.m_shift;
+            Department trainingDepartment = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment));
+
+            if (trainingDepartment == null)
+            {
+                return false;
+            }
+
+            DepartmentPersistentData data = trainingDepartment.m_departmentPersistentData;
+            foreach (List<EntityIDPointer<Entity>> employees in new List<EntityIDPointer<Entity>>[] { data.m_doctors, data.m_nurses, data.m_labSpecialists, data.m_civilianEmployees })
+            {
+                foreach (EntityIDPointer<Entity> employeePointer in employees)
+                {
+                    Entity trainee = employeePointer.GetEntity();
+
+                    if ((trainee == null)
+                        || (trainee == chief)
+                        || (trainee.GetComponent<EmployeeComponent>().m_state.m_shift != chiefShift)
+                        || (!TraineeExamHelper.IsExamPending(trainee))
+                        || TraineeExamHelper.IsShiftOver(trainee))
+                    {
+                        continue;
+                    }
+
+                    List<Entity> candidates = new List<Entity>();
+                    TraineeExamHelper.AddChief(candidates, trainee, trainingDepartment);
+                    TraineeExamHelper.AddChief(candidates, trainee, TraineeExamHelper.GetSpecializationDepartment(trainee));
+
+                    if (candidates.Contains(chief))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Finds the exam script, where the character is a committee member.
+        /// </summary>
+        /// <returns>The exam script, or <c>null</c> when the character is not in any exam committee.</returns>
+        public static ProcedureScriptTraineeExam GetCommitteeExam(Entity member)
+        {
+            foreach (ProcedureScript script in ProcedureManager.GetInstance().m_scriptEntities)
+            {
+                ProcedureScriptTraineeExam exam = script as ProcedureScriptTraineeExam;
+
+                if ((exam != null)
+                    && (exam.m_stateData.m_procedureScene.m_doctors.Exists(p => p.GetEntity() == member)
+                        || exam.m_stateData.m_procedureScene.m_indistinctEmployees.Exists(p => p.GetEntity() == member)))
+                {
+                    return exam;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Pedestrians in exam committee, they are controlled by the exam script.
+        /// Not saved, exam scripts register their pedestrians on each update.
+        /// </summary>
+        private static readonly HashSet<Entity> m_committeePedestrians = new HashSet<Entity>();
+
+        public static void RegisterCommitteePedestrian(Entity pedestrian)
+        {
+            if (pedestrian != null)
+            {
+                TraineeExamHelper.m_committeePedestrians.Add(pedestrian);
+            }
+        }
+
+        public static void UnregisterCommitteePedestrian(Entity pedestrian)
+        {
+            if (pedestrian != null)
+            {
+                TraineeExamHelper.m_committeePedestrians.Remove(pedestrian);
+            }
+        }
+
+        /// <summary>
+        /// Checks if the pedestrian is a member of exam committee.
+        /// </summary>
+        /// <param name="searchScripts">Searches running exam scripts too (registration is lost after loading saved game).</param>
+        public static bool IsCommitteePedestrian(Entity pedestrian, bool searchScripts)
+        {
+            if (TraineeExamHelper.m_committeePedestrians.Contains(pedestrian))
+            {
+                return true;
+            }
+
+            if (searchScripts)
+            {
+                foreach (ProcedureScript script in ProcedureManager.GetInstance().m_scriptEntities)
+                {
+                    if ((script is ProcedureScriptTraineeExam) && script.m_stateData.m_procedureScene.m_indistinctEmployees.Exists(p => p.GetEntity() == pedestrian))
+                    {
+                        TraineeExamHelper.RegisterCommitteePedestrian(pedestrian);
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Finds the department of trainee's specialization (second specialization preferred).
+        /// </summary>
+        /// <returns>The department in hospital, or <c>null</c> when trainee has no specialization or no department matches.</returns>
+        public static Department GetSpecializationDepartment(Entity trainee)
+        {
+            SkillSet skillSet = trainee.GetComponent<EmployeeComponent>().m_state.m_skillSet;
+
+            foreach (Skill specialization in new Skill[] { skillSet.m_specialization2, skillSet.m_specialization1 })
+            {
+                GameDBSkill skill = (specialization != null) ? specialization.m_gameDBSkill.Entry : null;
+                if (skill == null)
+                {
+                    continue;
+                }
+
+                foreach (Department department in Hospital.Instance.m_departments)
+                {
+                    GameDBDepartment departmentType = department.GetDepartmentType();
+
+                    if (((departmentType.SecondDoctorSpecializations != null) && Array.Exists(departmentType.SecondDoctorSpecializations, s => s.Entry == skill))
+                        || ((departmentType.FirstDoctorSpecialization != null) && (departmentType.FirstDoctorSpecialization.Entry == skill))
+                        || ((departmentType.SurgerySpecialization != null) && (departmentType.SurgerySpecialization.Entry == skill)))
+                    {
+                        return department;
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Reservation (procedure loc ID) of chief held for exam committee, saved with the game.
+        /// </summary>
+        public const string CommitteeReservation = "AGC_TRAINEE_EXAM_COMMITTEE";
+
+        /// <summary>
+        /// Checks if the chief is available for exam committee: held for exam, free,
+        /// or in training waiting for exam.
+        /// </summary>
+        public static bool IsChiefAvailable(Entity chief)
+        {
+            BehaviorDoctor doctor = chief.GetComponent<BehaviorDoctor>();
+
+            if ((doctor == null) || chief.GetComponent<ProcedureComponent>().IsBusy())
+            {
+                return false;
+            }
+
+            if (TraineeExamHelper.IsChiefHeld(chief))
+            {
+                return true;
+            }
+
+            if ((doctor.m_state.m_doctorState == DoctorState.Training) && (!doctor.GetReserved()))
+            {
+                // chief in training finished training session and waits for exam
+                return TraineeExamHelper.IsChiefWaitingForExam(chief);
+            }
+
+            return TraineeExamHelper.IsChiefFree(chief);
+        }
+
+        /// <summary>
+        /// Checks if the chief is in hospital and not busy (no patient, no procedure, not reserved).
+        /// Filing reports does not count as busy, it can be interrupted (see <see cref="HoldAvailableChiefs"/>).
+        /// </summary>
+        public static bool IsChiefFree(Entity chief)
+        {
+            BehaviorDoctor doctor = chief.GetComponent<BehaviorDoctor>();
+
+            if ((doctor == null) || doctor.GetReserved())
+            {
+                return false;
+            }
+
+            if (chief.GetComponent<ProcedureComponent>().IsBusy())
+            {
+                return (doctor.m_state.m_doctorState == DoctorState.FilingReports) && (TraineeExamHelper.GetFilingReportsScript(chief) != null);
+            }
+
+            switch (doctor.m_state.m_doctorState)
+            {
+                case DoctorState.Idle:
+                case DoctorState.FilingReports:
+                case DoctorState.FillingFreeTime:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// Checks if the chief is held for exam committee (reserved, does not take patients).
+        /// </summary>
+        public static bool IsChiefHeld(Entity chief)
+        {
+            BehaviorDoctor doctor = chief.GetComponent<BehaviorDoctor>();
+
+            return (doctor != null)
+                && (doctor.m_state.m_doctorState == DoctorState.OverridenReservedForProcedure)
+                && (chief.GetComponent<EmployeeComponent>().m_state.m_reservedForProcedureLocID == TraineeExamHelper.CommitteeReservation);
+        }
+
+        /// <summary>
+        /// Holds chiefs needed in trainee's exam committee as soon as they are free, so they do not take new patients
+        /// and wait until the whole committee is available. Chiefs in training are handled in training (see EmployeeComponentPatch).
+        /// Held chief is released, when not needed anymore or his/her shift is over (see BehaviorDoctorPatch.CheckPatientReservationPrefix).
+        /// </summary>
+        public static void HoldAvailableChiefs(Entity trainee, Department trainingDepartment)
+        {
+            Shift traineeShift = trainee.GetComponent<EmployeeComponent>().m_state.m_shift;
+
+            List<Entity> candidates = new List<Entity>();
+            TraineeExamHelper.AddChief(candidates, trainee, trainingDepartment);
+            TraineeExamHelper.AddChief(candidates, trainee, TraineeExamHelper.GetSpecializationDepartment(trainee));
+
+            foreach (Entity chief in candidates)
+            {
+                BehaviorDoctor doctor = chief.GetComponent<BehaviorDoctor>();
+
+                if ((doctor == null)
+                    || (chief.GetComponent<EmployeeComponent>().m_state.m_shift != traineeShift)
+                    || (doctor.m_state.m_doctorState == DoctorState.Training)
+                    || TraineeExamHelper.IsChiefHeld(chief)
+                    || (!TraineeExamHelper.IsChiefFree(chief)))
+                {
+                    continue;
+                }
+
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{trainee.Name}, holding chief {chief.Name} for exam committee");
+
+                // interrupt filing reports, remaining reports are filed later
+                ProcedureScriptDoctorFilingReports filingReports = TraineeExamHelper.GetFilingReportsScript(chief);
+                if (filingReports != null)
+                {
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{trainee.Name}, chief {chief.Name} stops filing reports");
+
+                    filingReports.SwitchState(ProcedureScriptDoctorFilingReports.STATE_IDLE);
+                }
+
+                doctor.CancelBrowsing();
+                doctor.SetReserved(true, TraineeExamHelper.CommitteeReservation, null);
+            }
+        }
+
+        private static ProcedureScriptDoctorFilingReports GetFilingReportsScript(Entity chief)
+        {
+            ProcedureComponent procedureComponent = chief.GetComponent<ProcedureComponent>();
+
+            return procedureComponent.IsBusy() ? (procedureComponent.m_state.m_currentProcedureScript.GetEntity() as ProcedureScriptDoctorFilingReports) : null;
+        }
+
+        /// <summary>
+        /// Checks if the employee's shift is over (or employee is fired, department is closed), regardless of reservation.
+        /// </summary>
+        public static bool IsShiftOver(Entity employee)
+        {
+            EmployeeComponent employeeComponent = employee.GetComponent<EmployeeComponent>();
+            Department department = employeeComponent.m_state.m_department.GetEntity();
+
+            GameDBSchedule shift = (employeeComponent.m_state.m_shift == Shift.DAY) ?
+                Database.Instance.GetEntry<GameDBSchedule>(Schedules.Vanilla.SCHEDULE_OPENING_HOURS_STAFF) :
+                Database.Instance.GetEntry<GameDBSchedule>(Schedules.Vanilla.SCHEDULE_OPENING_HOURS_STAFF_NIGHT);
+
+            return employeeComponent.IsFired()
+                || ((department != null) && department.IsClosed())
+                || ((DayTime.Instance.GetShift() != employeeComponent.m_state.m_shift) && (UnityEngine.Mathf.Abs(DayTime.Instance.GetDayTimeHours() - shift.StartTime) > 1));
+        }
+
+        /// <summary>
+        /// Finds pedestrians, which are waiting off map or walking on the street,
+        /// not doing any procedure (e.g. pharmacy) and not in another exam committee.
+        /// </summary>
+        public static List<Entity> GetAvailablePedestrians(int count)
+        {
+            List<Entity> pedestrians = new List<Entity>();
+
+            if (count <= 0)
+            {
+                return pedestrians;
+            }
+
+            foreach (Entity character in Hospital.Instance.m_characters)
+            {
+                BehaviorPedestrian pedestrian = character.GetComponent<BehaviorPedestrian>();
+
+                if (pedestrian == null)
+                {
+                    continue;
+                }
+
+                bool available;
+                switch (pedestrian.m_state.m_state)
+                {
+                    case BehaviorPedestrianState.Idle:
+                    case BehaviorPedestrianState.Walking:
+                    case BehaviorPedestrianState.IdleAtDestination:
+                    case BehaviorPedestrianState.WalkingBack:
+                        available = true;
+                        break;
+                    default:
+                        available = false;
+                        break;
+                }
+
+                if (available
+                    && (!character.GetComponent<ProcedureComponent>().IsBusy())
+                    && (!TraineeExamHelper.IsCommitteePedestrian(character, false)))
+                {
+                    pedestrians.Add(character);
+
+                    if (pedestrians.Count >= count)
+                    {
+                        break;
+                    }
+                }
+            }
+
+            return pedestrians;
+        }
+
+        private static void AddChief(List<Entity> chiefs, Entity trainee, Department department)
+        {
+            Entity chief = ((department != null) && (department.m_departmentPersistentData.m_chiefDoctor != null))
+                ? department.m_departmentPersistentData.m_chiefDoctor.GetEntity()
+                : null;
+
+            if ((chief != null) && (chief != trainee) && (!chiefs.Contains(chief)))
+            {
+                chiefs.Add(chief);
             }
         }
 

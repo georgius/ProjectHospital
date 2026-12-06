@@ -113,6 +113,23 @@ namespace ModAdvancedGameChanges
 
                 __instance.m_status.GetComponent<Text>().text = scriptMod.GetStatusText();
             }
+            else if ((entity?.GetComponent<BehaviorDoctor>() != null)
+                && (TraineeExamHelper.IsChiefHeld(entity)
+                    || ((entity.GetComponent<BehaviorDoctor>().m_state.m_doctorState == DoctorState.Training) && TraineeExamHelper.IsChiefWaitingForExam(entity))))
+            {
+                // chief held for exam committee (game shows performing procedure without name)
+                __instance.m_status.GetComponent<Text>().text = StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_WAITING, new string[0]);
+            }
+            else if ((entity?.GetComponent<BehaviorDoctor>() != null)
+                && (entity.GetComponent<BehaviorDoctor>().m_state.m_doctorState == DoctorState.OverridenByProcedureScript))
+            {
+                // chief controlled by exam script
+                ProcedureScriptTraineeExam exam = TraineeExamHelper.GetCommitteeExam(entity);
+                if (exam != null)
+                {
+                    __instance.m_status.GetComponent<Text>().text = exam.GetCommitteeStatusText();
+                }
+            }
         }
     }
 }

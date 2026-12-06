@@ -829,6 +829,16 @@ namespace ModAdvancedGameChanges .Lopital
 
                     __result = true;
                 }
+                else if (TraineeExamHelper.IsChiefNeededForExam(__instance.m_entity))
+                {
+                    // chief in training is needed in exam committee, chief waits for exam instead of next training session
+                    // (see UpdateTrainingPrefix)
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, chief waits for trainee exam");
+
+                    TraineeExamHelper.StartChiefWaitingForExam(__instance.m_entity);
+                    __result = true;
+                }
                 else if (procedureComponent.GetProcedureAvailabilty(staffTraining, __instance.m_entity, trainingDepartment, AccessRights.STAFF, EquipmentListRules.ONLY_FREE) == ProcedureSceneAvailability.AVAILABLE)
                 {
                     procedureComponent.StartProcedure(staffTraining, __instance.m_entity, trainingDepartment, AccessRights.STAFF, EquipmentListRules.ONLY_FREE);
@@ -1370,6 +1380,23 @@ namespace ModAdvancedGameChanges .Lopital
                 // trainee exam finished, training session was already evaluated
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, trainee exam finished");
 
+                __result = true;
+                return false;
+            }
+
+            if (TraineeExamHelper.IsChiefWaitingForExam(__instance.m_entity))
+            {
+                // chief waits for trainee exam (no training session is running)
+                if (TraineeExamHelper.IsChiefNeededForExam(__instance.m_entity) && (!TraineeExamHelper.IsNeededGoHome(__instance.m_entity)))
+                {
+                    __result = false;
+                    return false;
+                }
+
+                // not needed anymore or going home, behavior continues (go home, needs, next training session)
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, chief stops waiting for trainee exam");
+
+                TraineeExamHelper.StopChiefWaitingForExam(__instance.m_entity);
                 __result = true;
                 return false;
             }

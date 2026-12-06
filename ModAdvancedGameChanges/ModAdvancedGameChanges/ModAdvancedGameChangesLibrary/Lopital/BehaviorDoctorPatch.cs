@@ -48,6 +48,33 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorDoctor), "CheckPatientReservation")]
+        public static bool CheckPatientReservationPrefix(BehaviorDoctor __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            if (!TraineeExamHelper.IsChiefHeld(__instance.m_entity))
+            {
+                // allow original method to run
+                return true;
+            }
+
+            // chief held for exam committee, release when not needed anymore or shift is over
+            if ((!TraineeExamHelper.IsChiefNeededForExam(__instance.m_entity)) || TraineeExamHelper.IsShiftOver(__instance.m_entity))
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, chief released from exam committee");
+
+                __instance.SetReserved(false, string.Empty, null);
+            }
+
+            return false;
+        }
+
+        [HarmonyPrefix]
         [HarmonyPatch(typeof(BehaviorDoctor), "CheckNeeds")]
         public static bool CheckNeedsPrefix(AccessRights accessRights, BehaviorDoctor __instance, ref bool __result)
         {

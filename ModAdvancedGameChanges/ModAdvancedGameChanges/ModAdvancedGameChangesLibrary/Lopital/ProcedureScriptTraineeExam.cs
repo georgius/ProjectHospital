@@ -2,6 +2,7 @@ using GLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
 using ModAdvancedGameChanges.Helpers;
+using System.Collections.Generic;
 
 namespace ModAdvancedGameChanges.Lopital
 {
@@ -36,10 +37,30 @@ namespace ModAdvancedGameChanges.Lopital
                     this.UpdateStateGoingToWorkplace();
                     break;
                 case ProcedureScriptTraineeExam.STATE_AT_WORKPLACE:
-                    this.UpdateStateAtWorkplace();
+                    this.UpdateStateAtWorkplace(deltaTime);
+                    break;
+                case ProcedureScriptTraineeExam.STATE_GOING_TO_EXAM_ROOM:
+                    this.UpdateStateGoingToExamRoom();
+                    break;
+                case ProcedureScriptTraineeExam.STATE_AT_EXAM_ROOM:
+                    this.UpdateStateAtExamRoom();
                     break;
                 default:
                     break;
+            }
+        }
+
+        /// <summary>
+        /// Status text of exam committee member (the member is not main character of the script).
+        /// </summary>
+        public string GetCommitteeStatusText()
+        {
+            switch (this.m_stateData.m_state)
+            {
+                case ProcedureScriptTraineeExam.STATE_AT_EXAM_ROOM:
+                    return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_EXAM, new string[0]);
+                default:
+                    return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_GOING, new string[0]);
             }
         }
 
@@ -51,6 +72,11 @@ namespace ModAdvancedGameChanges.Lopital
                     return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_GOING_TO_WORKPLACE, new string[0]);
                 case ProcedureScriptTraineeExam.STATE_AT_WORKPLACE:
                     return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_WAITING, new string[0]);
+                case ProcedureScriptTraineeExam.STATE_GOING_TO_EXAM_ROOM:
+                    // trainee sits on his/her chair, committee is still coming
+                    return this.m_stateData.m_procedureScene.MainCharacter.GetComponent<WalkComponent>().IsSittingOn(this.m_stateData.m_procedureScene.m_equipment[0].GetEntity())
+                        ? StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_WAITING_FOR_COMMITTEE, new string[0])
+                        : StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_GOING_TO_EXAM_ROOM, new string[0]);
                 default:
                     return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM, new string[0]);
             }
@@ -92,7 +118,7 @@ namespace ModAdvancedGameChanges.Lopital
             }
         }
 
-        private void UpdateStateAtWorkplace()
+        private void UpdateStateAtWorkplace(float deltaTime)
         {
             Entity mainCharacter = this.m_stateData.m_procedureScene.MainCharacter;
 
@@ -118,16 +144,245 @@ namespace ModAdvancedGameChanges.Lopital
                     return;
                 }
             }
+
+            Department trainingDepartment = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment));
+
+            // chiefs are held for exam committee as soon as they are free (checked each update, chiefs are free only for short time)
+            TraineeExamHelper.HoldAvailableChiefs(mainCharacter, trainingDepartment);
+
+            // free exam room and exam committee are checked periodically
+            this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_EXAM_CHECK_TIME] += deltaTime;
+            if (DayTime.Instance.RealTimeSecondsToIngameTimeHours(this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_EXAM_CHECK_TIME]) < ProcedureScriptTraineeExam.EXAM_CHECK_INTERVAL_HOURS)
+            {
+                return;
+            }
+            this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_EXAM_CHECK_TIME] = 0f;
+
+            Room examRoom;
+            List<TileObject> chairs = TraineeExamHelper.FindFreeExamRoomChairs(trainingDepartment, out examRoom);
+            if (chairs == null)
+            {
+                // no free exam room, wait
+                return;
+            }
+
+            List<Entity> chiefs;
+            List<Entity> pedestrians;
+            if (!TraineeExamHelper.GetAvailableCommittee(mainCharacter, trainingDepartment, out chiefs, out pedestrians))
+            {
+                // exam committee not available, wait
+                return;
+            }
+
+            // trainee and committee are available, reserve exam room and committee, all go to exam room
+            this.ReserveExam(examRoom, chairs, chiefs, pedestrians);
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, exam room and committee reserved, going to exam room");
+
+            this.SwitchState(ProcedureScriptTraineeExam.STATE_GOING_TO_EXAM_ROOM);
+        }
+
+        private void UpdateStateGoingToExamRoom()
+        {
+            Entity mainCharacter = this.m_stateData.m_procedureScene.MainCharacter;
+
+            if (TraineeExamHelper.IsNeededGoHome(mainCharacter))
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, trainee exam interrupted, going home");
+
+                this.ReleaseCommittee();
+                this.SwitchState(ProcedureScriptTraineeExam.STATE_IDLE);
+                return;
+            }
+
+            // trainee and all committee members have to sit on their chairs,
+            // walking is started again when it was lost (e.g. after loading saved game)
+            bool allSitting = true;
+            List<Entity> participants = this.GetParticipants();
+            for (int i = 0; i < participants.Count; i++)
+            {
+                Entity participant = participants[i];
+                TileObject chair = this.m_stateData.m_procedureScene.m_equipment[i].GetEntity();
+
+                if ((participant == null) || (chair == null))
+                {
+                    // committee member or chair is lost, exam continues without
+                    continue;
+                }
+
+                if (participant.GetComponent<BehaviorPedestrian>() != null)
+                {
+                    TraineeExamHelper.RegisterCommitteePedestrian(participant);
+                }
+
+                WalkComponent walkComponent = participant.GetComponent<WalkComponent>();
+                if (walkComponent.IsSittingOn(chair) && (!walkComponent.IsBusy()))
+                {
+                    continue;
+                }
+
+                allSitting = false;
+
+                if ((!walkComponent.IsBusy()) && (!walkComponent.IsWalkingTo(chair)) && (!walkComponent.IsSittingOn(chair)))
+                {
+                    walkComponent.GoSit(chair, MovementType.WALKING);
+                }
+            }
+
+            if (allSitting)
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, trainee and committee in exam room");
+
+                this.SwitchState(ProcedureScriptTraineeExam.STATE_AT_EXAM_ROOM);
+            }
+        }
+
+        private void UpdateStateAtExamRoom()
+        {
+            Entity mainCharacter = this.m_stateData.m_procedureScene.MainCharacter;
+
+            if (TraineeExamHelper.IsNeededGoHome(mainCharacter))
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, trainee exam interrupted, going home");
+
+                this.ReleaseCommittee();
+                this.SwitchState(ProcedureScriptTraineeExam.STATE_IDLE);
+                return;
+            }
+
+            foreach (EntityIDPointer<Entity> pedestrian in this.m_stateData.m_procedureScene.m_indistinctEmployees)
+            {
+                TraineeExamHelper.RegisterCommitteePedestrian(pedestrian.GetEntity());
+            }
+
+            // exam, will be implemented
+        }
+
+        /// <summary>
+        /// Reserves exam room (released automatically when the script ends) and committee, sends trainee and committee to exam room.
+        /// Equipment: chair of trainee at index 0, chairs of committee members follow in order of participants.
+        /// Committee: chiefs in doctors, pedestrians in indistinct employees (both saved with the script).
+        /// </summary>
+        private void ReserveExam(Room examRoom, List<TileObject> chairs, List<Entity> chiefs, List<Entity> pedestrians)
+        {
+            ProcedureScene scene = this.m_stateData.m_procedureScene;
+            Entity mainCharacter = scene.MainCharacter;
+
+            scene.m_room = new EntityIDPointer<Room>(examRoom);
+
+            scene.m_doctors.Clear();
+            foreach (Entity chief in chiefs)
+            {
+                scene.m_doctors.Add(new EntityIDPointer<Entity>(chief));
+                TraineeExamHelper.StopChiefWaitingForExam(chief);
+
+                // held chief: clear reservation for committee, chief is controlled by exam script now
+                if (TraineeExamHelper.IsChiefHeld(chief))
+                {
+                    chief.GetComponent<EmployeeComponent>().SetReserved(string.Empty, null);
+                }
+
+                chief.GetComponent<BehaviorDoctor>().CancelBrowsing();
+                this.SendMessage(chief, new Message(Messages.OVERRIDE_BY_PROCEDURE_SCRIPT));
+            }
+
+            scene.m_indistinctEmployees.Clear();
+            foreach (Entity pedestrian in pedestrians)
+            {
+                scene.m_indistinctEmployees.Add(new EntityIDPointer<Entity>(pedestrian));
+
+                TraineeExamHelper.RegisterCommitteePedestrian(pedestrian);
+                pedestrian.GetComponent<BehaviorPedestrian>().SwitchState(BehaviorPedestrianState.Walking);
+            }
+
+            // each participant gets the closest free chair
+            List<TileObject> freeChairs = new List<TileObject>(chairs);
+            List<Entity> participants = this.GetParticipants();
+            for (int i = 0; i < participants.Count; i++)
+            {
+                Vector2f position = participants[i].GetComponent<WalkComponent>().m_state.m_currentPosition;
+
+                TileObject chair = freeChairs[0];
+                foreach (TileObject candidate in freeChairs)
+                {
+                    if (candidate.GetDefaultUsePosition().subtract(position).length() < chair.GetDefaultUsePosition().subtract(position).length())
+                    {
+                        chair = candidate;
+                    }
+                }
+                freeChairs.Remove(chair);
+
+                scene.m_equipment[i] = new EntityIDPointer<TileObject>(chair);
+                participants[i].GetComponent<WalkComponent>().GoSit(chair, MovementType.WALKING);
+
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, exam participant {participants[i].Name}");
+            }
+
+            this.SetOwnerOfEquipment();
+        }
+
+        /// <summary>
+        /// Releases committee: chiefs return to their behavior, pedestrians walk back.
+        /// Exam room and chairs are released automatically when the script ends.
+        /// </summary>
+        private void ReleaseCommittee()
+        {
+            ProcedureScene scene = this.m_stateData.m_procedureScene;
+
+            foreach (EntityIDPointer<Entity> chiefPointer in scene.m_doctors)
+            {
+                Entity chief = chiefPointer.GetEntity();
+                if (chief != null)
+                {
+                    this.SendMessage(chief, new Message(Messages.CANCEL_OVERRIDE_BY_PROCEDURE_SCRIPT));
+                }
+            }
+            scene.m_doctors.Clear();
+
+            foreach (EntityIDPointer<Entity> pedestrianPointer in scene.m_indistinctEmployees)
+            {
+                Entity pedestrian = pedestrianPointer.GetEntity();
+                if (pedestrian != null)
+                {
+                    TraineeExamHelper.UnregisterCommitteePedestrian(pedestrian);
+
+                    pedestrian.GetComponent<WalkComponent>().SetDestination(MapScriptInterface.Instance.DEBUG_GetPedestiranSpawnPosition(), 0, MovementType.WALKING);
+                    pedestrian.GetComponent<BehaviorPedestrian>().SwitchState(BehaviorPedestrianState.WalkingBack);
+                }
+            }
+            scene.m_indistinctEmployees.Clear();
+        }
+
+        /// <summary>
+        /// Gets trainee (index 0) and committee members (chiefs, pedestrians), the index is the index of the chair in equipment.
+        /// </summary>
+        private List<Entity> GetParticipants()
+        {
+            ProcedureScene scene = this.m_stateData.m_procedureScene;
+
+            List<Entity> participants = new List<Entity>();
+            participants.Add(scene.MainCharacter);
+            scene.m_doctors.ForEach(p => participants.Add(p.GetEntity()));
+            scene.m_indistinctEmployees.ForEach(p => participants.Add(p.GetEntity()));
+
+            return participants;
         }
 
         // when the exam is passed (not interrupted), TraineeExamHelper.ClearExamPending() has to be called
 
         private const float NEEDS_CHECK_INTERVAL_HOURS = 10f / 60f;
+        private const float EXAM_CHECK_INTERVAL_HOURS = 1f / 60f;
+
+        // params
+
+        private const int PARAM_EXAM_CHECK_TIME = 0;
 
         // states
 
         public const string STATE_GOING_TO_WORKPLACE = "GOING_TO_WORKPLACE";
         public const string STATE_AT_WORKPLACE = "AT_WORKPLACE";
+        public const string STATE_GOING_TO_EXAM_ROOM = "GOING_TO_EXAM_ROOM";
+        public const string STATE_AT_EXAM_ROOM = "AT_EXAM_ROOM";
         public const string STATE_IDLE = "IDLE";
     }
 }
