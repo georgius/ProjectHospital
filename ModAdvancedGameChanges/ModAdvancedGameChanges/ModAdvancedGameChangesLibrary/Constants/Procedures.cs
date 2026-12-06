@@ -5,6 +5,8 @@
         public static class Mod
         {
             public const string JanitorCleaning = "AGC_JANITOR_CLEANING";
+
+            public const string TraineeExam = "AGC_TRAINEE_EXAM";
         }
 
         public static class Vanilla

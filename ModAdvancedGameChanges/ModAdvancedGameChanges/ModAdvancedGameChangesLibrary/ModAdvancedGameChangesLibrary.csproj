@@ -87,6 +87,7 @@
     <Compile Include="Lopital\ProcedureScriptNeedHungerPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptStaffLunchPatch.cs" />
+    <Compile Include="Lopital\ProcedureScriptTraineeExam.cs" />
     <Compile Include="Lopital\RoomPatch.cs" />
     <Compile Include="Lopital\SkillPatch.cs" />
     <Compile Include="Lopital\SkillSetPatch.cs" />
