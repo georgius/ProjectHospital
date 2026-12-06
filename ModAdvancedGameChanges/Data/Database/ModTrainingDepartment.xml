@@ -50,6 +50,12 @@
                 <MaxCount>1</MaxCount>
             </GameDBDepartmentRoomRequirement>
 			
+			<GameDBDepartmentRoomRequirement>
+                <RoomDatabaseEntryRef>AGC_ROOM_TYPE_EXAM</RoomDatabaseEntryRef>
+                <MinCount>1</MinCount>
+                <MaxCount>4</MaxCount>
+            </GameDBDepartmentRoomRequirement>
+			
         </RequiredRoomsClinic>
     
         <SharedRoomsClinic>

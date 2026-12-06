@@ -145,4 +145,49 @@
 		<MinHeight>2</MinHeight>
 	</GameDBRoomType>
 	
+	<GameDBRoomType ID="AGC_ROOM_TYPE_EXAM">
+		<AbbreviationLocID>AGC_ROOM_TYPE_EXAM_DESCRIPTION</AbbreviationLocID>
+		<TextureID>352</TextureID>
+        <IconIndex>2538</IconIndex>
+		<AccessRights>STAFF</AccessRights>
+		
+		<RequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_pc</Tag>            			<MinCount>5</MinCount>     </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_print</Tag>             			<MinCount>1</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_office_desk</Tag>    			<MinCount>5</MinCount>     </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_chair_office</Tag>    			<MinCount>5</MinCount>     </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_radiology_viewer</Tag>             <MinCount>1</MinCount>  </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_pathology_viewer</Tag>             <MinCount>1</MinCount>  </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_xray_viewer</Tag>     				<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_microscope</Tag>               	<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_whiteboard</Tag>          		    <MinCount>1</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_bookcase</Tag>          		    <MinCount>1</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_beamer</Tag>            	    <MinCount>1</MinCount>     </GameDBRequiredEquipment>
+        	<GameDBRequiredEquipment>    <Tag>ui_beamer_screen</Tag>            <MinCount>1</MinCount>     </GameDBRequiredEquipment>
+		</RequiredEquipment>
+		
+		<BuildingModeFilters>
+			<Tag>ui_pc</Tag>
+			<Tag>ui_print</Tag>
+			<Tag>ui_office_desk</Tag>
+			<Tag>ui_chair_office</Tag>
+			<Tag>ui_radiology_viewer</Tag>
+			<Tag>ui_pathology_viewer</Tag>
+			<Tag>ui_xray_viewer</Tag>
+			<Tag>ui_whiteboard</Tag>
+			<Tag>ui_bookcase</Tag>
+			<Tag>ui_beamer</Tag>
+			<Tag>ui_beamer_screen</Tag>			
+			<Tag>ui_cabinets</Tag>
+			<Tag>ui_equipment_table</Tag>
+		</BuildingModeFilters>
+
+		<Tags>
+			<Tag>exam_workspace</Tag>
+		</Tags>
+
+		<MinWidth>6</MinWidth>
+		<MinHeight>6</MinHeight>
+	</GameDBRoomType>
+	
 </Database>

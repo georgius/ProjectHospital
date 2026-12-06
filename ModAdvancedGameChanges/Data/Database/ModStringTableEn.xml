@@ -105,6 +105,15 @@
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
+				<LocID>AGC_ROOM_TYPE_EXAM</LocID>
+				<Text>Exam room</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_ROOM_TYPE_EXAM_DESCRIPTION</LocID>
+				<Text>Trainee exam room.</Text>
+			</GameDBLocalizedString>
+			
+			<GameDBLocalizedString>
 				<LocID>AGC_DOCTOR_DESCRIPTION</LocID>
 				<Text>Doctors in training.</Text>
 			</GameDBLocalizedString>
@@ -127,6 +136,10 @@
 				<Text>Templates of Training department rooms</Text>  
 			</GameDBLocalizedString>
 						
+			<GameDBLocalizedString>
+				<LocID>AGC_PREFAB_ROOM_TYPE_EXAM_ROOM_ABBR</LocID>
+				<Text>Exam room</Text>  
+			</GameDBLocalizedString>
 			<GameDBLocalizedString>
 				<LocID>AGC_PREFAB_ROOM_TYPE_EMPLOYEE_DOCTOR_ABBR</LocID>
 				<Text>Doctor's office</Text>  
