@@ -82,6 +82,7 @@
     <Compile Include="Lopital\ProcedureScriptDoctorFilingReportsPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptExaminationReceptionFastPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptJanitorCleaning.cs" />
+    <Compile Include="Lopital\ProcedureScriptMod.cs" />
     <Compile Include="Lopital\ProcedureScriptNeedBladderPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptNeedBoredomPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptNeedHungerPatch.cs" />
@@ -120,6 +121,9 @@
     </Reference>
     <Reference Include="UnityEngine.TextRenderingModule">
       <HintPath>..\lib\UnityEngine.TextRenderingModule.dll</HintPath>
+    </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>..\lib\UnityEngine.UI.dll</HintPath>
     </Reference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

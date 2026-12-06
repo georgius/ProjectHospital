@@ -8,6 +8,22 @@
             public const string AGC_NURSE_DESCRIPTION = "AGC_NURSE_DESCRIPTION";
             public const string AGC_LAB_SPECIALIST_DESCRIPTION = "AGC_LAB_SPECIALIST_DESCRIPTION";
             public const string AGC_JANITOR_DESCRIPTION = "AGC_JANITOR_DESCRIPTION";
+
+            public static class Scripts
+            {
+                public static class JanitorCleaning
+                {
+                    public const string AGC_EMPLOYEE_STATE_JANITOR_SEARCHING = "AGC_EMPLOYEE_STATE_JANITOR_SEARCHING";
+                    public const string AGC_EMPLOYEE_STATE_JANITOR_GOING = "AGC_EMPLOYEE_STATE_JANITOR_GOING";
+                    public const string AGC_EMPLOYEE_STATE_JANITOR_CLEANING = "AGC_EMPLOYEE_STATE_JANITOR_CLEANING";
+                    public const string AGC_EMPLOYEE_STATE_JANITOR_IDLE = "AGC_EMPLOYEE_STATE_JANITOR_IDLE";
+                }
+
+                public static class TraineeExam
+                {
+                    public const string AGC_EMPLOYEE_STATE_TRAINEE_EXAM = "AGC_EMPLOYEE_STATE_TRAINEE_EXAM";
+                }
+            }
         }
 
         public static class Vanilla

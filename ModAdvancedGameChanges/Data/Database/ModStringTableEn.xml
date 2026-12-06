@@ -130,6 +130,32 @@
 				<Text>Janitors in training and ensuring the department stays clean.</Text>
 			</GameDBLocalizedString>
 			
+			<!-- mod procedure scripts, employee status -->
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_JANITOR_SEARCHING</LocID>
+				<Text>Searching for dirty place</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_JANITOR_GOING</LocID>
+				<Text>Going to dirty place</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_JANITOR_CLEANING</LocID>
+				<Text>Cleaning</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_JANITOR_IDLE</LocID>
+				<Text>Cleaning finished</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM</LocID>
+				<Text>Taking trainee exam</Text>
+			</GameDBLocalizedString>
+			
 			<!-- prefabs -->
 			<GameDBLocalizedString>
 				<LocID>TOOLTIP_BUILDING_PREFAB_TRAINING</LocID>

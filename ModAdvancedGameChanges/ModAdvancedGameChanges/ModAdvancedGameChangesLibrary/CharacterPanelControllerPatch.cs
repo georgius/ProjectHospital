@@ -3,6 +3,8 @@ using HarmonyLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
 using ModAdvancedGameChanges.Helpers;
+using ModAdvancedGameChanges.Lopital;
+using UnityEngine.UI;
 
 namespace ModAdvancedGameChanges
 {
@@ -83,6 +85,34 @@ namespace ModAdvancedGameChanges
             }
 
             return true;
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(CharacterPanelController), nameof(CharacterPanelController.Update))]
+        public static void UpdatePostfix(CharacterPanelController __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            // the status of employee is given by behavior state (e.g. Training),
+            // trainee exam runs in training state, so show it instead of training
+
+            var characterHelper = new PrivateFieldAccessHelper<CharacterPanelController, EntityIDPointer<Entity>>("m_character", __instance);
+
+            Entity entity = (characterHelper.Field != null) ? characterHelper.Field.GetEntity() : null;
+            ProcedureComponent procedureComponent = entity?.GetComponent<ProcedureComponent>();
+
+            if ((entity?.GetComponent<EmployeeComponent>() != null)
+                && (procedureComponent != null)
+                && procedureComponent.IsBusy()
+                && (procedureComponent.m_state.m_currentProcedureScript.GetEntity() is ProcedureScriptMod))
+            {
+                ProcedureScriptMod scriptMod = procedureComponent.m_state.m_currentProcedureScript.GetEntity() as ProcedureScriptMod;
+
+                __instance.m_status.GetComponent<Text>().text = scriptMod.GetStatusText();
+            }
         }
     }
 }
