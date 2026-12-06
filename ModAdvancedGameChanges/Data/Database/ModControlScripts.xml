@@ -4,5 +4,13 @@
         <ProcedureScript>ProcedureScriptJanitorCleaning</ProcedureScript>
     </GameDBProcedure>
 	
+	<GameDBProcedure ID="AGC_TRAINEE_EXAM">
+        <ProcedureScript>ProcedureScriptTraineeExam</ProcedureScript>
+		<StaffSelectionRules>IGNORE</StaffSelectionRules>
+		<RequiredRoomTags>
+            <Tag>exam_workspace</Tag>
+        </RequiredRoomTags>
+    </GameDBProcedure>
+	
 </Database>
 
