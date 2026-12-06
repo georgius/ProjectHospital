@@ -75,8 +75,10 @@ namespace ModAdvancedGameChanges .Lopital
             // the minimum __instance.m_level is 1, the maximum is 5
             // we convert the value to 0 - 4
             float level = Mathf.Max(Skills.SkillLevelMinimum, Mathf.Min(Skills.SkillLevelMaximum, __instance.m_level)) - Skills.SkillLevelMinimum;
-            var interval = (Skills.SkillLevelMaximum - Skills.SkillLevelMinimum) / (float)Tweakable.Mod.SkillLevels();
-            var index = (int)Mathf.Max(0, Mathf.Min(Skills.SkillLevelMaximum - Skills.SkillLevelMinimum, level / interval));
+            // split the level range to AGC_TWEAKABLE_SKILL_LEVELS intervals, the maximum level (5) belongs to the last interval
+            int skillLevels = Tweakable.Mod.SkillLevels();
+            var interval = (Skills.SkillLevelMaximum - Skills.SkillLevelMinimum) / (float)skillLevels;
+            var index = Mathf.Max(0, Mathf.Min(skillLevels - 1, (int)(level / interval)));
 
             __result = Tweakable.Mod.SkillPoints(index);
 
