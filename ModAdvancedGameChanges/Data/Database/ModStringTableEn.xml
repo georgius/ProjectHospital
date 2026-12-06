@@ -121,9 +121,27 @@
 				<Text>Janitors in training and ensuring the department stays clean.</Text>
 			</GameDBLocalizedString>
 			
+			<!-- prefabs -->
 			<GameDBLocalizedString>
 				<LocID>TOOLTIP_BUILDING_PREFAB_TRAINING</LocID>
 				<Text>Templates of Training department rooms</Text>  
+			</GameDBLocalizedString>
+						
+			<GameDBLocalizedString>
+				<LocID>AGC_PREFAB_ROOM_TYPE_EMPLOYEE_DOCTOR_ABBR</LocID>
+				<Text>Doctor's office</Text>  
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_PREFAB_ROOM_TYPE_EMPLOYEE_NURSE_ABBR</LocID>
+				<Text>Nurse's office</Text>  
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_PREFAB_ROOM_TYPE_EMPLOYEE_LAB_SPECIALIST_ABBR</LocID>
+				<Text>Lab specialist's office</Text>  
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_PREFAB_ROOM_TYPE_EMPLOYEE_JANITOR_ABBR</LocID>
+				<Text>Janitor's office</Text>  
 			</GameDBLocalizedString>
 			
 			<!-- night shift lunch -->
@@ -155,4 +173,3 @@
 	</GameDBStringTable>
 	
 </Database>
-    
