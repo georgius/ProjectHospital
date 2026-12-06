@@ -1,34 +1,40 @@
-
+# Advanced game changes
 This repository contains mod files for [Advanced game changes]() mod from [Project Hospital](https://store.steampowered.com/app/868360/Project_Hospital/) game.
 
 - Data - contains mod static data (assets, database files)
+- docs - contains documentation of mod features and tweakables
 - ModAdvancedGameChanges - contains Visual Studio 2026 solution with sources and dependencies
 
 # Requirements
 The mod requires [**Hospital Services DLC**](https://store.steampowered.com/app/1282550/Project_Hospital__Hospital_Services/) to work.
-Without [**Hospital Services DLC**](https://store.steampowered.com/app/1282550/Project_Hospital__Hospital_Services/) will be all effects of mod disabled.
+Without the DLC, all mod changes are disabled.
+
+# Installation
+Copy following files and folders to `ProjectHospital_Data\StreamingAssets\Addons\ModAdvancedGameChanges` folder in the game folder:
+- `ModAdvancedGameChanges.dll` and `0Harmony.dll` (build output)
+- `Assets` and `Database` folders (from `Data` folder)
 
 # Changes in mod
-- completely changed flows of doctors, nurses, lab specialists, janitors, patients, visitors and pedestrians
+- completely changed flows of [doctors](docs/tweakables-doctors.md), [nurses](docs/tweakables-nurses.md), [lab specialists](docs/tweakables-lab-specialists.md), [janitors](docs/tweakables-janitors.md), [patients](docs/tweakables-patients.md), visitors and pedestrians
 - implemented [non-linear skill leveling](docs/non-linear-skill-leveling.md) and [non-linear employee leveling](docs/non-linear-employee-leveling.md)
-- implemented *Training department*, where employees can get higher skill or employee level without training costs (wages are still paid)
+- implemented *Training department*, where employees can get higher skill or employee level without training costs (wages are still paid), see [Training](docs/tweakables-miscellaneous.md#training)
 - allowed pedestrians to go to pharmacy to buy drugs, see [pharmacy behavior](docs/pharmacy-behavior.md)
 - changed [action time calculation](docs/action-time-calculation.md)
 - changed [needs fulfilling](docs/needs-fulfilling.md)
 
 # Options
-The are several mod options that can be controlled directly from game options.
-Some options require restart of game after changing.
+There are several mod options that can be controlled directly from game options.
+Some options require restart of game after changing (in game they are marked as *(requires restart)*).
 
-| Option | Restart required| Default | Description |
+| Option | Restart required | Default | Description |
 | -- | -- | -- | -- |
-| [AGC] Debug output | no | off | Enables or disabled verbose output of mod to game log file. |
-| [AGC] Enable mod changes | yes | on | Enables or disables **ALL changes** introduced by mod. It is useful when player wants to play game without mod modifications. In such case it is not needed to uninstall mod. |
+| [AGC] Debug output | no | off | Enables or disables verbose output of mod to game log file (`output_log.txt`, lines starting with `AGC:`). |
+| [AGC] Enable mod changes | yes | on | Enables or disables **ALL changes** introduced by mod. It is useful when player wants to play game without mod modifications. In such case it is not needed to uninstall mod. When turned off, the *Training department* is not available. |
 | [AGC] Non-linear leveling | no | on | Enables or disables both non-linear skill leveling and non-linear employee leveling (one option controls both). When turned off, the vanilla skill and employee leveling is used. See more at [Non-linear skill leveling](docs/non-linear-skill-leveling.md) and [Non-linear employee leveling](docs/non-linear-employee-leveling.md). |
-| [AGC] Enable pedestrians go to pharmacy | no| on | Enables or disables pedestrians to go to pharmacy to buy medicine. See more at [Pedestrians going to pharmacy](docs/pharmacy-behavior.md#pedestrians). |
-| [AGC] Force employee lowest hire level | no | on | Forces hiring of all employes with lowest level. |
-| [AGC] Biochemistry lab employee | yes | on | Forces lab specialists in *Medical laboratories* department to have *Advanced biochemistry* skill. |
-| [AGC] Limit clinic doctors level | no | on | Enables or disables clinic doctors from gaining more level than specified by tweakables. |
+| [AGC] Enable pedestrians go to pharmacy | no | on | Enables or disables pedestrians to go to pharmacy to buy medicine. See more at [Pedestrians going to pharmacy](docs/pharmacy-behavior.md#pedestrians). |
+| [AGC] Force employee lowest hire level | no | on | Forces hiring of all employees with lowest level. |
+| [AGC] Biochemistry lab employee | yes | on | Changes the lab qualification of *Medical laboratories* department and its rooms requiring *Science education* to *Biochemistry* specialization, so lab specialists in the department must have *Biochemistry* specialization. See more at [Lab specialists' tweakables](docs/tweakables-lab-specialists.md). |
+| [AGC] Limit clinic doctors level | no | on | Enables or disables clinic doctors from gaining more level than specified by `AGC_TWEAKABLE_ALLOWED_CLINIC_DOCTORS_LEVEL` tweakable, see [Doctors' tweakables](docs/tweakables-doctors.md). |
 | [AGC] Patients go through emergency | no | on | Enables or disables that all patients must go through emergency department. If turned off, some patients can go directly to specialized clinic offices. |
 | [AGC] Night shift staff lunch | no | on | Enables or disables lunch for night staff shift. |
 | [AGC] Same length for staff shifts | yes | on | Enables or disables same length for day and night shift. |
@@ -37,4 +43,10 @@ Some options require restart of game after changing.
 The mod behavior can be further adjusted by many tweakable values, see [Tweakables](docs/tweakables.md).
 
 # Development
-The **Advanced game changes** mod is developed in Visual Studio 2026 Community, the project needs *.NET Framework 3.5* to be installed. The .NET Framework 3.5 can be added in *Control Pannel* / *Programs and Features* / *Turn Windows features on or off*. When installing Visual Studio 2026 Community, add *NET Framework 3.5 development tools* component.
+The **Advanced game changes** mod is developed in Visual Studio 2026 Community, the project needs *.NET Framework 3.5* to be installed. The .NET Framework 3.5 can be added in *Control Panel* / *Programs and Features* / *Turn Windows features on or off*. When installing Visual Studio 2026 Community, add *.NET Framework 3.5 development tools* component.
+
+The project targets .NET Framework 3.5, so `dotnet build` does not work. Build the solution in Visual Studio or with Visual Studio's `MSBuild.exe`:
+```
+MSBuild.exe ModAdvancedGameChanges\ModAdvancedGameChangesLibrary\ModAdvancedGameChangesLibrary.csproj /p:Configuration=Debug
+```
+There is no post-build copy, the build output and `Data` folder have to be copied to game manually, see [Installation](#installation).
