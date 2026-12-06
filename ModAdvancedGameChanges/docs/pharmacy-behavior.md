@@ -21,7 +21,7 @@ The general pharmacy behavior for all characters is affected by these tweakables
 | Default | 1 |
 | Minimum | 1 |
 | Maximum | |
-| Description | The base time in game minutes for pharmacist question. See more [Action time calculation](#action-time-calculation). |
+| Description | The base time in game minutes for pharmacist question. See more [Action time calculation](docs/action-time-calculation). |
 
 | Name | Value |
 | :-- | :-- |
