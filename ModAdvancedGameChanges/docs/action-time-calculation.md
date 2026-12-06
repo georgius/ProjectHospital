@@ -92,101 +92,16 @@ Define $\mathit{needs}$ as
 
 ## Action time tweakables
 
-| Name | Value |
-| :-- | :-- |
-| Tweakable | AGC_TWEAKABLE_SKILL_RATIO_MINIMUM |
-| Type | float |
-| Default | 0.2 |
-| Minimum | 0.001 |
-| Maximum | 5.0 |
-| Description | The minimum value of $\mathit{skill\\_ratio}$. In default settings, with minimum possible skill level ($\mathit{skill\\_level}=1.0$) the $\mathit{skill\\_ratio}=0.2$, with maximum possible skill level ($\mathit{skill\\_level}=5.0$) the $\mathit{skill\\_ratio}=1.2$. When $\mathit{skill\\_ratio}$ is lower than 1, the action time is longer as base action time, when $\mathit{skill\\_ratio}$ is greater than 1, the action time is shorter than base action time.  |
-
-| Name | Value |
-| :-- | :-- |
-| Tweakable | AGC_TWEAKABLE_EFFICIENCY_MINIMUM |
-| Type | float |
-| Default | 20.0 |
-| Minimum | 1.0 |
-| Maximum | 100.0 |
-| Description | The minimum efficiency. The efficiency value does not go under this value in any circumstances. |
-
-| Name | Value |
-| :-- | :-- |
-| Tweakable | AGC_TWEAKABLE_EFFICIENCY_SATISFACTION_MINIMUM |
-| Type | float |
-| Default | 90.0 |
-| Minimum | 0.0 |
-| Maximum | 200.0 |
-| Description | The minimum value for random satisfaction interval. |
-
-| Name | Value |
-| :-- | :-- |
-| Tweakable | AGC_TWEAKABLE_EFFICIENCY_SATISFACTION_MAXIMUM |
-| Type | float |
-| Default | 110.0 |
-| Minimum | AGC_TWEAKABLE_EFFICIENCY_SATISFACTION_MINIMUM |
-| Maximum | 200.0 |
-| Description | The maximum value for random satisfaction interval. |
-
-| Name | Value |
-| :-- | :-- |
-| Tweakable | AGC_TWEAKABLE_EFFICIENCY_GOOD_BOSS_MINIMUM |
-| Type | float |
-| Default | 5.0 |
-| Minimum | 0.0 |
-| Maximum | 100.0 |
-| Description | The minimum value to be added to efficiency if employee's chief has perk **Good Boss**. |
-
-| Name | Value |
-| :-- | :-- |
-| Tweakable | AGC_TWEAKABLE_EFFICIENCY_GOOD_BOSS_MAXIMUM |
-| Type | float |
-| Default | 10.0 |
-| Minimum | AGC_TWEAKABLE_EFFICIENCY_GOOD_BOSS_MINIMUM |
-| Maximum | 100.0 |
-| Description | The maximum value to be added to efficiency if employee's chief has perk **Good Boss**. |
-
-| Name | Value |
-| :-- | :-- |
-| Tweakable | AGC_TWEAKABLE_EFFICIENCY_SHIFT_PREFERENCE_MINIMUM |
-| Type | float |
-| Default | 20.0 |
-| Minimum | 0.0 |
-| Maximum | 100.0 |
-| Description | The minimum value to be added to efficiency if employee has shift perk (**Early Bird** or **Night Owl**) and is assigned to correct shift. |
-
-| Name | Value |
-| :-- | :-- |
-| Tweakable | AGC_TWEAKABLE_EFFICIENCY_SHIFT_PREFERENCE_MAXIMUM |
-| Type | float |
-| Default | 40.0 |
-| Minimum | AGC_TWEAKABLE_EFFICIENCY_SHIFT_PREFERENCE_MINIMUM |
-| Maximum | 100.0 |
-| Description | The maximum value to be added to efficiency if employee has shift perk (**Early Bird** or **Night Owl**) and is assigned to correct shift. |
-
-| Name | Value |
-| :-- | :-- |
-| Tweakable | AGC_TWEAKABLE_EFFICIENCY_NEED_BLADDER_PENALTY |
-| Type | float |
-| Default | 30.0 |
-| Minimum | 0.0 |
-| Maximum | |
-| Description | The maximum penalty for efficiency if employee has full bladder. |
-
-| Name | Value |
-| :-- | :-- |
-| Tweakable | AGC_TWEAKABLE_EFFICIENCY_NEED_HUNGER_PENALTY |
-| Type | float |
-| Default | 20.0 |
-| Minimum | 0.0 |
-| Maximum | |
-| Description | The maximum penalty for efficiency if employee is hungry. |
-
-| Name | Value |
-| :-- | :-- |
-| Tweakable | AGC_TWEAKABLE_EFFICIENCY_NEED_REST_PENALTY |
-| Type | float |
-| Default | 80.0 |
-| Minimum | 0.0 |
-| Maximum | |
-| Description | The maximum penalty for efficiency if employee is exhausted. |
+| Tweakable | Type | Default | Minimum | Maximum | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| AGC_TWEAKABLE_SKILL_RATIO_MINIMUM | float | 0.2 | 0.001 | 5.0 | The minimum value of $\mathit{skill\\_ratio}$. In default settings, with minimum possible skill level ($\mathit{skill\\_level}=1.0$) the $\mathit{skill\\_ratio}=0.2$, with maximum possible skill level ($\mathit{skill\\_level}=5.0$) the $\mathit{skill\\_ratio}=1.2$. When $\mathit{skill\\_ratio}$ is lower than 1, the action time is longer as base action time, when $\mathit{skill\\_ratio}$ is greater than 1, the action time is shorter than base action time.  |
+| AGC_TWEAKABLE_EFFICIENCY_MINIMUM | float | 20.0 | 1.0 | 100.0 | The minimum efficiency. The efficiency value does not go under this value in any circumstances. |
+| AGC_TWEAKABLE_EFFICIENCY_SATISFACTION_MINIMUM | float | 90.0 | 0.0 | 200.0 | The minimum value for random satisfaction interval. |
+| AGC_TWEAKABLE_EFFICIENCY_SATISFACTION_MAXIMUM | float | 110.0 | AGC_TWEAKABLE_EFFICIENCY_SATISFACTION_MINIMUM | 200.0 | The maximum value for random satisfaction interval. |
+| AGC_TWEAKABLE_EFFICIENCY_GOOD_BOSS_MINIMUM | float | 5.0 | 0.0 | 100.0 | The minimum value to be added to efficiency if employee's chief has perk **Good Boss**. |
+| AGC_TWEAKABLE_EFFICIENCY_GOOD_BOSS_MAXIMUM | float | 10.0 | AGC_TWEAKABLE_EFFICIENCY_GOOD_BOSS_MINIMUM | 100.0 | The maximum value to be added to efficiency if employee's chief has perk **Good Boss**. |
+| AGC_TWEAKABLE_EFFICIENCY_SHIFT_PREFERENCE_MINIMUM | float | 20.0 | 0.0 | 100.0 | The minimum value to be added to efficiency if employee has shift perk (**Early Bird** or **Night Owl**) and is assigned to correct shift. |
+| AGC_TWEAKABLE_EFFICIENCY_SHIFT_PREFERENCE_MAXIMUM | float | 40.0 | AGC_TWEAKABLE_EFFICIENCY_SHIFT_PREFERENCE_MINIMUM | 100.0 | The maximum value to be added to efficiency if employee has shift perk (**Early Bird** or **Night Owl**) and is assigned to correct shift. |
+| AGC_TWEAKABLE_EFFICIENCY_NEED_BLADDER_PENALTY | float | 30.0 | 0.0 |  | The maximum penalty for efficiency if employee has full bladder. |
+| AGC_TWEAKABLE_EFFICIENCY_NEED_HUNGER_PENALTY | float | 20.0 | 0.0 |  | The maximum penalty for efficiency if employee is hungry. |
+| AGC_TWEAKABLE_EFFICIENCY_NEED_REST_PENALTY | float | 80.0 | 0.0 |  | The maximum penalty for efficiency if employee is exhausted. |
