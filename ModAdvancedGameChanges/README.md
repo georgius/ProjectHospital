@@ -33,5 +33,8 @@ Some options require restart of game after changing.
 | [AGC] Night shift staff lunch | no | on | Enables or disables lunch for night staff shift. |
 | [AGC] Same length for staff shifts | yes | on | Enables or disables same length for day and night shift. |
 
+# Tweakables
+The mod behavior can be further adjusted by many tweakable values, see [Tweakables](docs/tweakables.md).
+
 # Development
 The **Advanced game changes** mod is developed in Visual Studio 2026 Community, the project needs *.NET Framework 3.5* to be installed. The .NET Framework 3.5 can be added in *Control Pannel* / *Programs and Features* / *Turn Windows features on or off*. When installing Visual Studio 2026 Community, add *NET Framework 3.5 development tools* component.
