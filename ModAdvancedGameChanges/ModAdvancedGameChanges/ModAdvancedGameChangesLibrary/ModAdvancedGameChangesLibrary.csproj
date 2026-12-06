@@ -57,6 +57,7 @@
     <Compile Include="Helpers\MethodAccessHelper.cs" />
     <Compile Include="Helpers\PrivateFieldAccessHelper.cs" />
     <Compile Include="Helpers\ProcedureScriptHelper.cs" />
+    <Compile Include="Helpers\WorkplaceHelper.cs" />
     <Compile Include="Lopital\BehaviorDoctorPatch.cs" />
     <Compile Include="Lopital\BehaviorJanitorPatch.cs" />
     <Compile Include="DepartmentManagementLogisticsHybridControllerPatch.cs" />

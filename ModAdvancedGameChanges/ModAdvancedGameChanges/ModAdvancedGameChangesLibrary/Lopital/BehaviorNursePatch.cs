@@ -98,51 +98,30 @@ namespace ModAdvancedGameChanges.Lopital
 
             __instance.CancelBrowsing();
 
-            if (employeeComponent.GetWorkChair() != null)
+            switch (WorkplaceHelper.GoToWorkplace(__instance.m_entity))
             {
-                TileObject workChair = employeeComponent.GetWorkChair();
-                if (!walkComponent.IsSittingOn(workChair) && !walkComponent.IsWalkingTo(workChair))
-                {
-                    walkComponent.GoSit(workChair, MovementType.WALKING);
-
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, going to chair");
-
+                case WorkplaceWalkResult.StartedWalking:
                     __instance.SwitchState(NurseState.GoingToWorkplace);
-                }
-            }
-            else if (__instance.GetWorkDesk() != null)
-            {
-                Vector2f defaultUsePosition = __instance.GetWorkDesk().GetDefaultUsePosition();
-                if (defaultUsePosition.subtract(walkComponent.m_state.m_currentPosition).length() > 0.25f)
-                {
-                    walkComponent.SetDestination(defaultUsePosition, __instance.GetWorkDesk().GetFloorIndex(), MovementType.WALKING);
+                    break;
+                case WorkplaceWalkResult.AtWorkPlacePosition:
+                case WorkplaceWalkResult.NoWorkplace:
+                    {
+                        // by default, go to common room
+                        Vector3i position = MapScriptInterfacePatch.GetRandomFreePlaceInRoomTypePreferDepartment(__instance, RoomTypes.Vanilla.CommonRoom, employeeComponent.m_state.m_department.GetEntity(), AccessRights.STAFF);
 
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, going to work desk");
+                        if (position != Vector3i.ZERO_VECTOR)
+                        {
+                            __instance.GetComponent<WalkComponent>().SetDestination(new Vector2i(position.m_x, position.m_y), position.m_z, MovementType.WALKING);
 
-                    __instance.SwitchState(NurseState.GoingToWorkplace);
-                }
-            }
-            else if ((employeeComponent.m_state.m_workPlacePosition != Vector2i.ZERO_VECTOR) && (employeeComponent.m_state.m_workPlacePosition != walkComponent.GetCurrentTile()))
-            {
-                walkComponent.SetDestination(employeeComponent.m_state.m_workPlacePosition, employeeComponent.m_state.m_workPlaceFloorIndex, MovementType.WALKING);
+                            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, no workplace, going to common room, filling free time");
 
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, going to work place position");
-
-                __instance.SwitchState(NurseState.GoingToWorkplace);
-            }
-            else
-            {
-                // by default, go to common room
-                Vector3i position = MapScriptInterfacePatch.GetRandomFreePlaceInRoomTypePreferDepartment(__instance, RoomTypes.Vanilla.CommonRoom, employeeComponent.m_state.m_department.GetEntity(), AccessRights.STAFF);
-
-                if (position != Vector3i.ZERO_VECTOR)
-                {
-                    __instance.GetComponent<WalkComponent>().SetDestination(new Vector2i(position.m_x, position.m_y), position.m_z, MovementType.WALKING);
-
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, no workplace, going to common room, filling free time");
-
-                    __instance.SwitchState(NurseState.FillingFreeTime);
-                }
+                            __instance.SwitchState(NurseState.FillingFreeTime);
+                        }
+                    }
+                    break;
+                default:
+                    // already at workplace or walking to it
+                    break;
             }
 
             return false;

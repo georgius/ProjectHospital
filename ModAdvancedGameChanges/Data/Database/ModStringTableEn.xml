@@ -155,6 +155,11 @@
 				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM</LocID>
 				<Text>Taking trainee exam</Text>
 			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_GOING_TO_WORKPLACE</LocID>
+				<Text>Trainee exam: going to workplace</Text>
+			</GameDBLocalizedString>
 			
 			<!-- prefabs -->
 			<GameDBLocalizedString>
