@@ -5,6 +5,13 @@ The tweakable `AGC_TWEAKABLE_ENABLE_EXTRA_LEVELING_PERCENT` is described in [Non
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS | int | 10 | 1 | | The base value of skill points for trainees in *Training department*, added after each training session. See [Training](#training). |
 
+## Vanilla tweakables
+The mod changes these vanilla tweakables:
+
+| Tweakable | Type | Default | Minimum | Maximum | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| TWEAKABLE_MAX_INSURANCE_COMPANIES | int | 99 (vanilla 3) | | | The maximum count of insurance companies the hospital can have contract with. Not validated by mod. |
+
 ## Training
 When a training session of an employee in training workspace of *Training department* finishes:
 1. one of trained skills is chosen randomly,
