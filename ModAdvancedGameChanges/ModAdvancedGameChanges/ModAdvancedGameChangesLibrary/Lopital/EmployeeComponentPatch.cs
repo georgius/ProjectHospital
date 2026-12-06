@@ -1402,9 +1402,11 @@ namespace ModAdvancedGameChanges .Lopital
 
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, points {points.ToString(CultureInfo.InvariantCulture)}");
 
-                if (__instance.m_state.m_supervisor != null)
+                if ((__instance.m_state.m_supervisor != null)
+                    && (__instance.m_state.m_supervisor.GetEntity() != null)
+                    && (__instance.m_state.m_supervisor.GetEntity() != __instance.m_entity))
                 {
-                    // employee has chief
+                    // employee has chief (trainee can't be own chief)
 
                     GLib.Entity chief = __instance.m_state.m_supervisor.GetEntity();
                     EmployeeComponent chiefEmployeeComponent = chief.GetComponent<EmployeeComponent>();
