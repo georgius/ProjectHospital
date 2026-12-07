@@ -264,15 +264,24 @@ namespace ModAdvancedGameChanges.Helpers
         /// </summary>
         public static bool IsInActiveExam(Entity trainee)
         {
+            return TraineeExamHelper.GetActiveExam(trainee) != null;
+        }
+
+        /// <summary>
+        /// Finds the running (not finished) exam of the trainee, also while his/her procedure slot is taken by a need procedure in exam break.
+        /// </summary>
+        /// <returns>The exam script, or <c>null</c> when the trainee does not take any exam.</returns>
+        public static ProcedureScriptTraineeExam GetActiveExam(Entity trainee)
+        {
             foreach (ProcedureScript script in ProcedureManager.GetInstance().m_scriptEntities)
             {
                 if ((script is ProcedureScriptTraineeExam) && (!script.IsIdle()) && (script.m_stateData.m_procedureScene.MainCharacter == trainee))
                 {
-                    return true;
+                    return script as ProcedureScriptTraineeExam;
                 }
             }
 
-            return false;
+            return null;
         }
 
         /// <summary>

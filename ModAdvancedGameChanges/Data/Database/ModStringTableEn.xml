@@ -195,6 +195,11 @@
 				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_BREAK</LocID>
 				<Text>Trainee exam: break</Text>
 			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_BREAK_NEEDS</LocID>
+				<Text>Trainee exam: break, fulfilling needs</Text>
+			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_WAITING</LocID>
@@ -229,6 +234,11 @@
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_BREAK</LocID>
 				<Text>Exam committee: break</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_BREAK_NEEDS</LocID>
+				<Text>Exam committee: break, fulfilling needs</Text>
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>

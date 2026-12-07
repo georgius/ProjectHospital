@@ -120,8 +120,8 @@ When the committee is released, the exam stays pending.
 ## Status
 | Character | Status |
 | :-- | :-- |
-| trainee | *Trainee exam: going to workplace*, *Trainee exam: waiting for exam*, *Trainee exam: going to exam room*, *Trainee exam: waiting for committee*, *Trainee exam: listening to chairman's speech*, *Trainee exam: listening to training department chief's speech*, *Taking trainee exam* (exam block), *Trainee exam: break* (break block) |
-| chief | *Reserved for trainee exam: \<trainee name\>* (held or waiting chief), *Exam committee: going to exam room*, *Exam committee: giving speech* (speaker), *Exam committee: listening to chairman's speech*, *Exam committee: listening to training department chief's speech*, *Exam committee: examining trainee* (exam block), *Exam committee: break* (break block) |
+| trainee | *Trainee exam: going to workplace*, *Trainee exam: waiting for exam*, *Trainee exam: going to exam room*, *Trainee exam: waiting for committee*, *Trainee exam: listening to chairman's speech*, *Trainee exam: listening to training department chief's speech*, *Taking trainee exam* (exam block), *Trainee exam: break*, *Trainee exam: break, fulfilling needs* (break block) |
+| chief | *Reserved for trainee exam: \<trainee name\>* (held or waiting chief), *Exam committee: going to exam room*, *Exam committee: giving speech* (speaker), *Exam committee: listening to chairman's speech*, *Exam committee: listening to training department chief's speech*, *Exam committee: examining trainee* (exam block), *Exam committee: break*, *Exam committee: break, fulfilling needs* (break block) |
 
 ## Saved game
 The pending exam, the exam state (including count of finished exam blocks and trainee's use of a viewer), the reserved exam room and the committee are kept with saved game.

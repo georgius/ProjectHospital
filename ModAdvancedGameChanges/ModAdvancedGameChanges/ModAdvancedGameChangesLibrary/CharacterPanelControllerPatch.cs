@@ -103,8 +103,14 @@ namespace ModAdvancedGameChanges
 
             Entity entity = (characterHelper.Field != null) ? characterHelper.Field.GetEntity() : null;
             ProcedureComponent procedureComponent = entity?.GetComponent<ProcedureComponent>();
+            ProcedureScriptTraineeExam traineeExam = (entity?.GetComponent<EmployeeComponent>() != null) ? TraineeExamHelper.GetActiveExam(entity) : null;
 
-            if ((entity?.GetComponent<EmployeeComponent>() != null)
+            if (traineeExam != null)
+            {
+                // trainee in exam, also while fulfilling needs in exam break (need procedure takes trainee's procedure slot)
+                __instance.m_status.GetComponent<Text>().text = traineeExam.GetStatusText();
+            }
+            else if ((entity?.GetComponent<EmployeeComponent>() != null)
                 && (procedureComponent != null)
                 && procedureComponent.IsBusy()
                 && (procedureComponent.m_state.m_currentProcedureScript.GetEntity() is ProcedureScriptMod))
