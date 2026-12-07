@@ -74,15 +74,18 @@ After the speeches the committee examines the trainee in blocks of `AGC_TWEAKABL
 - the trainee with second specialization takes `AGC_TWEAKABLE_TRAINEE_EXAM_SECOND_SPECIALIZATION_BLOCKS` blocks,
 - other trainees take `AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_BLOCKS` blocks.
 
+At the start of the first exam block the trainee turns on all beamer screens in the exam room (*exclamation* bubble),
+the screens stay on through the whole exam (also during breaks) and they are turned off with other equipment when the committee is released.
+
 During exam blocks:
 - committee members ask questions (*question* bubble),
 - the trainee answers (*answer* bubble, occasionally *exclamation* or *sweating* bubble),
 - committee members react to answers from time to time (*thumb up*, *neutral* or *sad* bubble),
 - committee members sitting at a chair with a computer randomly start and stop working on the computer (typing),
-- the trainee (except janitor) randomly (chance `AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_CHANCE_PERCENT` every 4 real seconds) uses a free X-ray viewer, radiology viewer, pathology viewer or beamer screen in the exam room
-  for `AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MINIMUM` - `AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MAXIMUM` game minutes:
-  - **viewer**: the trainee goes to the viewer and looks at it, all viewers of the same group in the exam room are turned on (all X-ray viewers show the same one of 4 images, all radiology or pathology viewers show the image), then they are turned off and the trainee returns to his/her chair,
-  - **beamer screen**: the trainee turns on all beamer screens in the exam room from his/her chair and stays sitting (the screen has one image), then the screens are turned off.
+- the trainee (except janitor) randomly (chance `AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_CHANCE_PERCENT` every 4 real seconds) goes to a free X-ray viewer, radiology viewer or pathology viewer in the exam room
+  and looks at it for `AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MINIMUM` - `AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MAXIMUM` game minutes,
+  all viewers of the same group in the exam room are turned on (all X-ray viewers show the same one of 4 images, all radiology or pathology viewers show the image),
+  then they are turned off and the trainee returns to his/her chair.
 
 When a break starts or the exam ends or is interrupted while the trainee uses a viewer, the viewer is turned off
 (at break the trainee returns to his/her chair).

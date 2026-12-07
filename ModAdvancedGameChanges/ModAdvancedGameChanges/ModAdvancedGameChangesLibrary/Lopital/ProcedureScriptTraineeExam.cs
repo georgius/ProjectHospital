@@ -362,6 +362,20 @@ namespace ModAdvancedGameChanges.Lopital
                 TraineeExamHelper.RegisterCommitteePedestrian(pedestrian.GetEntity());
             }
 
+            if (this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BEAMER_ON] == 0f)
+            {
+                // trainee turns on beamer screens at the start of the first exam block, they are on through the whole exam
+                // (turned off with other equipment when the committee is released)
+                this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BEAMER_ON] = 1f;
+
+                if (TraineeExamHelper.SetBeamerScreensEnabled(this.m_stateData.m_procedureScene.m_room.GetEntity(), true))
+                {
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, trainee turns on beamer");
+
+                    mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Exclamation, ProcedureScriptTraineeExam.SPEECH_BUBBLE_DURATION);
+                }
+            }
+
             if ((DayTime.Instance.RealTimeSecondsToIngameTimeHours(this.m_stateData.m_timeInState) * 60f) >= Tweakable.Mod.TraineeExamBlockMinutes())
             {
                 this.m_stateData.m_timeInState = 0f;
@@ -408,8 +422,8 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         /// <summary>
-        /// Trainee randomly goes to a free viewer (X-ray, radiology, pathology) or beamer screen in the exam room
-        /// and uses it for a while (viewer shows an image, beamer screen is turned on), then returns to his/her chair.
+        /// Trainee randomly goes to a free viewer (X-ray, radiology, pathology) in the exam room
+        /// and uses it for a while (viewers of the same group show an image), then returns to his/her chair.
         /// The activity and the used object are saved with the script.
         /// </summary>
         private void TryStartTraineeActivity()
@@ -435,28 +449,13 @@ namespace ModAdvancedGameChanges.Lopital
 
             TileObject viewer = viewers[UnityEngine.Random.Range(0, viewers.Count)];
 
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, trainee going to {viewer.m_state.m_gameDBObject.Entry.DatabaseID}");
+
             scene.m_equipment[ProcedureScriptTraineeExam.EQUIPMENT_TRAINEE_VIEWER] = new EntityIDPointer<TileObject>(viewer);
+            mainCharacter.GetComponent<UseComponent>().ReserveObject(viewer);
+            mainCharacter.GetComponent<WalkComponent>().SetDestination(viewer.GetDefaultUsePosition(), viewer.GetFloorIndex(), MovementType.WALKING);
 
-            if (TraineeExamHelper.IsUsableViewer(viewer))
-            {
-                // viewer: trainee goes to it and looks at it
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, trainee going to {viewer.m_state.m_gameDBObject.Entry.DatabaseID}");
-
-                mainCharacter.GetComponent<UseComponent>().ReserveObject(viewer);
-                mainCharacter.GetComponent<WalkComponent>().SetDestination(viewer.GetDefaultUsePosition(), viewer.GetFloorIndex(), MovementType.WALKING);
-
-                this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY] = ProcedureScriptTraineeExam.ACTIVITY_GOING;
-            }
-            else
-            {
-                // beamer screen (no use position in front of it): trainee turns it on from his/her chair and stays sitting
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, trainee turns on {viewer.m_state.m_gameDBObject.Entry.DatabaseID}");
-
-                TraineeExamHelper.SetViewerGroupEnabled(scene.m_room.GetEntity(), viewer, true);
-
-                this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY] = ProcedureScriptTraineeExam.ACTIVITY_USING;
-            }
-
+            this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY] = ProcedureScriptTraineeExam.ACTIVITY_GOING;
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY_TIME] = 0f;
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY_MINUTES] = UnityEngine.Random.Range(
                 Tweakable.Mod.TraineeExamViewerMinutesMinimum(), Tweakable.Mod.TraineeExamViewerMinutesMaximum() + 1);
@@ -488,10 +487,7 @@ namespace ModAdvancedGameChanges.Lopital
                     }
 
                     TraineeExamHelper.SetViewerGroupEnabled(scene.m_room.GetEntity(), viewer, true);
-                    if (TraineeExamHelper.IsUsableViewer(viewer))
-                    {
-                        mainCharacter.GetComponent<UseComponent>().Activate(UseComponentMode.UNTIL_INTERRUPTED);
-                    }
+                    mainCharacter.GetComponent<UseComponent>().Activate(UseComponentMode.UNTIL_INTERRUPTED);
 
                     this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY] = ProcedureScriptTraineeExam.ACTIVITY_USING;
                     this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY_TIME] = 0f;
@@ -539,7 +535,7 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 TraineeExamHelper.SetViewerGroupEnabled(scene.m_room.GetEntity(), viewer, false);
 
-                if (TraineeExamHelper.IsUsableViewer(viewer) && ((activity == ProcedureScriptTraineeExam.ACTIVITY_GOING) || (activity == ProcedureScriptTraineeExam.ACTIVITY_USING)))
+                if ((activity == ProcedureScriptTraineeExam.ACTIVITY_GOING) || (activity == ProcedureScriptTraineeExam.ACTIVITY_USING))
                 {
                     mainCharacter.GetComponent<UseComponent>().Interrupt();
                 }
@@ -555,7 +551,6 @@ namespace ModAdvancedGameChanges.Lopital
             WalkComponent walkComponent = mainCharacter.GetComponent<WalkComponent>();
             if (returnToChair && (chair != null) && ((!walkComponent.IsSittingOn(chair)) || walkComponent.IsBusy()))
             {
-                // trainee away from chair (viewer), beamer screen is turned on from chair
                 mainCharacter.GetComponent<WalkComponent>().GoSit(chair, MovementType.WALKING);
                 this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY] = ProcedureScriptTraineeExam.ACTIVITY_RETURNING;
             }
@@ -793,6 +788,7 @@ namespace ModAdvancedGameChanges.Lopital
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINING_CHIEF] = participants.IndexOf(trainingMember) + 1;
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_FINISHED_BLOCKS] = 0f;
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY] = ProcedureScriptTraineeExam.ACTIVITY_NONE;
+            this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BEAMER_ON] = 0f;
 
             TileObject chairmanChair = (chairman != null) ? TraineeExamHelper.FindChairmanChair(examRoom, freeChairs) : null;
             if (chairmanChair != null)
@@ -1027,6 +1023,7 @@ namespace ModAdvancedGameChanges.Lopital
         private const int PARAM_TRAINEE_ACTIVITY = 5;
         private const int PARAM_TRAINEE_ACTIVITY_TIME = 6;
         private const int PARAM_TRAINEE_ACTIVITY_MINUTES = 7;
+        private const int PARAM_BEAMER_ON = 8;
 
         // trainee's activity (saved in PARAM_TRAINEE_ACTIVITY)
 

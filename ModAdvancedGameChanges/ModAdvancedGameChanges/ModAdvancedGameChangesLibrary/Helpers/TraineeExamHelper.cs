@@ -198,7 +198,8 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Finds viewers (X-ray, radiology, pathology) and beamer screens in the exam room, which are not used by anybody.
+        /// Finds viewers (X-ray, radiology, pathology) in the exam room, which are not used by anybody.
+        /// Beamer screens are not used by trainee, they are on through the whole exam.
         /// </summary>
         public static List<TileObject> FindFreeViewers(Room examRoom)
         {
@@ -208,7 +209,7 @@ namespace ModAdvancedGameChanges.Helpers
                 return viewers;
             }
 
-            foreach (string tag in TraineeExamHelper.ViewerGroupTags)
+            foreach (string tag in new string[] { Tags.Vanilla.XrayViewer, Tags.Vanilla.RadiologyViewer, Tags.Vanilla.PathologyViewer })
             {
                 foreach (TileObject viewer in MapScriptInterface.Instance.FindAllObjectWithTags(examRoom, new string[] { tag }, AccessRights.STAFF, true))
                 {
@@ -223,13 +224,24 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Checks if the viewer has use animations (character looks at it), beamer screen has none (character just stands at it).
+        /// Turns on or off all beamer screens in the exam room (like vanilla training does, frame 1 = on, frame 0 = off).
         /// </summary>
-        public static bool IsUsableViewer(TileObject viewer)
+        /// <returns><c>true</c> when the exam room has a beamer screen.</returns>
+        public static bool SetBeamerScreensEnabled(Room examRoom, bool enabled)
         {
-            GameDBObject entry = viewer.m_state.m_gameDBObject.Entry;
+            if (examRoom == null)
+            {
+                return false;
+            }
 
-            return (entry.DefaultUseAnimations != null) && (entry.DefaultUseAnimations.Length > 0);
+            List<TileObject> screens = MapScriptInterface.Instance.FindAllObjectWithTags(examRoom, new string[] { Tags.Vanilla.BeamerScreen }, AccessRights.STAFF, true);
+            if (screens.Count == 0)
+            {
+                return false;
+            }
+
+            TraineeExamHelper.SetViewerGroupEnabled(examRoom, screens[0], enabled);
+            return true;
         }
 
         /// <summary>
