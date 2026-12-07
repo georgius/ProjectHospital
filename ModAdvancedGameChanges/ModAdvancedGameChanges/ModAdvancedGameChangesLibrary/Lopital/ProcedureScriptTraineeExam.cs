@@ -385,10 +385,13 @@ namespace ModAdvancedGameChanges.Lopital
 
                     this.SilenceParticipants();
                     this.StopComputerWork();
+                    this.StopTraineeActivity(true);
                     this.SwitchState(ProcedureScriptTraineeExam.STATE_EXAM_BREAK);
                     return;
                 }
             }
+
+            this.UpdateTraineeActivity(deltaTime);
 
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BUBBLE_TIME] += deltaTime;
             if (this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BUBBLE_TIME] < ProcedureScriptTraineeExam.SPEECH_BUBBLE_INTERVAL)
@@ -401,6 +404,165 @@ namespace ModAdvancedGameChanges.Lopital
 
             this.UpdateExamTalk(participants);
             this.UpdateComputerWork(participants);
+            this.TryStartTraineeActivity();
+        }
+
+        /// <summary>
+        /// Trainee randomly goes to a free viewer (X-ray, radiology, pathology) or beamer screen in the exam room
+        /// and uses it for a while (viewer shows an image, beamer screen is turned on), then returns to his/her chair.
+        /// The activity and the used object are saved with the script.
+        /// </summary>
+        private void TryStartTraineeActivity()
+        {
+            ProcedureScene scene = this.m_stateData.m_procedureScene;
+            Entity mainCharacter = scene.MainCharacter;
+            TileObject chair = scene.m_equipment[0].GetEntity();
+
+            if (((int)this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY] != ProcedureScriptTraineeExam.ACTIVITY_NONE)
+                || (UnityEngine.Random.Range(0, 100) >= Tweakable.Mod.TraineeExamViewerChancePercent())
+                || (chair == null) || (!mainCharacter.GetComponent<WalkComponent>().IsSittingOn(chair))
+                || (mainCharacter.GetComponent<BehaviorJanitor>() != null))
+            {
+                // janitor trainee does not use viewers
+                return;
+            }
+
+            List<TileObject> viewers = TraineeExamHelper.FindFreeViewers(scene.m_room.GetEntity());
+            if (viewers.Count == 0)
+            {
+                return;
+            }
+
+            TileObject viewer = viewers[UnityEngine.Random.Range(0, viewers.Count)];
+
+            scene.m_equipment[ProcedureScriptTraineeExam.EQUIPMENT_TRAINEE_VIEWER] = new EntityIDPointer<TileObject>(viewer);
+
+            if (TraineeExamHelper.IsUsableViewer(viewer))
+            {
+                // viewer: trainee goes to it and looks at it
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, trainee going to {viewer.m_state.m_gameDBObject.Entry.DatabaseID}");
+
+                mainCharacter.GetComponent<UseComponent>().ReserveObject(viewer);
+                mainCharacter.GetComponent<WalkComponent>().SetDestination(viewer.GetDefaultUsePosition(), viewer.GetFloorIndex(), MovementType.WALKING);
+
+                this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY] = ProcedureScriptTraineeExam.ACTIVITY_GOING;
+            }
+            else
+            {
+                // beamer screen (no use position in front of it): trainee turns it on from his/her chair and stays sitting
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, trainee turns on {viewer.m_state.m_gameDBObject.Entry.DatabaseID}");
+
+                TraineeExamHelper.SetViewerGroupEnabled(scene.m_room.GetEntity(), viewer, true);
+
+                this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY] = ProcedureScriptTraineeExam.ACTIVITY_USING;
+            }
+
+            this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY_TIME] = 0f;
+            this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY_MINUTES] = UnityEngine.Random.Range(
+                Tweakable.Mod.TraineeExamViewerMinutesMinimum(), Tweakable.Mod.TraineeExamViewerMinutesMaximum() + 1);
+        }
+
+        /// <summary>
+        /// Updates trainee's activity (going to viewer, using it, returning to chair).
+        /// </summary>
+        private void UpdateTraineeActivity(float deltaTime)
+        {
+            ProcedureScene scene = this.m_stateData.m_procedureScene;
+            Entity mainCharacter = scene.MainCharacter;
+            WalkComponent walkComponent = mainCharacter.GetComponent<WalkComponent>();
+            TileObject viewer = scene.m_equipment[ProcedureScriptTraineeExam.EQUIPMENT_TRAINEE_VIEWER].GetEntity();
+            TileObject chair = scene.m_equipment[0].GetEntity();
+
+            switch ((int)this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY])
+            {
+                case ProcedureScriptTraineeExam.ACTIVITY_GOING:
+                    if (viewer == null)
+                    {
+                        this.StopTraineeActivity(true);
+                        break;
+                    }
+
+                    if (walkComponent.IsBusy())
+                    {
+                        break;
+                    }
+
+                    TraineeExamHelper.SetViewerGroupEnabled(scene.m_room.GetEntity(), viewer, true);
+                    if (TraineeExamHelper.IsUsableViewer(viewer))
+                    {
+                        mainCharacter.GetComponent<UseComponent>().Activate(UseComponentMode.UNTIL_INTERRUPTED);
+                    }
+
+                    this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY] = ProcedureScriptTraineeExam.ACTIVITY_USING;
+                    this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY_TIME] = 0f;
+                    break;
+
+                case ProcedureScriptTraineeExam.ACTIVITY_USING:
+                    this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY_TIME] += deltaTime;
+
+                    if ((viewer == null)
+                        || ((DayTime.Instance.RealTimeSecondsToIngameTimeHours(this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY_TIME]) * 60f)
+                            >= this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY_MINUTES]))
+                    {
+                        this.StopTraineeActivity(true);
+                    }
+                    break;
+
+                case ProcedureScriptTraineeExam.ACTIVITY_RETURNING:
+                    if ((chair == null) || walkComponent.IsSittingOn(chair))
+                    {
+                        this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY] = ProcedureScriptTraineeExam.ACTIVITY_NONE;
+                    }
+                    else if ((!walkComponent.IsBusy()) && (!walkComponent.IsWalkingTo(chair)))
+                    {
+                        // walking was lost (e.g. after loading saved game)
+                        walkComponent.GoSit(chair, MovementType.WALKING);
+                    }
+                    break;
+
+                default:
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// Stops trainee's activity: the viewer is turned off and released, the trainee returns to his/her chair (when <paramref name="returnToChair"/>).
+        /// </summary>
+        private void StopTraineeActivity(bool returnToChair)
+        {
+            ProcedureScene scene = this.m_stateData.m_procedureScene;
+            Entity mainCharacter = scene.MainCharacter;
+            int activity = (int)this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY];
+
+            TileObject viewer = scene.m_equipment[ProcedureScriptTraineeExam.EQUIPMENT_TRAINEE_VIEWER].GetEntity();
+            if (viewer != null)
+            {
+                TraineeExamHelper.SetViewerGroupEnabled(scene.m_room.GetEntity(), viewer, false);
+
+                if (TraineeExamHelper.IsUsableViewer(viewer) && ((activity == ProcedureScriptTraineeExam.ACTIVITY_GOING) || (activity == ProcedureScriptTraineeExam.ACTIVITY_USING)))
+                {
+                    mainCharacter.GetComponent<UseComponent>().Interrupt();
+                }
+            }
+            scene.m_equipment[ProcedureScriptTraineeExam.EQUIPMENT_TRAINEE_VIEWER] = null;
+
+            if (activity == ProcedureScriptTraineeExam.ACTIVITY_NONE)
+            {
+                return;
+            }
+
+            TileObject chair = scene.m_equipment[0].GetEntity();
+            WalkComponent walkComponent = mainCharacter.GetComponent<WalkComponent>();
+            if (returnToChair && (chair != null) && ((!walkComponent.IsSittingOn(chair)) || walkComponent.IsBusy()))
+            {
+                // trainee away from chair (viewer), beamer screen is turned on from chair
+                mainCharacter.GetComponent<WalkComponent>().GoSit(chair, MovementType.WALKING);
+                this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY] = ProcedureScriptTraineeExam.ACTIVITY_RETURNING;
+            }
+            else
+            {
+                this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY] = ProcedureScriptTraineeExam.ACTIVITY_NONE;
+            }
         }
 
         /// <summary>
@@ -419,6 +581,9 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 TraineeExamHelper.RegisterCommitteePedestrian(pedestrian.GetEntity());
             }
+
+            // trainee returns to his/her chair, when the break started while using a viewer
+            this.UpdateTraineeActivity(0f);
 
             if ((DayTime.Instance.RealTimeSecondsToIngameTimeHours(this.m_stateData.m_timeInState) * 60f) >= Tweakable.Mod.TraineeExamBlockMinutes())
             {
@@ -627,6 +792,7 @@ namespace ModAdvancedGameChanges.Lopital
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_CHAIRMAN] = participants.IndexOf(chairman) + 1;
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINING_CHIEF] = participants.IndexOf(trainingMember) + 1;
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_FINISHED_BLOCKS] = 0f;
+            this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY] = ProcedureScriptTraineeExam.ACTIVITY_NONE;
 
             TileObject chairmanChair = (chairman != null) ? TraineeExamHelper.FindChairmanChair(examRoom, freeChairs) : null;
             if (chairmanChair != null)
@@ -774,6 +940,7 @@ namespace ModAdvancedGameChanges.Lopital
             ProcedureScene scene = this.m_stateData.m_procedureScene;
 
             this.m_workingOnComputer.Clear();
+            this.StopTraineeActivity(false);
 
             // all equipment in exam room is turned off
             TraineeExamHelper.TurnOffRoomEquipment(scene.m_room.GetEntity());
@@ -857,6 +1024,19 @@ namespace ModAdvancedGameChanges.Lopital
         private const int PARAM_BUBBLE_TIME = 2;
         private const int PARAM_TRAINING_CHIEF = 3;
         private const int PARAM_FINISHED_BLOCKS = 4;
+        private const int PARAM_TRAINEE_ACTIVITY = 5;
+        private const int PARAM_TRAINEE_ACTIVITY_TIME = 6;
+        private const int PARAM_TRAINEE_ACTIVITY_MINUTES = 7;
+
+        // trainee's activity (saved in PARAM_TRAINEE_ACTIVITY)
+
+        private const int ACTIVITY_NONE = 0;
+        private const int ACTIVITY_GOING = 1;
+        private const int ACTIVITY_USING = 2;
+        private const int ACTIVITY_RETURNING = 3;
+
+        // equipment slot of viewer used by trainee (slots 0 - 4 are chairs of participants)
+        private const int EQUIPMENT_TRAINEE_VIEWER = 10;
 
         // states
 

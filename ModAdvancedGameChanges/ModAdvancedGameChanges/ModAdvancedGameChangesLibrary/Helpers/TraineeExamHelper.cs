@@ -198,6 +198,80 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Finds viewers (X-ray, radiology, pathology) and beamer screens in the exam room, which are not used by anybody.
+        /// </summary>
+        public static List<TileObject> FindFreeViewers(Room examRoom)
+        {
+            List<TileObject> viewers = new List<TileObject>();
+            if (examRoom == null)
+            {
+                return viewers;
+            }
+
+            foreach (string tag in TraineeExamHelper.ViewerGroupTags)
+            {
+                foreach (TileObject viewer in MapScriptInterface.Instance.FindAllObjectWithTags(examRoom, new string[] { tag }, AccessRights.STAFF, true))
+                {
+                    if ((viewer.User == null) && (!viewers.Contains(viewer)))
+                    {
+                        viewers.Add(viewer);
+                    }
+                }
+            }
+
+            return viewers;
+        }
+
+        /// <summary>
+        /// Checks if the viewer has use animations (character looks at it), beamer screen has none (character just stands at it).
+        /// </summary>
+        public static bool IsUsableViewer(TileObject viewer)
+        {
+            GameDBObject entry = viewer.m_state.m_gameDBObject.Entry;
+
+            return (entry.DefaultUseAnimations != null) && (entry.DefaultUseAnimations.Length > 0);
+        }
+
+        /// <summary>
+        /// Tags of viewer groups (X-ray viewers, radiology viewers, pathology viewers, beamer screens).
+        /// </summary>
+        private static readonly string[] ViewerGroupTags = new string[] { Tags.Vanilla.XrayViewer, Tags.Vanilla.RadiologyViewer, Tags.Vanilla.PathologyViewer, Tags.Vanilla.BeamerScreen };
+
+        /// <summary>
+        /// Turns on or off the viewer and all viewers of the same group in the exam room (like vanilla examinations do, e.g. all X-ray viewers
+        /// in X-ray room show the same image). Turned on X-ray viewers show the same random image, other viewers and beamer screens show the image.
+        /// Forced animation frame (frame 0 = off), non-automatic light is switched too.
+        /// </summary>
+        public static void SetViewerGroupEnabled(Room examRoom, TileObject viewer, bool enabled)
+        {
+            GameDBObject entry = viewer.m_state.m_gameDBObject.Entry;
+            string groupTag = Array.Find(TraineeExamHelper.ViewerGroupTags, tag => entry.HasTag(tag));
+
+            // X-ray viewer has 4 images (frames 1 - 4), other viewers 1 image
+            int frame = enabled ? ((groupTag == Tags.Vanilla.XrayViewer) ? UnityEngine.Random.Range(1, 5) : 1) : 0;
+
+            List<TileObject> group = ((examRoom != null) && (groupTag != null))
+                ? MapScriptInterface.Instance.FindAllObjectWithTags(examRoom, new string[] { groupTag }, AccessRights.STAFF, true)
+                : new List<TileObject>();
+            if (!group.Contains(viewer))
+            {
+                group.Add(viewer);
+            }
+
+            foreach (TileObject groupViewer in group)
+            {
+                GameDBObject groupEntry = groupViewer.m_state.m_gameDBObject.Entry;
+
+                if ((groupEntry.LightRange > 0) && (!groupEntry.LightAutomatic))
+                {
+                    groupViewer.SetLightEnabled(enabled);
+                }
+
+                groupViewer.GetComponent<AnimatedObjectComponent>()?.ForceFrame(frame);
+            }
+        }
+
+        /// <summary>
         /// Checks if the chair in the exam room has a computer (computer used from the chair).
         /// </summary>
         public static bool HasChairComputer(Room examRoom, TileObject chair)

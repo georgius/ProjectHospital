@@ -78,7 +78,14 @@ During exam blocks:
 - committee members ask questions (*question* bubble),
 - the trainee answers (*answer* bubble, occasionally *exclamation* or *sweating* bubble),
 - committee members react to answers from time to time (*thumb up*, *neutral* or *sad* bubble),
-- committee members sitting at a chair with a computer randomly start and stop working on the computer (typing).
+- committee members sitting at a chair with a computer randomly start and stop working on the computer (typing),
+- the trainee (except janitor) randomly (chance `AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_CHANCE_PERCENT` every 4 real seconds) uses a free X-ray viewer, radiology viewer, pathology viewer or beamer screen in the exam room
+  for `AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MINIMUM` - `AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MAXIMUM` game minutes:
+  - **viewer**: the trainee goes to the viewer and looks at it, all viewers of the same group in the exam room are turned on (all X-ray viewers show the same one of 4 images, all radiology or pathology viewers show the image), then they are turned off and the trainee returns to his/her chair,
+  - **beamer screen**: the trainee turns on all beamer screens in the exam room from his/her chair and stays sitting (the screen has one image), then the screens are turned off.
+
+When a break starts or the exam ends or is interrupted while the trainee uses a viewer, the viewer is turned off
+(at break the trainee returns to his/her chair).
 
 After each `AGC_TWEAKABLE_TRAINEE_EXAM_BLOCKS_BETWEEN_BREAKS` continuous exam blocks one break block follows (not after the last exam block).
 The break block takes `AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES` game minutes and it is not counted as exam block.
@@ -106,6 +113,6 @@ When the committee is released, the exam stays pending.
 | chief | *Reserved for trainee exam: \<trainee name\>* (held or waiting chief), *Exam committee: going to exam room*, *Exam committee: giving speech* (speaker), *Exam committee: listening to chairman's speech*, *Exam committee: listening to training department chief's speech*, *Exam committee: examining trainee* (exam block), *Exam committee: break* (break block) |
 
 ## Saved game
-The pending exam, the exam state (including count of finished exam blocks), the reserved exam room and the committee are kept with saved game.
+The pending exam, the exam state (including count of finished exam blocks and trainee's use of a viewer), the reserved exam room and the committee are kept with saved game.
 Working on computer is not kept, after loading the game committee members start working on computer again randomly.
 A chief in training waiting for the exam is not kept, after loading the game he/she takes one more training session and then waits again.

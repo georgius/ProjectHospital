@@ -172,6 +172,21 @@
 		<!-- the count of trainee exam blocks between breaks, in break exam participants can fulfill their needs (at least 1) -->
 		<Value>5</Value>
 	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_CHANCE_PERCENT">
+		<!-- the chance in percent, that sitting trainee goes to a viewer in exam block, checked every 4 real seconds (0 - 100) -->
+		<Value>10</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MINIMUM">
+		<!-- the minimum duration in game minutes of using a viewer by trainee in exam block (1 - AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES) -->
+		<Value>2</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MAXIMUM">
+		<!-- the maximum duration in game minutes of using a viewer by trainee in exam block (AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MINIMUM - AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES) -->
+		<Value>5</Value>
+	</GameDBTweakableInt>
 	
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_JANITOR_CLEANING_TIME_DIRT_MINUTES">
 		<!-- the base cleaning time in game minutes of tile with dirt (whole tile, regardless of dirt level) -->

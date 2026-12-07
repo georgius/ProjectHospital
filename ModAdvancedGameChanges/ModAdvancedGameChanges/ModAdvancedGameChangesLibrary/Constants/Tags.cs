@@ -37,14 +37,17 @@
             public const string LunchRoom = "lunch_room";
             public const string MealCounter = "ui_meal_counter";
             public const string Printer = "printer";
+            public const string PathologyViewer = "ui_pathology_viewer";
             public const string Queue = "queue";
             public const string QueueMonitor = "queue_next";
+            public const string RadiologyViewer = "radiology_viewer";
             public const string Refreshments = "ui_refreshments";
             public const string Rest = "rest";
             public const string Sitting = "sitting";
             public const string Television = "tv_common";
             public const string Vending = "vending";
             public const string Washing = "washing";
+            public const string XrayViewer = "xray_viewer";
 
             public const string JanitorAdminWorkplace = "janitor_admin_workplace";
             public const string JanitorWorkspace = "janitor_workspace";
