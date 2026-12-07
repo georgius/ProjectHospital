@@ -134,6 +134,49 @@ namespace ModAdvancedGameChanges.Helpers
             return result;
         }
 
+        /// <summary>
+        /// Finds the chair closest to a randomly chosen table mess (<see cref="Objects.Vanilla.TableMess"/>) in the exam room,
+        /// not used yet, or a random chair when the room has no unused table mess. The chosen table mess is added to used table messes.
+        /// </summary>
+        /// <returns>The chair, or <c>null</c> when there is no chair.</returns>
+        public static TileObject FindTableMessChair(Room examRoom, List<TileObject> chairs, List<TileObject> usedTableMesses)
+        {
+            if (chairs.Count == 0)
+            {
+                return null;
+            }
+
+            List<TileObject> tableMesses = MapScriptInterface.Instance.FindAllObjectWithTags(examRoom, new string[] { Tags.Vanilla.Decoration }, AccessRights.STAFF, true);
+            GameDBObject tableMessEntry = Database.Instance.GetEntry<GameDBObject>(Objects.Vanilla.TableMess);
+            tableMesses.RemoveAll(tileObject => (tableMessEntry == null) || (tileObject.m_state.m_gameDBObject.Entry != tableMessEntry) || usedTableMesses.Contains(tileObject));
+
+            if (tableMesses.Count == 0)
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"exam room {examRoom.GetEntityID()}, no unused table mess, random chair");
+                return chairs[UnityEngine.Random.Range(0, chairs.Count)];
+            }
+
+            TileObject tableMess = tableMesses[UnityEngine.Random.Range(0, tableMesses.Count)];
+            usedTableMesses.Add(tableMess);
+            List<TileObject> tableMessList = new List<TileObject>() { tableMess };
+
+            TileObject result = null;
+            float resultDistance = float.MaxValue;
+
+            foreach (TileObject chair in chairs)
+            {
+                float distance = TraineeExamHelper.GetClosestDistance(chair.GetDefaultUsePosition(), tableMessList);
+
+                if (distance < resultDistance)
+                {
+                    result = chair;
+                    resultDistance = distance;
+                }
+            }
+
+            return result;
+        }
+
         private static float GetClosestDistance(Vector2f position, List<TileObject> objects)
         {
             float result = float.MaxValue;

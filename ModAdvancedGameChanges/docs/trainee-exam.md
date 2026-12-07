@@ -28,7 +28,10 @@ The room and the chairs are released when the exam ends or is interrupted.
 
 Seating:
 - the **committee chairman** (the chief of the department of trainee's specialization, or the pedestrian replacing him/her) takes the chair at the table with a computer and a printer (the free chair closest to a computer and a printer in the room),
-- everyone else takes the free chair closest to where he/she is when the exam is reserved,
+- the **trainee** takes the free chair closest to a *table mess* decoration (`OBJECT_DLC_TABLE_MESS`); with more table messes one of them is chosen randomly, without any table mess the trainee takes a random free chair,
+- the **chief of Training department** (or the pedestrian replacing him/her) takes the free chair closest to another table mess, chosen the same way (a random free chair when no other table mess is left),
+- pedestrians replace missing chiefs in order: the chairman first, then the chief of Training department,
+- other committee members take the free chair closest to where they are when the exam is reserved,
 - if the room has no computer or no printer, the chairman also takes the closest free chair.
 
 ## Committee

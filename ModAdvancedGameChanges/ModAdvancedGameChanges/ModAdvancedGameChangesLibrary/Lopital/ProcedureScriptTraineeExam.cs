@@ -301,17 +301,42 @@ namespace ModAdvancedGameChanges.Lopital
             Entity specializationChief = ((specializationDepartment != null) && (specializationDepartment.m_departmentPersistentData.m_chiefDoctor != null))
                 ? specializationDepartment.m_departmentPersistentData.m_chiefDoctor.GetEntity()
                 : null;
+            // pedestrians replace missing chiefs in order: chairman first, then training department chief
+            int replacementIndex = 0;
             Entity chairman = ((specializationChief != null) && chiefs.Contains(specializationChief))
                 ? specializationChief
-                : ((pedestrians.Count > 0) ? pedestrians[0] : null);
+                : ((replacementIndex < pedestrians.Count) ? pedestrians[replacementIndex++] : null);
+
+            // training department chief (or the pedestrian replacing him/her) gets the chair at a table mess
+            Department trainingDepartment = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment));
+            Entity trainingChief = ((trainingDepartment != null) && (trainingDepartment.m_departmentPersistentData.m_chiefDoctor != null))
+                ? trainingDepartment.m_departmentPersistentData.m_chiefDoctor.GetEntity()
+                : null;
+            Entity trainingMember = ((trainingChief != null) && chiefs.Contains(trainingChief))
+                ? trainingChief
+                : ((replacementIndex < pedestrians.Count) ? pedestrians[replacementIndex++] : null);
 
             List<TileObject> freeChairs = new List<TileObject>(chairs);
             List<Entity> participants = this.GetParticipants();
+            List<TileObject> usedTableMesses = new List<TileObject>();
 
             TileObject chairmanChair = (chairman != null) ? TraineeExamHelper.FindChairmanChair(examRoom, freeChairs) : null;
             if (chairmanChair != null)
             {
                 freeChairs.Remove(chairmanChair);
+            }
+
+            // trainee gets the chair at a table mess
+            TileObject traineeChair = TraineeExamHelper.FindTableMessChair(examRoom, freeChairs, usedTableMesses);
+            if (traineeChair != null)
+            {
+                freeChairs.Remove(traineeChair);
+            }
+
+            TileObject trainingMemberChair = (trainingMember != null) ? TraineeExamHelper.FindTableMessChair(examRoom, freeChairs, usedTableMesses) : null;
+            if (trainingMemberChair != null)
+            {
+                freeChairs.Remove(trainingMemberChair);
             }
 
             // other participants get the closest free chair
@@ -322,6 +347,14 @@ namespace ModAdvancedGameChanges.Lopital
                 if ((chairmanChair != null) && (participants[i] == chairman))
                 {
                     chair = chairmanChair;
+                }
+                else if ((traineeChair != null) && (participants[i] == mainCharacter))
+                {
+                    chair = traineeChair;
+                }
+                else if ((trainingMemberChair != null) && (participants[i] == trainingMember))
+                {
+                    chair = trainingMemberChair;
                 }
                 else
                 {

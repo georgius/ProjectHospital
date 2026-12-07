@@ -20,6 +20,7 @@
             public const string CoffeeMachine = "coffee_machine";
             public const string CommonRoom = "common_room";
             public const string Computer = "pc";
+            public const string Decoration = "decoration";
             public const string DonutSnack = "ui_donut_snack";
             public const string Distraction = "distraction";
             public const string Dressing = "dressing";

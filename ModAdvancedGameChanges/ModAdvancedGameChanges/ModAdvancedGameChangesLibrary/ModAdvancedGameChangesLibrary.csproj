@@ -45,6 +45,7 @@
     <Compile Include="Constants\Levels.cs" />
     <Compile Include="Constants\Needs.cs" />
     <Compile Include="Constants\Notifications.cs" />
+    <Compile Include="Constants\Objects.cs" />
     <Compile Include="Constants\RoomTypes.cs" />
     <Compile Include="Constants\SatisfationModifiers.cs" />
     <Compile Include="Constants\Sounds.cs" />
