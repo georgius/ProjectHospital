@@ -232,8 +232,7 @@ namespace ModAdvancedGameChanges.Helpers
                 return false;
             }
 
-            Department department = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment))
-                ?? behavior.GetDepartment();
+            Department department = TraineeExamHelper.GetExamNeedsDepartment(participant) ?? behavior.GetDepartment();
             Need bladder = moodComponent.GetNeed(Needs.Vanilla.Bladder);
             Need hunger = moodComponent.GetNeed(Needs.Vanilla.HungerStaff);
 
@@ -259,6 +258,23 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// Department for fulfilling needs of an exam participant (the trainee or a committee member in running exam):
+        /// the Training department with the exam room, rooms of participant's own department can be far away.
+        /// </summary>
+        /// <returns>Training department, or <c>null</c> when the character is not in running exam or there is no Training department.</returns>
+        public static Department GetExamNeedsDepartment(Entity character)
+        {
+            ProcedureScriptTraineeExam exam = TraineeExamHelper.GetActiveExam(character) ?? TraineeExamHelper.GetCommitteeExam(character);
+
+            if ((exam == null) || exam.IsIdle())
+            {
+                return null;
+            }
+
+            return MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment));
         }
 
         /// <summary>

@@ -93,13 +93,16 @@ When a break starts or the exam ends or is interrupted while the trainee uses a 
 After each `AGC_TWEAKABLE_TRAINEE_EXAM_BLOCKS_BETWEEN_BREAKS` continuous exam blocks one break block follows (not after the last exam block).
 The break block takes at least `AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES` game minutes and it is not counted as exam block.
 During the break nobody talks or works on computer. The trainee and committee chiefs fulfill their needs (see [Needs fulfilling](needs-fulfilling.md)):
-- every 4 real seconds of the break each of them checks needs, a need over `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD` is fulfilled,
+- every 4 real seconds each of them checks needs, a need over `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD` is fulfilled,
   when its procedure is available: bladder (WC) and hunger (food); rest has no procedure, the break itself is the rest,
-- rooms of *Training department* (where the exam room is) are preferred, rooms of their own departments can be far away,
-- after fulfilling the need he/she returns to his/her chair in the exam room,
+- rooms of *Training department* (where the exam room is) are preferred for both bladder and hunger, rooms of their own departments can be far away,
+- after fulfilling the need he/she returns to his/her chair in the exam room; when the need could not be fulfilled (e.g. the food was taken by another participant),
+  he/she tries again at the next check,
+- needs are checked for at most 2 × `AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES` game minutes of the break, so a failing need procedure cannot hold the exam forever,
 - the others (also committee pedestrians, they have no needs) stay seated in the exam room.
 
 The break ends, when its time is over and everybody sits on his/her chair again (the break is longer, when somebody still fulfills a need).
+Before the break ends, needs are checked once more, so nobody returns to the exam with an unfulfilled need, when it can be fulfilled.
 
 From going to the exam room until the end of the exam the trainee and the committee fulfill needs only in breaks.
 

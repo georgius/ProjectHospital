@@ -599,11 +599,16 @@ namespace ModAdvancedGameChanges.Lopital
             // trainee returns to his/her chair, when the break started while using a viewer
             this.UpdateTraineeActivity(0f);
 
-            bool breakTimeOver = (DayTime.Instance.RealTimeSecondsToIngameTimeHours(this.m_stateData.m_timeInState) * 60f) >= Tweakable.Mod.TraineeExamBlockMinutes();
+            float breakMinutes = DayTime.Instance.RealTimeSecondsToIngameTimeHours(this.m_stateData.m_timeInState) * 60f;
+            bool breakTimeOver = breakMinutes >= Tweakable.Mod.TraineeExamBlockMinutes();
+
+            // participants can start fulfilling needs for at most two blocks, so the break cannot take forever
+            // (e.g. when a need procedure repeatedly fails, the object is taken by somebody else)
+            bool needsTimeOver = breakMinutes >= (2f * Tweakable.Mod.TraineeExamBlockMinutes());
 
             // participants fulfill their needs (need procedures), the others return to their chairs and wait
             bool checkNeeds = false;
-            if (!breakTimeOver)
+            if (!needsTimeOver)
             {
                 this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BUBBLE_TIME] += deltaTime;
                 if (this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BUBBLE_TIME] >= ProcedureScriptTraineeExam.SPEECH_BUBBLE_INTERVAL)
@@ -631,17 +636,8 @@ namespace ModAdvancedGameChanges.Lopital
                     continue;
                 }
 
-                if (checkNeeds && (participant.GetComponent<BehaviorPedestrian>() == null) && TraineeExamHelper.TryStartNeedProcedure(participant))
+                if (checkNeeds && this.TryStartParticipantNeed(participant))
                 {
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, exam break, {participant.Name} fulfilling need");
-
-                    participant.GetComponent<SpeechComponent>().HideBubble();
-                    if (participant == mainCharacter)
-                    {
-                        // trainee does not return to chair from viewer, need procedure takes control of walking
-                        this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY] = ProcedureScriptTraineeExam.ACTIVITY_NONE;
-                    }
-
                     allReady = false;
                     continue;
                 }
@@ -664,11 +660,54 @@ namespace ModAdvancedGameChanges.Lopital
             // break takes at least one block, it is longer when somebody still fulfills a need or returns to his/her chair
             if (breakTimeOver && allReady)
             {
+                if ((!needsTimeOver) && (!checkNeeds))
+                {
+                    // last check before continuing exam, somebody can return with need still not fulfilled (e.g. food taken by another participant)
+                    bool started = false;
+                    foreach (Entity participant in participants)
+                    {
+                        if ((participant != null) && this.TryStartParticipantNeed(participant))
+                        {
+                            started = true;
+                        }
+                    }
+
+                    if (started)
+                    {
+                        return;
+                    }
+                }
+
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, exam break finished");
 
                 this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BUBBLE_TIME] = ProcedureScriptTraineeExam.SPEECH_BUBBLE_INTERVAL;
                 this.SwitchState(ProcedureScriptTraineeExam.STATE_EXAM_BLOCK);
             }
+        }
+
+        /// <summary>
+        /// Exam participant (the trainee or a committee chief, pedestrians have no needs) starts fulfilling a need in exam break.
+        /// </summary>
+        /// <returns><c>true</c> when a need procedure was started.</returns>
+        private bool TryStartParticipantNeed(Entity participant)
+        {
+            Entity mainCharacter = this.m_stateData.m_procedureScene.MainCharacter;
+
+            if ((participant.GetComponent<BehaviorPedestrian>() != null) || (!TraineeExamHelper.TryStartNeedProcedure(participant)))
+            {
+                return false;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, exam break, {participant.Name} fulfilling need");
+
+            participant.GetComponent<SpeechComponent>().HideBubble();
+            if (participant == mainCharacter)
+            {
+                // trainee does not return to chair from viewer, need procedure takes control of walking
+                this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY] = ProcedureScriptTraineeExam.ACTIVITY_NONE;
+            }
+
+            return true;
         }
 
         /// <summary>

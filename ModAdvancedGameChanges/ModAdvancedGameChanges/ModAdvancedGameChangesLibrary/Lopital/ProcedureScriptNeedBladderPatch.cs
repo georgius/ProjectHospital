@@ -2,6 +2,7 @@
 using HarmonyLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
+using ModAdvancedGameChanges.Helpers;
 using System;
 using System.Linq;
 using System.Reflection;
@@ -80,7 +81,10 @@ namespace ModAdvancedGameChanges.Lopital
             EmployeeComponent employee = mainCharacter.GetComponent<EmployeeComponent>();
             BehaviorPatient patient = mainCharacter.GetComponent<BehaviorPatient>();
 
-            Department department = (employee != null) ? employee.m_state.m_department.GetEntity() : patient.GetDepartment();
+            // exam participants prefer Training department with the exam room
+            Department department = (employee != null)
+                ? (TraineeExamHelper.GetExamNeedsDepartment(mainCharacter) ?? employee.m_state.m_department.GetEntity())
+                : patient.GetDepartment();
 
             if (department != null)
             {
