@@ -1386,10 +1386,21 @@ namespace ModAdvancedGameChanges .Lopital
 
             if (TraineeExamHelper.IsChiefWaitingForExam(__instance.m_entity))
             {
-                // chief waits for trainee exam (no training session is running)
+                // chief waits for trainee exam at workplace (no training session is running)
                 if (TraineeExamHelper.IsChiefNeededForExam(__instance.m_entity) && (!TraineeExamHelper.IsNeededGoHome(__instance.m_entity)))
                 {
-                    __result = false;
+                    if (!TraineeExamHelper.UpdateChiefWaitingForExam(__instance.m_entity))
+                    {
+                        __result = false;
+                        return false;
+                    }
+
+                    // chief fulfills needs (handled by behavior after training is finished),
+                    // then he/she waits again (see GoToTrainingPrefix)
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, chief stops waiting for trainee exam, fulfilling needs");
+
+                    TraineeExamHelper.StopChiefWaitingForExam(__instance.m_entity);
+                    __result = true;
                     return false;
                 }
 

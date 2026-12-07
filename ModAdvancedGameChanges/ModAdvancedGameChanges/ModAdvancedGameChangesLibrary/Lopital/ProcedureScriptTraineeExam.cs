@@ -141,7 +141,7 @@ namespace ModAdvancedGameChanges.Lopital
 
             // needs are checked periodically, if a need procedure is not available,
             // the trainee returns to the exam and waits until next check
-            if (DayTime.Instance.RealTimeSecondsToIngameTimeHours(this.m_stateData.m_timeInState) >= ProcedureScriptTraineeExam.NEEDS_CHECK_INTERVAL_HOURS)
+            if (DayTime.Instance.RealTimeSecondsToIngameTimeHours(this.m_stateData.m_timeInState) >= TraineeExamHelper.NeedsCheckIntervalHours)
             {
                 this.m_stateData.m_timeInState = 0f;
 
@@ -529,7 +529,6 @@ namespace ModAdvancedGameChanges.Lopital
 
         // when the exam is passed (not interrupted), TraineeExamHelper.ClearExamPending() has to be called
 
-        private const float NEEDS_CHECK_INTERVAL_HOURS = 10f / 60f;
         private const float EXAM_CHECK_INTERVAL_HOURS = 1f / 60f;
 
         private const float SPEECH_BUBBLE_INTERVAL = 4f;

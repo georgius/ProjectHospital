@@ -300,19 +300,35 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Interval of checking needs of trainee and chiefs waiting for exam (needs are fulfilled only while waiting).
+        /// </summary>
+        public const float NeedsCheckIntervalHours = 10f / 60f;
+
+        /// <summary>
         /// Chiefs in training, which finished training session and wait for exam instead of next training session.
         /// Not saved, after loading saved game the chief starts next training session and waits again after it.
         /// </summary>
         private static readonly HashSet<Entity> m_chiefsWaitingForExam = new HashSet<Entity>();
 
+        /// <summary>
+        /// Game time (hours since game start) of next needs check of chiefs waiting for exam (in training or held).
+        /// Not saved, after loading saved game the first check is after the check interval.
+        /// </summary>
+        private static readonly Dictionary<Entity, float> m_chiefsNextNeedsCheck = new Dictionary<Entity, float>();
+
         public static void StartChiefWaitingForExam(Entity chief)
         {
             TraineeExamHelper.m_chiefsWaitingForExam.Add(chief);
+            TraineeExamHelper.m_chiefsNextNeedsCheck[chief] = TraineeExamHelper.GetGameTimeHours() + TraineeExamHelper.NeedsCheckIntervalHours;
         }
 
+        /// <summary>
+        /// Stops waiting of chief in training or held chief (also clears needs check).
+        /// </summary>
         public static void StopChiefWaitingForExam(Entity chief)
         {
             TraineeExamHelper.m_chiefsWaitingForExam.Remove(chief);
+            TraineeExamHelper.m_chiefsNextNeedsCheck.Remove(chief);
         }
 
         public static bool IsChiefWaitingForExam(Entity chief)
@@ -321,17 +337,78 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Sends chief waiting for exam (in training or held) to his/her workplace, walking is started again when it was interrupted.
+        /// </summary>
+        public static void GoToWorkplaceWhileWaiting(Entity chief)
+        {
+            if (!chief.GetComponent<WalkComponent>().IsBusy())
+            {
+                WorkplaceHelper.GoToWorkplace(chief);
+            }
+        }
+
+        /// <summary>
+        /// Checks if it is time to check needs of chief waiting for exam (each <see cref="NeedsCheckIntervalHours"/>).
+        /// </summary>
+        public static bool IsChiefNeedsCheckTime(Entity chief)
+        {
+            float gameTimeHours = TraineeExamHelper.GetGameTimeHours();
+            float nextNeedsCheck;
+
+            if (!TraineeExamHelper.m_chiefsNextNeedsCheck.TryGetValue(chief, out nextNeedsCheck))
+            {
+                // first check (e.g. after loading saved game) after check interval
+                TraineeExamHelper.m_chiefsNextNeedsCheck[chief] = gameTimeHours + TraineeExamHelper.NeedsCheckIntervalHours;
+                return false;
+            }
+
+            if (gameTimeHours < nextNeedsCheck)
+            {
+                return false;
+            }
+
+            TraineeExamHelper.m_chiefsNextNeedsCheck[chief] = gameTimeHours + TraineeExamHelper.NeedsCheckIntervalHours;
+            return true;
+        }
+
+        /// <summary>
+        /// Updates chief in training waiting for exam: the chief goes to his/her workplace and waits there,
+        /// needs are checked periodically (like for trainee waiting at workplace).
+        /// </summary>
+        /// <returns><c>true</c> when the chief has to fulfill needs (the chief has to stop waiting).</returns>
+        public static bool UpdateChiefWaitingForExam(Entity chief)
+        {
+            TraineeExamHelper.GoToWorkplaceWhileWaiting(chief);
+
+            return TraineeExamHelper.IsChiefNeedsCheckTime(chief) && TraineeExamHelper.IsNeededFulfillNeeds(chief);
+        }
+
+        private static float GetGameTimeHours()
+        {
+            return (DayTime.Instance.GetDay() * 24f) + DayTime.Instance.GetDayTimeHours();
+        }
+
+        /// <summary>
         /// Checks if any trainee with pending exam (in the same shift, shift not over) needs the chief in exam committee.
         /// The trainee may be temporarily away (e.g. fulfilling needs), the chief keeps waiting.
         /// </summary>
         public static bool IsChiefNeededForExam(Entity chief)
+        {
+            return TraineeExamHelper.GetTraineeNeedingChief(chief) != null;
+        }
+
+        /// <summary>
+        /// Gets the trainee with pending exam (in the same shift, shift not over), which needs the chief in exam committee.
+        /// </summary>
+        /// <returns>The trainee, or <c>null</c> when no trainee needs the chief.</returns>
+        public static Entity GetTraineeNeedingChief(Entity chief)
         {
             Shift chiefShift = chief.GetComponent<EmployeeComponent>().m_state.m_shift;
             Department trainingDepartment = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment));
 
             if (trainingDepartment == null)
             {
-                return false;
+                return null;
             }
 
             DepartmentPersistentData data = trainingDepartment.m_departmentPersistentData;
@@ -356,12 +433,12 @@ namespace ModAdvancedGameChanges.Helpers
 
                     if (candidates.Contains(chief))
                     {
-                        return true;
+                        return trainee;
                     }
                 }
             }
 
-            return false;
+            return null;
         }
 
         /// <summary>

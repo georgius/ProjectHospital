@@ -44,9 +44,12 @@ The committee consists of:
 
 A chief of the opposite shift than the trainee is replaced by a pedestrian.
 A chief of the same shift must be available, otherwise the trainee waits:
-- **chief in training** finishes the current training session and then waits for the exam instead of starting the next session,
+- **chief in training** finishes the current training session and then waits for the exam at his/her workplace instead of starting the next session.
+  Like the trainee, the waiting chief checks needs every 10 game minutes; when a need has to be fulfilled, the chief stops waiting, fulfills the need, returns to workplace and waits again,
 - **other chief** is held for the exam as soon as he/she is free (idle, filing reports or having free time without any procedure, not reserved by patient).
   Filing reports is interrupted, remaining reports are filed later. The held chief does not take new patients until the exam starts.
+  The held chief waits at his/her workplace. Every 10 game minutes the chief checks needs (the same way as an idle doctor);
+  when a need has to be fulfilled, the hold is released, the chief fulfills the need and is held again as soon as he/she is free.
 
 A waiting or held chief is released, when no trainee with pending exam in the same shift needs him/her anymore, or when his/her shift is over.
 While waiting or held, the chief does not fulfill needs.
@@ -69,7 +72,7 @@ The committee is released (chiefs return to work, pedestrians walk back) and the
 | Character | Status |
 | :-- | :-- |
 | trainee | *Trainee exam: going to workplace*, *Trainee exam: waiting for exam*, *Trainee exam: going to exam room*, *Trainee exam: waiting for committee*, *Trainee exam: listening to chairman's speech*, *Taking trainee exam* |
-| chief | *Exam committee: waiting for exam*, *Exam committee: going to exam room*, *Exam committee: giving speech* (chairman), *Exam committee: listening to chairman's speech*, *Exam committee: examining trainee* |
+| chief | *Reserved for trainee exam: \<trainee name\>* (held or waiting chief), *Exam committee: going to exam room*, *Exam committee: giving speech* (chairman), *Exam committee: listening to chairman's speech*, *Exam committee: examining trainee* |
 
 ## Saved game
 The pending exam, the exam state, the reserved exam room and the committee are kept with saved game.

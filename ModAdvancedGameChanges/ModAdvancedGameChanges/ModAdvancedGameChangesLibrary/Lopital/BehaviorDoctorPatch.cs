@@ -68,7 +68,31 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, chief released from exam committee");
 
+                TraineeExamHelper.StopChiefWaitingForExam(__instance.m_entity);
                 __instance.SetReserved(false, string.Empty, null);
+                return false;
+            }
+
+            // held chief waits at workplace
+            TraineeExamHelper.GoToWorkplaceWhileWaiting(__instance.m_entity);
+
+            // needs are checked periodically: the hold is released and behavior decides about needs (like for idle doctor),
+            // when no need has to be fulfilled, the chief is held again at once (no chance to take a patient)
+            if (TraineeExamHelper.IsChiefNeedsCheckTime(__instance.m_entity))
+            {
+                __instance.SetReserved(false, string.Empty, null);
+
+                if (BehaviorDoctorPatch.HandleGoHomeFulfillNeeds(__instance))
+                {
+                    // held again by trainee when free after fulfilling needs (see TraineeExamHelper.HoldAvailableChiefs)
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, chief released from exam committee, fulfilling needs");
+
+                    TraineeExamHelper.StopChiefWaitingForExam(__instance.m_entity);
+                }
+                else
+                {
+                    __instance.SetReserved(true, TraineeExamHelper.CommitteeReservation, null);
+                }
             }
 
             return false;
