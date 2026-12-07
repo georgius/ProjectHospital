@@ -153,6 +153,20 @@
 		<!-- the duration in game minutes of training department chief's speech after chairman's speech in trainee exam (1 - 60) -->
 		<Value>10</Value>
 	</GameDBTweakableInt>
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES">
+		<!-- the duration in game minutes of one trainee exam block (1 - 60) -->
+		<Value>10</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_BLOCKS">
+		<!-- the count of blocks (AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES) of trainee exam of first specialization (at least 1) -->
+		<Value>18</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_SECOND_SPECIALIZATION_BLOCKS">
+		<!-- the count of blocks (AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES) of trainee exam of second specialization (at least AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_BLOCKS) -->
+		<Value>36</Value>
+	</GameDBTweakableInt>
 	
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_JANITOR_CLEANING_TIME_DIRT_MINUTES">
 		<!-- the base cleaning time in game minutes of tile with dirt (whole tile, regardless of dirt level) -->
