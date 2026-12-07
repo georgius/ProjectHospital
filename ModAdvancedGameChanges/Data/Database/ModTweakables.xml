@@ -153,39 +153,59 @@
 		<!-- the duration in game minutes of training department chief's speech after chairman's speech in trainee exam (1 - 60) -->
 		<Value>10</Value>
 	</GameDBTweakableInt>
-	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES">
-		<!-- the duration in game minutes of one trainee exam block (1 - 60) -->
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES">
+		<!-- the duration in game minutes of one trainee exam question (1 - 60) -->
 		<Value>10</Value>
 	</GameDBTweakableInt>
 
-	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_BLOCKS">
-		<!-- the count of blocks (AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES) of trainee exam of first specialization (at least 1) -->
-		<Value>18</Value>
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_QUESTIONS">
+		<!-- the count of questions (AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES) of trainee exam of first specialization (at least 1) -->
+		<Value>20</Value>
 	</GameDBTweakableInt>
 
-	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_SECOND_SPECIALIZATION_BLOCKS">
-		<!-- the count of blocks (AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES) of trainee exam of second specialization (at least AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_BLOCKS) -->
-		<Value>36</Value>
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_SECOND_SPECIALIZATION_QUESTIONS">
+		<!-- the count of questions (AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES) of trainee exam of second specialization (at least AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_QUESTIONS) -->
+		<Value>40</Value>
 	</GameDBTweakableInt>
 
-	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_BLOCKS_BETWEEN_BREAKS">
-		<!-- the count of trainee exam blocks between breaks, in break exam participants can fulfill their needs (at least 1) -->
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_QUESTIONS_BETWEEN_BREAKS">
+		<!-- the count of trainee exam questions between breaks, in break exam participants can fulfill their needs (at least 1) -->
 		<Value>5</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_CHANCE_PERCENT">
-		<!-- the chance in percent, that sitting trainee goes to a viewer in exam block, checked every 4 real seconds (0 - 100) -->
+		<!-- the chance in percent, that sitting trainee goes to a viewer during exam question, checked every 4 real seconds (0 - 100) -->
 		<Value>10</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MINIMUM">
-		<!-- the minimum duration in game minutes of using a viewer by trainee in exam block (1 - AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES) -->
+		<!-- the minimum duration in game minutes of using a viewer by trainee during exam question (1 - AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES) -->
 		<Value>2</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MAXIMUM">
-		<!-- the maximum duration in game minutes of using a viewer by trainee in exam block (AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MINIMUM - AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES) -->
+		<!-- the maximum duration in game minutes of using a viewer by trainee during exam question (AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MINIMUM - AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES) -->
 		<Value>5</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS">
+		<!-- the maximum points given by each exam committee member to trainee after each exam question, each member gives random points from 0 to this value (at least 1) -->
+		<Value>5</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_PASS_PERCENT">
+		<!-- the percentage of maximum exam points required to pass trainee exam (1 - 100) -->
+		<Value>75</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_MAGNA_CUM_LAUDE_PERCENT">
+		<!-- the percentage of maximum exam points required to pass trainee exam magna cum laude (AGC_TWEAKABLE_TRAINEE_EXAM_PASS_PERCENT - 100) -->
+		<Value>85</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_SUMMA_CUM_LAUDE_PERCENT">
+		<!-- the percentage of maximum exam points required to pass trainee exam summa cum laude (AGC_TWEAKABLE_TRAINEE_EXAM_MAGNA_CUM_LAUDE_PERCENT - 100) -->
+		<Value>95</Value>
 	</GameDBTweakableInt>
 	
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_JANITOR_CLEANING_TIME_DIRT_MINUTES">

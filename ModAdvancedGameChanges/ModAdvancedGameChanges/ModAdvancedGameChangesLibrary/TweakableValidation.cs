@@ -487,38 +487,38 @@ namespace ModAdvancedGameChanges
 
             new TweakableValidation(() =>
             {
-                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES);
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES);
                 if (value.Value < 1)
                 {
-                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES}' must be greater than 0.");
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES}' must be greater than 0.");
                 }
                 if (value.Value > 60)
                 {
-                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES}' must be less than or equal to 60.");
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES}' must be less than or equal to 60.");
                 }
             }),
             new TweakableValidation(() =>
             {
-                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_BLOCKS);
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_QUESTIONS);
                 if (value.Value < 1)
                 {
-                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_BLOCKS}' must be greater than 0.");
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_QUESTIONS}' must be greater than 0.");
                 }
             }),
             new TweakableValidation(() =>
             {
-                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_SECOND_SPECIALIZATION_BLOCKS);
-                if (value.Value < Tweakable.Mod.TraineeExamFirstSpecializationBlocks())
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_SECOND_SPECIALIZATION_QUESTIONS);
+                if (value.Value < Tweakable.Mod.TraineeExamFirstSpecializationQuestions())
                 {
-                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_SECOND_SPECIALIZATION_BLOCKS}' must be greater than or equal to {Tweakable.Mod.TraineeExamFirstSpecializationBlocks().ToString(CultureInfo.InvariantCulture)}.");
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_SECOND_SPECIALIZATION_QUESTIONS}' must be greater than or equal to {Tweakable.Mod.TraineeExamFirstSpecializationQuestions().ToString(CultureInfo.InvariantCulture)}.");
                 }
             }),
             new TweakableValidation(() =>
             {
-                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_BLOCKS_BETWEEN_BREAKS);
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_QUESTIONS_BETWEEN_BREAKS);
                 if (value.Value < 1)
                 {
-                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_BLOCKS_BETWEEN_BREAKS}' must be greater than 0.");
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_QUESTIONS_BETWEEN_BREAKS}' must be greater than 0.");
                 }
             }),
             new TweakableValidation(() =>
@@ -540,9 +540,9 @@ namespace ModAdvancedGameChanges
                 {
                     throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MINIMUM}' must be greater than 0.");
                 }
-                if (value.Value > Tweakable.Mod.TraineeExamBlockMinutes())
+                if (value.Value > Tweakable.Mod.TraineeExamQuestionMinutes())
                 {
-                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MINIMUM}' must be less than or equal to {Tweakable.Mod.TraineeExamBlockMinutes().ToString(CultureInfo.InvariantCulture)}.");
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MINIMUM}' must be less than or equal to {Tweakable.Mod.TraineeExamQuestionMinutes().ToString(CultureInfo.InvariantCulture)}.");
                 }
             }),
             new TweakableValidation(() =>
@@ -552,9 +552,53 @@ namespace ModAdvancedGameChanges
                 {
                     throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MAXIMUM}' must be greater than or equal to {Tweakable.Mod.TraineeExamViewerMinutesMinimum().ToString(CultureInfo.InvariantCulture)}.");
                 }
-                if (value.Value > Tweakable.Mod.TraineeExamBlockMinutes())
+                if (value.Value > Tweakable.Mod.TraineeExamQuestionMinutes())
                 {
-                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MAXIMUM}' must be less than or equal to {Tweakable.Mod.TraineeExamBlockMinutes().ToString(CultureInfo.InvariantCulture)}.");
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MAXIMUM}' must be less than or equal to {Tweakable.Mod.TraineeExamQuestionMinutes().ToString(CultureInfo.InvariantCulture)}.");
+                }
+            }),
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS);
+                if (value.Value < 1)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS}' must be greater than 0.");
+                }
+            }),
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_PASS_PERCENT);
+                if (value.Value < 1)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_PASS_PERCENT}' must be greater than 0.");
+                }
+                if (value.Value > 100)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_PASS_PERCENT}' must be less than or equal to 100.");
+                }
+            }),
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_MAGNA_CUM_LAUDE_PERCENT);
+                if (value.Value < Tweakable.Mod.TraineeExamPassPercent())
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_MAGNA_CUM_LAUDE_PERCENT}' must be greater than or equal to {Tweakable.Mod.TraineeExamPassPercent().ToString(CultureInfo.InvariantCulture)}.");
+                }
+                if (value.Value > 100)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_MAGNA_CUM_LAUDE_PERCENT}' must be less than or equal to 100.");
+                }
+            }),
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_SUMMA_CUM_LAUDE_PERCENT);
+                if (value.Value < Tweakable.Mod.TraineeExamMagnaCumLaudePercent())
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_SUMMA_CUM_LAUDE_PERCENT}' must be greater than or equal to {Tweakable.Mod.TraineeExamMagnaCumLaudePercent().ToString(CultureInfo.InvariantCulture)}.");
+                }
+                if (value.Value > 100)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_SUMMA_CUM_LAUDE_PERCENT}' must be less than or equal to 100.");
                 }
             }),
 

@@ -8,6 +8,17 @@ using System.Globalization;
 
 namespace ModAdvancedGameChanges.Helpers
 {
+    /// <summary>
+    /// Result of trainee exam by percentage of maximum exam points.
+    /// </summary>
+    public enum TraineeExamResult
+    {
+        Failed,
+        Passed,
+        MagnaCumLaude,
+        SummaCumLaude
+    }
+
     public static class TraineeExamHelper
     {
         // the pending trainee exam is marked by satisfaction modifier (value 0),
@@ -46,6 +57,38 @@ namespace ModAdvancedGameChanges.Helpers
         /// Count of exam committee members.
         /// </summary>
         public const int CommitteeSize = 4;
+
+        /// <summary>
+        /// Maximum points of trainee exam: each committee member gives at most AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS after each exam question.
+        /// </summary>
+        public static int GetExamMaximumPoints(int questionsCount)
+        {
+            return questionsCount * TraineeExamHelper.CommitteeSize * Tweakable.Mod.TraineeExamQuestionPoints();
+        }
+
+        /// <summary>
+        /// Evaluates trainee exam by gained points and percentage tweakables of maximum points.
+        /// </summary>
+        public static TraineeExamResult EvaluateExam(int points, int maximumPoints)
+        {
+            // integer comparison of points / maximum >= percent / 100
+            if ((points * 100) >= (Tweakable.Mod.TraineeExamSummaCumLaudePercent() * maximumPoints))
+            {
+                return TraineeExamResult.SummaCumLaude;
+            }
+
+            if ((points * 100) >= (Tweakable.Mod.TraineeExamMagnaCumLaudePercent() * maximumPoints))
+            {
+                return TraineeExamResult.MagnaCumLaude;
+            }
+
+            if ((points * 100) >= (Tweakable.Mod.TraineeExamPassPercent() * maximumPoints))
+            {
+                return TraineeExamResult.Passed;
+            }
+
+            return TraineeExamResult.Failed;
+        }
 
         /// <summary>
         /// Finds a free exam room in the training department: valid room with exam workspace tag

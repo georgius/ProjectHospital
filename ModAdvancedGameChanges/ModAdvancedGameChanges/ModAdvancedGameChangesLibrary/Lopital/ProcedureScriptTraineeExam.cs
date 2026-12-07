@@ -63,8 +63,8 @@ namespace ModAdvancedGameChanges.Lopital
                 case ProcedureScriptTraineeExam.STATE_TRAINING_CHIEF_SPEECH:
                     this.UpdateStateTrainingChiefSpeech(deltaTime);
                     break;
-                case ProcedureScriptTraineeExam.STATE_EXAM_BLOCK:
-                    this.UpdateStateExamBlock(deltaTime);
+                case ProcedureScriptTraineeExam.STATE_EXAM_QUESTION:
+                    this.UpdateStateExamQuestion(deltaTime);
                     break;
                 case ProcedureScriptTraineeExam.STATE_EXAM_BREAK:
                     this.UpdateStateExamBreak(deltaTime);
@@ -93,7 +93,7 @@ namespace ModAdvancedGameChanges.Lopital
                     return TraineeExamHelper.IsFulfillingNeed(member)
                         ? StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_BREAK_NEEDS, new string[0])
                         : StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_BREAK, new string[0]);
-                case ProcedureScriptTraineeExam.STATE_EXAM_BLOCK:
+                case ProcedureScriptTraineeExam.STATE_EXAM_QUESTION:
                     return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_EXAM, new string[0]);
                 default:
                     return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_GOING, new string[0]);
@@ -119,11 +119,29 @@ namespace ModAdvancedGameChanges.Lopital
                     return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_LISTENING_TRAINING_CHIEF_SPEECH, new string[0]);
                 case ProcedureScriptTraineeExam.STATE_EXAM_BREAK:
                     return TraineeExamHelper.IsFulfillingNeed(this.m_stateData.m_procedureScene.MainCharacter)
-                        ? StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_BREAK_NEEDS, new string[0])
-                        : StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_BREAK, new string[0]);
+                        ? StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_BREAK_NEEDS, this.GetProgressTextParams(false))
+                        : StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_BREAK, this.GetProgressTextParams(false));
                 default:
-                    return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM, new string[0]);
+                    return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM, this.GetProgressTextParams(true));
             }
+        }
+
+        /// <summary>
+        /// Exam progress for trainee's status: question, count of questions and exam rating (gained points in percent of maximum points of finished questions).
+        /// </summary>
+        /// <param name="inQuestion"><c>true</c> in exam question (the current question is the next one), <c>false</c> in break (the last finished question).</param>
+        private string[] GetProgressTextParams(bool inQuestion)
+        {
+            int finishedQuestions = (int)this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_FINISHED_QUESTIONS];
+            int questionsCount = this.GetExamQuestionsCount();
+            int question = System.Math.Min(inQuestion ? (finishedQuestions + 1) : finishedQuestions, questionsCount);
+
+            int maximumPoints = TraineeExamHelper.GetExamMaximumPoints(finishedQuestions);
+            string rating = (maximumPoints > 0)
+                ? (UnityEngine.Mathf.RoundToInt(this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_EXAM_POINTS] * 100f / maximumPoints).ToString(CultureInfo.InvariantCulture) + " %")
+                : "-";
+
+            return new string[] { question.ToString(CultureInfo.InvariantCulture), questionsCount.ToString(CultureInfo.InvariantCulture), rating };
         }
 
         // interrupted exam (going home, fulfilling needs) stays pending and is taken again before the next training
@@ -297,7 +315,7 @@ namespace ModAdvancedGameChanges.Lopital
                 deltaTime,
                 ProcedureScriptTraineeExam.PARAM_TRAINING_CHIEF,
                 Tweakable.Mod.TraineeExamTrainingChiefSpeechMinutes(),
-                ProcedureScriptTraineeExam.STATE_EXAM_BLOCK);
+                ProcedureScriptTraineeExam.STATE_EXAM_QUESTION);
         }
 
         /// <summary>
@@ -363,10 +381,10 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         /// <summary>
-        /// Exam blocks: committee examines the trainee (questions and answers), committee members at computers work on them from time to time.
-        /// Count of finished blocks is saved in params, when all blocks are finished, the exam ends.
+        /// Exam questions: committee examines the trainee (questions and answers), committee members at computers work on them from time to time.
+        /// Count of finished questions is saved in params, when all questions are finished, the exam ends.
         /// </summary>
-        private void UpdateStateExamBlock(float deltaTime)
+        private void UpdateStateExamQuestion(float deltaTime)
         {
             Entity mainCharacter = this.m_stateData.m_procedureScene.MainCharacter;
 
@@ -382,7 +400,7 @@ namespace ModAdvancedGameChanges.Lopital
 
             if (this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BEAMER_ON] == 0f)
             {
-                // trainee turns on beamer screens at the start of the first exam block, they are on through the whole exam
+                // trainee turns on beamer screens at the start of the first exam question, they are on through the whole exam
                 // (turned off with other equipment when the committee is released)
                 this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BEAMER_ON] = 1f;
 
@@ -394,25 +412,33 @@ namespace ModAdvancedGameChanges.Lopital
                 }
             }
 
-            if ((DayTime.Instance.RealTimeSecondsToIngameTimeHours(this.m_stateData.m_timeInState) * 60f) >= Tweakable.Mod.TraineeExamBlockMinutes())
+            if ((DayTime.Instance.RealTimeSecondsToIngameTimeHours(this.m_stateData.m_timeInState) * 60f) >= Tweakable.Mod.TraineeExamQuestionMinutes())
             {
                 this.m_stateData.m_timeInState = 0f;
-                this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_FINISHED_BLOCKS] += 1f;
+                this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_FINISHED_QUESTIONS] += 1f;
 
-                int finishedBlocks = (int)this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_FINISHED_BLOCKS];
-                int blocksCount = this.GetExamBlocksCount();
+                int finishedQuestions = (int)this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_FINISHED_QUESTIONS];
+                int questionsCount = this.GetExamQuestionsCount();
 
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, exam block {finishedBlocks.ToString(CultureInfo.InvariantCulture)} of {blocksCount.ToString(CultureInfo.InvariantCulture)} finished");
+                // each committee member gives the trainee random points from 0 to AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS
+                int questionPoints = 0;
+                for (int i = 0; i < TraineeExamHelper.CommitteeSize; i++)
+                {
+                    questionPoints += UnityEngine.Random.Range(0, Tweakable.Mod.TraineeExamQuestionPoints() + 1);
+                }
+                this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_EXAM_POINTS] += questionPoints;
 
-                if (finishedBlocks >= blocksCount)
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, exam question {finishedQuestions.ToString(CultureInfo.InvariantCulture)} of {questionsCount.ToString(CultureInfo.InvariantCulture)} finished, question points {questionPoints.ToString(CultureInfo.InvariantCulture)}, exam points {((int)this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_EXAM_POINTS]).ToString(CultureInfo.InvariantCulture)}");
+
+                if (finishedQuestions >= questionsCount)
                 {
                     this.FinishExam();
                     return;
                 }
 
-                if ((finishedBlocks % Tweakable.Mod.TraineeExamBlocksBetweenBreaks()) == 0)
+                if ((finishedQuestions % Tweakable.Mod.TraineeExamQuestionsBetweenBreaks()) == 0)
                 {
-                    // after each AGC_TWEAKABLE_TRAINEE_EXAM_BLOCKS_BETWEEN_BREAKS continuous exam blocks one break block follows
+                    // after each AGC_TWEAKABLE_TRAINEE_EXAM_QUESTIONS_BETWEEN_BREAKS continuous exam questions one break follows
                     Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, exam break");
 
                     this.SilenceParticipants();
@@ -579,7 +605,7 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         /// <summary>
-        /// Break block between exam blocks: the trainee and committee chiefs fulfill their needs, the break takes at least the same time as exam block
+        /// Break between exam questions: the trainee and committee chiefs fulfill their needs, the break takes at least the same time as exam question
         /// and it ends when everybody sits on his/her chair again.
         /// </summary>
         private void UpdateStateExamBreak(float deltaTime)
@@ -600,11 +626,11 @@ namespace ModAdvancedGameChanges.Lopital
             this.UpdateTraineeActivity(0f);
 
             float breakMinutes = DayTime.Instance.RealTimeSecondsToIngameTimeHours(this.m_stateData.m_timeInState) * 60f;
-            bool breakTimeOver = breakMinutes >= Tweakable.Mod.TraineeExamBlockMinutes();
+            bool breakTimeOver = breakMinutes >= Tweakable.Mod.TraineeExamQuestionMinutes();
 
-            // participants can start fulfilling needs for at most two blocks, so the break cannot take forever
+            // participants can start fulfilling needs for at most two questions, so the break cannot take forever
             // (e.g. when a need procedure repeatedly fails, the object is taken by somebody else)
-            bool needsTimeOver = breakMinutes >= (2f * Tweakable.Mod.TraineeExamBlockMinutes());
+            bool needsTimeOver = breakMinutes >= (2f * Tweakable.Mod.TraineeExamQuestionMinutes());
 
             // participants fulfill their needs (need procedures), the others return to their chairs and wait
             bool checkNeeds = false;
@@ -657,7 +683,7 @@ namespace ModAdvancedGameChanges.Lopital
                 }
             }
 
-            // break takes at least one block, it is longer when somebody still fulfills a need or returns to his/her chair
+            // break takes at least one question, it is longer when somebody still fulfills a need or returns to his/her chair
             if (breakTimeOver && allReady)
             {
                 if ((!needsTimeOver) && (!checkNeeds))
@@ -680,8 +706,17 @@ namespace ModAdvancedGameChanges.Lopital
 
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, exam break finished");
 
+                // the break is a rest for the trainee and committee chiefs (pedestrians have no needs)
+                foreach (Entity participant in participants)
+                {
+                    if ((participant != null) && (participant.GetComponent<BehaviorPedestrian>() == null) && (participant.GetComponent<MoodComponent>() != null))
+                    {
+                        participant.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.REST_REDUCED, Tweakable.Mod.NeedRestOther()));
+                    }
+                }
+
                 this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BUBBLE_TIME] = ProcedureScriptTraineeExam.SPEECH_BUBBLE_INTERVAL;
-                this.SwitchState(ProcedureScriptTraineeExam.STATE_EXAM_BLOCK);
+                this.SwitchState(ProcedureScriptTraineeExam.STATE_EXAM_QUESTION);
             }
         }
 
@@ -815,25 +850,29 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         /// <summary>
-        /// Count of exam blocks: second specialization exam, when the trainee has second specialization, otherwise first specialization exam.
+        /// Count of exam questions: second specialization exam, when the trainee has second specialization, otherwise first specialization exam.
         /// </summary>
-        private int GetExamBlocksCount()
+        private int GetExamQuestionsCount()
         {
             SkillSet skillSet = this.m_stateData.m_procedureScene.MainCharacter.GetComponent<EmployeeComponent>().m_state.m_skillSet;
 
             return ((skillSet.m_specialization2 != null) && (skillSet.m_specialization2.m_gameDBSkill.Entry != null))
-                ? Tweakable.Mod.TraineeExamSecondSpecializationBlocks()
-                : Tweakable.Mod.TraineeExamFirstSpecializationBlocks();
+                ? Tweakable.Mod.TraineeExamSecondSpecializationQuestions()
+                : Tweakable.Mod.TraineeExamFirstSpecializationQuestions();
         }
 
         /// <summary>
-        /// All exam blocks are finished: exam is not pending anymore, committee is released, trainee continues training.
+        /// All exam questions are finished: exam is not pending anymore, committee is released, trainee continues training.
         /// </summary>
         private void FinishExam()
         {
             Entity mainCharacter = this.m_stateData.m_procedureScene.MainCharacter;
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, trainee exam finished");
+            int points = (int)this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_EXAM_POINTS];
+            int maximumPoints = TraineeExamHelper.GetExamMaximumPoints(this.GetExamQuestionsCount());
+            TraineeExamResult result = TraineeExamHelper.EvaluateExam(points, maximumPoints);
+
+            Debug.Log(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, trainee exam finished, points {points.ToString(CultureInfo.InvariantCulture)} of {maximumPoints.ToString(CultureInfo.InvariantCulture)}, result {result}");
 
             TraineeExamHelper.ClearExamPending(mainCharacter);
 
@@ -907,7 +946,8 @@ namespace ModAdvancedGameChanges.Lopital
             // speakers are saved as participant index + 1 (0 = no speaker)
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_CHAIRMAN] = participants.IndexOf(chairman) + 1;
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINING_CHIEF] = participants.IndexOf(trainingMember) + 1;
-            this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_FINISHED_BLOCKS] = 0f;
+            this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_FINISHED_QUESTIONS] = 0f;
+            this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_EXAM_POINTS] = 0f;
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY] = ProcedureScriptTraineeExam.ACTIVITY_NONE;
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BEAMER_ON] = 0f;
 
@@ -1140,11 +1180,12 @@ namespace ModAdvancedGameChanges.Lopital
         private const int PARAM_CHAIRMAN = 1;
         private const int PARAM_BUBBLE_TIME = 2;
         private const int PARAM_TRAINING_CHIEF = 3;
-        private const int PARAM_FINISHED_BLOCKS = 4;
+        private const int PARAM_FINISHED_QUESTIONS = 4;
         private const int PARAM_TRAINEE_ACTIVITY = 5;
         private const int PARAM_TRAINEE_ACTIVITY_TIME = 6;
         private const int PARAM_TRAINEE_ACTIVITY_MINUTES = 7;
         private const int PARAM_BEAMER_ON = 8;
+        private const int PARAM_EXAM_POINTS = 9;
 
         // trainee's activity (saved in PARAM_TRAINEE_ACTIVITY)
 
@@ -1163,7 +1204,7 @@ namespace ModAdvancedGameChanges.Lopital
         public const string STATE_GOING_TO_EXAM_ROOM = "GOING_TO_EXAM_ROOM";
         public const string STATE_COMMITTEE_CHIEF_SPEECH = "COMMITTEE_CHIEF_SPEECH";
         public const string STATE_TRAINING_CHIEF_SPEECH = "TRAINING_CHIEF_SPEECH";
-        public const string STATE_EXAM_BLOCK = "EXAM_BLOCK";
+        public const string STATE_EXAM_QUESTION = "EXAM_QUESTION";
         public const string STATE_EXAM_BREAK = "EXAM_BREAK";
         public const string STATE_IDLE = "IDLE";
     }

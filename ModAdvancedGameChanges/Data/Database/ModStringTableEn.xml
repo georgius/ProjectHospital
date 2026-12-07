@@ -153,7 +153,7 @@
 
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM</LocID>
-				<Text>Taking trainee exam</Text>
+				<Text>Exam: question {1}/{2}, rating {3}</Text>
 			</GameDBLocalizedString>
 
 			<GameDBLocalizedString>
@@ -193,12 +193,12 @@
 
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_BREAK</LocID>
-				<Text>Trainee exam: break</Text>
+				<Text>Exam: break after question {1}/{2}, rating {3}</Text>
 			</GameDBLocalizedString>
 
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_BREAK_NEEDS</LocID>
-				<Text>Trainee exam: break, fulfilling needs</Text>
+				<Text>Exam: break after question {1}/{2}, rating {3}, fulfilling needs</Text>
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
