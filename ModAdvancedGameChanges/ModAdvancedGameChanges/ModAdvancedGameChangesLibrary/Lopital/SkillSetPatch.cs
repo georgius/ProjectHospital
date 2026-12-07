@@ -85,5 +85,54 @@ namespace ModAdvancedGameChanges.Lopital
 
             return false;
         }
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(SkillSet), nameof(SkillSet.AddSecondSpecialization))]
+        public static bool AddSecondSpecializationPrefix(ref GameDBDepartment department, SkillSet __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            // the original method picks a random second specialization of the department and fails on a department without them
+            // (e.g. Training department), use the department of doctor's first specialization or Emergency department instead
+            if (SkillSetPatch.HasSecondSpecializations(department))
+            {
+                return true;
+            }
+
+            GameDBDepartment replacement = null;
+            GameDBSkill firstSpecialization = __instance.m_specialization1?.m_gameDBSkill.Entry;
+
+            if (firstSpecialization != null)
+            {
+                foreach (GameDBDepartment departmentType in Database.Instance.GetEntries<GameDBDepartment>())
+                {
+                    if ((departmentType.FirstDoctorSpecialization != null)
+                        && (departmentType.FirstDoctorSpecialization.Entry == firstSpecialization)
+                        && SkillSetPatch.HasSecondSpecializations(departmentType))
+                    {
+                        replacement = departmentType;
+                        break;
+                    }
+                }
+            }
+
+            if (replacement == null)
+            {
+                replacement = Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.Emergency);
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"department {department?.DatabaseID.ToString() ?? "NULL"} has no second specializations, using {replacement?.DatabaseID.ToString() ?? "NULL"}");
+
+            department = replacement;
+            return SkillSetPatch.HasSecondSpecializations(department);
+        }
+
+        private static bool HasSecondSpecializations(GameDBDepartment department)
+        {
+            return (department != null) && (department.SecondDoctorSpecializations != null) && (department.SecondDoctorSpecializations.Length > 0);
+        }
     }
 }

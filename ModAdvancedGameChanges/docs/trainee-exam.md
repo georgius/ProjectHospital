@@ -30,6 +30,7 @@ See [Non-linear employee leveling](non-linear-employee-leveling.md) for virtual 
 - when the points are enough for the next exam level, the exam is pending,
 - after a passed exam (any result except *failed*, see [Evaluation](#evaluation)) the employee gets the next exam level (one level per exam):
   - real level (doctors, exam level 3 and 5 of other employees): the level up is applied the same way as without exam (points are reset to 0, the level up notification is shown),
+  - second specialization of doctor (exam level 4) is random from second specializations of doctor's department; a department without them (e.g. *Training department*) uses the department of doctor's first specialization, or *Emergency* department,
   - exam level 2 of nurse, lab specialist or janitor: random first specialization (when the employee has none yet), the notification is shown,
   - exam level 4 of nurse, lab specialist or janitor: only the exam level changes,
 - after a failed exam nothing changes, the employee keeps the points, the exam is pending again with the next gained points
