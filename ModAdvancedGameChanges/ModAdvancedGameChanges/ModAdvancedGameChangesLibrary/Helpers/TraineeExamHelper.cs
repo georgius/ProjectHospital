@@ -198,6 +198,84 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Checks if the exam participant runs a need procedure (in exam break), the exam script itself is not a need procedure.
+        /// </summary>
+        public static bool IsFulfillingNeed(Entity participant)
+        {
+            ProcedureComponent procedureComponent = participant.GetComponent<ProcedureComponent>();
+            if (procedureComponent == null)
+            {
+                return false;
+            }
+
+            ProcedureScript script = procedureComponent.m_state.m_currentProcedureScript.GetEntity();
+
+            return (script != null) && (!(script is ProcedureScriptTraineeExam)) && (!script.IsIdle());
+        }
+
+        /// <summary>
+        /// Starts a need procedure (bladder, hunger) of the exam participant in exam break, when the need is over
+        /// the fulfill needs threshold and the procedure is available. Rest has no procedure, the break itself is the rest,
+        /// boredom procedure is for patients only.
+        /// For the trainee the need procedure temporarily takes the procedure slot of the exam script.
+        /// </summary>
+        /// <returns><c>true</c> when a need procedure was started.</returns>
+        public static bool TryStartNeedProcedure(Entity participant)
+        {
+            MoodComponent moodComponent = participant.GetComponent<MoodComponent>();
+            ProcedureComponent procedureComponent = participant.GetComponent<ProcedureComponent>();
+            Behavior behavior = participant.GetComponent<Behavior>();
+
+            if ((moodComponent == null) || (procedureComponent == null) || (behavior == null) || (participant.GetComponent<EmployeeComponent>() == null))
+            {
+                return false;
+            }
+
+            Department department = behavior.GetDepartment();
+            Need bladder = moodComponent.GetNeed(Needs.Vanilla.Bladder);
+            Need hunger = moodComponent.GetNeed(Needs.Vanilla.HungerStaff);
+
+            foreach (Need need in moodComponent.GetNeedsSortedFromMostCritical())
+            {
+                GameDBProcedure procedure = need.m_gameDBNeed.Entry.Procedure;
+
+                if ((procedure == null) || ((need != bladder) && (need != hunger))
+                    || (need.m_currentValue <= Tweakable.Mod.FulfillNeedsThreshold()))
+                {
+                    continue;
+                }
+
+                if (procedureComponent.GetProcedureAvailabilty(procedure, participant, department, AccessRights.STAFF_ONLY, EquipmentListRules.ONLY_FREE_SAME_FLOOR_PREFER_DPT) != ProcedureSceneAvailability.AVAILABLE)
+                {
+                    continue;
+                }
+
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{participant.Name}, fulfilling need {need.m_gameDBNeed.Entry.DatabaseID} in exam break, need value {need.m_currentValue.ToString(CultureInfo.InvariantCulture)}");
+
+                procedureComponent.StartProcedure(procedure, participant, department, AccessRights.STAFF_ONLY, EquipmentListRules.ONLY_FREE_SAME_FLOOR_PREFER_DPT);
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Checks if the trainee takes a running (not finished) exam, also while his/her procedure slot is taken by a need procedure in exam break.
+        /// </summary>
+        public static bool IsInActiveExam(Entity trainee)
+        {
+            foreach (ProcedureScript script in ProcedureManager.GetInstance().m_scriptEntities)
+            {
+                if ((script is ProcedureScriptTraineeExam) && (!script.IsIdle()) && (script.m_stateData.m_procedureScene.MainCharacter == trainee))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// Finds viewers (X-ray, radiology, pathology) in the exam room, which are not used by anybody.
         /// Beamer screens are not used by trainee, they are on through the whole exam.
         /// </summary>

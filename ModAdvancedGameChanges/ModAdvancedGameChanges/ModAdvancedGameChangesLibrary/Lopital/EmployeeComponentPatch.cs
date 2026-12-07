@@ -1375,6 +1375,15 @@ namespace ModAdvancedGameChanges .Lopital
                 return false;
             }
 
+            if (TraineeExamHelper.IsInActiveExam(__instance.m_entity))
+            {
+                // trainee's need procedure in exam break finished, the exam script takes the procedure slot back
+                EmployeeComponentPatch.m_traineesInExam.Add(__instance.m_entity);
+
+                __result = false;
+                return false;
+            }
+
             if (EmployeeComponentPatch.m_traineesInExam.Remove(__instance.m_entity))
             {
                 // trainee exam finished, training session was already evaluated

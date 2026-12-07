@@ -91,8 +91,16 @@ When a break starts or the exam ends or is interrupted while the trainee uses a 
 (at break the trainee returns to his/her chair).
 
 After each `AGC_TWEAKABLE_TRAINEE_EXAM_BLOCKS_BETWEEN_BREAKS` continuous exam blocks one break block follows (not after the last exam block).
-The break block takes `AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES` game minutes and it is not counted as exam block.
-During the break nobody talks or works on computer, the trainee and the committee stay seated in the exam room.
+The break block takes at least `AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES` game minutes and it is not counted as exam block.
+During the break nobody talks or works on computer. The trainee and committee chiefs fulfill their needs (see [Needs fulfilling](needs-fulfilling.md)):
+- every 4 real seconds of the break each of them checks needs, a need over `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD` is fulfilled,
+  when its procedure is available: bladder (WC) and hunger (food); rest has no procedure, the break itself is the rest,
+- after fulfilling the need he/she returns to his/her chair in the exam room,
+- the others (also committee pedestrians, they have no needs) stay seated in the exam room.
+
+The break ends, when its time is over and everybody sits on his/her chair again (the break is longer, when somebody still fulfills a need).
+
+From going to the exam room until the end of the exam the trainee and the committee fulfill needs only in breaks.
 
 When all blocks are finished, the exam ends: the exam is not pending anymore, the committee is released (chiefs return to work, pedestrians walk back)
 and the trainee continues with the next training session (or goes home or fulfills needs). The exam result is not evaluated yet.

@@ -32,6 +32,20 @@ namespace ModAdvancedGameChanges.Lopital
         {
             this.m_stateData.m_timeInState += deltaTime;
 
+            // in break the trainee fulfills needs with a need procedure, which temporarily takes trainee's procedure slot
+            // (the exam script keeps running in procedure manager), the slot is given back to the exam after the need procedure
+            ProcedureComponent procedureComponent = this.m_stateData.m_procedureScene.MainCharacter.GetComponent<ProcedureComponent>();
+            ProcedureScript currentScript = procedureComponent.m_state.m_currentProcedureScript.GetEntity();
+            if ((currentScript == null) && (!this.IsIdle()))
+            {
+                procedureComponent.m_state.m_currentProcedureScript = this;
+            }
+            else if ((currentScript != null) && (currentScript != this) && (this.m_stateData.m_state != ProcedureScriptTraineeExam.STATE_EXAM_BREAK))
+            {
+                // trainee still fulfills need after break was interrupted (e.g. committee member fired), wait
+                return;
+            }
+
             switch (this.m_stateData.m_state)
             {
                 case ProcedureScriptTraineeExam.STATE_GOING_TO_WORKPLACE:
@@ -53,7 +67,7 @@ namespace ModAdvancedGameChanges.Lopital
                     this.UpdateStateExamBlock(deltaTime);
                     break;
                 case ProcedureScriptTraineeExam.STATE_EXAM_BREAK:
-                    this.UpdateStateExamBreak();
+                    this.UpdateStateExamBreak(deltaTime);
                     break;
                 default:
                     break;
@@ -561,9 +575,10 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         /// <summary>
-        /// Break block between exam blocks, it takes the same time as exam block (currently nobody does anything).
+        /// Break block between exam blocks: the trainee and committee chiefs fulfill their needs, the break takes at least the same time as exam block
+        /// and it ends when everybody sits on his/her chair again.
         /// </summary>
-        private void UpdateStateExamBreak()
+        private void UpdateStateExamBreak(float deltaTime)
         {
             Entity mainCharacter = this.m_stateData.m_procedureScene.MainCharacter;
 
@@ -580,7 +595,70 @@ namespace ModAdvancedGameChanges.Lopital
             // trainee returns to his/her chair, when the break started while using a viewer
             this.UpdateTraineeActivity(0f);
 
-            if ((DayTime.Instance.RealTimeSecondsToIngameTimeHours(this.m_stateData.m_timeInState) * 60f) >= Tweakable.Mod.TraineeExamBlockMinutes())
+            bool breakTimeOver = (DayTime.Instance.RealTimeSecondsToIngameTimeHours(this.m_stateData.m_timeInState) * 60f) >= Tweakable.Mod.TraineeExamBlockMinutes();
+
+            // participants fulfill their needs (need procedures), the others return to their chairs and wait
+            bool checkNeeds = false;
+            if (!breakTimeOver)
+            {
+                this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BUBBLE_TIME] += deltaTime;
+                if (this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BUBBLE_TIME] >= ProcedureScriptTraineeExam.SPEECH_BUBBLE_INTERVAL)
+                {
+                    this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BUBBLE_TIME] = 0f;
+                    checkNeeds = true;
+                }
+            }
+
+            bool allReady = true;
+            List<Entity> participants = this.GetParticipants();
+            for (int i = 0; i < participants.Count; i++)
+            {
+                Entity participant = participants[i];
+                TileObject chair = this.m_stateData.m_procedureScene.m_equipment[i].GetEntity();
+
+                if ((participant == null) || (chair == null))
+                {
+                    continue;
+                }
+
+                if (TraineeExamHelper.IsFulfillingNeed(participant))
+                {
+                    allReady = false;
+                    continue;
+                }
+
+                if (checkNeeds && (participant.GetComponent<BehaviorPedestrian>() == null) && TraineeExamHelper.TryStartNeedProcedure(participant))
+                {
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, exam break, {participant.Name} fulfilling need");
+
+                    participant.GetComponent<SpeechComponent>().HideBubble();
+                    if (participant == mainCharacter)
+                    {
+                        // trainee does not return to chair from viewer, need procedure takes control of walking
+                        this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY] = ProcedureScriptTraineeExam.ACTIVITY_NONE;
+                    }
+
+                    allReady = false;
+                    continue;
+                }
+
+                WalkComponent walkComponent = participant.GetComponent<WalkComponent>();
+                if (walkComponent.IsSittingOn(chair) && (!walkComponent.IsBusy()))
+                {
+                    continue;
+                }
+
+                allReady = false;
+
+                if ((!walkComponent.IsBusy()) && (!walkComponent.IsWalkingTo(chair)))
+                {
+                    // returned from need procedure, back to exam chair
+                    walkComponent.GoSit(chair, MovementType.WALKING);
+                }
+            }
+
+            // break takes at least one block, it is longer when somebody still fulfills a need or returns to his/her chair
+            if (breakTimeOver && allReady)
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, exam break finished");
 
