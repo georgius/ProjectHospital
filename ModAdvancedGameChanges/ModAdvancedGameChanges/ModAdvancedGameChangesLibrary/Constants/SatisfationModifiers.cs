@@ -7,10 +7,41 @@
             /// <summary>Marker (value 0) of pending trainee exam, satisfaction modifiers are saved with the game.</summary>
             public const string TraineeExamPending = "AGC_SAT_MOD_TRAINEE_EXAM_PENDING";
 
-            /// <summary>Marker (value 0) of exam level 1 - 5 (level reached with trainee exam), see <see cref="Helpers.ExamLevelHelper"/>.</summary>
-            public static string ExamLevel(int level)
+            /// <summary>
+            /// Marker of exam level 1 - 5 (level reached with trainee exam) with result of the exam, see <see cref="Helpers.ExamLevelHelper"/>.
+            /// Passed exam (or level without exam) has value 0, exam levels 2 - 5 passed with magna cum laude or summa cum laude
+            /// have satisfaction bonus (AGC_SAT_MOD_EXAM_LEVEL_X_MAGNA_CUM_LAUDE, AGC_SAT_MOD_EXAM_LEVEL_X_SUMMA_CUM_LAUDE).
+            /// </summary>
+            public static string ExamLevel(int level, Helpers.TraineeExamResult result = Helpers.TraineeExamResult.Passed)
             {
-                return "AGC_SAT_MOD_EXAM_LEVEL_" + level.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                string marker = "AGC_SAT_MOD_EXAM_LEVEL_" + level.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+                if (level > 1)
+                {
+                    switch (result)
+                    {
+                        case Helpers.TraineeExamResult.MagnaCumLaude:
+                            return marker + "_MAGNA_CUM_LAUDE";
+                        case Helpers.TraineeExamResult.SummaCumLaude:
+                            return marker + "_SUMMA_CUM_LAUDE";
+                    }
+                }
+
+                return marker;
+            }
+
+            /// <summary>
+            /// All markers of exam level (passed, magna cum laude, summa cum laude).
+            /// </summary>
+            public static System.Collections.Generic.IEnumerable<string> ExamLevelMarkers(int level)
+            {
+                yield return SatisfationModifiers.Mod.ExamLevel(level);
+
+                if (level > 1)
+                {
+                    yield return SatisfationModifiers.Mod.ExamLevel(level, Helpers.TraineeExamResult.MagnaCumLaude);
+                    yield return SatisfationModifiers.Mod.ExamLevel(level, Helpers.TraineeExamResult.SummaCumLaude);
+                }
             }
         }
 

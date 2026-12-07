@@ -33,9 +33,12 @@ namespace ModAdvancedGameChanges.Helpers
             int examLevel = 0;
             for (int level = ExamLevelHelper.MinimumExamLevel; level <= ExamLevelHelper.MaximumExamLevel; level++)
             {
-                if (moodComponent.HasSatisfactionModifier(SatisfationModifiers.Mod.ExamLevel(level)))
+                foreach (string marker in SatisfationModifiers.Mod.ExamLevelMarkers(level))
                 {
-                    examLevel = level;
+                    if (moodComponent.HasSatisfactionModifier(marker))
+                    {
+                        examLevel = level;
+                    }
                 }
             }
 
@@ -55,9 +58,10 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Sets exam level of employee (only one AGC_SAT_MOD_EXAM_LEVEL_X satisfaction modifier).
+        /// Sets exam level of employee with result of the exam (only one AGC_SAT_MOD_EXAM_LEVEL_X[_RESULT] satisfaction modifier),
+        /// the previous exam level and its result bonus are removed.
         /// </summary>
-        public static void SetExamLevel(EmployeeComponent instance, int examLevel)
+        public static void SetExamLevel(EmployeeComponent instance, int examLevel, TraineeExamResult result = TraineeExamResult.Passed)
         {
             MoodComponent moodComponent = instance.m_entity.GetComponent<MoodComponent>();
             if (moodComponent == null)
@@ -67,22 +71,26 @@ namespace ModAdvancedGameChanges.Helpers
 
             examLevel = Math.Max(ExamLevelHelper.MinimumExamLevel, Math.Min(ExamLevelHelper.MaximumExamLevel, examLevel));
 
+            string examMarker = SatisfationModifiers.Mod.ExamLevel(examLevel, result);
+
             for (int level = ExamLevelHelper.MinimumExamLevel; level <= ExamLevelHelper.MaximumExamLevel; level++)
             {
-                string modifier = SatisfationModifiers.Mod.ExamLevel(level);
-                bool has = moodComponent.HasSatisfactionModifier(modifier);
+                foreach (string modifier in SatisfationModifiers.Mod.ExamLevelMarkers(level))
+                {
+                    bool has = moodComponent.HasSatisfactionModifier(modifier);
 
-                if ((level == examLevel) && (!has))
-                {
-                    moodComponent.AddSatisfactionModifier(modifier);
-                }
-                else if ((level != examLevel) && has)
-                {
-                    moodComponent.RemoveSatisfactionModifier(modifier);
+                    if ((modifier == examMarker) && (!has))
+                    {
+                        moodComponent.AddSatisfactionModifier(modifier);
+                    }
+                    else if ((modifier != examMarker) && has)
+                    {
+                        moodComponent.RemoveSatisfactionModifier(modifier);
+                    }
                 }
             }
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, exam level {examLevel.ToString(CultureInfo.InvariantCulture)}");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, exam level {examLevel.ToString(CultureInfo.InvariantCulture)}, marker {examMarker}");
         }
 
         /// <summary>

@@ -23,6 +23,18 @@ Each employee has an **exam level** from 1 to 5, the level reached with trainee 
 
 See [Non-linear employee leveling](non-linear-employee-leveling.md) for virtual levels and `LEVEL_POINTS_X` tweakables.
 
+The exam levels 2 - 5 reached with *magna cum laude* or *summa cum laude* (see [Evaluation](#evaluation)) give a permanent satisfaction bonus,
+the satisfaction modifier replaces `AGC_SAT_MOD_EXAM_LEVEL_X` (the employee has always exactly one exam level modifier):
+
+| Result | Satisfaction modifier | Value |
+| :-- | :-- | :-- |
+| passed (or level without exam) | `AGC_SAT_MOD_EXAM_LEVEL_X` (*exam level X*) | 0 |
+| *magna cum laude* | `AGC_SAT_MOD_EXAM_LEVEL_X_MAGNA_CUM_LAUDE` (*exam level X, magna cum laude*) | +3 |
+| *summa cum laude* | `AGC_SAT_MOD_EXAM_LEVEL_X_SUMMA_CUM_LAUDE` (*exam level X, summa cum laude*) | +5 |
+
+Only the result of the latest exam counts: the bonus is replaced (or removed) with the next exam level.
+The values can be changed in `ModSatisfactionModifiers.xml`.
+
 - every employee has at least exam level 1, an employee without exam level (new employee, older saved game) gets the exam level of his/her current level
   (nurse, lab specialist or janitor with specialization or with points at least `LEVEL_POINTS_1` on first level has exam level 2,
   with points at least `LEVEL_POINTS_3` on second level has exam level 4),
@@ -199,7 +211,7 @@ When the exam ends, the result is given by the gained points as percentage of th
 | failed | less than `AGC_TWEAKABLE_TRAINEE_EXAM_PASS_PERCENT` |
 
 The result is written to the game log. The passed exam (*passed*, *magna cum laude* or *summa cum laude*) applies the level up,
-see [Level up after exam](#level-up-after-exam). The *cum laude* results have no other effect yet.
+see [Level up after exam](#level-up-after-exam). The *cum laude* results give a satisfaction bonus with the exam level.
 When the exam is interrupted, the points are lost, the exam starts again from the first question.
 
 ## Interruption

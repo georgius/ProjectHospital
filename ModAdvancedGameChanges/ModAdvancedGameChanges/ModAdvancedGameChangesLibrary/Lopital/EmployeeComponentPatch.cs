@@ -1637,7 +1637,7 @@ namespace ModAdvancedGameChanges .Lopital
         /// Applies the next exam level after successful trainee exam: real level up (the same way as without trainee exam, one level, with notification),
         /// first specialization of nurse, lab specialist or janitor (virtual level 2), or only exam level (virtual level 4).
         /// </summary>
-        public static void ApplyExamLevelUp(EmployeeComponent instance)
+        public static void ApplyExamLevelUp(EmployeeComponent instance, TraineeExamResult result)
         {
             if (!ExamLevelHelper.IsLevelUpReady(instance))
             {
@@ -1649,7 +1649,7 @@ namespace ModAdvancedGameChanges .Lopital
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, exam level {nextLevel.ToString(CultureInfo.InvariantCulture)} after trainee exam, real level up {ExamLevelHelper.IsRealLevelUp(instance, nextLevel)}");
 
-            ExamLevelHelper.SetExamLevel(instance, nextLevel);
+            ExamLevelHelper.SetExamLevel(instance, nextLevel, result);
 
             if (ExamLevelHelper.IsRealLevelUp(instance, nextLevel))
             {

@@ -232,6 +232,46 @@
 			</GameDBLocalizedString>
 
 			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_2_MAGNA_CUM_LAUDE</LocID>
+				<Text>exam level 2, magna cum laude</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_2_SUMMA_CUM_LAUDE</LocID>
+				<Text>exam level 2, summa cum laude</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_3_MAGNA_CUM_LAUDE</LocID>
+				<Text>exam level 3, magna cum laude</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_3_SUMMA_CUM_LAUDE</LocID>
+				<Text>exam level 3, summa cum laude</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_4_MAGNA_CUM_LAUDE</LocID>
+				<Text>exam level 4, magna cum laude</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_4_SUMMA_CUM_LAUDE</LocID>
+				<Text>exam level 4, summa cum laude</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_5_MAGNA_CUM_LAUDE</LocID>
+				<Text>exam level 5, magna cum laude</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_5_SUMMA_CUM_LAUDE</LocID>
+				<Text>exam level 5, summa cum laude</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_GOING_TO_WORKPLACE</LocID>
 				<Text>Exam: going to workplace</Text>
 			</GameDBLocalizedString>

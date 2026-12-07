@@ -57,7 +57,10 @@ namespace ModAdvancedGameChanges.Lopital
 
             for (int level = ExamLevelHelper.MinimumExamLevel; level <= ExamLevelHelper.MaximumExamLevel; level++)
             {
-                yield return SatisfationModifiers.Mod.ExamLevel(level);
+                foreach (string marker in SatisfationModifiers.Mod.ExamLevelMarkers(level))
+                {
+                    yield return marker;
+                }
             }
         }
     }

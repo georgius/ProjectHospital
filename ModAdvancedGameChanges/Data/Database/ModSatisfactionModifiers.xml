@@ -30,4 +30,44 @@
 		<Value>0</Value>
 	</GameDBSatisfactionModifier>
 
+	<!-- marker of exam level 2 passed with magna cum laude, satisfaction bonus -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_2_MAGNA_CUM_LAUDE">
+		<Value>3</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 2 passed with summa cum laude, satisfaction bonus -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_2_SUMMA_CUM_LAUDE">
+		<Value>5</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 3 passed with magna cum laude, satisfaction bonus -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_3_MAGNA_CUM_LAUDE">
+		<Value>3</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 3 passed with summa cum laude, satisfaction bonus -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_3_SUMMA_CUM_LAUDE">
+		<Value>5</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 4 passed with magna cum laude, satisfaction bonus -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_4_MAGNA_CUM_LAUDE">
+		<Value>3</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 4 passed with summa cum laude, satisfaction bonus -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_4_SUMMA_CUM_LAUDE">
+		<Value>5</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 5 passed with magna cum laude, satisfaction bonus -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_5_MAGNA_CUM_LAUDE">
+		<Value>3</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 5 passed with summa cum laude, satisfaction bonus -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_5_SUMMA_CUM_LAUDE">
+		<Value>5</Value>
+	</GameDBSatisfactionModifier>
+
 </Database>

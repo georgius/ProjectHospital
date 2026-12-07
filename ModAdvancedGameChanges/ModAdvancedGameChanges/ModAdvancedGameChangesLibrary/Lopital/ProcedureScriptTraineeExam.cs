@@ -897,7 +897,7 @@ namespace ModAdvancedGameChanges.Lopital
             if (result != TraineeExamResult.Failed)
             {
                 // level up (and new specialization) waits for successful exam
-                EmployeeComponentPatch.ApplyExamLevelUp(mainCharacter.GetComponent<EmployeeComponent>());
+                EmployeeComponentPatch.ApplyExamLevelUp(mainCharacter.GetComponent<EmployeeComponent>(), result);
             }
 
             // after failed exam the earned points are kept, the exam is pending again with the next gained points
