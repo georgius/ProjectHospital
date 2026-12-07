@@ -2,7 +2,8 @@
 An employee in *Training department* takes a trainee exam after gaining a new level (real or virtual, see [Non-linear employee leveling](non-linear-employee-leveling.md)) in a training session (see [Training](tweakables-miscellaneous.md#training)).
 The exam is procedure `AGC_TRAINEE_EXAM` taken in an exam room of *Training department* before an exam committee of 4 members.
 
-After the trainee and the committee sit in the exam room, the exam starts with [speeches](#speeches) of the chairman and the chief of *Training department*. The rest of the exam is not implemented yet, the trainee and the committee stay in the exam room (also after the end of shift, see [Interruption](#interruption)).
+After the trainee and the committee sit in the exam room, the exam starts with [speeches](#speeches) of the chairman and the chief of *Training department*, followed by [exam blocks](#exam-blocks).
+The trainee and the committee stay in the exam room until the exam ends (also after the end of shift, see [Interruption](#interruption)).
 
 ## Pending exam
 The employee has at most one pending exam, also when gaining more levels at once.
@@ -68,6 +69,24 @@ During a speech:
 
 Without the speaker (no committee member left) the speech is silent, it still takes the same time.
 
+## Exam blocks
+After the speeches the committee examines the trainee in blocks of `AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES` game minutes (see [Miscellaneous tweakables](tweakables-miscellaneous.md)):
+- the trainee with second specialization takes `AGC_TWEAKABLE_TRAINEE_EXAM_SECOND_SPECIALIZATION_BLOCKS` blocks,
+- other trainees take `AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_BLOCKS` blocks.
+
+During exam blocks:
+- committee members ask questions (*question* bubble),
+- the trainee answers (*answer* bubble, occasionally *exclamation* or *sweating* bubble),
+- committee members react to answers from time to time (*thumb up*, *neutral* or *sad* bubble),
+- committee members sitting at a chair with a computer randomly start and stop working on the computer (typing).
+
+After each `AGC_TWEAKABLE_TRAINEE_EXAM_BLOCKS_BETWEEN_BREAKS` continuous exam blocks one break block follows (not after the last exam block).
+The break block takes `AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES` game minutes and it is not counted as exam block.
+During the break nobody talks or works on computer, the trainee and the committee stay seated in the exam room.
+
+When all blocks are finished, the exam ends: the exam is not pending anymore, the committee is released (chiefs return to work, pedestrians walk back)
+and the trainee continues with the next training session (or goes home or fulfills needs). The exam result is not evaluated yet.
+
 ## Interruption
 Before the exam room and the committee are reserved, the exam is interrupted when the trainee goes home (end of shift, fired, department closed)
 or goes to fulfill needs (only while waiting at workplace). The exam stays pending.
@@ -83,9 +102,10 @@ When the committee is released, the exam stays pending.
 ## Status
 | Character | Status |
 | :-- | :-- |
-| trainee | *Trainee exam: going to workplace*, *Trainee exam: waiting for exam*, *Trainee exam: going to exam room*, *Trainee exam: waiting for committee*, *Trainee exam: listening to chairman's speech*, *Trainee exam: listening to training department chief's speech*, *Taking trainee exam* |
-| chief | *Reserved for trainee exam: \<trainee name\>* (held or waiting chief), *Exam committee: going to exam room*, *Exam committee: giving speech* (speaker), *Exam committee: listening to chairman's speech*, *Exam committee: listening to training department chief's speech*, *Exam committee: examining trainee* |
+| trainee | *Trainee exam: going to workplace*, *Trainee exam: waiting for exam*, *Trainee exam: going to exam room*, *Trainee exam: waiting for committee*, *Trainee exam: listening to chairman's speech*, *Trainee exam: listening to training department chief's speech*, *Taking trainee exam* (exam block), *Trainee exam: break* (break block) |
+| chief | *Reserved for trainee exam: \<trainee name\>* (held or waiting chief), *Exam committee: going to exam room*, *Exam committee: giving speech* (speaker), *Exam committee: listening to chairman's speech*, *Exam committee: listening to training department chief's speech*, *Exam committee: examining trainee* (exam block), *Exam committee: break* (break block) |
 
 ## Saved game
-The pending exam, the exam state, the reserved exam room and the committee are kept with saved game.
+The pending exam, the exam state (including count of finished exam blocks), the reserved exam room and the committee are kept with saved game.
+Working on computer is not kept, after loading the game committee members start working on computer again randomly.
 A chief in training waiting for the exam is not kept, after loading the game he/she takes one more training session and then waits again.

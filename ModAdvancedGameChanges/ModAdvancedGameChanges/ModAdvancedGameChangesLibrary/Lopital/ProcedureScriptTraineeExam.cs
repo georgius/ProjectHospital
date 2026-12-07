@@ -3,6 +3,7 @@ using Lopital;
 using ModAdvancedGameChanges.Constants;
 using ModAdvancedGameChanges.Helpers;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace ModAdvancedGameChanges.Lopital
 {
@@ -48,8 +49,11 @@ namespace ModAdvancedGameChanges.Lopital
                 case ProcedureScriptTraineeExam.STATE_TRAINING_CHIEF_SPEECH:
                     this.UpdateStateTrainingChiefSpeech(deltaTime);
                     break;
-                case ProcedureScriptTraineeExam.STATE_AT_EXAM_ROOM:
-                    this.UpdateStateAtExamRoom();
+                case ProcedureScriptTraineeExam.STATE_EXAM_BLOCK:
+                    this.UpdateStateExamBlock(deltaTime);
+                    break;
+                case ProcedureScriptTraineeExam.STATE_EXAM_BREAK:
+                    this.UpdateStateExamBreak();
                     break;
                 default:
                     break;
@@ -71,7 +75,9 @@ namespace ModAdvancedGameChanges.Lopital
                     return (member == this.GetParticipant(this.GetParticipants(), ProcedureScriptTraineeExam.PARAM_TRAINING_CHIEF))
                         ? StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_GIVING_SPEECH, new string[0])
                         : StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_LISTENING_TRAINING_CHIEF_SPEECH, new string[0]);
-                case ProcedureScriptTraineeExam.STATE_AT_EXAM_ROOM:
+                case ProcedureScriptTraineeExam.STATE_EXAM_BREAK:
+                    return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_BREAK, new string[0]);
+                case ProcedureScriptTraineeExam.STATE_EXAM_BLOCK:
                     return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_EXAM, new string[0]);
                 default:
                     return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_GOING, new string[0]);
@@ -95,6 +101,8 @@ namespace ModAdvancedGameChanges.Lopital
                     return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_LISTENING_SPEECH, new string[0]);
                 case ProcedureScriptTraineeExam.STATE_TRAINING_CHIEF_SPEECH:
                     return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_LISTENING_TRAINING_CHIEF_SPEECH, new string[0]);
+                case ProcedureScriptTraineeExam.STATE_EXAM_BREAK:
+                    return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_BREAK, new string[0]);
                 default:
                     return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM, new string[0]);
             }
@@ -271,7 +279,7 @@ namespace ModAdvancedGameChanges.Lopital
                 deltaTime,
                 ProcedureScriptTraineeExam.PARAM_TRAINING_CHIEF,
                 Tweakable.Mod.TraineeExamTrainingChiefSpeechMinutes(),
-                ProcedureScriptTraineeExam.STATE_AT_EXAM_ROOM);
+                ProcedureScriptTraineeExam.STATE_EXAM_BLOCK);
         }
 
         /// <summary>
@@ -336,8 +344,14 @@ namespace ModAdvancedGameChanges.Lopital
             }
         }
 
-        private void UpdateStateAtExamRoom()
+        /// <summary>
+        /// Exam blocks: committee examines the trainee (questions and answers), committee members at computers work on them from time to time.
+        /// Count of finished blocks is saved in params, when all blocks are finished, the exam ends.
+        /// </summary>
+        private void UpdateStateExamBlock(float deltaTime)
         {
+            Entity mainCharacter = this.m_stateData.m_procedureScene.MainCharacter;
+
             if (this.CheckExamInterrupted())
             {
                 return;
@@ -348,7 +362,203 @@ namespace ModAdvancedGameChanges.Lopital
                 TraineeExamHelper.RegisterCommitteePedestrian(pedestrian.GetEntity());
             }
 
-            // exam, will be implemented
+            if ((DayTime.Instance.RealTimeSecondsToIngameTimeHours(this.m_stateData.m_timeInState) * 60f) >= Tweakable.Mod.TraineeExamBlockMinutes())
+            {
+                this.m_stateData.m_timeInState = 0f;
+                this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_FINISHED_BLOCKS] += 1f;
+
+                int finishedBlocks = (int)this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_FINISHED_BLOCKS];
+                int blocksCount = this.GetExamBlocksCount();
+
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, exam block {finishedBlocks.ToString(CultureInfo.InvariantCulture)} of {blocksCount.ToString(CultureInfo.InvariantCulture)} finished");
+
+                if (finishedBlocks >= blocksCount)
+                {
+                    this.FinishExam();
+                    return;
+                }
+
+                if ((finishedBlocks % Tweakable.Mod.TraineeExamBlocksBetweenBreaks()) == 0)
+                {
+                    // after each AGC_TWEAKABLE_TRAINEE_EXAM_BLOCKS_BETWEEN_BREAKS continuous exam blocks one break block follows
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, exam break");
+
+                    this.SilenceParticipants();
+                    this.StopComputerWork();
+                    this.SwitchState(ProcedureScriptTraineeExam.STATE_EXAM_BREAK);
+                    return;
+                }
+            }
+
+            this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BUBBLE_TIME] += deltaTime;
+            if (this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BUBBLE_TIME] < ProcedureScriptTraineeExam.SPEECH_BUBBLE_INTERVAL)
+            {
+                return;
+            }
+            this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BUBBLE_TIME] = 0f;
+
+            List<Entity> participants = this.GetParticipants();
+
+            this.UpdateExamTalk(participants);
+            this.UpdateComputerWork(participants);
+        }
+
+        /// <summary>
+        /// Break block between exam blocks, it takes the same time as exam block (currently nobody does anything).
+        /// </summary>
+        private void UpdateStateExamBreak()
+        {
+            Entity mainCharacter = this.m_stateData.m_procedureScene.MainCharacter;
+
+            if (this.CheckExamInterrupted())
+            {
+                return;
+            }
+
+            foreach (EntityIDPointer<Entity> pedestrian in this.m_stateData.m_procedureScene.m_indistinctEmployees)
+            {
+                TraineeExamHelper.RegisterCommitteePedestrian(pedestrian.GetEntity());
+            }
+
+            if ((DayTime.Instance.RealTimeSecondsToIngameTimeHours(this.m_stateData.m_timeInState) * 60f) >= Tweakable.Mod.TraineeExamBlockMinutes())
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, exam break finished");
+
+                this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BUBBLE_TIME] = ProcedureScriptTraineeExam.SPEECH_BUBBLE_INTERVAL;
+                this.SwitchState(ProcedureScriptTraineeExam.STATE_EXAM_BLOCK);
+            }
+        }
+
+        /// <summary>
+        /// Committee members working on computer stop working.
+        /// </summary>
+        private void StopComputerWork()
+        {
+            foreach (Entity member in this.m_workingOnComputer)
+            {
+                if (member == null)
+                {
+                    continue;
+                }
+
+                AnimModelComponent animModelComponent = member.GetComponent<AnimModelComponent>();
+                animModelComponent.QueueAnimation(Animations.Vanilla.SitTypeOut, false, true);
+                animModelComponent.QueueAnimation(Animations.Vanilla.SitIdle, false, false);
+            }
+
+            this.m_workingOnComputer.Clear();
+        }
+
+        /// <summary>
+        /// Committee asks questions, trainee answers, other committee members react from time to time.
+        /// </summary>
+        private void UpdateExamTalk(List<Entity> participants)
+        {
+            Entity mainCharacter = this.m_stateData.m_procedureScene.MainCharacter;
+
+            List<Entity> committee = participants.FindAll(p => (p != null) && (p != mainCharacter));
+            if (committee.Count == 0)
+            {
+                return;
+            }
+
+            if (UnityEngine.Random.Range(0, 2) == 0)
+            {
+                // committee member asks
+                Entity asking = committee[UnityEngine.Random.Range(0, committee.Count)];
+
+                asking.GetComponent<SpeechComponent>().PlayDialogue(Dialogues.Vanilla.StaffStatement);
+                asking.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Question, ProcedureScriptTraineeExam.SPEECH_BUBBLE_DURATION);
+            }
+            else
+            {
+                // trainee answers, sometimes nervous
+                int random = UnityEngine.Random.Range(0, 6);
+                string bubble = (random == 0) ? Speeches.Vanilla.Sweating : ((random == 1) ? Speeches.Vanilla.Exclamation : Speeches.Vanilla.Answer);
+
+                mainCharacter.GetComponent<SpeechComponent>().PlayDialogue(Dialogues.Vanilla.StaffStatement);
+                mainCharacter.GetComponent<SpeechComponent>().SetBubble(bubble, ProcedureScriptTraineeExam.SPEECH_BUBBLE_DURATION);
+
+                if (UnityEngine.Random.Range(0, 3) == 0)
+                {
+                    // committee member reacts to the answer
+                    int reaction = UnityEngine.Random.Range(0, 4);
+                    string reactionBubble = (reaction == 0) ? Speeches.Vanilla.ThumbUp : ((reaction == 1) ? Speeches.Vanilla.Sad : Speeches.Vanilla.Neutral);
+
+                    committee[UnityEngine.Random.Range(0, committee.Count)].GetComponent<SpeechComponent>().SetBubble(reactionBubble, ProcedureScriptTraineeExam.SPEECH_BUBBLE_DURATION);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Committee members sitting at a chair with computer randomly start and stop working on the computer (typing).
+        /// </summary>
+        private void UpdateComputerWork(List<Entity> participants)
+        {
+            ProcedureScene scene = this.m_stateData.m_procedureScene;
+            Room examRoom = scene.m_room.GetEntity();
+
+            // index 0 is trainee
+            for (int i = 1; i < participants.Count; i++)
+            {
+                Entity member = participants[i];
+                TileObject chair = scene.m_equipment[i].GetEntity();
+
+                if ((member == null) || (chair == null) || (!member.GetComponent<WalkComponent>().IsSittingOn(chair))
+                    || (!TraineeExamHelper.HasChairComputer(examRoom, chair)))
+                {
+                    continue;
+                }
+
+                if (UnityEngine.Random.Range(0, ProcedureScriptTraineeExam.COMPUTER_WORK_CHANGE_CHANCE) != 0)
+                {
+                    continue;
+                }
+
+                AnimModelComponent animModelComponent = member.GetComponent<AnimModelComponent>();
+
+                if (this.m_workingOnComputer.Remove(member))
+                {
+                    animModelComponent.QueueAnimation(Animations.Vanilla.SitTypeOut, false, true);
+                    animModelComponent.QueueAnimation(Animations.Vanilla.SitIdle, false, false);
+                }
+                else
+                {
+                    this.m_workingOnComputer.Add(member);
+
+                    animModelComponent.QueueAnimation(Animations.Vanilla.SitTypeIn, false, true);
+                    animModelComponent.QueueAnimation(Animations.Vanilla.SitTypeIdle, true, false);
+                    member.GetComponent<SoundSourceComponent>()?.PlaySoundEvent(Sounds.Vanilla.ComputerTyping, SoundEventCategory.SFX, 1f, 0f, true, false);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Count of exam blocks: second specialization exam, when the trainee has second specialization, otherwise first specialization exam.
+        /// </summary>
+        private int GetExamBlocksCount()
+        {
+            SkillSet skillSet = this.m_stateData.m_procedureScene.MainCharacter.GetComponent<EmployeeComponent>().m_state.m_skillSet;
+
+            return ((skillSet.m_specialization2 != null) && (skillSet.m_specialization2.m_gameDBSkill.Entry != null))
+                ? Tweakable.Mod.TraineeExamSecondSpecializationBlocks()
+                : Tweakable.Mod.TraineeExamFirstSpecializationBlocks();
+        }
+
+        /// <summary>
+        /// All exam blocks are finished: exam is not pending anymore, committee is released, trainee continues training.
+        /// </summary>
+        private void FinishExam()
+        {
+            Entity mainCharacter = this.m_stateData.m_procedureScene.MainCharacter;
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, trainee exam finished");
+
+            TraineeExamHelper.ClearExamPending(mainCharacter);
+
+            this.SilenceParticipants();
+            this.ReleaseCommittee();
+            this.SwitchState(ProcedureScriptTraineeExam.STATE_IDLE);
         }
 
         /// <summary>
@@ -416,6 +626,7 @@ namespace ModAdvancedGameChanges.Lopital
             // speakers are saved as participant index + 1 (0 = no speaker)
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_CHAIRMAN] = participants.IndexOf(chairman) + 1;
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINING_CHIEF] = participants.IndexOf(trainingMember) + 1;
+            this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_FINISHED_BLOCKS] = 0f;
 
             TileObject chairmanChair = (chairman != null) ? TraineeExamHelper.FindChairmanChair(examRoom, freeChairs) : null;
             if (chairmanChair != null)
@@ -562,6 +773,8 @@ namespace ModAdvancedGameChanges.Lopital
         {
             ProcedureScene scene = this.m_stateData.m_procedureScene;
 
+            this.m_workingOnComputer.Clear();
+
             // all equipment in exam room is turned off
             TraineeExamHelper.TurnOffRoomEquipment(scene.m_room.GetEntity());
 
@@ -631,12 +844,19 @@ namespace ModAdvancedGameChanges.Lopital
         private const float SPEECH_BUBBLE_INTERVAL = 4f;
         private const float SPEECH_BUBBLE_DURATION = 3f;
 
+        // chance 1 in N per bubble interval, that committee member at computer starts or stops working on it
+        private const int COMPUTER_WORK_CHANGE_CHANCE = 4;
+
+        // committee members working on computer, not saved (after loading saved game nobody works on computer)
+        private readonly HashSet<Entity> m_workingOnComputer = new HashSet<Entity>();
+
         // params (saved with the script)
 
         private const int PARAM_EXAM_CHECK_TIME = 0;
         private const int PARAM_CHAIRMAN = 1;
         private const int PARAM_BUBBLE_TIME = 2;
         private const int PARAM_TRAINING_CHIEF = 3;
+        private const int PARAM_FINISHED_BLOCKS = 4;
 
         // states
 
@@ -645,7 +865,8 @@ namespace ModAdvancedGameChanges.Lopital
         public const string STATE_GOING_TO_EXAM_ROOM = "GOING_TO_EXAM_ROOM";
         public const string STATE_COMMITTEE_CHIEF_SPEECH = "COMMITTEE_CHIEF_SPEECH";
         public const string STATE_TRAINING_CHIEF_SPEECH = "TRAINING_CHIEF_SPEECH";
-        public const string STATE_AT_EXAM_ROOM = "AT_EXAM_ROOM";
+        public const string STATE_EXAM_BLOCK = "EXAM_BLOCK";
+        public const string STATE_EXAM_BREAK = "EXAM_BREAK";
         public const string STATE_IDLE = "IDLE";
     }
 }

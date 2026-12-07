@@ -183,14 +183,9 @@ namespace ModAdvancedGameChanges.Helpers
         /// </summary>
         public static void SetChairComputersEnabled(Room examRoom, TileObject chair, bool enabled)
         {
-            if ((examRoom == null) || (chair == null))
+            foreach (TileObject computer in TraineeExamHelper.GetChairComputers(examRoom, chair))
             {
-                return;
-            }
-
-            foreach (TileObject computer in MapScriptInterface.Instance.FindAllObjectWithTags(examRoom, new string[] { Tags.Vanilla.Computer }, AccessRights.STAFF, true))
-            {
-                if ((computer.m_state.m_lightEnabled == enabled) || (EmployeeComponent.GetChairForItem(computer) != chair))
+                if (computer.m_state.m_lightEnabled == enabled)
                 {
                     continue;
                 }
@@ -200,6 +195,28 @@ namespace ModAdvancedGameChanges.Helpers
 
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"exam room {examRoom.GetEntityID()}, computer {computer.GetEntityID()} {(enabled ? "on" : "off")}");
             }
+        }
+
+        /// <summary>
+        /// Checks if the chair in the exam room has a computer (computer used from the chair).
+        /// </summary>
+        public static bool HasChairComputer(Room examRoom, TileObject chair)
+        {
+            return TraineeExamHelper.GetChairComputers(examRoom, chair).Count > 0;
+        }
+
+        /// <summary>
+        /// Gets computers in the exam room, which are used from the chair.
+        /// </summary>
+        private static List<TileObject> GetChairComputers(Room examRoom, TileObject chair)
+        {
+            if ((examRoom == null) || (chair == null))
+            {
+                return new List<TileObject>();
+            }
+
+            return MapScriptInterface.Instance.FindAllObjectWithTags(examRoom, new string[] { Tags.Vanilla.Computer }, AccessRights.STAFF, true)
+                .FindAll(computer => EmployeeComponent.GetChairForItem(computer) == chair);
         }
 
         /// <summary>
