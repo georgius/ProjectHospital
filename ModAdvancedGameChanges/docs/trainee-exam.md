@@ -161,8 +161,30 @@ When all questions are finished, the exam ends: the exam is not pending anymore,
 and the trainee continues with the next training session (or goes home or fulfills needs). The exam is evaluated, see [Evaluation](#evaluation).
 
 ## Evaluation
-After each exam question every committee member (chiefs and pedestrians) gives the trainee random points from 0 to `AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS`
+The exam tests one skill of the trainee, by the exam level the trainee takes the exam for (see [Level up after exam](#level-up-after-exam)):
+
+| Exam level | Tested skill | Fallback |
+| :-- | :-- | :-- |
+| 2 | first base skill (doctor: general medicine, nurse: patient care, lab specialist: science education, janitor: efficiency) | |
+| 3 | second base skill (doctor: diagnosis, janitor: dexterity) | first base skill |
+| 4 | first specialization | first base skill |
+| 5 | second specialization | first specialization, first base skill |
+
+The target skill level is the exam level (e.g. 2.0 for exam level 2). The **skill ratio** is (skill level − 1) / (exam level − 1),
+from 0 (skill level 1.0) to 1 (skill level at the target or above).
+
+After each exam question every committee member (chiefs and pedestrians) gives the trainee `AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS` × skill ratio points,
+randomly rounded down or up (e.g. 3.4 gives 3 points with 60 % chance and 4 points with 40 % chance), so the expected exam result is the skill ratio
 (see [Miscellaneous tweakables](tweakables-miscellaneous.md)). Breaks give no points.
+
+The skill level needed for the result with default percentages:
+
+| Exam level | Passed (75 %) | *magna cum laude* (85 %) | *summa cum laude* (95 %) |
+| :-- | :-- | :-- | :-- |
+| 2 | 1.75 | 1.85 | 1.95 |
+| 3 | 2.50 | 2.70 | 2.90 |
+| 4 | 3.25 | 3.55 | 3.85 |
+| 5 | 4.00 | 4.40 | 4.80 |
 
 The maximum points of the exam are exam questions × 4 committee members × `AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS`,
 with default values 20 × 4 × 5 = 400 points for first specialization and 40 × 4 × 5 = 800 points for second specialization.

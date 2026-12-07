@@ -420,15 +420,19 @@ namespace ModAdvancedGameChanges.Lopital
                 int finishedQuestions = (int)this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_FINISHED_QUESTIONS];
                 int questionsCount = this.GetExamQuestionsCount();
 
-                // each committee member gives the trainee random points from 0 to AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS
+                // each committee member gives the trainee points by trainee's exam skill ratio (see ExamLevelHelper.GetExamSkillRatio),
+                // AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS x ratio rounded randomly down or up (the expected value is exactly the ratio of maximum points)
+                int maximumQuestionPoints = Tweakable.Mod.TraineeExamQuestionPoints();
+                float skillRatio = ExamLevelHelper.GetExamSkillRatio(mainCharacter.GetComponent<EmployeeComponent>());
                 int questionPoints = 0;
                 for (int i = 0; i < TraineeExamHelper.CommitteeSize; i++)
                 {
-                    questionPoints += UnityEngine.Random.Range(0, Tweakable.Mod.TraineeExamQuestionPoints() + 1);
+                    int memberPoints = UnityEngine.Mathf.FloorToInt((maximumQuestionPoints * skillRatio) + UnityEngine.Random.value);
+                    questionPoints += UnityEngine.Mathf.Clamp(memberPoints, 0, maximumQuestionPoints);
                 }
                 this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_EXAM_POINTS] += questionPoints;
 
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, exam question {finishedQuestions.ToString(CultureInfo.InvariantCulture)} of {questionsCount.ToString(CultureInfo.InvariantCulture)} finished, question points {questionPoints.ToString(CultureInfo.InvariantCulture)}, exam points {((int)this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_EXAM_POINTS]).ToString(CultureInfo.InvariantCulture)}");
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, exam question {finishedQuestions.ToString(CultureInfo.InvariantCulture)} of {questionsCount.ToString(CultureInfo.InvariantCulture)} finished, skill ratio {skillRatio.ToString(CultureInfo.InvariantCulture)}, question points {questionPoints.ToString(CultureInfo.InvariantCulture)}, exam points {((int)this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_EXAM_POINTS]).ToString(CultureInfo.InvariantCulture)}");
 
                 if (finishedQuestions >= questionsCount)
                 {

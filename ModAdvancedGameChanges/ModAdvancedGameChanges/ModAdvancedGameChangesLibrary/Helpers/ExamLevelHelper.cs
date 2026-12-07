@@ -100,6 +100,51 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Gets the skill tested in trainee exam for the exam level:
+        /// 2 - first base skill, 3 - second base skill (first base skill),
+        /// 4 - first specialization (first base skill), 5 - second specialization (first specialization, first base skill).
+        /// </summary>
+        /// <returns>The skill, or <c>null</c> when the employee has no skill.</returns>
+        public static Skill GetExamSkill(EmployeeComponent instance, int examLevel)
+        {
+            SkillSet skillSet = instance.m_state.m_skillSet;
+            Skill firstBaseSkill = ((skillSet.m_qualifications != null) && (skillSet.m_qualifications.Count > 0)) ? skillSet.m_qualifications[0] : null;
+            Skill secondBaseSkill = ((skillSet.m_qualifications != null) && (skillSet.m_qualifications.Count > 1)) ? skillSet.m_qualifications[1] : null;
+
+            switch (examLevel)
+            {
+                case 3:
+                    return secondBaseSkill ?? firstBaseSkill;
+                case 4:
+                    return skillSet.m_specialization1 ?? firstBaseSkill;
+                case 5:
+                    return skillSet.m_specialization2 ?? skillSet.m_specialization1 ?? firstBaseSkill;
+                default:
+                    return firstBaseSkill;
+            }
+        }
+
+        /// <summary>
+        /// Ratio (0 - 1) of trainee's exam skill level to target skill level of the next exam level (target skill level = exam level):
+        /// (skill level - 1) / (exam level - 1), skill level above the target gives 1.
+        /// </summary>
+        public static float GetExamSkillRatio(EmployeeComponent instance)
+        {
+            int examLevel = ExamLevelHelper.GetNextExamLevel(instance);
+            if (examLevel < 2)
+            {
+                // no level up (maximum level), the exam is not taken
+                return 1f;
+            }
+
+            Skill skill = ExamLevelHelper.GetExamSkill(instance, examLevel);
+            float skillLevel = (skill != null) ? skill.m_level : Skills.SkillLevelMinimum;
+            float targetLevel = examLevel;
+
+            return UnityEngine.Mathf.Clamp01((skillLevel - Skills.SkillLevelMinimum) / (targetLevel - Skills.SkillLevelMinimum));
+        }
+
+        /// <summary>
         /// Next exam level, which can be reached with trainee exam, or 0 when the employee is on maximum level.
         /// </summary>
         public static int GetNextExamLevel(EmployeeComponent instance)
