@@ -32,6 +32,8 @@ Seating:
 - the **chief of Training department** (or the pedestrian replacing him/her) takes the free chair closest to another table mess, chosen the same way (a random free chair when no other table mess is left),
 - pedestrians replace missing chiefs in order: the chairman first, then the chief of Training department,
 - other committee members take the free chair closest to where they are when the exam is reserved,
+- when a participant sits on a chair with a computer, the computer is turned on,
+- when the exam is interrupted, all switchable equipment in the exam room not used by anybody is turned off: objects with a non-automatic light (computers, laptops, TVs, X-ray viewers, table lamps) and beamer screens,
 - if the room has no computer or no printer, the chairman also takes the closest free chair.
 
 ## Committee

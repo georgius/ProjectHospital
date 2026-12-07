@@ -177,6 +177,71 @@ namespace ModAdvancedGameChanges.Helpers
             return result;
         }
 
+        /// <summary>
+        /// Turns on or off computers used from the chair (the chair is at the use position of the computer),
+        /// the same way as vanilla does for employee's workplace.
+        /// </summary>
+        public static void SetChairComputersEnabled(Room examRoom, TileObject chair, bool enabled)
+        {
+            if ((examRoom == null) || (chair == null))
+            {
+                return;
+            }
+
+            foreach (TileObject computer in MapScriptInterface.Instance.FindAllObjectWithTags(examRoom, new string[] { Tags.Vanilla.Computer }, AccessRights.STAFF, true))
+            {
+                if ((computer.m_state.m_lightEnabled == enabled) || (EmployeeComponent.GetChairForItem(computer) != chair))
+                {
+                    continue;
+                }
+
+                computer.SetLightEnabled(enabled);
+                computer.GetComponent<AnimatedObjectComponent>()?.ForceFrame(enabled ? 1 : 0);
+
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"exam room {examRoom.GetEntityID()}, computer {computer.GetEntityID()} {(enabled ? "on" : "off")}");
+            }
+        }
+
+        /// <summary>
+        /// Turns off all switchable equipment in the exam room, which is not used by anybody.
+        /// The game has no flag for switchable objects; switchable are objects with light, which is not automatic
+        /// (computers, laptops, TVs, X-ray viewers, lamps), and beamer screens (no light, switched by vanilla training).
+        /// Turned off the same way as vanilla does: light disabled, animated object shows first frame.
+        /// </summary>
+        public static void TurnOffRoomEquipment(Room examRoom)
+        {
+            if (examRoom == null)
+            {
+                return;
+            }
+
+            Floor floor = Hospital.Instance.m_floors[examRoom.GetFloorIndex()];
+
+            foreach (TileObject tileObject in examRoom.GetAllObjects(floor))
+            {
+                GameDBObject entry = tileObject.m_state.m_gameDBObject.Entry;
+                bool switchable = ((entry.LightRange > 0) && (!entry.LightAutomatic)) || entry.HasTag(Tags.Vanilla.BeamerScreen);
+
+                if ((!switchable) || (tileObject.User != null))
+                {
+                    continue;
+                }
+
+                if (tileObject.m_state.m_lightEnabled)
+                {
+                    tileObject.SetLightEnabled(false);
+                }
+
+                AnimatedObjectComponent animatedObjectComponent = tileObject.GetComponent<AnimatedObjectComponent>();
+                if (entry.m_animated && (animatedObjectComponent != null))
+                {
+                    animatedObjectComponent.ForceFrame(0);
+                }
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"exam room {examRoom.GetEntityID()}, equipment turned off");
+        }
+
         private static float GetClosestDistance(Vector2f position, List<TileObject> objects)
         {
             float result = float.MaxValue;

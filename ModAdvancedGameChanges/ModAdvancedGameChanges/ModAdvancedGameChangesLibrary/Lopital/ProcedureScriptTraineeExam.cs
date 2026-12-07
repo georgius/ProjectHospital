@@ -218,6 +218,8 @@ namespace ModAdvancedGameChanges.Lopital
                 WalkComponent walkComponent = participant.GetComponent<WalkComponent>();
                 if (walkComponent.IsSittingOn(chair) && (!walkComponent.IsBusy()))
                 {
+                    // seated participant turns on computer at his/her chair
+                    TraineeExamHelper.SetChairComputersEnabled(this.m_stateData.m_procedureScene.m_room.GetEntity(), chair, true);
                     continue;
                 }
 
@@ -387,6 +389,9 @@ namespace ModAdvancedGameChanges.Lopital
         private void ReleaseCommittee()
         {
             ProcedureScene scene = this.m_stateData.m_procedureScene;
+
+            // all equipment in exam room is turned off
+            TraineeExamHelper.TurnOffRoomEquipment(scene.m_room.GetEntity());
 
             foreach (EntityIDPointer<Entity> chiefPointer in scene.m_doctors)
             {
