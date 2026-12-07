@@ -211,6 +211,41 @@
 			</GameDBLocalizedString>
 
 			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_1</LocID>
+				<Text>trainee exam retake in 1 day</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_2</LocID>
+				<Text>trainee exam retake in 2 days</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_3</LocID>
+				<Text>trainee exam retake in 3 days</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_4</LocID>
+				<Text>trainee exam retake in 4 days</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_5</LocID>
+				<Text>trainee exam retake in 5 days</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_6</LocID>
+				<Text>trainee exam retake in 6 days</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_7</LocID>
+				<Text>trainee exam retake in 7 days</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
 				<LocID>AGC_SAT_MOD_EXAM_LEVEL_1</LocID>
 				<Text>exam level 1</Text>
 			</GameDBLocalizedString>

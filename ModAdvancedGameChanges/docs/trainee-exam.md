@@ -45,8 +45,7 @@ The values can be changed in `ModSatisfactionModifiers.xml`.
   - second specialization of doctor (exam level 4) is random from second specializations of doctor's department; a department without them (e.g. *Training department*) uses the department of doctor's first specialization, or *Emergency* department,
   - exam level 2 of nurse, lab specialist or janitor: random first specialization (when the employee has none yet), the notification is shown,
   - exam level 4 of nurse, lab specialist or janitor: only the exam level changes,
-- after a failed exam nothing changes, the employee keeps the points, the exam is pending again with the next gained points
-  (a trainee after the next training session, an employee of another department after the next work, e.g. examination of a patient),
+- after a failed exam nothing changes, the employee keeps the points and waits 7 days before the next exam (see [Pending exam](#pending-exam)),
 - the clinic doctors level limit (`AGC_TWEAKABLE_ALLOWED_CLINIC_DOCTORS_LEVEL`) limits the exam level too.
 
 Without open *Training department* (none built, or closed) the employees level up immediately, the same way as without trainee exam,
@@ -55,6 +54,12 @@ and the exam level follows the employee's level.
 ## Pending exam
 The employee has at most one pending exam, also when gaining more levels at once.
 The pending exam is shown in employee's satisfaction tooltip as *waiting for trainee exam* (no effect on satisfaction) and it is kept with saved game.
+
+After a failed exam the employee cannot take the exam for 7 game days, shown in employee's satisfaction tooltip as *trainee exam retake in X days*
+(satisfaction modifiers `AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_7` till `AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_1`, kept with saved game).
+The failed exam disappoints the employee: the satisfaction is -14 on the first day (7 remaining days) and improves by 2 each day (-2 on the last day),
+the values can be changed in `ModSatisfactionModifiers.xml`.
+The remaining days are counted down at the start of each day, after the last day the exam is pending again (the employee keeps the points).
 
 The pending exam is taken also when it was interrupted (see [Interruption](#interruption)):
 - **trainee in *Training department*** takes the exam before the next training session,
@@ -235,7 +240,7 @@ The trainee exam has its own notifications, their level (popup, log, none) and c
 | *Exam started* (`AGC_NOTIF_TRAINEE_EXAM_STARTED`) | the exam room and the committee are reserved, the trainee and the committee go to the exam room | popup |
 | *Exam finished* (`AGC_NOTIF_TRAINEE_EXAM_FINISHED`) | the exam ends with a result (*failed*, *passed*, *magna cum laude*, *summa cum laude*) and rating | popup |
 
-After a failed exam, *Ready for exam* is shown again when the exam is pending again. When the exam is interrupted after the committee was reserved
+After a failed exam, *Ready for exam* is shown again when the exam is pending again (after 7 days). When the exam is interrupted after the committee was reserved
 (see [Interruption](#interruption)), *Exam started* is shown again with the next start.
 
 ## Status

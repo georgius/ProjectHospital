@@ -55,6 +55,11 @@ namespace ModAdvancedGameChanges.Lopital
         {
             yield return SatisfationModifiers.Mod.TraineeExamPending;
 
+            for (int days = 1; days <= TraineeExamHelper.ExamRetakeDays; days++)
+            {
+                yield return SatisfationModifiers.Mod.TraineeExamRetakeDays(days);
+            }
+
             for (int level = ExamLevelHelper.MinimumExamLevel; level <= ExamLevelHelper.MaximumExamLevel; level++)
             {
                 foreach (string marker in SatisfationModifiers.Mod.ExamLevelMarkers(level))

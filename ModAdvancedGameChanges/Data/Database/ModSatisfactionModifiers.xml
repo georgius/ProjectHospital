@@ -70,4 +70,39 @@
 		<Value>5</Value>
 	</GameDBSatisfactionModifier>
 
+	<!-- marker of remaining days (1) until trainee exam can be taken again after failed exam, disappointment (-2 per remaining day) -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_1">
+		<Value>-2</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of remaining days (2) until trainee exam can be taken again after failed exam, disappointment (-2 per remaining day) -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_2">
+		<Value>-4</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of remaining days (3) until trainee exam can be taken again after failed exam, disappointment (-2 per remaining day) -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_3">
+		<Value>-6</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of remaining days (4) until trainee exam can be taken again after failed exam, disappointment (-2 per remaining day) -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_4">
+		<Value>-8</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of remaining days (5) until trainee exam can be taken again after failed exam, disappointment (-2 per remaining day) -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_5">
+		<Value>-10</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of remaining days (6) until trainee exam can be taken again after failed exam, disappointment (-2 per remaining day) -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_6">
+		<Value>-12</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of remaining days (7) until trainee exam can be taken again after failed exam, disappointment (-2 per remaining day) -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_7">
+		<Value>-14</Value>
+	</GameDBSatisfactionModifier>
+
 </Database>

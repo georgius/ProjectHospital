@@ -174,5 +174,18 @@ namespace ModAdvancedGameChanges.Lopital
             startTimeSetMethod.Invoke(schedule, new object[] { startTime });
             endTimeSetMethod.Invoke(schedule, new object[] { endTime });
         }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(Hospital), nameof(Hospital.OnDayStart))]
+        public static void OnDayStartPostfix()
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            // once per day (EmployeeComponent.OnDayStart runs once per floor)
+            ModAdvancedGameChanges.Helpers.TraineeExamHelper.UpdateExamRetakeDays();
+        }
     }
 }

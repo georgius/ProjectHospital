@@ -72,9 +72,99 @@ namespace ModAdvancedGameChanges.Helpers
             return character.GetComponent<MoodComponent>()?.HasSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamPending) ?? false;
         }
 
+        /// <summary>
+        /// Days after failed trainee exam, before the employee can take the exam again.
+        /// </summary>
+        public const int ExamRetakeDays = 7;
+
+        /// <summary>
+        /// Gets remaining days until the employee can take trainee exam again after failed exam (marker AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_X).
+        /// </summary>
+        /// <returns>Remaining days, 0 when the employee can take the exam.</returns>
+        public static int GetExamRetakeDays(Entity character)
+        {
+            MoodComponent moodComponent = character.GetComponent<MoodComponent>();
+            if (moodComponent == null)
+            {
+                return 0;
+            }
+
+            for (int days = TraineeExamHelper.ExamRetakeDays; days > 0; days--)
+            {
+                if (moodComponent.HasSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamRetakeDays(days)))
+                {
+                    return days;
+                }
+            }
+
+            return 0;
+        }
+
+        /// <summary>
+        /// Sets remaining days until the employee can take trainee exam again (only one marker, none for 0 days).
+        /// </summary>
+        public static void SetExamRetakeDays(Entity character, int remainingDays)
+        {
+            MoodComponent moodComponent = character.GetComponent<MoodComponent>();
+            if (moodComponent == null)
+            {
+                return;
+            }
+
+            for (int days = 1; days <= TraineeExamHelper.ExamRetakeDays; days++)
+            {
+                string marker = SatisfationModifiers.Mod.TraineeExamRetakeDays(days);
+                bool has = moodComponent.HasSatisfactionModifier(marker);
+
+                if ((days == remainingDays) && (!has))
+                {
+                    moodComponent.AddSatisfactionModifier(marker);
+                }
+                else if ((days != remainingDays) && has)
+                {
+                    moodComponent.RemoveSatisfactionModifier(marker);
+                }
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{character.Name}, trainee exam retake in {remainingDays.ToString(CultureInfo.InvariantCulture)} days");
+        }
+
+        /// <summary>
+        /// Counts down days until trainee exam retake of all employees (once per day). When the waiting is over
+        /// and the employee has enough points, the exam is pending again.
+        /// </summary>
+        public static void UpdateExamRetakeDays()
+        {
+            foreach (Entity character in Hospital.Instance.m_characters)
+            {
+                EmployeeComponent employeeComponent = character.GetComponent<EmployeeComponent>();
+                int days = (employeeComponent != null) ? TraineeExamHelper.GetExamRetakeDays(character) : 0;
+
+                if (days <= 0)
+                {
+                    continue;
+                }
+
+                TraineeExamHelper.SetExamRetakeDays(character, days - 1);
+
+                if ((days == 1)
+                    && EmployeeComponentPatch.IsLevelUpAfterExam()
+                    && EmployeeComponentPatch.IsLevelUpReady(employeeComponent))
+                {
+                    TraineeExamHelper.SetExamPending(character);
+                }
+            }
+        }
+
         public static void SetExamPending(Entity character)
         {
             MoodComponent moodComponent = character.GetComponent<MoodComponent>();
+
+            if (TraineeExamHelper.GetExamRetakeDays(character) > 0)
+            {
+                // failed exam, the employee waits before the next exam (see UpdateExamRetakeDays)
+                return;
+            }
 
             if ((moodComponent != null) && (!moodComponent.HasSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamPending)))
             {

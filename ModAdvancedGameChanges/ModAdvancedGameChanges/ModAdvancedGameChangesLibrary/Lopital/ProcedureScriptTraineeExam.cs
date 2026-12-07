@@ -899,8 +899,11 @@ namespace ModAdvancedGameChanges.Lopital
                 // level up (and new specialization) waits for successful exam
                 EmployeeComponentPatch.ApplyExamLevelUp(mainCharacter.GetComponent<EmployeeComponent>(), result);
             }
-
-            // after failed exam the earned points are kept, the exam is pending again with the next gained points
+            else
+            {
+                // after failed exam the earned points are kept, the exam is pending again after ExamRetakeDays days
+                TraineeExamHelper.SetExamRetakeDays(mainCharacter, TraineeExamHelper.ExamRetakeDays);
+            }
 
             this.SilenceParticipants();
             this.ReleaseCommittee();

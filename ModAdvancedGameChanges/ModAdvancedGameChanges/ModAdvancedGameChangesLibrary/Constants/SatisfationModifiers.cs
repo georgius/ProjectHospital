@@ -7,6 +7,12 @@
             /// <summary>Marker (value 0) of pending trainee exam, satisfaction modifiers are saved with the game.</summary>
             public const string TraineeExamPending = "AGC_SAT_MOD_TRAINEE_EXAM_PENDING";
 
+            /// <summary>Marker of remaining days (1 - 7) until trainee exam can be taken again after failed exam, satisfaction -2 per remaining day.</summary>
+            public static string TraineeExamRetakeDays(int days)
+            {
+                return "AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_" + days.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
+
             /// <summary>
             /// Marker of exam level 1 - 5 (level reached with trainee exam) with result of the exam, see <see cref="Helpers.ExamLevelHelper"/>.
             /// Passed exam (or level without exam) has value 0, exam levels 2 - 5 passed with magna cum laude or summa cum laude
