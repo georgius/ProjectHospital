@@ -24,6 +24,49 @@ namespace ModAdvancedGameChanges.Helpers
         // the pending trainee exam is marked by satisfaction modifier (value 0),
         // satisfaction modifiers are saved with the game, new fields cannot be saved
 
+        /// <summary>
+        /// Adds trainee exam notification of the employee (level of notification is set by player in options, messages).
+        /// </summary>
+        public static void AddExamNotification(Entity employee, string notification, string parameter1 = "", string parameter2 = "", string parameter3 = "")
+        {
+            NotificationManager.GetInstance().AddMessage(employee, notification, parameter1, parameter2, parameter3, 0, 0, 0, 0, null, null);
+        }
+
+        /// <summary>
+        /// Next exam level of the employee (the level the exam is taken for) as text.
+        /// </summary>
+        public static string GetNextExamLevelText(Entity employee)
+        {
+            EmployeeComponent employeeComponent = employee.GetComponent<EmployeeComponent>();
+
+            return (employeeComponent != null) ? ExamLevelHelper.GetNextExamLevel(employeeComponent).ToString(CultureInfo.InvariantCulture) : "-";
+        }
+
+        /// <summary>
+        /// Localized trainee exam result.
+        /// </summary>
+        public static string GetExamResultText(TraineeExamResult result)
+        {
+            string locID;
+            switch (result)
+            {
+                case TraineeExamResult.SummaCumLaude:
+                    locID = Localizations.Mod.Scripts.TraineeExam.AGC_TRAINEE_EXAM_RESULT_SUMMA_CUM_LAUDE;
+                    break;
+                case TraineeExamResult.MagnaCumLaude:
+                    locID = Localizations.Mod.Scripts.TraineeExam.AGC_TRAINEE_EXAM_RESULT_MAGNA_CUM_LAUDE;
+                    break;
+                case TraineeExamResult.Passed:
+                    locID = Localizations.Mod.Scripts.TraineeExam.AGC_TRAINEE_EXAM_RESULT_PASSED;
+                    break;
+                default:
+                    locID = Localizations.Mod.Scripts.TraineeExam.AGC_TRAINEE_EXAM_RESULT_FAILED;
+                    break;
+            }
+
+            return StringTable.GetInstance().GetLocalizedText(locID, new string[0]);
+        }
+
         public static bool IsExamPending(Entity character)
         {
             return character.GetComponent<MoodComponent>()?.HasSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamPending) ?? false;
@@ -38,6 +81,8 @@ namespace ModAdvancedGameChanges.Helpers
                 moodComponent.AddSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamPending);
 
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{character.Name}, trainee exam pending");
+
+                TraineeExamHelper.AddExamNotification(character, Notifications.Mod.AGC_NOTIF_TRAINEE_EXAM_READY, TraineeExamHelper.GetNextExamLevelText(character));
             }
         }
 
@@ -1007,6 +1052,11 @@ namespace ModAdvancedGameChanges.Helpers
                 return pedestrians;
             }
 
+            // pedestrians in suits are preferred, then casual pedestrians without shorts, then any pedestrians
+            List<Entity> business = new List<Entity>();
+            List<Entity> casual = new List<Entity>();
+            List<Entity> shorts = new List<Entity>();
+
             foreach (Entity character in Hospital.Instance.m_characters)
             {
                 BehaviorPedestrian pedestrian = character.GetComponent<BehaviorPedestrian>();
@@ -1034,16 +1084,72 @@ namespace ModAdvancedGameChanges.Helpers
                     && (!character.GetComponent<ProcedureComponent>().IsBusy())
                     && (!TraineeExamHelper.IsCommitteePedestrian(character, false)))
                 {
-                    pedestrians.Add(character);
-
-                    if (pedestrians.Count >= count)
+                    switch (TraineeExamHelper.GetPedestrianClothing(character))
                     {
+                        case PedestrianClothing.Business:
+                            business.Add(character);
+                            break;
+                        case PedestrianClothing.Casual:
+                            casual.Add(character);
+                            break;
+                        default:
+                            shorts.Add(character);
+                            break;
+                    }
+
+                    if (business.Count >= count)
+                    {
+                        // enough pedestrians in suits
                         break;
                     }
                 }
             }
 
+            foreach (List<Entity> group in new List<Entity>[] { business, casual, shorts })
+            {
+                foreach (Entity pedestrian in group)
+                {
+                    if (pedestrians.Count >= count)
+                    {
+                        return pedestrians;
+                    }
+
+                    pedestrians.Add(pedestrian);
+                }
+            }
+
             return pedestrians;
+        }
+
+        private enum PedestrianClothing
+        {
+            Business,
+            Casual,
+            Shorts
+        }
+
+        /// <summary>
+        /// Clothing of pedestrian: business style (suit), casual style without shorts, or shorts.
+        /// </summary>
+        private static PedestrianClothing GetPedestrianClothing(Entity pedestrian)
+        {
+            Clothes clothes = pedestrian.GetComponent<AnimModelComponent>()?.m_state.m_clothes;
+            GameDBClothingStyle style = (clothes != null) ? clothes.m_gameDBClothingStyle.Entry : null;
+            GameDBClothes bottom = (clothes != null) ? clothes.m_bottom.Entry : null;
+
+            if ((style != null)
+                && ((style.DatabaseID.ToString() == ClothingStyles.Vanilla.CLTHSTL_MALE_BUSINESS) || (style.DatabaseID.ToString() == ClothingStyles.Vanilla.CLTHSTL_FEMALE_BUSINESS)))
+            {
+                return PedestrianClothing.Business;
+            }
+
+            if ((bottom != null)
+                && ((bottom.DatabaseID.ToString() == ClothingStyles.Vanilla.CLOTHES_MALE_SHORTS) || (bottom.DatabaseID.ToString() == ClothingStyles.Vanilla.CLOTHES_FEMALE_SHORTS)))
+            {
+                return PedestrianClothing.Shorts;
+            }
+
+            return PedestrianClothing.Casual;
         }
 
         /// <summary>

@@ -241,6 +241,12 @@ namespace ModAdvancedGameChanges.Lopital
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, exam room and committee reserved, going to exam room");
 
+            TraineeExamHelper.AddExamNotification(
+                mainCharacter,
+                Notifications.Mod.AGC_NOTIF_TRAINEE_EXAM_STARTED,
+                TraineeExamHelper.GetNextExamLevelText(mainCharacter),
+                this.GetExamQuestionsCount().ToString(CultureInfo.InvariantCulture));
+
             this.SwitchState(ProcedureScriptTraineeExam.STATE_GOING_TO_EXAM_ROOM);
         }
 
@@ -878,6 +884,14 @@ namespace ModAdvancedGameChanges.Lopital
 
             Debug.Log(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, trainee exam finished, points {points.ToString(CultureInfo.InvariantCulture)} of {maximumPoints.ToString(CultureInfo.InvariantCulture)}, result {result}");
 
+            // exam level before level up
+            TraineeExamHelper.AddExamNotification(
+                mainCharacter,
+                Notifications.Mod.AGC_NOTIF_TRAINEE_EXAM_FINISHED,
+                TraineeExamHelper.GetNextExamLevelText(mainCharacter),
+                TraineeExamHelper.GetExamResultText(result),
+                ((maximumPoints > 0) ? UnityEngine.Mathf.RoundToInt(points * 100f / maximumPoints) : 0).ToString(CultureInfo.InvariantCulture) + " %");
+
             TraineeExamHelper.ClearExamPending(mainCharacter);
 
             if (result != TraineeExamResult.Failed)
@@ -886,7 +900,7 @@ namespace ModAdvancedGameChanges.Lopital
                 EmployeeComponentPatch.ApplyExamLevelUp(mainCharacter.GetComponent<EmployeeComponent>());
             }
 
-            // after failed exam the earned points are kept, the exam is pending again after the next training session
+            // after failed exam the earned points are kept, the exam is pending again with the next gained points
 
             this.SilenceParticipants();
             this.ReleaseCommittee();

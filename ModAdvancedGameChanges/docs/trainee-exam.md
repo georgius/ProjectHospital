@@ -88,7 +88,7 @@ The committee consists of:
 
    The chief does not exist, when the department or its chief does not exist, the chief works in the opposite shift than the trainee,
    or the chief is the trainee, the chief of *Training department*, fired or has own pending exam,
-3. pedestrians up to 4 members.
+3. pedestrians up to 4 members: pedestrians in suits (business clothing style) are preferred, then casual pedestrians without shorts, then any pedestrians.
 
 The chief of *Training department* in the opposite shift than the trainee is replaced by a pedestrian.
 A chief of the same shift must be available, otherwise the trainee waits:
@@ -213,6 +213,18 @@ From the moment the trainee and the committee go to the exam room, they do not g
   the trainee returns to his/her workplace and waits for a free exam room and the whole committee again (see [Waiting at workplace](#waiting-at-workplace)).
 
 When the committee is released, the exam stays pending.
+
+## Notifications
+The trainee exam has its own notifications, their level (popup, log, none) and color can be changed in game options, *Messages*:
+
+| Notification | When | Default |
+| :-- | :-- | :-- |
+| *Ready for exam* (`AGC_NOTIF_TRAINEE_EXAM_READY`) | the employee has enough experience for the next exam level, the exam is pending | log |
+| *Exam started* (`AGC_NOTIF_TRAINEE_EXAM_STARTED`) | the exam room and the committee are reserved, the trainee and the committee go to the exam room | popup |
+| *Exam finished* (`AGC_NOTIF_TRAINEE_EXAM_FINISHED`) | the exam ends with a result (*failed*, *passed*, *magna cum laude*, *summa cum laude*) and rating | popup |
+
+After a failed exam, *Ready for exam* is shown again when the exam is pending again. When the exam is interrupted after the committee was reserved
+(see [Interruption](#interruption)), *Exam started* is shown again with the next start.
 
 ## Status
 | Character | Status |

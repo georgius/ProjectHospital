@@ -39,6 +39,10 @@
                     public const string AGC_EMPLOYEE_STATE_TRAINEE_EXAM_BREAK = "AGC_EMPLOYEE_STATE_TRAINEE_EXAM_BREAK";
                     public const string AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_BREAK_NEEDS = "AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_BREAK_NEEDS";
                     public const string AGC_EMPLOYEE_STATE_TRAINEE_EXAM_BREAK_NEEDS = "AGC_EMPLOYEE_STATE_TRAINEE_EXAM_BREAK_NEEDS";
+                    public const string AGC_TRAINEE_EXAM_RESULT_FAILED = "AGC_TRAINEE_EXAM_RESULT_FAILED";
+                    public const string AGC_TRAINEE_EXAM_RESULT_PASSED = "AGC_TRAINEE_EXAM_RESULT_PASSED";
+                    public const string AGC_TRAINEE_EXAM_RESULT_MAGNA_CUM_LAUDE = "AGC_TRAINEE_EXAM_RESULT_MAGNA_CUM_LAUDE";
+                    public const string AGC_TRAINEE_EXAM_RESULT_SUMMA_CUM_LAUDE = "AGC_TRAINEE_EXAM_RESULT_SUMMA_CUM_LAUDE";
                 }
             }
         }

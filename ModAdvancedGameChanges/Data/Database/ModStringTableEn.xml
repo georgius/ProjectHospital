@@ -161,6 +161,56 @@
 				<Text>waiting for trainee exam</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_NOTIF_TRAINEE_EXAM_READY</LocID>
+				<Text>Ready for exam</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_NOTIF_TRAINEE_EXAM_READY_TEXT</LocID>
+				<Text>Employee has enough experience for exam level {1}. The exam takes place in Training department.</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_NOTIF_TRAINEE_EXAM_STARTED</LocID>
+				<Text>Exam started</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_NOTIF_TRAINEE_EXAM_STARTED_TEXT</LocID>
+				<Text>Employee and exam committee are going to the exam room. Exam for exam level {1}, {2} questions.</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_NOTIF_TRAINEE_EXAM_FINISHED</LocID>
+				<Text>Exam finished</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_NOTIF_TRAINEE_EXAM_FINISHED_TEXT</LocID>
+				<Text>Exam for exam level {1} finished, result: {2}, rating {3}.</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_TRAINEE_EXAM_RESULT_FAILED</LocID>
+				<Text>failed</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_TRAINEE_EXAM_RESULT_PASSED</LocID>
+				<Text>passed</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_TRAINEE_EXAM_RESULT_MAGNA_CUM_LAUDE</LocID>
+				<Text>magna cum laude</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_TRAINEE_EXAM_RESULT_SUMMA_CUM_LAUDE</LocID>
+				<Text>summa cum laude</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
 				<LocID>AGC_SAT_MOD_EXAM_LEVEL_1</LocID>
 				<Text>exam level 1</Text>
 			</GameDBLocalizedString>
