@@ -42,8 +42,8 @@ namespace ModAdvancedGameChanges.Lopital
                 case ProcedureScriptTraineeExam.STATE_GOING_TO_EXAM_ROOM:
                     this.UpdateStateGoingToExamRoom();
                     break;
-                case ProcedureScriptTraineeExam.STATE_CHIEF_SPEECH:
-                    this.UpdateStateChiefSpeech(deltaTime);
+                case ProcedureScriptTraineeExam.STATE_COMMITTEE_CHIEF_SPEECH:
+                    this.UpdateStateCommitteeChiefSpeech(deltaTime);
                     break;
                 case ProcedureScriptTraineeExam.STATE_AT_EXAM_ROOM:
                     this.UpdateStateAtExamRoom();
@@ -60,7 +60,7 @@ namespace ModAdvancedGameChanges.Lopital
         {
             switch (this.m_stateData.m_state)
             {
-                case ProcedureScriptTraineeExam.STATE_CHIEF_SPEECH:
+                case ProcedureScriptTraineeExam.STATE_COMMITTEE_CHIEF_SPEECH:
                     return (member == this.GetChairman(this.GetParticipants()))
                         ? StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_GIVING_SPEECH, new string[0])
                         : StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_LISTENING_SPEECH, new string[0]);
@@ -84,7 +84,7 @@ namespace ModAdvancedGameChanges.Lopital
                     return this.m_stateData.m_procedureScene.MainCharacter.GetComponent<WalkComponent>().IsSittingOn(this.m_stateData.m_procedureScene.m_equipment[0].GetEntity())
                         ? StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_WAITING_FOR_COMMITTEE, new string[0])
                         : StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_GOING_TO_EXAM_ROOM, new string[0]);
-                case ProcedureScriptTraineeExam.STATE_CHIEF_SPEECH:
+                case ProcedureScriptTraineeExam.STATE_COMMITTEE_CHIEF_SPEECH:
                     return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_LISTENING_SPEECH, new string[0]);
                 default:
                     return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM, new string[0]);
@@ -246,11 +246,11 @@ namespace ModAdvancedGameChanges.Lopital
 
                 // the first step of exam is chairman's speech
                 this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BUBBLE_TIME] = ProcedureScriptTraineeExam.SPEECH_BUBBLE_INTERVAL;
-                this.SwitchState(ProcedureScriptTraineeExam.STATE_CHIEF_SPEECH);
+                this.SwitchState(ProcedureScriptTraineeExam.STATE_COMMITTEE_CHIEF_SPEECH);
             }
         }
 
-        private void UpdateStateChiefSpeech(float deltaTime)
+        private void UpdateStateCommitteeChiefSpeech(float deltaTime)
         {
             Entity mainCharacter = this.m_stateData.m_procedureScene.MainCharacter;
 
@@ -269,7 +269,7 @@ namespace ModAdvancedGameChanges.Lopital
                 TraineeExamHelper.RegisterCommitteePedestrian(pedestrian.GetEntity());
             }
 
-            if ((DayTime.Instance.RealTimeSecondsToIngameTimeHours(this.m_stateData.m_timeInState) * 60f) >= Tweakable.Mod.TraineeExamChiefSpeechMinutes())
+            if ((DayTime.Instance.RealTimeSecondsToIngameTimeHours(this.m_stateData.m_timeInState) * 60f) >= Tweakable.Mod.TraineeExamCommitteeChiefSpeechMinutes())
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, chairman's speech finished");
 
@@ -545,7 +545,7 @@ namespace ModAdvancedGameChanges.Lopital
         public const string STATE_GOING_TO_WORKPLACE = "GOING_TO_WORKPLACE";
         public const string STATE_AT_WORKPLACE = "AT_WORKPLACE";
         public const string STATE_GOING_TO_EXAM_ROOM = "GOING_TO_EXAM_ROOM";
-        public const string STATE_CHIEF_SPEECH = "CHIEF_SPEECH";
+        public const string STATE_COMMITTEE_CHIEF_SPEECH = "COMMITTEE_CHIEF_SPEECH";
         public const string STATE_AT_EXAM_ROOM = "AT_EXAM_ROOM";
         public const string STATE_IDLE = "IDLE";
     }

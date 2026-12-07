@@ -144,7 +144,7 @@
 		<Value>10</Value>
 	</GameDBTweakableInt>
 
-	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_CHIEF_SPEECH_MINUTES">
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_COMMITTEE_CHIEF_SPEECH_MINUTES">
 		<!-- the duration in game minutes of exam committee chairman's speech at the start of trainee exam (1 - 60) -->
 		<Value>10</Value>
 	</GameDBTweakableInt>

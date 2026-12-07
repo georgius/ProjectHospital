@@ -58,7 +58,7 @@ The pedestrians can be waiting off map or walking on the street, pedestrians goi
 Committee pedestrians can enter staff only areas, after the exam they walk back.
 
 ## Chairman's speech
-The first step of the exam is the speech of the committee chairman, it takes `AGC_TWEAKABLE_TRAINEE_EXAM_CHIEF_SPEECH_MINUTES` game minutes (see [Miscellaneous tweakables](tweakables-miscellaneous.md)).
+The first step of the exam is the speech of the committee chairman, it takes `AGC_TWEAKABLE_TRAINEE_EXAM_COMMITTEE_CHIEF_SPEECH_MINUTES` game minutes (see [Miscellaneous tweakables](tweakables-miscellaneous.md)).
 - the chairman talks (*answer* and occasionally *exclamation* bubbles),
 - the listeners react from time to time: the trainee is nervous (*sweating* bubble), other committee members agree (*neutral* or *thumb up* bubble).
 

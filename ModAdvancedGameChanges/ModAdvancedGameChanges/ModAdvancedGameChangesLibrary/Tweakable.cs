@@ -345,9 +345,9 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_SKILL_RATIO_MINIMUM).Value;
             }
 
-            public static int TraineeExamChiefSpeechMinutes()
+            public static int TraineeExamCommitteeChiefSpeechMinutes()
             {
-                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_CHIEF_SPEECH_MINUTES).Value;
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_COMMITTEE_CHIEF_SPEECH_MINUTES).Value;
             }
 
             public static int TrainingHourSkillPoints()
