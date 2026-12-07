@@ -2,7 +2,7 @@
 An employee in *Training department* takes a trainee exam after gaining a new level (real or virtual, see [Non-linear employee leveling](non-linear-employee-leveling.md)) in a training session (see [Training](tweakables-miscellaneous.md#training)).
 The exam is procedure `AGC_TRAINEE_EXAM` taken in an exam room of *Training department* before an exam committee of 4 members.
 
-After the trainee and the committee sit in the exam room, the exam starts with [speeches](#speeches) of the chairman and the chief of *Training department*. The rest of the exam is not implemented yet, the trainee stays in the exam room until the end of the shift.
+After the trainee and the committee sit in the exam room, the exam starts with [speeches](#speeches) of the chairman and the chief of *Training department*. The rest of the exam is not implemented yet, the trainee and the committee stay in the exam room (also after the end of shift, see [Interruption](#interruption)).
 
 ## Pending exam
 The employee has at most one pending exam, also when gaining more levels at once.
@@ -24,7 +24,7 @@ The exam room is a valid room of *Training department* with `exam_workspace` tag
 - it is not reserved by another exam,
 - it has at least 5 free office chairs (trainee and 4 committee members).
 
-The room and the chairs are released when the exam ends or is interrupted.
+The room and the chairs are released when the exam ends or is interrupted (see [Interruption](#interruption)).
 
 Seating:
 - the **committee chairman** (the chief of the department of trainee's specialization, or the pedestrian replacing him/her) takes the chair at the table with a computer and a printer (the free chair closest to a computer and a printer in the room),
@@ -69,8 +69,16 @@ During a speech:
 Without the speaker (no committee member left) the speech is silent, it still takes the same time.
 
 ## Interruption
-The exam is interrupted when the trainee goes home (end of shift) or goes to fulfill needs (only while waiting at workplace).
-The committee is released (chiefs return to work, pedestrians walk back) and the exam stays pending.
+Before the exam room and the committee are reserved, the exam is interrupted when the trainee goes home (end of shift, fired, department closed)
+or goes to fulfill needs (only while waiting at workplace). The exam stays pending.
+
+From the moment the trainee and the committee go to the exam room, they do not go home at the end of shift, they stay until the exam ends
+(then the trainee and the chiefs go home, if their shift is over). The exam is interrupted only by firing or closing *Training department*:
+- **fired trainee** or **closed Training department**: the committee is released (chiefs return to work, pedestrians walk back), the trainee goes home,
+- **fired committee chief**: the committee, the exam room and the chairs are released, the fired chief goes home,
+  the trainee returns to his/her workplace and waits for a free exam room and the whole committee again (see [Waiting at workplace](#waiting-at-workplace)).
+
+When the committee is released, the exam stays pending.
 
 ## Status
 | Character | Status |

@@ -746,6 +746,17 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Checks if the employee is fired. Once in the exam room, the trainee and the committee ignore end of shift,
+        /// only firing interrupts the exam.
+        /// </summary>
+        public static bool IsFired(Entity employee)
+        {
+            EmployeeComponent employeeComponent = employee?.GetComponent<EmployeeComponent>();
+
+            return (employeeComponent != null) && employeeComponent.IsFired();
+        }
+
+        /// <summary>
         /// Checks if the employee has to go home (end of shift, fired, department closed).
         /// No side effects.
         /// </summary>

@@ -204,12 +204,8 @@ namespace ModAdvancedGameChanges.Lopital
         {
             Entity mainCharacter = this.m_stateData.m_procedureScene.MainCharacter;
 
-            if (TraineeExamHelper.IsNeededGoHome(mainCharacter))
+            if (this.CheckExamInterrupted())
             {
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, trainee exam interrupted, going home");
-
-                this.ReleaseCommittee();
-                this.SwitchState(ProcedureScriptTraineeExam.STATE_IDLE);
                 return;
             }
 
@@ -285,13 +281,8 @@ namespace ModAdvancedGameChanges.Lopital
         {
             Entity mainCharacter = this.m_stateData.m_procedureScene.MainCharacter;
 
-            if (TraineeExamHelper.IsNeededGoHome(mainCharacter))
+            if (this.CheckExamInterrupted())
             {
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, trainee exam interrupted, going home");
-
-                this.SilenceParticipants();
-                this.ReleaseCommittee();
-                this.SwitchState(ProcedureScriptTraineeExam.STATE_IDLE);
                 return;
             }
 
@@ -347,14 +338,8 @@ namespace ModAdvancedGameChanges.Lopital
 
         private void UpdateStateAtExamRoom()
         {
-            Entity mainCharacter = this.m_stateData.m_procedureScene.MainCharacter;
-
-            if (TraineeExamHelper.IsNeededGoHome(mainCharacter))
+            if (this.CheckExamInterrupted())
             {
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, trainee exam interrupted, going home");
-
-                this.ReleaseCommittee();
-                this.SwitchState(ProcedureScriptTraineeExam.STATE_IDLE);
                 return;
             }
 
@@ -490,6 +475,83 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             this.SetOwnerOfEquipment();
+        }
+
+        /// <summary>
+        /// From going to exam room on, the trainee and the committee do not go home at the end of shift (going home and needs
+        /// are handled by behavior after the exam). The exam is interrupted only by firing or closing training department:
+        /// - fired trainee or closed training department: committee is released, trainee goes home (script ends),
+        /// - fired committee chief: committee and exam room are released, trainee returns to workplace and waits for exam again.
+        /// </summary>
+        /// <returns><c>true</c> when the exam was interrupted.</returns>
+        private bool CheckExamInterrupted()
+        {
+            Entity mainCharacter = this.m_stateData.m_procedureScene.MainCharacter;
+
+            if (TraineeExamHelper.IsFired(mainCharacter))
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, trainee fired, trainee exam interrupted, going home");
+
+                this.SilenceParticipants();
+                this.ReleaseCommittee();
+                this.SwitchState(ProcedureScriptTraineeExam.STATE_IDLE);
+                return true;
+            }
+
+            Department trainingDepartment = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment));
+            if ((trainingDepartment == null) || trainingDepartment.IsClosed())
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, training department closed, trainee exam interrupted, going home");
+
+                this.SilenceParticipants();
+                this.ReleaseCommittee();
+                this.SwitchState(ProcedureScriptTraineeExam.STATE_IDLE);
+                return true;
+            }
+
+            foreach (EntityIDPointer<Entity> chiefPointer in this.m_stateData.m_procedureScene.m_doctors)
+            {
+                Entity chief = chiefPointer.GetEntity();
+
+                if (TraineeExamHelper.IsFired(chief))
+                {
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, committee member {chief.Name} fired, trainee exam interrupted, returning to workplace");
+
+                    this.SilenceParticipants();
+                    this.ReleaseCommittee();
+                    this.ReleaseExamRoom();
+                    this.SwitchState(ProcedureScriptTraineeExam.STATE_GOING_TO_WORKPLACE);
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Releases exam room and chairs while the script continues (trainee waits for exam again).
+        /// </summary>
+        private void ReleaseExamRoom()
+        {
+            ProcedureScene scene = this.m_stateData.m_procedureScene;
+
+            Room room = scene.m_room.GetEntity();
+            if ((room != null) && (room.m_roomPersistentData.m_currentProcedureOwner.GetEntity() == this))
+            {
+                room.m_roomPersistentData.m_currentProcedureOwner = null;
+            }
+            scene.m_room = null;
+
+            for (int i = 0; i < scene.m_equipment.Length; i++)
+            {
+                TileObject chair = scene.m_equipment[i].GetEntity();
+                if ((chair != null) && (chair.Owner == this))
+                {
+                    chair.Owner = null;
+                }
+
+                scene.m_equipment[i] = null;
+            }
         }
 
         /// <summary>
