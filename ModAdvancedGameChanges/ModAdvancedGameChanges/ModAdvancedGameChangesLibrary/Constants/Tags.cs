@@ -19,6 +19,7 @@
             public const string Classroom = "classroom";
             public const string CoffeeMachine = "coffee_machine";
             public const string CommonRoom = "common_room";
+            public const string Computer = "pc";
             public const string DonutSnack = "ui_donut_snack";
             public const string Distraction = "distraction";
             public const string Dressing = "dressing";
@@ -33,6 +34,7 @@
             public const string Juice = "ui_juice";
             public const string LunchRoom = "lunch_room";
             public const string MealCounter = "ui_meal_counter";
+            public const string Printer = "printer";
             public const string Queue = "queue";
             public const string QueueMonitor = "queue_next";
             public const string Refreshments = "ui_refreshments";

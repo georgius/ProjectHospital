@@ -101,6 +101,52 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Finds the chair of committee chairman: the chair at the table with computer and printer,
+        /// i.e. the chair with the smallest sum of distances to the closest computer and the closest printer in the exam room.
+        /// </summary>
+        /// <returns>The chair, or <c>null</c> when the room has no computer or no printer.</returns>
+        public static TileObject FindChairmanChair(Room examRoom, List<TileObject> chairs)
+        {
+            List<TileObject> computers = MapScriptInterface.Instance.FindAllObjectWithTags(examRoom, new string[] { Tags.Vanilla.Computer }, AccessRights.STAFF, true);
+            List<TileObject> printers = MapScriptInterface.Instance.FindAllObjectWithTags(examRoom, new string[] { Tags.Vanilla.Printer }, AccessRights.STAFF, true);
+
+            if ((computers.Count == 0) || (printers.Count == 0))
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"exam room {examRoom.GetEntityID()}, computers {computers.Count.ToString(CultureInfo.InvariantCulture)}, printers {printers.Count.ToString(CultureInfo.InvariantCulture)}, no chairman chair");
+                return null;
+            }
+
+            TileObject result = null;
+            float resultDistance = float.MaxValue;
+
+            foreach (TileObject chair in chairs)
+            {
+                Vector2f position = chair.GetDefaultUsePosition();
+                float distance = TraineeExamHelper.GetClosestDistance(position, computers) + TraineeExamHelper.GetClosestDistance(position, printers);
+
+                if (distance < resultDistance)
+                {
+                    result = chair;
+                    resultDistance = distance;
+                }
+            }
+
+            return result;
+        }
+
+        private static float GetClosestDistance(Vector2f position, List<TileObject> objects)
+        {
+            float result = float.MaxValue;
+
+            foreach (TileObject tileObject in objects)
+            {
+                result = Math.Min(result, new Vector2f(tileObject.m_state.m_position).subtract(position).length());
+            }
+
+            return result;
+        }
+
+        /// <summary>
         /// Gets available exam committee. The committee consists of training department chief (if not the trainee),
         /// chief of department of trainee's specialization and random pedestrians up to <see cref="CommitteeSize"/> members.
         /// A chief of the same shift as the trainee must be in hospital and not busy (trainee waits),

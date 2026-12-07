@@ -295,27 +295,53 @@ namespace ModAdvancedGameChanges.Lopital
                 pedestrian.GetComponent<BehaviorPedestrian>().SwitchState(BehaviorPedestrianState.Walking);
             }
 
-            // each participant gets the closest free chair
+            // chairman (chief of trainee's specialization department, or the pedestrian replacing him/her)
+            // gets the chair at the table with computer and printer
+            Department specializationDepartment = TraineeExamHelper.GetSpecializationDepartment(mainCharacter);
+            Entity specializationChief = ((specializationDepartment != null) && (specializationDepartment.m_departmentPersistentData.m_chiefDoctor != null))
+                ? specializationDepartment.m_departmentPersistentData.m_chiefDoctor.GetEntity()
+                : null;
+            Entity chairman = ((specializationChief != null) && chiefs.Contains(specializationChief))
+                ? specializationChief
+                : ((pedestrians.Count > 0) ? pedestrians[0] : null);
+
             List<TileObject> freeChairs = new List<TileObject>(chairs);
             List<Entity> participants = this.GetParticipants();
+
+            TileObject chairmanChair = (chairman != null) ? TraineeExamHelper.FindChairmanChair(examRoom, freeChairs) : null;
+            if (chairmanChair != null)
+            {
+                freeChairs.Remove(chairmanChair);
+            }
+
+            // other participants get the closest free chair
             for (int i = 0; i < participants.Count; i++)
             {
-                Vector2f position = participants[i].GetComponent<WalkComponent>().m_state.m_currentPosition;
+                TileObject chair;
 
-                TileObject chair = freeChairs[0];
-                foreach (TileObject candidate in freeChairs)
+                if ((chairmanChair != null) && (participants[i] == chairman))
                 {
-                    if (candidate.GetDefaultUsePosition().subtract(position).length() < chair.GetDefaultUsePosition().subtract(position).length())
-                    {
-                        chair = candidate;
-                    }
+                    chair = chairmanChair;
                 }
-                freeChairs.Remove(chair);
+                else
+                {
+                    Vector2f position = participants[i].GetComponent<WalkComponent>().m_state.m_currentPosition;
+
+                    chair = freeChairs[0];
+                    foreach (TileObject candidate in freeChairs)
+                    {
+                        if (candidate.GetDefaultUsePosition().subtract(position).length() < chair.GetDefaultUsePosition().subtract(position).length())
+                        {
+                            chair = candidate;
+                        }
+                    }
+                    freeChairs.Remove(chair);
+                }
 
                 scene.m_equipment[i] = new EntityIDPointer<TileObject>(chair);
                 participants[i].GetComponent<WalkComponent>().GoSit(chair, MovementType.WALKING);
 
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, exam participant {participants[i].Name}");
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, exam participant {participants[i].Name}{((participants[i] == chairman) ? " (chairman)" : string.Empty)}");
             }
 
             this.SetOwnerOfEquipment();

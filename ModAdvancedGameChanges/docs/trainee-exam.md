@@ -26,6 +26,11 @@ The exam room is a valid room of *Training department* with `exam_workspace` tag
 
 The room and the chairs are released when the exam ends or is interrupted.
 
+Seating:
+- the **committee chairman** (the chief of the department of trainee's specialization, or the pedestrian replacing him/her) takes the chair at the table with a computer and a printer (the free chair closest to a computer and a printer in the room),
+- everyone else takes the free chair closest to where he/she is when the exam is reserved,
+- if the room has no computer or no printer, the chairman also takes the closest free chair.
+
 ## Committee
 The committee consists of:
 1. the chief of *Training department*, if the chief is not the trainee,
