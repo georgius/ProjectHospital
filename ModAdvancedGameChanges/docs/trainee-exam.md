@@ -95,6 +95,7 @@ The break block takes at least `AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES` game m
 During the break nobody talks or works on computer. The trainee and committee chiefs fulfill their needs (see [Needs fulfilling](needs-fulfilling.md)):
 - every 4 real seconds of the break each of them checks needs, a need over `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD` is fulfilled,
   when its procedure is available: bladder (WC) and hunger (food); rest has no procedure, the break itself is the rest,
+- rooms of *Training department* (where the exam room is) are preferred, rooms of their own departments can be far away,
 - after fulfilling the need he/she returns to his/her chair in the exam room,
 - the others (also committee pedestrians, they have no needs) stay seated in the exam room.
 

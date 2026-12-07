@@ -217,6 +217,7 @@ namespace ModAdvancedGameChanges.Helpers
         /// Starts a need procedure (bladder, hunger) of the exam participant in exam break, when the need is over
         /// the fulfill needs threshold and the procedure is available. Rest has no procedure, the break itself is the rest,
         /// boredom procedure is for patients only.
+        /// Rooms of Training department (where the exam room is) are preferred, rooms of participant's own department can be far away.
         /// For the trainee the need procedure temporarily takes the procedure slot of the exam script.
         /// </summary>
         /// <returns><c>true</c> when a need procedure was started.</returns>
@@ -231,7 +232,8 @@ namespace ModAdvancedGameChanges.Helpers
                 return false;
             }
 
-            Department department = behavior.GetDepartment();
+            Department department = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment))
+                ?? behavior.GetDepartment();
             Need bladder = moodComponent.GetNeed(Needs.Vanilla.Bladder);
             Need hunger = moodComponent.GetNeed(Needs.Vanilla.HungerStaff);
 
