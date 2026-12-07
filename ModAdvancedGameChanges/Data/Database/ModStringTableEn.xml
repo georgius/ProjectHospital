@@ -163,32 +163,32 @@
 
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_GOING_TO_WORKPLACE</LocID>
-				<Text>Trainee exam: going to workplace</Text>
+				<Text>Exam: going to workplace</Text>
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_WAITING</LocID>
-				<Text>Trainee exam: waiting for exam</Text>
+				<Text>Exam: waiting for exam</Text>
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_GOING_TO_EXAM_ROOM</LocID>
-				<Text>Trainee exam: going to exam room</Text>
+				<Text>Exam: going to exam room</Text>
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_WAITING_FOR_COMMITTEE</LocID>
-				<Text>Trainee exam: waiting for committee</Text>
+				<Text>Exam: waiting for committee</Text>
 			</GameDBLocalizedString>
 
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_LISTENING_SPEECH</LocID>
-				<Text>Trainee exam: listening to chairman's speech</Text>
+				<Text>Exam: listening to chairman's speech</Text>
 			</GameDBLocalizedString>
 
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_LISTENING_TRAINING_CHIEF_SPEECH</LocID>
-				<Text>Trainee exam: listening to training department chief's speech</Text>
+				<Text>Exam: listening to training department chief's speech</Text>
 			</GameDBLocalizedString>
 
 			<GameDBLocalizedString>

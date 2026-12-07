@@ -251,26 +251,83 @@ namespace ModAdvancedGameChanges.Helpers
                 return false;
             }
 
+            if (TraineeExamHelper.m_pendingNeedProcedures.Exists(p => p.m_participant == participant))
+            {
+                // need procedure starts after procedure scripts are updated
+                return true;
+            }
+
             ProcedureScript script = procedureComponent.m_state.m_currentProcedureScript.GetEntity();
 
             return (script != null) && (!(script is ProcedureScriptTraineeExam)) && (!script.IsIdle());
         }
 
         /// <summary>
-        /// Starts a need procedure (bladder, hunger) of the exam participant in exam break, when the need is over
+        /// Need procedure of exam participant waiting for start. Starting a procedure adds a script to procedure manager,
+        /// which is not possible while the exam script is updated by procedure manager (the list of scripts is enumerated).
+        /// Not saved, the need procedures are started in the same frame.
+        /// </summary>
+        private class PendingNeedProcedure
+        {
+            public Entity m_participant;
+            public GameDBProcedure m_procedure;
+            public Department m_department;
+        }
+
+        private static readonly List<PendingNeedProcedure> m_pendingNeedProcedures = new List<PendingNeedProcedure>();
+
+        /// <summary>
+        /// Starts need procedures of exam participants planned in exam break, called after procedure manager updated all procedure scripts.
+        /// The procedure is started only when the participant is still in the exam and the procedure is still available.
+        /// </summary>
+        public static void StartPendingNeedProcedures()
+        {
+            if (TraineeExamHelper.m_pendingNeedProcedures.Count == 0)
+            {
+                return;
+            }
+
+            List<PendingNeedProcedure> pending = new List<PendingNeedProcedure>(TraineeExamHelper.m_pendingNeedProcedures);
+            TraineeExamHelper.m_pendingNeedProcedures.Clear();
+
+            foreach (PendingNeedProcedure item in pending)
+            {
+                Entity participant = item.m_participant;
+                ProcedureComponent procedureComponent = participant.GetComponent<ProcedureComponent>();
+                ProcedureScriptTraineeExam exam = TraineeExamHelper.GetActiveExam(participant) ?? TraineeExamHelper.GetCommitteeExam(participant);
+
+                if ((exam == null) || exam.IsIdle() || (exam.m_stateData.m_state != ProcedureScriptTraineeExam.STATE_EXAM_BREAK))
+                {
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{participant.Name}, not in exam break anymore, need procedure not started");
+                    continue;
+                }
+
+                if (procedureComponent.GetProcedureAvailabilty(item.m_procedure, participant, item.m_department, AccessRights.STAFF_ONLY, EquipmentListRules.ONLY_FREE_SAME_FLOOR_PREFER_DPT) != ProcedureSceneAvailability.AVAILABLE)
+                {
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{participant.Name}, need procedure {item.m_procedure.DatabaseID} not available anymore");
+                    continue;
+                }
+
+                procedureComponent.StartProcedure(item.m_procedure, participant, item.m_department, AccessRights.STAFF_ONLY, EquipmentListRules.ONLY_FREE_SAME_FLOOR_PREFER_DPT);
+            }
+        }
+
+        /// <summary>
+        /// Plans a need procedure (bladder, hunger) of the exam participant in exam break (started by <see cref="StartPendingNeedProcedures"/>), when the need is over
         /// the fulfill needs threshold and the procedure is available. Rest has no procedure, the break itself is the rest,
         /// boredom procedure is for patients only.
         /// Rooms of Training department (where the exam room is) are preferred, rooms of participant's own department can be far away.
         /// For the trainee the need procedure temporarily takes the procedure slot of the exam script.
         /// </summary>
-        /// <returns><c>true</c> when a need procedure was started.</returns>
+        /// <returns><c>true</c> when a need procedure was planned.</returns>
         public static bool TryStartNeedProcedure(Entity participant)
         {
             MoodComponent moodComponent = participant.GetComponent<MoodComponent>();
             ProcedureComponent procedureComponent = participant.GetComponent<ProcedureComponent>();
             Behavior behavior = participant.GetComponent<Behavior>();
 
-            if ((moodComponent == null) || (procedureComponent == null) || (behavior == null) || (participant.GetComponent<EmployeeComponent>() == null))
+            if ((moodComponent == null) || (procedureComponent == null) || (behavior == null) || (participant.GetComponent<EmployeeComponent>() == null)
+                || TraineeExamHelper.m_pendingNeedProcedures.Exists(p => p.m_participant == participant))
             {
                 return false;
             }
@@ -296,7 +353,8 @@ namespace ModAdvancedGameChanges.Helpers
 
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{participant.Name}, fulfilling need {need.m_gameDBNeed.Entry.DatabaseID} in exam break, need value {need.m_currentValue.ToString(CultureInfo.InvariantCulture)}");
 
-                procedureComponent.StartProcedure(procedure, participant, department, AccessRights.STAFF_ONLY, EquipmentListRules.ONLY_FREE_SAME_FLOOR_PREFER_DPT);
+                // the exam script is updated by procedure manager, the procedure is started after all scripts are updated
+                TraineeExamHelper.m_pendingNeedProcedures.Add(new PendingNeedProcedure() { m_participant = participant, m_procedure = procedure, m_department = department });
                 return true;
             }
 

@@ -144,7 +144,7 @@ When the committee is released, the exam stays pending.
 ## Status
 | Character | Status |
 | :-- | :-- |
-| trainee | *Trainee exam: going to workplace*, *Trainee exam: waiting for exam*, *Trainee exam: going to exam room*, *Trainee exam: waiting for committee*, *Trainee exam: listening to chairman's speech*, *Trainee exam: listening to training department chief's speech*, *Exam: question \<question\>/\<questions\>, rating \<rating\>* (exam question), *Exam: break after question \<question\>/\<questions\>, rating \<rating\>* and the same with *, fulfilling needs* (break) |
+| trainee | *Exam: going to workplace*, *Exam: waiting for exam*, *Exam: going to exam room*, *Exam: waiting for committee*, *Exam: listening to chairman's speech*, *Exam: listening to training department chief's speech*, *Exam: question \<question\>/\<questions\>, rating \<rating\>* (exam question), *Exam: break after question \<question\>/\<questions\>, rating \<rating\>* and the same with *, fulfilling needs* (break) |
 | chief | *Reserved for trainee exam: \<trainee name\>* (held or waiting chief), *Exam committee: going to exam room*, *Exam committee: giving speech* (speaker), *Exam committee: listening to chairman's speech*, *Exam committee: listening to training department chief's speech*, *Exam committee: examining trainee* (exam question), *Exam committee: break*, *Exam committee: break, fulfilling needs* (break) |
 
 The trainee's rating is the gained exam points in percent of the maximum points of finished exam questions (see [Evaluation](#evaluation)), *-* before the first question is finished.

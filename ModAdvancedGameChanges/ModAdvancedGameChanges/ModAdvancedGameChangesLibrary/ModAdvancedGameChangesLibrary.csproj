@@ -80,6 +80,7 @@
     <Compile Include="Lopital\MoodComponentPatch.cs" />
     <Compile Include="Lopital\NeedPatch.cs" />
     <Compile Include="Lopital\ProcedureComponentPatch.cs" />
+    <Compile Include="Lopital\ProcedureManagerPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptControlCallPatientPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptControlDoctorCallsPatientPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptControlNurseFreeTimePatch.cs" />

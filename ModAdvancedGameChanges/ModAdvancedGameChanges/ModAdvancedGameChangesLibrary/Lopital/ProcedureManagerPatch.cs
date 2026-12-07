@@ -1,0 +1,24 @@
+using HarmonyLib;
+using Lopital;
+using ModAdvancedGameChanges.Helpers;
+
+namespace ModAdvancedGameChanges.Lopital
+{
+    [HarmonyPatch(typeof(ProcedureManager))]
+    public static class ProcedureManagerPatch
+    {
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(ProcedureManager), nameof(ProcedureManager.Update))]
+        public static void UpdatePostfix()
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            // need procedures of trainee exam participants planned in exam break while procedure scripts were updated
+            // (starting a procedure adds a script to the list of scripts enumerated in Update)
+            TraineeExamHelper.StartPendingNeedProcedures();
+        }
+    }
+}
