@@ -180,6 +180,11 @@
 				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_WAITING_FOR_COMMITTEE</LocID>
 				<Text>Trainee exam: waiting for committee</Text>
 			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_LISTENING_SPEECH</LocID>
+				<Text>Trainee exam: listening to chairman's speech</Text>
+			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_WAITING</LocID>
@@ -189,6 +194,16 @@
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_GOING</LocID>
 				<Text>Exam committee: going to exam room</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_GIVING_SPEECH</LocID>
+				<Text>Exam committee: giving speech</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_LISTENING_SPEECH</LocID>
+				<Text>Exam committee: listening to chairman's speech</Text>
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>

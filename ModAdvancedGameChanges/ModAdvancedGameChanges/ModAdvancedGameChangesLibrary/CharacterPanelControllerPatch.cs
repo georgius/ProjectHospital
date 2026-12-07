@@ -127,7 +127,7 @@ namespace ModAdvancedGameChanges
                 ProcedureScriptTraineeExam exam = TraineeExamHelper.GetCommitteeExam(entity);
                 if (exam != null)
                 {
-                    __instance.m_status.GetComponent<Text>().text = exam.GetCommitteeStatusText();
+                    __instance.m_status.GetComponent<Text>().text = exam.GetCommitteeStatusText(entity);
                 }
             }
         }

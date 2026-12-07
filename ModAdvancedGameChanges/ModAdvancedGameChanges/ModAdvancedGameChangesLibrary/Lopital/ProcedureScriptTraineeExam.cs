@@ -42,6 +42,9 @@ namespace ModAdvancedGameChanges.Lopital
                 case ProcedureScriptTraineeExam.STATE_GOING_TO_EXAM_ROOM:
                     this.UpdateStateGoingToExamRoom();
                     break;
+                case ProcedureScriptTraineeExam.STATE_CHIEF_SPEECH:
+                    this.UpdateStateChiefSpeech(deltaTime);
+                    break;
                 case ProcedureScriptTraineeExam.STATE_AT_EXAM_ROOM:
                     this.UpdateStateAtExamRoom();
                     break;
@@ -53,10 +56,14 @@ namespace ModAdvancedGameChanges.Lopital
         /// <summary>
         /// Status text of exam committee member (the member is not main character of the script).
         /// </summary>
-        public string GetCommitteeStatusText()
+        public string GetCommitteeStatusText(Entity member)
         {
             switch (this.m_stateData.m_state)
             {
+                case ProcedureScriptTraineeExam.STATE_CHIEF_SPEECH:
+                    return (member == this.GetChairman(this.GetParticipants()))
+                        ? StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_GIVING_SPEECH, new string[0])
+                        : StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_LISTENING_SPEECH, new string[0]);
                 case ProcedureScriptTraineeExam.STATE_AT_EXAM_ROOM:
                     return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_EXAM, new string[0]);
                 default:
@@ -77,6 +84,8 @@ namespace ModAdvancedGameChanges.Lopital
                     return this.m_stateData.m_procedureScene.MainCharacter.GetComponent<WalkComponent>().IsSittingOn(this.m_stateData.m_procedureScene.m_equipment[0].GetEntity())
                         ? StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_WAITING_FOR_COMMITTEE, new string[0])
                         : StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_GOING_TO_EXAM_ROOM, new string[0]);
+                case ProcedureScriptTraineeExam.STATE_CHIEF_SPEECH:
+                    return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_LISTENING_SPEECH, new string[0]);
                 default:
                     return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM, new string[0]);
             }
@@ -233,9 +242,74 @@ namespace ModAdvancedGameChanges.Lopital
 
             if (allSitting)
             {
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, trainee and committee in exam room");
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, trainee and committee in exam room, chairman's speech");
 
+                // the first step of exam is chairman's speech
+                this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BUBBLE_TIME] = ProcedureScriptTraineeExam.SPEECH_BUBBLE_INTERVAL;
+                this.SwitchState(ProcedureScriptTraineeExam.STATE_CHIEF_SPEECH);
+            }
+        }
+
+        private void UpdateStateChiefSpeech(float deltaTime)
+        {
+            Entity mainCharacter = this.m_stateData.m_procedureScene.MainCharacter;
+
+            if (TraineeExamHelper.IsNeededGoHome(mainCharacter))
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, trainee exam interrupted, going home");
+
+                this.SilenceParticipants();
+                this.ReleaseCommittee();
+                this.SwitchState(ProcedureScriptTraineeExam.STATE_IDLE);
+                return;
+            }
+
+            foreach (EntityIDPointer<Entity> pedestrian in this.m_stateData.m_procedureScene.m_indistinctEmployees)
+            {
+                TraineeExamHelper.RegisterCommitteePedestrian(pedestrian.GetEntity());
+            }
+
+            if ((DayTime.Instance.RealTimeSecondsToIngameTimeHours(this.m_stateData.m_timeInState) * 60f) >= Tweakable.Mod.TraineeExamChiefSpeechMinutes())
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, chairman's speech finished");
+
+                this.SilenceParticipants();
                 this.SwitchState(ProcedureScriptTraineeExam.STATE_AT_EXAM_ROOM);
+                return;
+            }
+
+            this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BUBBLE_TIME] += deltaTime;
+            if (this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BUBBLE_TIME] < ProcedureScriptTraineeExam.SPEECH_BUBBLE_INTERVAL)
+            {
+                return;
+            }
+            this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BUBBLE_TIME] = 0f;
+
+            // chairman speaks, listeners react from time to time:
+            // trainee is nervous, other committee members agree
+            List<Entity> participants = this.GetParticipants();
+            Entity chairman = this.GetChairman(participants);
+
+            if (chairman != null)
+            {
+                chairman.GetComponent<SpeechComponent>().PlayDialogue(Dialogues.Vanilla.StaffStatement);
+                chairman.GetComponent<SpeechComponent>().SetBubble(
+                    (UnityEngine.Random.Range(0, 3) == 0) ? Speeches.Vanilla.Exclamation : Speeches.Vanilla.Answer,
+                    ProcedureScriptTraineeExam.SPEECH_BUBBLE_DURATION);
+            }
+
+            if (UnityEngine.Random.Range(0, 3) == 0)
+            {
+                Entity listener = participants[UnityEngine.Random.Range(0, participants.Count)];
+
+                if ((listener != null) && (listener != chairman))
+                {
+                    string bubble = (listener == mainCharacter)
+                        ? Speeches.Vanilla.Sweating
+                        : ((UnityEngine.Random.Range(0, 2) == 0) ? Speeches.Vanilla.Neutral : Speeches.Vanilla.ThumbUp);
+
+                    listener.GetComponent<SpeechComponent>().SetBubble(bubble, ProcedureScriptTraineeExam.SPEECH_BUBBLE_DURATION);
+                }
             }
         }
 
@@ -321,6 +395,9 @@ namespace ModAdvancedGameChanges.Lopital
             List<TileObject> freeChairs = new List<TileObject>(chairs);
             List<Entity> participants = this.GetParticipants();
             List<TileObject> usedTableMesses = new List<TileObject>();
+
+            // chairman is saved as participant index + 1 (0 = no chairman)
+            this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_CHAIRMAN] = participants.IndexOf(chairman) + 1;
 
             TileObject chairmanChair = (chairman != null) ? TraineeExamHelper.FindChairmanChair(examRoom, freeChairs) : null;
             if (chairmanChair != null)
@@ -432,20 +509,44 @@ namespace ModAdvancedGameChanges.Lopital
             return participants;
         }
 
+        /// <summary>
+        /// Gets committee chairman (chief of trainee's specialization department or pedestrian replacing him/her), saved in params.
+        /// </summary>
+        private Entity GetChairman(List<Entity> participants)
+        {
+            int index = (int)this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_CHAIRMAN] - 1;
+
+            return ((index > 0) && (index < participants.Count)) ? participants[index] : null;
+        }
+
+        private void SilenceParticipants()
+        {
+            foreach (Entity participant in this.GetParticipants())
+            {
+                participant?.GetComponent<SpeechComponent>().HideBubble();
+            }
+        }
+
         // when the exam is passed (not interrupted), TraineeExamHelper.ClearExamPending() has to be called
 
         private const float NEEDS_CHECK_INTERVAL_HOURS = 10f / 60f;
         private const float EXAM_CHECK_INTERVAL_HOURS = 1f / 60f;
 
-        // params
+        private const float SPEECH_BUBBLE_INTERVAL = 4f;
+        private const float SPEECH_BUBBLE_DURATION = 3f;
+
+        // params (saved with the script)
 
         private const int PARAM_EXAM_CHECK_TIME = 0;
+        private const int PARAM_CHAIRMAN = 1;
+        private const int PARAM_BUBBLE_TIME = 2;
 
         // states
 
         public const string STATE_GOING_TO_WORKPLACE = "GOING_TO_WORKPLACE";
         public const string STATE_AT_WORKPLACE = "AT_WORKPLACE";
         public const string STATE_GOING_TO_EXAM_ROOM = "GOING_TO_EXAM_ROOM";
+        public const string STATE_CHIEF_SPEECH = "CHIEF_SPEECH";
         public const string STATE_AT_EXAM_ROOM = "AT_EXAM_ROOM";
         public const string STATE_IDLE = "IDLE";
     }
