@@ -167,6 +167,11 @@
 		<!-- the count of blocks (AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES) of trainee exam of second specialization (at least AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_BLOCKS) -->
 		<Value>36</Value>
 	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_BLOCKS_BETWEEN_BREAKS">
+		<!-- the count of trainee exam blocks between breaks, in break exam participants can fulfill their needs (at least 1) -->
+		<Value>5</Value>
+	</GameDBTweakableInt>
 	
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_JANITOR_CLEANING_TIME_DIRT_MINUTES">
 		<!-- the base cleaning time in game minutes of tile with dirt (whole tile, regardless of dirt level) -->

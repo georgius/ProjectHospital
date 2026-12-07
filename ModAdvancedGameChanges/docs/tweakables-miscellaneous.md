@@ -8,6 +8,7 @@ The tweakable `AGC_TWEAKABLE_ENABLE_EXTRA_LEVELING_PERCENT` is described in [Non
 | AGC_TWEAKABLE_TRAINEE_EXAM_BLOCK_MINUTES | int | 10 | 1 | 60 | The duration in game minutes of one block of trainee exam. See [Trainee exam](trainee-exam.md). |
 | AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_BLOCKS | int | 18 | 1 | | The count of blocks of trainee exam of first specialization (default 3 game hours). See [Trainee exam](trainee-exam.md). |
 | AGC_TWEAKABLE_TRAINEE_EXAM_SECOND_SPECIALIZATION_BLOCKS | int | 36 | AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_BLOCKS | | The count of blocks of trainee exam of second specialization (default 6 game hours). See [Trainee exam](trainee-exam.md). |
+| AGC_TWEAKABLE_TRAINEE_EXAM_BLOCKS_BETWEEN_BREAKS | int | 5 | 1 | | The count of trainee exam blocks between breaks, in break the trainee and the committee can fulfill their needs. See [Trainee exam](trainee-exam.md). |
 | AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS | int | 10 | 1 | | The base value of skill points for trainees in *Training department*, added after each training session. See [Training](#training). |
 
 ## Vanilla tweakables

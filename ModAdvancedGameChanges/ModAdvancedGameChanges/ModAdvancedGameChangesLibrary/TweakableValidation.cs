@@ -513,6 +513,14 @@ namespace ModAdvancedGameChanges
                     throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_SECOND_SPECIALIZATION_BLOCKS}' must be greater than or equal to {Tweakable.Mod.TraineeExamFirstSpecializationBlocks().ToString(CultureInfo.InvariantCulture)}.");
                 }
             }),
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_BLOCKS_BETWEEN_BREAKS);
+                if (value.Value < 1)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_BLOCKS_BETWEEN_BREAKS}' must be greater than 0.");
+                }
+            }),
 
             new TweakableValidation(() =>
             {
