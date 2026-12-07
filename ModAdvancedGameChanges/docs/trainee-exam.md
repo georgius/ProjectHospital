@@ -2,7 +2,7 @@
 An employee in *Training department* takes a trainee exam after gaining a new level (real or virtual, see [Non-linear employee leveling](non-linear-employee-leveling.md)) in a training session (see [Training](tweakables-miscellaneous.md#training)).
 The exam is procedure `AGC_TRAINEE_EXAM` taken in an exam room of *Training department* before an exam committee of 4 members.
 
-After the trainee and the committee sit in the exam room, the exam starts with [chairman's speech](#chairmans-speech). The rest of the exam is not implemented yet, the trainee stays in the exam room until the end of the shift.
+After the trainee and the committee sit in the exam room, the exam starts with [speeches](#speeches) of the chairman and the chief of *Training department*. The rest of the exam is not implemented yet, the trainee stays in the exam room until the end of the shift.
 
 ## Pending exam
 The employee has at most one pending exam, also when gaining more levels at once.
@@ -57,12 +57,16 @@ While waiting or held, the chief does not fulfill needs.
 The pedestrians can be waiting off map or walking on the street, pedestrians going to pharmacy or in another committee are not used.
 Committee pedestrians can enter staff only areas, after the exam they walk back.
 
-## Chairman's speech
-The first step of the exam is the speech of the committee chairman, it takes `AGC_TWEAKABLE_TRAINEE_EXAM_COMMITTEE_CHIEF_SPEECH_MINUTES` game minutes (see [Miscellaneous tweakables](tweakables-miscellaneous.md)).
-- the chairman talks (*answer* and occasionally *exclamation* bubbles),
+## Speeches
+The exam starts with two speeches (see [Miscellaneous tweakables](tweakables-miscellaneous.md)):
+1. the speech of the committee chairman (chief of the department of trainee's specialization or the pedestrian replacing him/her), it takes `AGC_TWEAKABLE_TRAINEE_EXAM_COMMITTEE_CHIEF_SPEECH_MINUTES` game minutes,
+2. the speech of the chief of *Training department* (or the pedestrian replacing him/her), it takes `AGC_TWEAKABLE_TRAINEE_EXAM_TRAINING_CHIEF_SPEECH_MINUTES` game minutes.
+
+During a speech:
+- the speaker talks (*answer* and occasionally *exclamation* bubbles),
 - the listeners react from time to time: the trainee is nervous (*sweating* bubble), other committee members agree (*neutral* or *thumb up* bubble).
 
-Without a chairman (no committee member left) the speech is silent, it still takes the same time.
+Without the speaker (no committee member left) the speech is silent, it still takes the same time.
 
 ## Interruption
 The exam is interrupted when the trainee goes home (end of shift) or goes to fulfill needs (only while waiting at workplace).
@@ -71,8 +75,8 @@ The committee is released (chiefs return to work, pedestrians walk back) and the
 ## Status
 | Character | Status |
 | :-- | :-- |
-| trainee | *Trainee exam: going to workplace*, *Trainee exam: waiting for exam*, *Trainee exam: going to exam room*, *Trainee exam: waiting for committee*, *Trainee exam: listening to chairman's speech*, *Taking trainee exam* |
-| chief | *Reserved for trainee exam: \<trainee name\>* (held or waiting chief), *Exam committee: going to exam room*, *Exam committee: giving speech* (chairman), *Exam committee: listening to chairman's speech*, *Exam committee: examining trainee* |
+| trainee | *Trainee exam: going to workplace*, *Trainee exam: waiting for exam*, *Trainee exam: going to exam room*, *Trainee exam: waiting for committee*, *Trainee exam: listening to chairman's speech*, *Trainee exam: listening to training department chief's speech*, *Taking trainee exam* |
+| chief | *Reserved for trainee exam: \<trainee name\>* (held or waiting chief), *Exam committee: going to exam room*, *Exam committee: giving speech* (speaker), *Exam committee: listening to chairman's speech*, *Exam committee: listening to training department chief's speech*, *Exam committee: examining trainee* |
 
 ## Saved game
 The pending exam, the exam state, the reserved exam room and the committee are kept with saved game.

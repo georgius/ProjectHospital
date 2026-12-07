@@ -185,6 +185,11 @@
 				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_LISTENING_SPEECH</LocID>
 				<Text>Trainee exam: listening to chairman's speech</Text>
 			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_LISTENING_TRAINING_CHIEF_SPEECH</LocID>
+				<Text>Trainee exam: listening to training department chief's speech</Text>
+			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_WAITING</LocID>
@@ -209,6 +214,11 @@
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_LISTENING_SPEECH</LocID>
 				<Text>Exam committee: listening to chairman's speech</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_LISTENING_TRAINING_CHIEF_SPEECH</LocID>
+				<Text>Exam committee: listening to training department chief's speech</Text>
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>

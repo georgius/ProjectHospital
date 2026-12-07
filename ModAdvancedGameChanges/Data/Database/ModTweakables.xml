@@ -148,6 +148,11 @@
 		<!-- the duration in game minutes of exam committee chairman's speech at the start of trainee exam (1 - 60) -->
 		<Value>10</Value>
 	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_TRAINING_CHIEF_SPEECH_MINUTES">
+		<!-- the duration in game minutes of training department chief's speech after chairman's speech in trainee exam (1 - 60) -->
+		<Value>10</Value>
+	</GameDBTweakableInt>
 	
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_JANITOR_CLEANING_TIME_DIRT_MINUTES">
 		<!-- the base cleaning time in game minutes of tile with dirt (whole tile, regardless of dirt level) -->
