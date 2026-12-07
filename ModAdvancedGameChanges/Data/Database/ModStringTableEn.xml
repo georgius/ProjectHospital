@@ -160,6 +160,26 @@
 				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_PENDING</LocID>
 				<Text>waiting for trainee exam</Text>
 			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_1</LocID>
+				<Text>exam level 1</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_2</LocID>
+				<Text>exam level 2</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_3</LocID>
+				<Text>exam level 3</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_4</LocID>
+				<Text>exam level 4</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_5</LocID>
+				<Text>exam level 5</Text>
+			</GameDBLocalizedString>
 
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_GOING_TO_WORKPLACE</LocID>

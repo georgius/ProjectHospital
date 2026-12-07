@@ -1,15 +1,55 @@
 # Trainee exam
-An employee in *Training department* takes a trainee exam after gaining a new level (real or virtual, see [Non-linear employee leveling](non-linear-employee-leveling.md)) in a training session (see [Training](tweakables-miscellaneous.md#training)).
+When the hospital has open *Training department*, employees get a new level or a new specialization only after passing a trainee exam
+(see [Level up after exam](#level-up-after-exam)). A trainee in *Training department* takes the exam before a training session (see [Training](tweakables-miscellaneous.md#training)),
+an employee of another department takes it when free (see [Pending exam](#pending-exam)).
 The exam is procedure `AGC_TRAINEE_EXAM` taken in an exam room of *Training department* before an exam committee of 4 members.
 
 After the trainee and the committee sit in the exam room, the exam starts with [speeches](#speeches) of the chairman and the chief of *Training department*, followed by [exam questions](#exam-questions).
 The trainee and the committee stay in the exam room until the exam ends (also after the end of shift, see [Interruption](#interruption)).
 
+## Level up after exam
+When the hospital has open *Training department*, the level up of all employees (also outside *Training department*) waits for a passed trainee exam.
+
+Each employee has an **exam level** from 1 to 5, the level reached with trainee exam, shown in employee's satisfaction tooltip as *exam level X*
+(satisfaction modifier `AGC_SAT_MOD_EXAM_LEVEL_X`, no effect on satisfaction, kept with saved game):
+
+| Exam level | Doctor | Nurse, lab specialist, janitor (non-linear leveling) | Nurse, lab specialist, janitor (vanilla leveling) |
+| :-- | :-- | :-- | :-- |
+| 1 | `Intern` | first level | first level |
+| 2 | `Resident` (first specialization) | first level, first specialization at `LEVEL_POINTS_1` | not used |
+| 3 | `Attending` | second level | second level |
+| 4 | `Fellow` (second specialization) | second level, virtual level at `LEVEL_POINTS_3` | not used |
+| 5 | `Specialist` | third level | third level |
+
+See [Non-linear employee leveling](non-linear-employee-leveling.md) for virtual levels and `LEVEL_POINTS_X` tweakables.
+
+- every employee has at least exam level 1, an employee without exam level (new employee, older saved game) gets the exam level of his/her current level
+  (nurse, lab specialist or janitor with specialization or with points at least `LEVEL_POINTS_1` on first level has exam level 2,
+  with points at least `LEVEL_POINTS_3` on second level has exam level 4),
+- the employee gains points as usual, but the level and specializations do not change,
+- when the points are enough for the next exam level, the exam is pending,
+- after a passed exam (any result except *failed*, see [Evaluation](#evaluation)) the employee gets the next exam level (one level per exam):
+  - real level (doctors, exam level 3 and 5 of other employees): the level up is applied the same way as without exam (points are reset to 0, the level up notification is shown),
+  - exam level 2 of nurse, lab specialist or janitor: random first specialization (when the employee has none yet), the notification is shown,
+  - exam level 4 of nurse, lab specialist or janitor: only the exam level changes,
+- after a failed exam nothing changes, the employee keeps the points, the exam is pending again with the next gained points
+  (a trainee after the next training session, an employee of another department after the next work, e.g. examination of a patient),
+- the clinic doctors level limit (`AGC_TWEAKABLE_ALLOWED_CLINIC_DOCTORS_LEVEL`) limits the exam level too.
+
+Without open *Training department* (none built, or closed) the employees level up immediately, the same way as without trainee exam,
+and the exam level follows the employee's level.
+
 ## Pending exam
 The employee has at most one pending exam, also when gaining more levels at once.
 The pending exam is shown in employee's satisfaction tooltip as *waiting for trainee exam* (no effect on satisfaction) and it is kept with saved game.
 
-The trainee takes the pending exam before the next training session, also when the exam was interrupted (see [Interruption](#interruption)).
+The pending exam is taken also when it was interrupted (see [Interruption](#interruption)):
+- **trainee in *Training department*** takes the exam before the next training session,
+- **employee of another department** (doctor, nurse, lab specialist, janitor) takes the exam when he/she is free (idle, not reserved, no procedure, not going home or fulfilling needs)
+  and a free exam room exists. Like going to training, the employee leaves his/her patients and does not take new ones until the exam ends,
+  then he/she returns to work. While the exam room is not free, the employee keeps working.
+
+The employee is called trainee in the exam, also when he/she is not in *Training department*.
 
 ## Waiting at workplace
 The trainee returns to his/her workplace and waits there until a free exam room and the whole committee are available.
@@ -28,7 +68,7 @@ The exam room is a valid room of *Training department* with `exam_workspace` tag
 The room and the chairs are released when the exam ends or is interrupted (see [Interruption](#interruption)).
 
 Seating:
-- the **committee chairman** (the chief of the department of trainee's specialization, or the pedestrian replacing him/her) takes the chair at the table with a computer and a printer (the free chair closest to a computer and a printer in the room),
+- the **committee chairman** (see [Committee](#committee), or the pedestrian replacing him/her) takes the chair at the table with a computer and a printer (the free chair closest to a computer and a printer in the room),
 - the **trainee** takes the free chair closest to a *table mess* decoration (`OBJECT_DLC_TABLE_MESS`); with more table messes one of them is chosen randomly, without any table mess the trainee takes a random free chair,
 - the **chief of Training department** (or the pedestrian replacing him/her) takes the free chair closest to another table mess, chosen the same way (a random free chair when no other table mess is left),
 - pedestrians replace missing chiefs in order: the chairman first, then the chief of Training department,
@@ -40,10 +80,16 @@ Seating:
 ## Committee
 The committee consists of:
 1. the chief of *Training department*, if the chief is not the trainee,
-2. the chief of the department of trainee's specialization (second specialization preferred): the department, which has the specialization as first, second or surgery doctor specialization,
+2. the **chairman**, the first existing of:
+   1. the chief of the department of trainee's specialization (second specialization preferred): the department, which has the specialization as first, second or surgery doctor specialization,
+   2. the chief of *Emergency* department,
+   3. a pedestrian.
+
+   The chief does not exist, when the department or its chief does not exist, the chief works in the opposite shift than the trainee,
+   or the chief is the trainee, the chief of *Training department*, fired or has own pending exam,
 3. pedestrians up to 4 members.
 
-A chief of the opposite shift than the trainee is replaced by a pedestrian.
+The chief of *Training department* in the opposite shift than the trainee is replaced by a pedestrian.
 A chief of the same shift must be available, otherwise the trainee waits:
 - **chief in training** finishes the current training session and then waits for the exam at his/her workplace instead of starting the next session.
   Like the trainee, the waiting chief checks needs every 10 game minutes; when a need has to be fulfilled, the chief stops waiting, fulfills the need, returns to workplace and waits again,
@@ -53,6 +99,9 @@ A chief of the same shift must be available, otherwise the trainee waits:
   when a need has to be fulfilled, the hold is released, the chief fulfills the need and is held again as soon as he/she is free.
 
 A waiting or held chief is released, when no trainee with pending exam in the same shift needs him/her anymore, or when his/her shift is over.
+
+A chief with own pending exam is not a committee member, he/she is replaced (the chairman by the next chief in the list above or a pedestrian,
+the chief of *Training department* by a pedestrian), so two exams never wait for each other.
 While waiting or held, the chief does not fulfill needs.
 
 The pedestrians can be waiting off map or walking on the street, pedestrians going to pharmacy or in another committee are not used.
@@ -60,7 +109,7 @@ Committee pedestrians can enter staff only areas, after the exam they walk back.
 
 ## Speeches
 The exam starts with two speeches (see [Miscellaneous tweakables](tweakables-miscellaneous.md)):
-1. the speech of the committee chairman (chief of the department of trainee's specialization or the pedestrian replacing him/her), it takes `AGC_TWEAKABLE_TRAINEE_EXAM_COMMITTEE_CHIEF_SPEECH_MINUTES` game minutes,
+1. the speech of the committee chairman (see [Committee](#committee)), it takes `AGC_TWEAKABLE_TRAINEE_EXAM_COMMITTEE_CHIEF_SPEECH_MINUTES` game minutes,
 2. the speech of the chief of *Training department* (or the pedestrian replacing him/her), it takes `AGC_TWEAKABLE_TRAINEE_EXAM_TRAINING_CHIEF_SPEECH_MINUTES` game minutes.
 
 During a speech:
@@ -126,7 +175,8 @@ When the exam ends, the result is given by the gained points as percentage of th
 | passed | at least `AGC_TWEAKABLE_TRAINEE_EXAM_PASS_PERCENT` (default 75 %) |
 | failed | less than `AGC_TWEAKABLE_TRAINEE_EXAM_PASS_PERCENT` |
 
-The result is only written to the game log yet, it has no effect in the game.
+The result is written to the game log. The passed exam (*passed*, *magna cum laude* or *summa cum laude*) applies the level up,
+see [Level up after exam](#level-up-after-exam). The *cum laude* results have no other effect yet.
 When the exam is interrupted, the points are lost, the exam starts again from the first question.
 
 ## Interruption

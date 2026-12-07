@@ -565,7 +565,7 @@ namespace ModAdvancedGameChanges.Helpers
 
         /// <summary>
         /// Gets available exam committee. The committee consists of training department chief (if not the trainee),
-        /// chief of department of trainee's specialization and random pedestrians up to <see cref="CommitteeSize"/> members.
+        /// the chairman chief (see <see cref="GetChairmanChief"/>) and random pedestrians up to <see cref="CommitteeSize"/> members.
         /// A chief of the same shift as the trainee must be in hospital and not busy (trainee waits),
         /// a chief of the opposite shift is replaced by a pedestrian.
         /// </summary>
@@ -576,7 +576,7 @@ namespace ModAdvancedGameChanges.Helpers
 
             List<Entity> candidates = new List<Entity>();
             TraineeExamHelper.AddChief(candidates, trainee, trainingDepartment);
-            TraineeExamHelper.AddChief(candidates, trainee, TraineeExamHelper.GetSpecializationDepartment(trainee));
+            TraineeExamHelper.AddChairman(candidates, trainee);
 
             chiefs = new List<Entity>();
             pedestrians = null;
@@ -720,29 +720,33 @@ namespace ModAdvancedGameChanges.Helpers
                 return null;
             }
 
-            DepartmentPersistentData data = trainingDepartment.m_departmentPersistentData;
-            foreach (List<EntityIDPointer<Entity>> employees in new List<EntityIDPointer<Entity>>[] { data.m_doctors, data.m_nurses, data.m_labSpecialists, data.m_civilianEmployees })
+            // employees of all departments take the exam (not only trainees in training department)
+            foreach (Department department in Hospital.Instance.m_departments)
             {
-                foreach (EntityIDPointer<Entity> employeePointer in employees)
+                DepartmentPersistentData data = department.m_departmentPersistentData;
+                foreach (List<EntityIDPointer<Entity>> employees in new List<EntityIDPointer<Entity>>[] { data.m_doctors, data.m_nurses, data.m_labSpecialists, data.m_civilianEmployees })
                 {
-                    Entity trainee = employeePointer.GetEntity();
-
-                    if ((trainee == null)
-                        || (trainee == chief)
-                        || (trainee.GetComponent<EmployeeComponent>().m_state.m_shift != chiefShift)
-                        || (!TraineeExamHelper.IsExamPending(trainee))
-                        || TraineeExamHelper.IsShiftOver(trainee))
+                    foreach (EntityIDPointer<Entity> employeePointer in employees)
                     {
-                        continue;
-                    }
+                        Entity trainee = employeePointer.GetEntity();
 
-                    List<Entity> candidates = new List<Entity>();
-                    TraineeExamHelper.AddChief(candidates, trainee, trainingDepartment);
-                    TraineeExamHelper.AddChief(candidates, trainee, TraineeExamHelper.GetSpecializationDepartment(trainee));
+                        if ((trainee == null)
+                            || (trainee == chief)
+                            || (trainee.GetComponent<EmployeeComponent>().m_state.m_shift != chiefShift)
+                            || (!TraineeExamHelper.IsExamPending(trainee))
+                            || TraineeExamHelper.IsShiftOver(trainee))
+                        {
+                            continue;
+                        }
 
-                    if (candidates.Contains(chief))
-                    {
-                        return trainee;
+                        List<Entity> candidates = new List<Entity>();
+                        TraineeExamHelper.AddChief(candidates, trainee, trainingDepartment);
+                        TraineeExamHelper.AddChairman(candidates, trainee);
+
+                        if (candidates.Contains(chief))
+                        {
+                            return trainee;
+                        }
                     }
                 }
             }
@@ -935,7 +939,7 @@ namespace ModAdvancedGameChanges.Helpers
 
             List<Entity> candidates = new List<Entity>();
             TraineeExamHelper.AddChief(candidates, trainee, trainingDepartment);
-            TraineeExamHelper.AddChief(candidates, trainee, TraineeExamHelper.GetSpecializationDepartment(trainee));
+            TraineeExamHelper.AddChairman(candidates, trainee);
 
             foreach (Entity chief in candidates)
             {
@@ -1042,13 +1046,71 @@ namespace ModAdvancedGameChanges.Helpers
             return pedestrians;
         }
 
+        /// <summary>
+        /// Gets the chief, who is the committee chairman: the chief of the department of trainee's specialization,
+        /// when he/she does not exist (no department, no chief, opposite shift than the trainee, the trainee, the training department chief, fired or with own pending exam),
+        /// the chief of Emergency department (the same conditions).
+        /// </summary>
+        /// <returns>The chairman chief, or <c>null</c> when the chairman is replaced by a pedestrian.</returns>
+        public static Entity GetChairmanChief(Entity trainee)
+        {
+            Shift traineeShift = trainee.GetComponent<EmployeeComponent>().m_state.m_shift;
+            Entity trainingChief = TraineeExamHelper.GetChief(MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment)));
+
+            Department[] departments = new Department[]
+            {
+                TraineeExamHelper.GetSpecializationDepartment(trainee),
+                MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.Emergency))
+            };
+
+            foreach (Department department in departments)
+            {
+                Entity chief = TraineeExamHelper.GetChief(department);
+
+                if ((chief == null)
+                    || (chief == trainee)
+                    || (chief == trainingChief)
+                    || TraineeExamHelper.IsFired(chief)
+                    || TraineeExamHelper.IsExamPending(chief)
+                    || (chief.GetComponent<EmployeeComponent>().m_state.m_shift != traineeShift))
+                {
+                    continue;
+                }
+
+                return chief;
+            }
+
+            return null;
+        }
+
+        private static Entity GetChief(Department department)
+        {
+            return ((department != null) && (department.m_departmentPersistentData.m_chiefDoctor != null))
+                ? department.m_departmentPersistentData.m_chiefDoctor.GetEntity()
+                : null;
+        }
+
+        /// <summary>
+        /// Adds the chairman chief (see <see cref="GetChairmanChief"/>) to candidates.
+        /// </summary>
+        private static void AddChairman(List<Entity> chiefs, Entity trainee)
+        {
+            Entity chief = TraineeExamHelper.GetChairmanChief(trainee);
+
+            if ((chief != null) && (!chiefs.Contains(chief)))
+            {
+                chiefs.Add(chief);
+            }
+        }
+
         private static void AddChief(List<Entity> chiefs, Entity trainee, Department department)
         {
             Entity chief = ((department != null) && (department.m_departmentPersistentData.m_chiefDoctor != null))
                 ? department.m_departmentPersistentData.m_chiefDoctor.GetEntity()
                 : null;
 
-            if ((chief != null) && (chief != trainee) && (!chiefs.Contains(chief)))
+            // chief with own pending exam takes the exam, he/she is replaced (two exams would wait for each other)
+            if ((chief != null) && (chief != trainee) && (!TraineeExamHelper.IsExamPending(chief)) && (!chiefs.Contains(chief)))
             {
                 chiefs.Add(chief);
             }

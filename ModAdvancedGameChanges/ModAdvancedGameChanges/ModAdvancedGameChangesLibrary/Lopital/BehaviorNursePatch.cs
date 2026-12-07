@@ -860,6 +860,15 @@ namespace ModAdvancedGameChanges.Lopital
                 EmployeeComponent employeeComponent = instance.GetComponent<EmployeeComponent>();
                 GameDBRoomType homeRoomType = employeeComponent?.GetHomeRoomType();
 
+                // employee outside training department with pending trainee exam goes to exam (in training state)
+                if (EmployeeComponentPatch.StartTraineeExamAtWork(employeeComponent, instance.GetComponent<ProcedureComponent>()))
+                {
+                    instance.SwitchState(NurseState.Training);
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, trainee exam");
+                    return true;
+                }
+
                 if ((homeRoomType != null) && homeRoomType.HasTag(Tags.Mod.NurseTrainingWorkspace))
                 {
                     // it is nurse in training

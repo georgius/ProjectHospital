@@ -876,6 +876,14 @@ namespace ModAdvancedGameChanges.Lopital
 
             TraineeExamHelper.ClearExamPending(mainCharacter);
 
+            if (result != TraineeExamResult.Failed)
+            {
+                // level up (and new specialization) waits for successful exam
+                EmployeeComponentPatch.ApplyExamLevelUp(mainCharacter.GetComponent<EmployeeComponent>());
+            }
+
+            // after failed exam the earned points are kept, the exam is pending again after the next training session
+
             this.SilenceParticipants();
             this.ReleaseCommittee();
             this.SwitchState(ProcedureScriptTraineeExam.STATE_IDLE);
@@ -918,12 +926,9 @@ namespace ModAdvancedGameChanges.Lopital
                 pedestrian.GetComponent<BehaviorPedestrian>().SwitchState(BehaviorPedestrianState.Walking);
             }
 
-            // chairman (chief of trainee's specialization department, or the pedestrian replacing him/her)
+            // chairman (chief of trainee's specialization department, chief of Emergency department, or the pedestrian replacing him/her)
             // gets the chair at the table with computer and printer
-            Department specializationDepartment = TraineeExamHelper.GetSpecializationDepartment(mainCharacter);
-            Entity specializationChief = ((specializationDepartment != null) && (specializationDepartment.m_departmentPersistentData.m_chiefDoctor != null))
-                ? specializationDepartment.m_departmentPersistentData.m_chiefDoctor.GetEntity()
-                : null;
+            Entity specializationChief = TraineeExamHelper.GetChairmanChief(mainCharacter);
             // pedestrians replace missing chiefs in order: chairman first, then training department chief
             int replacementIndex = 0;
             Entity chairman = ((specializationChief != null) && chiefs.Contains(specializationChief))

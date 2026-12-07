@@ -17,7 +17,46 @@ namespace ModAdvancedGameChanges .Lopital
         [HarmonyPatch(typeof(EmployeeComponent), nameof(EmployeeComponent.AddExperiencePoints))]
         public static bool AddExperiencePointsPrefix(int points, EmployeeComponent __instance)
         {
-            if ((!ViewSettingsPatch.m_enabled) || (!ViewSettingsPatch.m_enableNonLinearLeveling[SettingsManager.Instance.m_viewSettings].m_value))
+            if ((!ViewSettingsPatch.m_enabled) || (__instance.m_entity.GetComponent<PerkComponent>() == null))
+            {
+                // allow original method to run
+                return true;
+            }
+
+            if ((!EmployeeComponentPatch.m_applyingExamLevelUp) && EmployeeComponentPatch.IsLevelUpAfterExam())
+            {
+                // level up (and new specialization) is applied after successful trainee exam (see ApplyExamLevelUp),
+                // only points are added, exam is pending when level up is ready
+
+                // exam level must exist before points are added, otherwise the employee without exam level
+                // would get it by the new points (without exam)
+                ExamLevelHelper.GetExamLevel(__instance);
+
+                float deferredPoints = (float)points * Tweakable.Vanilla.LevelingRatePercent();
+                if (__instance.m_entity.GetComponent<PerkComponent>().m_perkSet.HasPerk(Perks.Vanilla.FastLearner))
+                {
+                    deferredPoints *= 1.1f;
+                }
+                else if (__instance.m_entity.GetComponent<PerkComponent>().m_perkSet.HasPerk(Perks.Vanilla.SlowLearner))
+                {
+                    deferredPoints *= 0.9f;
+                }
+
+                __instance.m_state.m_points += (int)deferredPoints;
+
+                bool levelUpReady = EmployeeComponentPatch.IsLevelUpReady(__instance);
+
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, level: {__instance.m_state.m_level.ToString(CultureInfo.InvariantCulture)}, points: {points.ToString(CultureInfo.InvariantCulture)}, added: {((int)deferredPoints).ToString(CultureInfo.InvariantCulture)}, actual: {__instance.m_state.m_points.ToString(CultureInfo.InvariantCulture)}, level up ready (after trainee exam): {levelUpReady}");
+
+                if (levelUpReady)
+                {
+                    TraineeExamHelper.SetExamPending(__instance.m_entity);
+                }
+
+                return false;
+            }
+
+            if (!ViewSettingsPatch.m_enableNonLinearLeveling[SettingsManager.Instance.m_viewSettings].m_value)
             {
                 // allow original method to run
                 return true;
@@ -533,6 +572,19 @@ namespace ModAdvancedGameChanges .Lopital
             return false;
         }
 
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(EmployeeComponent), nameof(EmployeeComponent.AddExperiencePoints))]
+        public static void AddExperiencePointsPostfix(EmployeeComponent __instance)
+        {
+            if ((!ViewSettingsPatch.m_enabled) || EmployeeComponentPatch.m_applyingExamLevelUp || EmployeeComponentPatch.IsLevelUpAfterExam())
+            {
+                return;
+            }
+
+            // level up without trainee exam (no open Training department), exam level follows employee's level
+            ExamLevelHelper.SyncExamLevel(__instance);
+        }
+
         [HarmonyPrefix]
         [HarmonyPatch(typeof(EmployeeComponent), nameof(EmployeeComponent.GetRoleCount))]
         public static bool GetRoleCountPrefix(EmployeeComponent __instance, ref int __result)
@@ -987,6 +1039,12 @@ namespace ModAdvancedGameChanges .Lopital
         [HarmonyPatch(typeof(EmployeeComponent), nameof(EmployeeComponent.OnDayStart))]
         public static bool OnDayStartPrefix(EmployeeComponent __instance)
         {
+            if (ViewSettingsPatch.m_enabled)
+            {
+                // employee without exam level (new employee, older saved game) gets it by current level
+                ExamLevelHelper.GetExamLevel(__instance);
+            }
+
             if ((!ViewSettingsPatch.m_enabled) || (!ViewSettingsPatch.m_staffShiftsEqual[SettingsManager.Instance.m_viewSettings].m_value))
             {
                 // allow original method to run
@@ -1504,12 +1562,9 @@ namespace ModAdvancedGameChanges .Lopital
                     }
                 }
 
-                int levelBefore = EmployeeComponentPatch.GetLevelIncludingVirtual(__instance);
-
+                // when level up is ready, trainee exam is pending (see AddExperiencePointsPrefix)
                 skill.AddPoints((int)points, __instance.m_entity);
                 __instance.AddExperiencePoints((int)points);
-
-                int levelAfter = EmployeeComponentPatch.GetLevelIncludingVirtual(__instance);
 
                 if (skill.m_level >= Skills.SkillLevelMaximum)
                 {
@@ -1530,16 +1585,6 @@ namespace ModAdvancedGameChanges .Lopital
                     {
                         __instance.m_state.m_trainingData.m_trainingSkillsToTrain.Remove(skill.m_gameDBSkill.Entry);
                     }
-                }
-
-                if (levelAfter > levelBefore)
-                {
-                    // employee gained new level (real or virtual), trainee exam follows
-                    // only one pending exam, regardless of count of gained levels
-
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, level {levelBefore.ToString(CultureInfo.InvariantCulture)} -> {levelAfter.ToString(CultureInfo.InvariantCulture)}, trainee exam");
-
-                    TraineeExamHelper.SetExamPending(__instance.m_entity);
                 }
 
                 if (TraineeExamHelper.IsExamPending(__instance.m_entity))
@@ -1566,49 +1611,153 @@ namespace ModAdvancedGameChanges .Lopital
         // not saved, it is restored by UpdateTrainingPrefix() while exam is running
         private static readonly HashSet<Entity> m_traineesInExam = new HashSet<Entity>();
 
+        // level up applied after successful trainee exam (AddExperiencePoints runs the level up)
+        private static bool m_applyingExamLevelUp = false;
+
         /// <summary>
-        /// Gets employee level including virtual levels (see non-linear employee leveling).
-        /// Doctors have levels 1 - 5, nurses, lab specialists and janitors have
-        /// real level 1 = 1, 2 (virtual), real level 2 = 3, 4 (virtual), real level 3 = 5.
+        /// Level up (and new specialization) of all employees is applied after successful trainee exam,
+        /// when the hospital has open Training department (otherwise nobody could take the exam).
         /// </summary>
-        private static int GetLevelIncludingVirtual(EmployeeComponent instance)
+        public static bool IsLevelUpAfterExam()
         {
-            int level = instance.m_state.m_level;
+            Department trainingDepartment = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment));
 
-            if ((!ViewSettingsPatch.m_enableNonLinearLeveling[SettingsManager.Instance.m_viewSettings].m_value)
-                || (instance.m_entity.GetComponent<BehaviorDoctor>() != null))
-            {
-                // vanilla leveling or doctor, no virtual levels
-                return level;
-            }
+            return (trainingDepartment != null) && (!trainingDepartment.IsClosed());
+        }
 
-            Func<int, int> levelPoints = null;
-            if (instance.m_entity.GetComponent<BehaviorNurse>() != null)
-            {
-                levelPoints = Tweakable.Mod.NurseLevelPoints;
-            }
-            else if (instance.m_entity.GetComponent<BehaviorLabSpecialist>() != null)
-            {
-                levelPoints = Tweakable.Mod.LabSpecialistLevelPoints;
-            }
-            else if (instance.m_entity.GetComponent<BehaviorJanitor>() != null)
-            {
-                levelPoints = Tweakable.Mod.JanitorLevelPoints;
-            }
+        /// <summary>
+        /// Checks if the employee has enough points for the next exam level (level up, new specialization or virtual level), see <see cref="ExamLevelHelper"/>.
+        /// </summary>
+        public static bool IsLevelUpReady(EmployeeComponent instance)
+        {
+            return ExamLevelHelper.IsLevelUpReady(instance);
+        }
 
-            if (levelPoints == null)
+        /// <summary>
+        /// Applies the next exam level after successful trainee exam: real level up (the same way as without trainee exam, one level, with notification),
+        /// first specialization of nurse, lab specialist or janitor (virtual level 2), or only exam level (virtual level 4).
+        /// </summary>
+        public static void ApplyExamLevelUp(EmployeeComponent instance)
+        {
+            if (!ExamLevelHelper.IsLevelUpReady(instance))
             {
-                return level;
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, level up after trainee exam not ready");
+                return;
             }
 
-            switch (level)
+            int nextLevel = ExamLevelHelper.GetNextExamLevel(instance);
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, exam level {nextLevel.ToString(CultureInfo.InvariantCulture)} after trainee exam, real level up {ExamLevelHelper.IsRealLevelUp(instance, nextLevel)}");
+
+            ExamLevelHelper.SetExamLevel(instance, nextLevel);
+
+            if (ExamLevelHelper.IsRealLevelUp(instance, nextLevel))
             {
-                case 1:
-                    return (instance.m_state.m_points >= levelPoints(1)) ? 2 : 1;
-                case 2:
-                    return (instance.m_state.m_points >= levelPoints(3)) ? 4 : 3;
-                default:
-                    return 5;
+                EmployeeComponentPatch.m_applyingExamLevelUp = true;
+                try
+                {
+                    instance.AddExperiencePoints(0);
+                }
+                finally
+                {
+                    EmployeeComponentPatch.m_applyingExamLevelUp = false;
+                }
+            }
+            else if (nextLevel == 2)
+            {
+                ExamLevelHelper.AddFirstSpecialization(instance);
+            }
+        }
+
+        /// <summary>
+        /// Starts pending trainee exam of employee outside training department (not in training workplace), when the employee is free
+        /// and an exam room is free. The employee leaves his/her patients (like going to training) and waits for exam committee at workplace.
+        /// Employees in training workplace take the exam before the next training session (see <see cref="GoToTrainingPrefix"/>).
+        /// </summary>
+        /// <returns><c>true</c> when the exam was started, the caller switches the employee to training state.</returns>
+        public static bool StartTraineeExamAtWork(EmployeeComponent instance, ProcedureComponent procedureComponent)
+        {
+            if ((instance == null) || (procedureComponent == null) || (!TraineeExamHelper.IsExamPending(instance.m_entity)))
+            {
+                return false;
+            }
+
+            GameDBRoomType homeRoomType = instance.GetHomeRoomType();
+            if ((homeRoomType != null)
+                && (homeRoomType.HasTag(Tags.Mod.DoctorTrainingWorkspace)
+                    || homeRoomType.HasTag(Tags.Mod.NurseTrainingWorkspace)
+                    || homeRoomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace)
+                    || homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace)))
+            {
+                return false;
+            }
+
+            if (procedureComponent.IsBusy()
+                || instance.IsFired()
+                || TraineeExamHelper.IsChiefHeld(instance.m_entity)
+                || (TraineeExamHelper.GetCommitteeExam(instance.m_entity) != null)
+                || (!EmployeeComponentPatch.IsLevelUpAfterExam()))
+            {
+                return false;
+            }
+
+            Department trainingDepartment = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment));
+            Room examRoom;
+            if (TraineeExamHelper.FindFreeExamRoomChairs(trainingDepartment, out examRoom) == null)
+            {
+                // no free exam room, employee keeps working
+                return false;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, pending trainee exam, free exam room found");
+
+            EmployeeComponentPatch.ReleasePatients(instance.m_entity);
+
+            return EmployeeComponentPatch.StartTraineeExam(procedureComponent, instance);
+        }
+
+        /// <summary>
+        /// Releases patients of employee (doctor, nurse, lab specialist), when the employee goes to training or trainee exam.
+        /// </summary>
+        private static void ReleasePatients(Entity employee)
+        {
+            BehaviorDoctor doctor = employee.GetComponent<BehaviorDoctor>();
+            BehaviorNurse nurse = employee.GetComponent<BehaviorNurse>();
+            BehaviorLabSpecialist labSpecialist = employee.GetComponent<BehaviorLabSpecialist>();
+
+            if (doctor != null)
+            {
+                doctor.CurrentPatient = null;
+            }
+            if (nurse != null)
+            {
+                nurse.CurrentPatient = null;
+            }
+            if (labSpecialist != null)
+            {
+                labSpecialist.CurrentPatient = null;
+            }
+
+            foreach (Entity entity in Hospital.Instance.m_characters)
+            {
+                BehaviorPatient patient = entity.GetComponent<BehaviorPatient>();
+                if (patient == null)
+                {
+                    continue;
+                }
+
+                if ((doctor != null) && (patient.m_state.m_doctor == employee))
+                {
+                    patient.SetDoctor(null);
+                }
+                if ((nurse != null) && (patient.m_state.m_nurse == employee))
+                {
+                    patient.m_state.m_nurse = null;
+                }
+                if ((labSpecialist != null) && (patient.m_state.m_labSpecialist == employee))
+                {
+                    patient.m_state.m_labSpecialist = null;
+                }
             }
         }
 

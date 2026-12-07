@@ -1,6 +1,8 @@
 using HarmonyLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
+using ModAdvancedGameChanges.Helpers;
+using System.Collections.Generic;
 
 namespace ModAdvancedGameChanges.Lopital
 {
@@ -8,13 +10,24 @@ namespace ModAdvancedGameChanges.Lopital
     public static class MoodComponentPatch
     {
         // satisfaction modifiers are cleared at the start of day and shift,
-        // keep the marker of pending trainee exam
+        // keep the markers of pending trainee exam and exam level
 
         [HarmonyPrefix]
         [HarmonyPatch(typeof(MoodComponent), nameof(MoodComponent.ResetSatisfaction))]
-        public static bool ResetSatisfactionPrefix(MoodComponent __instance, out bool __state)
+        public static bool ResetSatisfactionPrefix(MoodComponent __instance, out List<string> __state)
         {
-            __state = ViewSettingsPatch.m_enabled && __instance.HasSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamPending);
+            __state = new List<string>();
+
+            if (ViewSettingsPatch.m_enabled)
+            {
+                foreach (string marker in MoodComponentPatch.GetMarkers())
+                {
+                    if (__instance.HasSatisfactionModifier(marker))
+                    {
+                        __state.Add(marker);
+                    }
+                }
+            }
 
             // allow original method to run
             return true;
@@ -22,16 +35,29 @@ namespace ModAdvancedGameChanges.Lopital
 
         [HarmonyPostfix]
         [HarmonyPatch(typeof(MoodComponent), nameof(MoodComponent.ResetSatisfaction))]
-        public static void ResetSatisfactionPostfix(MoodComponent __instance, bool __state)
+        public static void ResetSatisfactionPostfix(MoodComponent __instance, List<string> __state)
         {
-            if (!ViewSettingsPatch.m_enabled)
+            if ((!ViewSettingsPatch.m_enabled) || (__state == null))
             {
                 return;
             }
 
-            if (__state && (!__instance.HasSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamPending)))
+            foreach (string marker in __state)
             {
-                __instance.AddSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamPending);
+                if (!__instance.HasSatisfactionModifier(marker))
+                {
+                    __instance.AddSatisfactionModifier(marker);
+                }
+            }
+        }
+
+        private static IEnumerable<string> GetMarkers()
+        {
+            yield return SatisfationModifiers.Mod.TraineeExamPending;
+
+            for (int level = ExamLevelHelper.MinimumExamLevel; level <= ExamLevelHelper.MaximumExamLevel; level++)
+            {
+                yield return SatisfationModifiers.Mod.ExamLevel(level);
             }
         }
     }

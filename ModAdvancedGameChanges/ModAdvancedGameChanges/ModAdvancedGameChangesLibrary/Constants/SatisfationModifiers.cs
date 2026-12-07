@@ -6,6 +6,12 @@
         {
             /// <summary>Marker (value 0) of pending trainee exam, satisfaction modifiers are saved with the game.</summary>
             public const string TraineeExamPending = "AGC_SAT_MOD_TRAINEE_EXAM_PENDING";
+
+            /// <summary>Marker (value 0) of exam level 1 - 5 (level reached with trainee exam), see <see cref="Helpers.ExamLevelHelper"/>.</summary>
+            public static string ExamLevel(int level)
+            {
+                return "AGC_SAT_MOD_EXAM_LEVEL_" + level.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
         }
 
         public static class Vanilla

@@ -5,4 +5,29 @@
 		<Value>0</Value>
 	</GameDBSatisfactionModifier>
 
+	<!-- marker of exam level 1 (level reached with trainee exam), no effect on satisfaction -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_1">
+		<Value>0</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 2 (level reached with trainee exam), no effect on satisfaction -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_2">
+		<Value>0</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 3 (level reached with trainee exam), no effect on satisfaction -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_3">
+		<Value>0</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 4 (level reached with trainee exam), no effect on satisfaction -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_4">
+		<Value>0</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 5 (level reached with trainee exam), no effect on satisfaction -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_5">
+		<Value>0</Value>
+	</GameDBSatisfactionModifier>
+
 </Database>

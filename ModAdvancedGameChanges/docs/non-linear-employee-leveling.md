@@ -11,6 +11,7 @@ When an employee gets experience points for an action, the points are:
 3. added to employee's points.
 
 When the employee's points reach the points needed for next level, the employee gets the next level and the points are reset to 0 (points over the needed value are lost).
+When the hospital has open *Training department*, the new level, the new specialization and the virtual levels are reached only after a passed trainee exam, see [Trainee exam](trainee-exam.md#level-up-after-exam).
 
 ## Doctors
 The non-linear employee leveling for doctors is straightforward.
