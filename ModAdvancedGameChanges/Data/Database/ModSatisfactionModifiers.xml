@@ -15,6 +15,11 @@
 		<Value>0</Value>
 	</GameDBSatisfactionModifier>
 
+	<!-- marker of patient released by doctor with critical need, first in priority group in waiting room queue, no effect on satisfaction -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_PATIENT_DOCTOR_RELEASED">
+		<Value>0</Value>
+	</GameDBSatisfactionModifier>
+
 	<!-- marker of exam level 1 (level reached with trainee exam), no effect on satisfaction -->
 	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_1">
 		<Value>0</Value>

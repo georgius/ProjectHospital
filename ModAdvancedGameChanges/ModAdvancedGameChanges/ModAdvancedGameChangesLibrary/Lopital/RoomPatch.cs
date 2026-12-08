@@ -104,6 +104,15 @@ namespace ModAdvancedGameChanges.Lopital
                     return 1;
                 }
 
+                // patient released by doctor with critical need is first in his/her priority group
+                // (his/her waiting time was reset when he/she was called)
+                bool released1 = patient1.GetComponent<MoodComponent>()?.HasSatisfactionModifier(SatisfationModifiers.Mod.PatientDoctorReleased) ?? false;
+                bool released2 = patient2.GetComponent<MoodComponent>()?.HasSatisfactionModifier(SatisfationModifiers.Mod.PatientDoctorReleased) ?? false;
+                if (released1 != released2)
+                {
+                    return released1 ? -1 : 1;
+                }
+
                 if (patient1.m_state.m_continuousWaitingTime > patient2.m_state.m_continuousWaitingTime)
                 {
                     return -1;

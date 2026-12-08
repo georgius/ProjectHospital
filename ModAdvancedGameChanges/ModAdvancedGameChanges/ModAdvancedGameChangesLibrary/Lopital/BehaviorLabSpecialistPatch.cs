@@ -148,10 +148,7 @@ namespace ModAdvancedGameChanges.Lopital
             __result &= !walkComponent.IsBusy();
 
             // check needs (no critical need)
-            foreach (var need in __instance.GetComponent<MoodComponent>().m_state.m_needs)
-            {
-                __result &= (need.m_currentValue < Tweakable.Mod.FulfillNeedsThresholdCritical());
-            }
+            __result &= !NeedsHelper.HasCriticalNeed(__instance.m_entity);
 
             switch (__instance.m_state.m_labSpecialistState)
             {

@@ -18,6 +18,12 @@
             /// </summary>
             public const string TraineeExamCommitteeScheduled = "AGC_SAT_MOD_TRAINEE_EXAM_COMMITTEE_SCHEDULED";
 
+            /// <summary>
+            /// Marker (value 0) of patient released by doctor with critical need between procedures, the patient is first in his/her priority group
+            /// in waiting room queue until called again, satisfaction modifiers are saved with the game.
+            /// </summary>
+            public const string PatientDoctorReleased = "AGC_SAT_MOD_PATIENT_DOCTOR_RELEASED";
+
             /// <summary>Marker of remaining days (1 - 7) until trainee exam can be taken again after failed exam, satisfaction -2 per remaining day.</summary>
             public static string TraineeExamRetakeDays(int days)
             {

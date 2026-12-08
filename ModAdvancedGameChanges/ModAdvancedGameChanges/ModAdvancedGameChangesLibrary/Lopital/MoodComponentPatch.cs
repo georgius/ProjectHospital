@@ -56,6 +56,7 @@ namespace ModAdvancedGameChanges.Lopital
             yield return SatisfationModifiers.Mod.TraineeExamPending;
             yield return SatisfationModifiers.Mod.TraineeExamScheduled;
             yield return SatisfationModifiers.Mod.TraineeExamCommitteeScheduled;
+            yield return SatisfationModifiers.Mod.PatientDoctorReleased;
 
             for (int days = 1; days <= TraineeExamHelper.ExamRetakeDays; days++)
             {

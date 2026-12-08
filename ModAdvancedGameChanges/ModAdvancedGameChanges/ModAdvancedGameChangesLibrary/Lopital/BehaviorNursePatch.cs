@@ -150,16 +150,16 @@ namespace ModAdvancedGameChanges.Lopital
             __result &= !walkComponent.IsBusy();
 
             // check needs (no critical need)
-            foreach (var need in __instance.GetComponent<MoodComponent>().m_state.m_needs)
-            {
-                __result &= (need.m_currentValue < Tweakable.Mod.FulfillNeedsThresholdCritical());
-            }
+            bool hasCriticalNeed = NeedsHelper.HasCriticalNeed(__instance.m_entity);
+            __result &= !hasCriticalNeed;
 
             switch (__instance.m_state.m_nurseState)
             {
                 case NurseState.Idle:
                     {
-                        __result = true;
+                        // idle nurse is free regardless of procedure and walking (e.g. receptionist),
+                        // but not with critical need, the nurse fulfills it first
+                        __result = !hasCriticalNeed;
 
                         // check if nurse have no patient
                         __result &= (__instance.CurrentPatient == null);

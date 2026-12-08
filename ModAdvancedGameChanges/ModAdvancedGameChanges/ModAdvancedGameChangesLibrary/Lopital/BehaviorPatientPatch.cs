@@ -245,6 +245,13 @@ namespace ModAdvancedGameChanges.Lopital
             doctorsDepartment.m_departmentPersistentData.m_waitingTimesDoctors.Add(__instance.m_state.m_continuousWaitingTime);
             __instance.m_state.m_continuousWaitingTime = 0f;
 
+            // patient released by doctor with critical need is called again, not first in queue anymore
+            MoodComponent moodComponent = __instance.GetComponent<MoodComponent>();
+            if ((moodComponent != null) && moodComponent.HasSatisfactionModifier(SatisfationModifiers.Mod.PatientDoctorReleased))
+            {
+                moodComponent.RemoveSatisfactionModifier(SatisfationModifiers.Mod.PatientDoctorReleased);
+            }
+
             __instance.m_state.m_continuousWaitingTime = 0f;
             int queueMachineCount = __instance.m_state.m_waitingRoom.GetEntity().GetObjectCountWithTag(Tags.Vanilla.Queue, __instance.GetComponent<WalkComponent>().Floor, true);
             int queueMonitorCount = __instance.m_state.m_waitingRoom.GetEntity().GetObjectCountWithTag(Tags.Vanilla.QueueMonitor, __instance.GetComponent<WalkComponent>().Floor, true);
@@ -1049,6 +1056,12 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 if (!BehaviorPatientPatch.HandleDiedSentHome(__instance))
                 {
+                    if (BehaviorPatientPatch.IsDoctorNeeded(__instance) && BehaviorPatientPatch.ReleaseDoctorWithCriticalNeed(__instance))
+                    {
+                        // doctor has to fulfill critical need, patient goes to waiting room
+                        return false;
+                    }
+
                     if (__instance.GetControlMode() == PatientControlMode.AI)
                     {
                         if (procedureComponent.m_state.m_procedureQueue.m_plannedTreatmentStates.Count > 0)
@@ -1213,6 +1226,12 @@ namespace ModAdvancedGameChanges.Lopital
                 }
                 else
                 {
+                    if (BehaviorPatientPatch.ReleaseDoctorWithCriticalNeed(__instance))
+                    {
+                        // doctor has to fulfill critical need, patient goes to waiting room
+                        return false;
+                    }
+
                     Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, planned treatments {string.Join(", ", procedureComponent.m_state.m_procedureQueue.m_plannedTreatmentStates.Select(pts => pts.m_treatment.Entry.DatabaseID.ToString()).ToArray())}");
 
                     for (int i = 0; i < procedureComponent.m_state.m_procedureQueue.m_plannedTreatmentStates.Count; i++)
@@ -2045,6 +2064,9 @@ namespace ModAdvancedGameChanges.Lopital
 
                     if (__instance.m_state.m_waitingRoom.GetEntity().IsCharactersTurn(__instance.m_entity))
                     {
+                        // assigned doctor with critical need is cleared, another free doctor can be assigned
+                        BehaviorPatientPatch.ClearDoctorWithCriticalNeed(__instance);
+
                         // check if assigned doctor is free
                         if (__instance.m_state.m_doctor != null)
                         {
@@ -2084,6 +2106,80 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// Checks if the patient between procedures in doctor's office needs the doctor for the next step
+        /// (planned examination or treatment, diagnosis, scheduling of examinations or treatments), not when the patient only leaves.
+        /// </summary>
+        private static bool IsDoctorNeeded(BehaviorPatient instance)
+        {
+            ProcedureComponent procedureComponent = instance.GetComponent<ProcedureComponent>();
+
+            return (procedureComponent.m_state.m_procedureQueue.m_plannedTreatmentStates.Count > 0)
+                || (procedureComponent.m_state.m_procedureQueue.m_plannedExaminationStates.Count > 0)
+                || (instance.m_state.m_medicalCondition.m_diagnosedMedicalCondition == null)
+                || (!instance.HasBeenCorrectlyTreated());
+        }
+
+        /// <summary>
+        /// Releases the doctor of the patient between procedures in doctor's office, when the doctor has a critical need:
+        /// the doctor is cleared (also doctor assigned by player) and the patient goes to waiting room,
+        /// where another free doctor can be assigned (see <see cref="UpdateStateWaitingStandingIdlePrefix"/>).
+        /// Otherwise the patient would take the doctor for the next procedure at once and the doctor could not fulfill needs
+        /// until the patient is finished (efficiency falls with needs, procedures take longer and longer).
+        /// Hospitalized patients are not affected.
+        /// </summary>
+        /// <returns><c>true</c> when the doctor was released and the patient goes to waiting room.</returns>
+        private static bool ReleaseDoctorWithCriticalNeed(BehaviorPatient instance)
+        {
+            Entity doctor = (instance.m_state.m_doctor != null) ? instance.m_state.m_doctor.GetEntity() : null;
+
+            if ((doctor == null)
+                || instance.GetComponent<HospitalizationComponent>().IsHospitalized()
+                || (!NeedsHelper.HasCriticalNeed(doctor)))
+            {
+                return false;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, doctor {doctor.Name} has critical need, releasing doctor, going to waiting room");
+
+            instance.FreeDoctor();
+            instance.SetDoctor(null);
+            instance.m_state.m_doctorAssignedByPlayer = false;
+
+            // the waiting time was reset when the patient was called, the patient would be last in queue,
+            // the marker puts him/her first in his/her priority group (see RoomPatch.SortQueuePrefix)
+            MoodComponent moodComponent = instance.GetComponent<MoodComponent>();
+            if ((moodComponent != null) && (!moodComponent.HasSatisfactionModifier(SatisfationModifiers.Mod.PatientDoctorReleased)))
+            {
+                moodComponent.AddSatisfactionModifier(SatisfationModifiers.Mod.PatientDoctorReleased);
+            }
+
+            instance.GoToWaitingRoom();
+
+            return true;
+        }
+
+        /// <summary>
+        /// Clears the assigned doctor of the patient in waiting room, when the doctor has a critical need
+        /// (and the patient is not his/her current patient), so another free doctor can be assigned.
+        /// </summary>
+        private static void ClearDoctorWithCriticalNeed(BehaviorPatient instance)
+        {
+            Entity doctor = (instance.m_state.m_doctor != null) ? instance.m_state.m_doctor.GetEntity() : null;
+
+            if ((doctor == null)
+                || (doctor.GetComponent<BehaviorDoctor>().CurrentPatient == instance.m_entity)
+                || (!NeedsHelper.HasCriticalNeed(doctor)))
+            {
+                return;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, assigned doctor {doctor.Name} has critical need, doctor cleared");
+
+            instance.SetDoctor(null);
+            instance.m_state.m_doctorAssignedByPlayer = false;
         }
 
         public static bool HandleDied(BehaviorPatient instance)

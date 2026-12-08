@@ -169,6 +169,10 @@
 				<Text>trainee exam committee scheduled</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_PATIENT_DOCTOR_RELEASED</LocID>
+				<Text>doctor took a break</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_NOTIF_TRAINEE_EXAM_READY</LocID>
 				<Text>Ready for exam</Text>
 			</GameDBLocalizedString>
