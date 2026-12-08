@@ -109,7 +109,7 @@ Seating:
 - pedestrians replace missing members in order: the chairman first, then the consultant,
 - other committee members take the free chair closest to where they are when the exam is reserved,
 - when a participant sits on a chair with a computer, the computer is turned on,
-- when the exam is interrupted, all switchable equipment in the exam room not used by anybody is turned off: objects with a non-automatic light (computers, laptops, TVs, X-ray viewers, table lamps) and beamer screens,
+- when the exam is interrupted, all switchable equipment in the exam room not used by anybody is turned off: objects with a non-automatic light (computers, laptops, TVs, table lamps), X-ray, radiology and pathology viewers and beamer screens; the same happens when the exam ends,
 - if the room has no computer or no printer, the chairman also takes the closest free chair.
 
 ## Committee
@@ -185,10 +185,9 @@ During exam questions:
 - the trainee (except janitor) randomly (chance `AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_CHANCE_PERCENT` every 4 real seconds) goes to a free X-ray viewer, radiology viewer or pathology viewer in the exam room
   and looks at it for `AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MINIMUM` - `AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MAXIMUM` game minutes,
   all viewers of the same group in the exam room are turned on (all X-ray viewers show the same one of 4 images, all radiology or pathology viewers show the image),
-  then they are turned off and the trainee returns to his/her chair.
+  then the trainee returns to his/her chair. The viewers stay turned on until the end of the exam (also during breaks); when the trainee uses a viewer of the same group again, the shown image changes (X-ray viewers show a new random image).
 
-When a break starts or the exam ends or is interrupted while the trainee uses a viewer, the viewer is turned off
-(at break the trainee returns to his/her chair).
+When a break starts while the trainee uses a viewer, the trainee stops using it and returns to his/her chair, the viewer stays on.
 
 After each `AGC_TWEAKABLE_TRAINEE_EXAM_QUESTIONS_BETWEEN_BREAKS` continuous exam questions one break follows (not after the last exam question).
 The break takes at least `AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES` game minutes and it is not counted as exam question.

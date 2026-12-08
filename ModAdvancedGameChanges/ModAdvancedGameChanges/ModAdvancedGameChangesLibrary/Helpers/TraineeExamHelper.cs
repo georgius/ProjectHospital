@@ -933,7 +933,7 @@ namespace ModAdvancedGameChanges.Helpers
             foreach (TileObject tileObject in examRoom.GetAllObjects(floor))
             {
                 GameDBObject entry = tileObject.m_state.m_gameDBObject.Entry;
-                bool switchable = ((entry.LightRange > 0) && (!entry.LightAutomatic)) || entry.HasTag(Tags.Vanilla.BeamerScreen);
+                bool switchable = ((entry.LightRange > 0) && (!entry.LightAutomatic)) || Array.Exists(TraineeExamHelper.ViewerGroupTags, tag => entry.HasTag(tag));
 
                 if ((!switchable) || (tileObject.User != null))
                 {

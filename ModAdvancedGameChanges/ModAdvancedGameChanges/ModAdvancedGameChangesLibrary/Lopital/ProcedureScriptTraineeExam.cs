@@ -576,7 +576,9 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         /// <summary>
-        /// Stops trainee's activity: the viewer is turned off and released, the trainee returns to his/her chair (when <paramref name="returnToChair"/>).
+        /// Stops trainee's activity: the viewer is released, the trainee returns to his/her chair (when <paramref name="returnToChair"/>).
+        /// A turned on viewer stays on until the end of the exam (it is turned off only when the committee is released, <paramref name="returnToChair"/> is <c>false</c>),
+        /// next use of a viewer of the same group changes the image.
         /// </summary>
         private void StopTraineeActivity(bool returnToChair)
         {
@@ -587,7 +589,11 @@ namespace ModAdvancedGameChanges.Lopital
             TileObject viewer = scene.m_equipment[ProcedureScriptTraineeExam.EQUIPMENT_TRAINEE_VIEWER].GetEntity();
             if (viewer != null)
             {
-                TraineeExamHelper.SetViewerGroupEnabled(scene.m_room.GetEntity(), viewer, false);
+                if (!returnToChair)
+                {
+                    // exam ended or interrupted, the viewer used by the trainee is turned off (other viewers are turned off with room equipment)
+                    TraineeExamHelper.SetViewerGroupEnabled(scene.m_room.GetEntity(), viewer, false);
+                }
 
                 if ((activity == ProcedureScriptTraineeExam.ACTIVITY_GOING) || (activity == ProcedureScriptTraineeExam.ACTIVITY_USING))
                 {
