@@ -19,6 +19,9 @@ namespace ModAdvancedGameChanges.Lopital
             // need procedures of trainee exam participants planned in exam break while procedure scripts were updated
             // (starting a procedure adds a script to the list of scripts enumerated in Update)
             TraineeExamHelper.StartPendingNeedProcedures();
+
+            // pending trainee exams are scheduled for the next shift, committee chiefs of scheduled exams are held from the start of the shift
+            TraineeExamHelper.UpdateScheduledExams();
         }
     }
 }

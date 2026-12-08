@@ -5,6 +5,16 @@
 		<Value>0</Value>
 	</GameDBSatisfactionModifier>
 
+	<!-- marker of trainee exam scheduled for employee's next shift, no effect on satisfaction -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_TRAINEE_EXAM_SCHEDULED">
+		<Value>0</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of chief in committee of scheduled trainee exam, no effect on satisfaction -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_TRAINEE_EXAM_COMMITTEE_SCHEDULED">
+		<Value>0</Value>
+	</GameDBSatisfactionModifier>
+
 	<!-- marker of exam level 1 (level reached with trainee exam), no effect on satisfaction -->
 	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_1">
 		<Value>0</Value>

@@ -872,7 +872,7 @@ namespace ModAdvancedGameChanges .Lopital
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, in training workplace");
 
-                if (TraineeExamHelper.IsExamPending(__instance.m_entity) && EmployeeComponentPatch.StartTraineeExam(procedureComponent, __instance))
+                if (TraineeExamHelper.IsExamScheduled(__instance.m_entity) && EmployeeComponentPatch.StartTraineeExam(procedureComponent, __instance))
                 {
                     // interrupted trainee exam (go home, needs) is taken again before next training
                     // trainee waits in training state until exam is finished
@@ -1587,7 +1587,7 @@ namespace ModAdvancedGameChanges .Lopital
                     }
                 }
 
-                if (TraineeExamHelper.IsExamPending(__instance.m_entity))
+                if (TraineeExamHelper.IsExamScheduled(__instance.m_entity))
                 {
                     if (EmployeeComponentPatch.StartTraineeExam(procedureComponent, __instance))
                     {
@@ -1670,14 +1670,14 @@ namespace ModAdvancedGameChanges .Lopital
         }
 
         /// <summary>
-        /// Starts pending trainee exam of employee outside training department (not in training workplace), when the employee is free
-        /// and an exam room is free. The employee leaves his/her patients (like going to training) and waits for exam committee at workplace.
+        /// Starts scheduled trainee exam of employee outside training department (not in training workplace), when the employee is free
+        /// and Training department has an exam room. The employee leaves his/her patients (like going to training) and waits for exam committee at workplace.
         /// Employees in training workplace take the exam before the next training session (see <see cref="GoToTrainingPrefix"/>).
         /// </summary>
         /// <returns><c>true</c> when the exam was started, the caller switches the employee to training state.</returns>
         public static bool StartTraineeExamAtWork(EmployeeComponent instance, ProcedureComponent procedureComponent)
         {
-            if ((instance == null) || (procedureComponent == null) || (!TraineeExamHelper.IsExamPending(instance.m_entity)))
+            if ((instance == null) || (procedureComponent == null) || (!TraineeExamHelper.IsExamScheduled(instance.m_entity)))
             {
                 return false;
             }
@@ -1702,14 +1702,15 @@ namespace ModAdvancedGameChanges .Lopital
             }
 
             Department trainingDepartment = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment));
-            Room examRoom;
-            if (TraineeExamHelper.FindFreeExamRoomChairs(trainingDepartment, out examRoom) == null)
+            if (!TraineeExamHelper.HasExamRoom(trainingDepartment))
             {
-                // no free exam room, employee keeps working
+                // no exam room, employee keeps working
                 return false;
             }
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, pending trainee exam, free exam room found");
+            // exam scheduled for this shift, the employee is reserved for the exam from the start of the shift (the first time he/she is free)
+            // and waits at workplace for a free exam room and the committee (committee chiefs are held from the start of the shift too)
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, scheduled trainee exam, exam room found");
 
             EmployeeComponentPatch.ReleasePatients(instance.m_entity);
 

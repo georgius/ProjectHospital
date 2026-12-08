@@ -55,17 +55,34 @@ and the exam level follows the employee's level.
 The employee has at most one pending exam, also when gaining more levels at once.
 The pending exam is shown in employee's satisfaction tooltip as *waiting for trainee exam* (no effect on satisfaction) and it is kept with saved game.
 
+The exam is not taken at once, it is **scheduled for the employee's next shift**: when the employee's shift ends (the game switches between day and night shift),
+the pending exam is scheduled, shown as *trainee exam scheduled* (satisfaction modifier `AGC_SAT_MOD_TRAINEE_EXAM_SCHEDULED`, no effect on satisfaction, kept with saved game).
+When the exam becomes pending while the employee is not in his/her shift (e.g. after training at the end of shift, or when the retake waiting ends at the start of a day),
+it is scheduled at once. So the exam is always taken from the start of a shift (for day shift typically the next day), when the trainee and the committee chiefs
+of the same shift come to work and are available:
+- the trainee is reserved for the exam as soon as he/she is free at work (see below) and waits at workplace,
+- the committee chiefs are held for the exam as soon as they are free at work, before they take patients (see [Committee](#committee)).
+
+The committee chiefs of a scheduled exam (the chief of *Training department* and the chairman chief, see [Committee](#committee), only those in the same shift as the trainee)
+are marked too, shown in chief's satisfaction tooltip as *trainee exam committee scheduled* (satisfaction modifier `AGC_SAT_MOD_TRAINEE_EXAM_COMMITTEE_SCHEDULED`,
+no effect on satisfaction, kept with saved game). Only a marked chief is held for the exam. The marks follow the scheduled exams: they are updated every real second
+(e.g. when a department gets a new chief) and removed when the exam ends.
+
+Only a scheduled exam is taken. When it is not finished in the shift (e.g. interrupted, see [Interruption](#interruption)), it stays scheduled and is taken in the next shift.
+
 After a failed exam the employee cannot take the exam for 7 game days, shown in employee's satisfaction tooltip as *trainee exam retake in X days*
 (satisfaction modifiers `AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_7` till `AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_1`, kept with saved game).
 The failed exam disappoints the employee: the satisfaction is -14 on the first day (7 remaining days) and improves by 2 each day (-2 on the last day),
 the values can be changed in `ModSatisfactionModifiers.xml`.
-The remaining days are counted down at the start of each day, after the last day the exam is pending again (the employee keeps the points).
+The remaining days are counted down at the start of each day, after the last day the exam is pending again (the employee keeps the points)
+and scheduled for the next shift.
 
-The pending exam is taken also when it was interrupted (see [Interruption](#interruption)):
-- **trainee in *Training department*** takes the exam before the next training session,
+The scheduled exam is taken also when it was interrupted (see [Interruption](#interruption)):
+- **trainee in *Training department*** takes the exam before the next training session (at the start of shift before the first one),
 - **employee of another department** (doctor, nurse, lab specialist, janitor) takes the exam when he/she is free (idle, not reserved, no procedure, not going home or fulfilling needs)
-  and a free exam room exists. Like going to training, the employee leaves his/her patients and does not take new ones until the exam ends,
-  then he/she returns to work. While the exam room is not free, the employee keeps working.
+  and *Training department* has an exam room (see [Exam room](#exam-room), it may be reserved by another exam, the trainee then waits for it).
+  Like going to training, the employee leaves his/her patients and does not take new ones until the exam ends,
+  then he/she returns to work. Without any exam room the employee keeps working.
 
 The employee is called trainee in the exam, also when he/she is not in *Training department*.
 
@@ -111,12 +128,13 @@ The chief of *Training department* in the opposite shift than the trainee is rep
 A chief of the same shift must be available, otherwise the trainee waits:
 - **chief in training** finishes the current training session and then waits for the exam at his/her workplace instead of starting the next session.
   Like the trainee, the waiting chief checks needs every 10 game minutes; when a need has to be fulfilled, the chief stops waiting, fulfills the need, returns to workplace and waits again,
-- **other chief** is held for the exam as soon as he/she is free (idle, filing reports or having free time without any procedure, not reserved by patient).
+- **other chief** is held for the exam as soon as he/she is free (idle, filing reports or having free time without any procedure, not reserved by patient),
+  from the start of the shift with the scheduled exam (also before the trainee comes to work), when *Training department* has an exam room.
   Filing reports is interrupted, remaining reports are filed later. The held chief does not take new patients until the exam starts.
   The held chief waits at his/her workplace. Every 10 game minutes the chief checks needs (the same way as an idle doctor);
   when a need has to be fulfilled, the hold is released, the chief fulfills the need and is held again as soon as he/she is free.
 
-A waiting or held chief is released, when no trainee with pending exam in the same shift needs him/her anymore, or when his/her shift is over.
+A waiting or held chief is released, when no trainee with scheduled exam in the same shift needs him/her anymore, or when his/her shift is over.
 
 A chief with own pending exam is not a committee member, he/she is replaced (the chairman by the next chief in the list above or a pedestrian,
 the chief of *Training department* by a pedestrian), so two exams never wait for each other.
@@ -236,7 +254,7 @@ The trainee exam has its own notifications, their level (popup, log, none) and c
 
 | Notification | When | Default |
 | :-- | :-- | :-- |
-| *Ready for exam* (`AGC_NOTIF_TRAINEE_EXAM_READY`) | the employee has enough experience for the next exam level, the exam is pending | log |
+| *Ready for exam* (`AGC_NOTIF_TRAINEE_EXAM_READY`) | the employee has enough experience for the next exam level, the exam is pending (taken in the next shift) | log |
 | *Exam started* (`AGC_NOTIF_TRAINEE_EXAM_STARTED`) | the exam room and the committee are reserved, the trainee and the committee go to the exam room | popup |
 | *Exam finished* (`AGC_NOTIF_TRAINEE_EXAM_FINISHED`) | the exam ends with a result (*failed*, *passed*, *magna cum laude*, *summa cum laude*) and rating | popup |
 
@@ -252,6 +270,6 @@ After a failed exam, *Ready for exam* is shown again when the exam is pending ag
 The trainee's rating is the gained exam points in percent of the maximum points of finished exam questions (see [Evaluation](#evaluation)), *-* before the first question is finished.
 
 ## Saved game
-The pending exam, the exam state (including count of finished exam questions, gained exam points and trainee's use of a viewer), the reserved exam room and the committee are kept with saved game.
+The pending and scheduled exam, the committee marks of chiefs, the exam state (including count of finished exam questions, gained exam points and trainee's use of a viewer), the reserved exam room and the committee are kept with saved game.
 Working on computer is not kept, after loading the game committee members start working on computer again randomly.
 A chief in training waiting for the exam is not kept, after loading the game he/she takes one more training session and then waits again.

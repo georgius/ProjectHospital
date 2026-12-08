@@ -161,13 +161,21 @@
 				<Text>waiting for trainee exam</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_SCHEDULED</LocID>
+				<Text>trainee exam scheduled</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_COMMITTEE_SCHEDULED</LocID>
+				<Text>trainee exam committee scheduled</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_NOTIF_TRAINEE_EXAM_READY</LocID>
 				<Text>Ready for exam</Text>
 			</GameDBLocalizedString>
 
 			<GameDBLocalizedString>
 				<LocID>AGC_NOTIF_TRAINEE_EXAM_READY_TEXT</LocID>
-				<Text>Employee has enough experience for exam level {1}. The exam takes place in Training department.</Text>
+				<Text>Employee has enough experience for exam level {1}. The exam takes place in Training department at the start of employee's next shift.</Text>
 			</GameDBLocalizedString>
 
 			<GameDBLocalizedString>

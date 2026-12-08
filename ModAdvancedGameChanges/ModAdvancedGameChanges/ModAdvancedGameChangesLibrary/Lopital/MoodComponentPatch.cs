@@ -54,6 +54,8 @@ namespace ModAdvancedGameChanges.Lopital
         private static IEnumerable<string> GetMarkers()
         {
             yield return SatisfationModifiers.Mod.TraineeExamPending;
+            yield return SatisfationModifiers.Mod.TraineeExamScheduled;
+            yield return SatisfationModifiers.Mod.TraineeExamCommitteeScheduled;
 
             for (int days = 1; days <= TraineeExamHelper.ExamRetakeDays; days++)
             {

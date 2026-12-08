@@ -67,9 +67,262 @@ namespace ModAdvancedGameChanges.Helpers
             return StringTable.GetInstance().GetLocalizedText(locID, new string[0]);
         }
 
+        /// <summary>
+        /// Checks if the employee has pending trainee exam (waiting for scheduling or scheduled).
+        /// </summary>
         public static bool IsExamPending(Entity character)
         {
-            return character.GetComponent<MoodComponent>()?.HasSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamPending) ?? false;
+            MoodComponent moodComponent = character.GetComponent<MoodComponent>();
+
+            return (moodComponent != null)
+                && (moodComponent.HasSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamPending)
+                    || moodComponent.HasSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamScheduled));
+        }
+
+        /// <summary>
+        /// Checks if the pending trainee exam is scheduled: the exam is taken (exam room and committee are reserved)
+        /// from the start of employee's shift, so the trainee and the committee chiefs are available.
+        /// </summary>
+        public static bool IsExamScheduled(Entity character)
+        {
+            return character.GetComponent<MoodComponent>()?.HasSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamScheduled) ?? false;
+        }
+
+        /// <summary>
+        /// Schedules the pending trainee exam for employee's next shift, when the employee is not in his/her shift
+        /// (the shift ended or did not start yet).
+        /// </summary>
+        private static void ScheduleExamOffShift(Entity character, Shift currentShift)
+        {
+            EmployeeComponent employeeComponent = character.GetComponent<EmployeeComponent>();
+            MoodComponent moodComponent = character.GetComponent<MoodComponent>();
+
+            if ((employeeComponent == null) || (moodComponent == null)
+                || (employeeComponent.m_state.m_shift == currentShift)
+                || (!moodComponent.HasSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamPending)))
+            {
+                return;
+            }
+
+            moodComponent.RemoveSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamPending);
+            if (!moodComponent.HasSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamScheduled))
+            {
+                moodComponent.AddSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamScheduled);
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{character.Name}, trainee exam scheduled for next shift");
+
+            // committee chiefs are marked in the next update
+            TraineeExamHelper.m_committeeMarkersDirty = true;
+        }
+
+        /// <summary>
+        /// Shift in the last update, <c>null</c> after loading saved game (the first update only remembers the shift).
+        /// </summary>
+        private static Shift? m_lastShift = null;
+
+        /// <summary>
+        /// Schedules pending trainee exams, when the shift changes: exams of employees of the ended shift are taken in their next shift.
+        /// Holds chiefs needed in committee of scheduled exams as soon as they are free at work (see <see cref="HoldChiefsForScheduledExams"/>).
+        /// Called each update.
+        /// </summary>
+        public static void UpdateScheduledExams()
+        {
+            if ((Hospital.Instance == null) || (DayTime.Instance == null) || (MapScriptInterface.Instance == null))
+            {
+                return;
+            }
+
+            Shift currentShift = DayTime.Instance.GetShift();
+
+            if (TraineeExamHelper.m_lastShift.HasValue && (TraineeExamHelper.m_lastShift.Value != currentShift))
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"shift changed to {currentShift}, scheduling pending trainee exams");
+
+                foreach (Entity character in Hospital.Instance.m_characters)
+                {
+                    TraineeExamHelper.ScheduleExamOffShift(character, currentShift);
+                }
+            }
+
+            if ((!TraineeExamHelper.m_lastShift.HasValue) || (TraineeExamHelper.m_lastShift.Value != currentShift))
+            {
+                TraineeExamHelper.m_committeeMarkersDirty = true;
+            }
+
+            TraineeExamHelper.m_lastShift = currentShift;
+
+            float realTime = UnityEngine.Time.realtimeSinceStartup;
+            if (TraineeExamHelper.m_committeeMarkersDirty || (realTime >= TraineeExamHelper.m_nextCommitteeMarkersSync))
+            {
+                TraineeExamHelper.m_committeeMarkersDirty = false;
+                TraineeExamHelper.m_nextCommitteeMarkersSync = realTime + TraineeExamHelper.CommitteeMarkersSyncIntervalSeconds;
+
+                TraineeExamHelper.SyncCommitteeMarkers();
+            }
+
+            TraineeExamHelper.HoldChiefsForScheduledExams();
+        }
+
+        /// <summary>
+        /// Interval (real seconds) of synchronizing committee markers of chiefs with scheduled exams (chiefs can change any time, e.g. new chief of department).
+        /// </summary>
+        private const float CommitteeMarkersSyncIntervalSeconds = 1f;
+
+        private static float m_nextCommitteeMarkersSync = 0f;
+
+        /// <summary>
+        /// Committee markers have to be synchronized in the next update (exam scheduled or cleared, shift changed, saved game loaded).
+        /// </summary>
+        private static bool m_committeeMarkersDirty = true;
+
+        /// <summary>
+        /// Checks if the chief is marked as committee member of a scheduled trainee exam (see <see cref="SyncCommitteeMarkers"/>).
+        /// </summary>
+        public static bool IsCommitteeScheduled(Entity chief)
+        {
+            return chief.GetComponent<MoodComponent>()?.HasSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamCommitteeScheduled) ?? false;
+        }
+
+        /// <summary>
+        /// Marks chiefs needed in committee of scheduled trainee exams (the chief of Training department and the chairman chief in the same shift as the trainee)
+        /// with satisfaction modifier <see cref="SatisfationModifiers.Mod.TraineeExamCommitteeScheduled"/> (no effect on satisfaction, saved with the game),
+        /// the marker is removed from chiefs not needed anymore.
+        /// </summary>
+        private static void SyncCommitteeMarkers()
+        {
+            HashSet<Entity> needed = new HashSet<Entity>();
+            Department trainingDepartment = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment));
+
+            if ((trainingDepartment != null) && (!trainingDepartment.IsClosed()))
+            {
+                foreach (Department department in Hospital.Instance.m_departments)
+                {
+                    DepartmentPersistentData data = department.m_departmentPersistentData;
+                    foreach (List<EntityIDPointer<Entity>> employees in new List<EntityIDPointer<Entity>>[] { data.m_doctors, data.m_nurses, data.m_labSpecialists, data.m_civilianEmployees })
+                    {
+                        foreach (EntityIDPointer<Entity> employeePointer in employees)
+                        {
+                            Entity trainee = employeePointer.GetEntity();
+
+                            if ((trainee == null) || (!TraineeExamHelper.IsExamScheduled(trainee)))
+                            {
+                                continue;
+                            }
+
+                            foreach (Entity chief in TraineeExamHelper.GetCommitteeChiefs(trainee, trainingDepartment))
+                            {
+                                needed.Add(chief);
+                            }
+                        }
+                    }
+                }
+            }
+
+            foreach (Entity character in Hospital.Instance.m_characters)
+            {
+                MoodComponent moodComponent = character.GetComponent<MoodComponent>();
+                if (moodComponent == null)
+                {
+                    continue;
+                }
+
+                bool has = moodComponent.HasSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamCommitteeScheduled);
+                bool should = needed.Contains(character);
+
+                if (should && (!has))
+                {
+                    moodComponent.AddSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamCommitteeScheduled);
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{character.Name}, trainee exam committee scheduled");
+                }
+                else if ((!should) && has)
+                {
+                    moodComponent.RemoveSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamCommitteeScheduled);
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{character.Name}, trainee exam committee not scheduled");
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gets chiefs of trainee's exam committee in the same shift as the trainee (the chief of Training department and the chairman chief),
+        /// chiefs of the opposite shift are replaced by pedestrians.
+        /// </summary>
+        private static List<Entity> GetCommitteeChiefs(Entity trainee, Department trainingDepartment)
+        {
+            Shift traineeShift = trainee.GetComponent<EmployeeComponent>().m_state.m_shift;
+
+            List<Entity> candidates = new List<Entity>();
+            TraineeExamHelper.AddChief(candidates, trainee, trainingDepartment);
+            TraineeExamHelper.AddChairman(candidates, trainee);
+
+            return candidates.FindAll(chief => chief.GetComponent<EmployeeComponent>()?.m_state.m_shift == traineeShift);
+        }
+
+        /// <summary>
+        /// Holds chiefs needed in committee of scheduled exams (trainee in shift, not in committee phase yet) as soon as they are free,
+        /// so at the start of the shift the chiefs do not take patients and the whole committee is available.
+        /// Only when Training department has an exam room (otherwise the exam cannot be taken and chiefs would wait the whole shift).
+        /// </summary>
+        private static void HoldChiefsForScheduledExams()
+        {
+            Department trainingDepartment = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment));
+
+            if ((trainingDepartment == null) || trainingDepartment.IsClosed() || (!TraineeExamHelper.HasExamRoom(trainingDepartment)))
+            {
+                return;
+            }
+
+            foreach (Department department in Hospital.Instance.m_departments)
+            {
+                DepartmentPersistentData data = department.m_departmentPersistentData;
+                foreach (List<EntityIDPointer<Entity>> employees in new List<EntityIDPointer<Entity>>[] { data.m_doctors, data.m_nurses, data.m_labSpecialists, data.m_civilianEmployees })
+                {
+                    foreach (EntityIDPointer<Entity> employeePointer in employees)
+                    {
+                        Entity trainee = employeePointer.GetEntity();
+
+                        if ((trainee == null)
+                            || (!TraineeExamHelper.IsExamScheduled(trainee))
+                            || TraineeExamHelper.IsShiftOver(trainee))
+                        {
+                            continue;
+                        }
+
+                        TraineeExamHelper.HoldAvailableChiefs(trainee, trainingDepartment);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Checks if Training department has an exam room for the exam (valid room with exam workspace tag and enough office chairs),
+        /// regardless of whether it is reserved by another exam or the chairs are used.
+        /// </summary>
+        public static bool HasExamRoom(Department trainingDepartment)
+        {
+            if (trainingDepartment == null)
+            {
+                return false;
+            }
+
+            foreach (EntityIDPointer<Room> roomPointer in trainingDepartment.m_departmentPersistentData.m_rooms)
+            {
+                Room room = roomPointer.GetEntity();
+
+                if ((room == null)
+                    || (!room.m_roomPersistentData.m_roomType.Entry.HasTag(Tags.Mod.ExamWorkspace))
+                    || ((room.m_roomPersistentData.m_valid != RoomValidity.OK) && (room.m_roomPersistentData.m_valid != RoomValidity.MISSING_STAFF)))
+                {
+                    continue;
+                }
+
+                if (MapScriptInterface.Instance.FindAllObjectWithTags(room, new string[] { Tags.Vanilla.ChairOffice }, AccessRights.STAFF, true).Count >= (TraineeExamHelper.CommitteeSize + 1))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -166,13 +419,20 @@ namespace ModAdvancedGameChanges.Helpers
                 return;
             }
 
-            if ((moodComponent != null) && (!moodComponent.HasSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamPending)))
+            if ((moodComponent != null) && (!TraineeExamHelper.IsExamPending(character)))
             {
                 moodComponent.AddSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamPending);
 
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{character.Name}, trainee exam pending");
 
                 TraineeExamHelper.AddExamNotification(character, Notifications.Mod.AGC_NOTIF_TRAINEE_EXAM_READY, TraineeExamHelper.GetNextExamLevelText(character));
+
+                // the exam is taken from the start of employee's next shift: when the employee is in shift,
+                // the exam is scheduled when the shift ends (see UpdateScheduledExams), otherwise at once
+                if (DayTime.Instance != null)
+                {
+                    TraineeExamHelper.ScheduleExamOffShift(character, DayTime.Instance.GetShift());
+                }
             }
         }
 
@@ -180,11 +440,20 @@ namespace ModAdvancedGameChanges.Helpers
         {
             MoodComponent moodComponent = character.GetComponent<MoodComponent>();
 
-            if ((moodComponent != null) && moodComponent.HasSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamPending))
+            if ((moodComponent != null) && TraineeExamHelper.IsExamPending(character))
             {
-                moodComponent.RemoveSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamPending);
+                foreach (string marker in new string[] { SatisfationModifiers.Mod.TraineeExamPending, SatisfationModifiers.Mod.TraineeExamScheduled })
+                {
+                    if (moodComponent.HasSatisfactionModifier(marker))
+                    {
+                        moodComponent.RemoveSatisfactionModifier(marker);
+                    }
+                }
 
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{character.Name}, trainee exam not pending");
+
+                // committee chiefs are unmarked in the next update
+                TraineeExamHelper.m_committeeMarkersDirty = true;
             }
         }
 
@@ -833,7 +1102,7 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Checks if any trainee with pending exam (in the same shift, shift not over) needs the chief in exam committee.
+        /// Checks if any trainee with scheduled exam (in the same shift, shift not over) needs the chief in exam committee.
         /// The trainee may be temporarily away (e.g. fulfilling needs), the chief keeps waiting.
         /// </summary>
         public static bool IsChiefNeededForExam(Entity chief)
@@ -842,11 +1111,17 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Gets the trainee with pending exam (in the same shift, shift not over), which needs the chief in exam committee.
+        /// Gets the trainee with scheduled exam (in the same shift, shift not over), which needs the chief in exam committee.
         /// </summary>
         /// <returns>The trainee, or <c>null</c> when no trainee needs the chief.</returns>
         public static Entity GetTraineeNeedingChief(Entity chief)
         {
+            if (!TraineeExamHelper.IsCommitteeScheduled(chief))
+            {
+                // the chief is not in committee of any scheduled exam (see SyncCommitteeMarkers)
+                return null;
+            }
+
             Shift chiefShift = chief.GetComponent<EmployeeComponent>().m_state.m_shift;
             Department trainingDepartment = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment));
 
@@ -868,7 +1143,7 @@ namespace ModAdvancedGameChanges.Helpers
                         if ((trainee == null)
                             || (trainee == chief)
                             || (trainee.GetComponent<EmployeeComponent>().m_state.m_shift != chiefShift)
-                            || (!TraineeExamHelper.IsExamPending(trainee))
+                            || (!TraineeExamHelper.IsExamScheduled(trainee))
                             || TraineeExamHelper.IsShiftOver(trainee))
                         {
                             continue;
@@ -1084,6 +1359,7 @@ namespace ModAdvancedGameChanges.Helpers
                     || (chief.GetComponent<EmployeeComponent>().m_state.m_shift != traineeShift)
                     || (doctor.m_state.m_doctorState == DoctorState.Training)
                     || TraineeExamHelper.IsChiefHeld(chief)
+                    || (!TraineeExamHelper.IsCommitteeScheduled(chief))
                     || (!TraineeExamHelper.IsChiefFree(chief)))
                 {
                     continue;

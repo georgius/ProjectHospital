@@ -7,6 +7,17 @@
             /// <summary>Marker (value 0) of pending trainee exam, satisfaction modifiers are saved with the game.</summary>
             public const string TraineeExamPending = "AGC_SAT_MOD_TRAINEE_EXAM_PENDING";
 
+            /// <summary>
+            /// Marker (value 0) of trainee exam scheduled for employee's next shift (replaces <see cref="TraineeExamPending"/>),
+            /// satisfaction modifiers are saved with the game.
+            /// </summary>
+            public const string TraineeExamScheduled = "AGC_SAT_MOD_TRAINEE_EXAM_SCHEDULED";
+
+            /// <summary>
+            /// Marker (value 0) of chief needed in committee of a scheduled trainee exam, satisfaction modifiers are saved with the game.
+            /// </summary>
+            public const string TraineeExamCommitteeScheduled = "AGC_SAT_MOD_TRAINEE_EXAM_COMMITTEE_SCHEDULED";
+
             /// <summary>Marker of remaining days (1 - 7) until trainee exam can be taken again after failed exam, satisfaction -2 per remaining day.</summary>
             public static string TraineeExamRetakeDays(int days)
             {
