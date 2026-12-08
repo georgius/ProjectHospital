@@ -218,6 +218,10 @@ namespace ModAdvancedGameChanges.Lopital
                         // check if doctor is not reserved by procedure
                         __result &= String.IsNullOrEmpty(__instance.GetComponent<EmployeeComponent>().m_state.m_reservedForProcedureLocID);
 
+                        // chief needed in committee of scheduled exam is held for the exam (in ProcedureManager.Update),
+                        // he/she does not take new patients before the hold (e.g. a patient calls the chief arriving to workplace)
+                        __result = __result && (!TraineeExamHelper.IsChiefToHoldForExam(__instance.m_entity));
+
                         return false;
                     }
                 default:

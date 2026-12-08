@@ -145,7 +145,8 @@ A chief of the same shift must be available, otherwise the trainee waits:
   Like the trainee, the waiting chief checks needs every 10 game minutes; when a need has to be fulfilled, the chief stops waiting, fulfills the need, returns to workplace and waits again,
 - **other chief** is held for the exam as soon as he/she is free (idle, filing reports or having free time without any procedure, not reserved by patient),
   from the start of the shift with the scheduled exam (also before the trainee comes to work), when *Training department* has an exam room.
-  Filing reports is interrupted, remaining reports are filed later. The held chief does not take new patients until the exam starts.
+  Filing reports is interrupted, remaining reports are filed later. The held chief does not take new patients until the exam starts;
+  a marked chief is not free for new patients even before the hold (e.g. when he/she arrives to workplace, a waiting patient cannot call him/her first).
   The held chief waits at his/her workplace. Every 10 game minutes the chief checks needs (the same way as an idle doctor);
   when a need has to be fulfilled, the hold is released, the chief fulfills the need and is held again as soon as he/she is free.
 

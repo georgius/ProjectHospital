@@ -1124,6 +1124,25 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Checks if the chief has to be held for committee of scheduled exam (see <see cref="HoldChiefsForScheduledExams"/>):
+        /// the chief is needed in committee and Training department has an exam room.
+        /// </summary>
+        public static bool IsChiefToHoldForExam(Entity chief)
+        {
+            if (!TraineeExamHelper.IsCommitteeScheduled(chief))
+            {
+                // fast path, the chief is not in committee of any scheduled exam
+                return false;
+            }
+
+            Department trainingDepartment = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment));
+
+            return (trainingDepartment != null) && (!trainingDepartment.IsClosed())
+                && TraineeExamHelper.HasExamRoom(trainingDepartment)
+                && TraineeExamHelper.IsChiefNeededForExam(chief);
+        }
+
+        /// <summary>
         /// Gets the trainee with scheduled exam (in the same shift, shift not over), which needs the chief in exam committee.
         /// </summary>
         /// <returns>The trainee, or <c>null</c> when no trainee needs the chief.</returns>
