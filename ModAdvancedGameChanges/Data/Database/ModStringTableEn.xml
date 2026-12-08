@@ -344,8 +344,8 @@
 			</GameDBLocalizedString>
 
 			<GameDBLocalizedString>
-				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_LISTENING_TRAINING_CHIEF_SPEECH</LocID>
-				<Text>Exam: listening to training department chief's speech</Text>
+				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_LISTENING_CONSULTANT_SPEECH</LocID>
+				<Text>Exam: listening to consultant's speech</Text>
 			</GameDBLocalizedString>
 
 			<GameDBLocalizedString>
@@ -384,8 +384,8 @@
 			</GameDBLocalizedString>
 
 			<GameDBLocalizedString>
-				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_LISTENING_TRAINING_CHIEF_SPEECH</LocID>
-				<Text>Exam committee: listening to training department chief's speech</Text>
+				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_LISTENING_CONSULTANT_SPEECH</LocID>
+				<Text>Exam committee: listening to consultant's speech</Text>
 			</GameDBLocalizedString>
 
 			<GameDBLocalizedString>

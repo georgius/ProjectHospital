@@ -60,8 +60,8 @@ namespace ModAdvancedGameChanges.Lopital
                 case ProcedureScriptTraineeExam.STATE_COMMITTEE_CHIEF_SPEECH:
                     this.UpdateStateCommitteeChiefSpeech(deltaTime);
                     break;
-                case ProcedureScriptTraineeExam.STATE_TRAINING_CHIEF_SPEECH:
-                    this.UpdateStateTrainingChiefSpeech(deltaTime);
+                case ProcedureScriptTraineeExam.STATE_CONSULTANT_SPEECH:
+                    this.UpdateStateConsultantSpeech(deltaTime);
                     break;
                 case ProcedureScriptTraineeExam.STATE_EXAM_QUESTION:
                     this.UpdateStateExamQuestion(deltaTime);
@@ -85,10 +85,10 @@ namespace ModAdvancedGameChanges.Lopital
                     return (member == this.GetParticipant(this.GetParticipants(), ProcedureScriptTraineeExam.PARAM_CHAIRMAN))
                         ? StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_GIVING_SPEECH, new string[0])
                         : StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_LISTENING_SPEECH, new string[0]);
-                case ProcedureScriptTraineeExam.STATE_TRAINING_CHIEF_SPEECH:
-                    return (member == this.GetParticipant(this.GetParticipants(), ProcedureScriptTraineeExam.PARAM_TRAINING_CHIEF))
+                case ProcedureScriptTraineeExam.STATE_CONSULTANT_SPEECH:
+                    return (member == this.GetParticipant(this.GetParticipants(), ProcedureScriptTraineeExam.PARAM_CONSULTANT))
                         ? StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_GIVING_SPEECH, new string[0])
-                        : StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_LISTENING_TRAINING_CHIEF_SPEECH, new string[0]);
+                        : StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_LISTENING_CONSULTANT_SPEECH, new string[0]);
                 case ProcedureScriptTraineeExam.STATE_EXAM_BREAK:
                     return TraineeExamHelper.IsFulfillingNeed(member)
                         ? StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_BREAK_NEEDS, new string[0])
@@ -115,8 +115,8 @@ namespace ModAdvancedGameChanges.Lopital
                         : StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_GOING_TO_EXAM_ROOM, new string[0]);
                 case ProcedureScriptTraineeExam.STATE_COMMITTEE_CHIEF_SPEECH:
                     return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_LISTENING_SPEECH, new string[0]);
-                case ProcedureScriptTraineeExam.STATE_TRAINING_CHIEF_SPEECH:
-                    return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_LISTENING_TRAINING_CHIEF_SPEECH, new string[0]);
+                case ProcedureScriptTraineeExam.STATE_CONSULTANT_SPEECH:
+                    return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_LISTENING_CONSULTANT_SPEECH, new string[0]);
                 case ProcedureScriptTraineeExam.STATE_EXAM_BREAK:
                     return TraineeExamHelper.IsFulfillingNeed(this.m_stateData.m_procedureScene.MainCharacter)
                         ? StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_TRAINEE_EXAM_BREAK_NEEDS, this.GetProgressTextParams(false))
@@ -307,20 +307,20 @@ namespace ModAdvancedGameChanges.Lopital
 
         private void UpdateStateCommitteeChiefSpeech(float deltaTime)
         {
-            // chairman's speech is followed by training department chief's speech
+            // chairman's speech is followed by consultant's speech
             this.UpdateStateSpeech(
                 deltaTime,
                 ProcedureScriptTraineeExam.PARAM_CHAIRMAN,
                 Tweakable.Mod.TraineeExamCommitteeChiefSpeechMinutes(),
-                ProcedureScriptTraineeExam.STATE_TRAINING_CHIEF_SPEECH);
+                ProcedureScriptTraineeExam.STATE_CONSULTANT_SPEECH);
         }
 
-        private void UpdateStateTrainingChiefSpeech(float deltaTime)
+        private void UpdateStateConsultantSpeech(float deltaTime)
         {
             this.UpdateStateSpeech(
                 deltaTime,
-                ProcedureScriptTraineeExam.PARAM_TRAINING_CHIEF,
-                Tweakable.Mod.TraineeExamTrainingChiefSpeechMinutes(),
+                ProcedureScriptTraineeExam.PARAM_CONSULTANT,
+                Tweakable.Mod.TraineeExamConsultantSpeechMinutes(),
                 ProcedureScriptTraineeExam.STATE_EXAM_QUESTION);
         }
 
@@ -956,14 +956,10 @@ namespace ModAdvancedGameChanges.Lopital
                 ? specializationChief
                 : ((replacementIndex < pedestrians.Count) ? pedestrians[replacementIndex++] : null);
 
-            // training department chief (or the pedestrian replacing him/her) gets the chair at a table mess
-            Department trainingDepartment = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment));
-            Entity trainingChief = ((trainingDepartment != null) && (trainingDepartment.m_departmentPersistentData.m_chiefDoctor != null))
-                ? trainingDepartment.m_departmentPersistentData.m_chiefDoctor.GetEntity()
-                : null;
-            Entity trainingMember = ((trainingChief != null) && chiefs.Contains(trainingChief))
-                ? trainingChief
-                : ((replacementIndex < pedestrians.Count) ? pedestrians[replacementIndex++] : null);
+            // consultant: training department chief or the doctor replacing him/her (the other chief than chairman, see TraineeExamHelper.GetAvailableCommittee),
+            // or the pedestrian replacing him/her, gets the chair at a table mess
+            Entity consultant = chiefs.Find(chief => chief != chairman)
+                ?? ((replacementIndex < pedestrians.Count) ? pedestrians[replacementIndex++] : null);
 
             List<TileObject> freeChairs = new List<TileObject>(chairs);
             List<Entity> participants = this.GetParticipants();
@@ -971,7 +967,7 @@ namespace ModAdvancedGameChanges.Lopital
 
             // speakers are saved as participant index + 1 (0 = no speaker)
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_CHAIRMAN] = participants.IndexOf(chairman) + 1;
-            this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINING_CHIEF] = participants.IndexOf(trainingMember) + 1;
+            this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_CONSULTANT] = participants.IndexOf(consultant) + 1;
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_FINISHED_QUESTIONS] = 0f;
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_EXAM_POINTS] = 0f;
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY] = ProcedureScriptTraineeExam.ACTIVITY_NONE;
@@ -990,10 +986,10 @@ namespace ModAdvancedGameChanges.Lopital
                 freeChairs.Remove(traineeChair);
             }
 
-            TileObject trainingMemberChair = (trainingMember != null) ? TraineeExamHelper.FindTableMessChair(examRoom, freeChairs, usedTableMesses) : null;
-            if (trainingMemberChair != null)
+            TileObject consultantChair = (consultant != null) ? TraineeExamHelper.FindTableMessChair(examRoom, freeChairs, usedTableMesses) : null;
+            if (consultantChair != null)
             {
-                freeChairs.Remove(trainingMemberChair);
+                freeChairs.Remove(consultantChair);
             }
 
             // other participants get the closest free chair
@@ -1009,9 +1005,9 @@ namespace ModAdvancedGameChanges.Lopital
                 {
                     chair = traineeChair;
                 }
-                else if ((trainingMemberChair != null) && (participants[i] == trainingMember))
+                else if ((consultantChair != null) && (participants[i] == consultant))
                 {
-                    chair = trainingMemberChair;
+                    chair = consultantChair;
                 }
                 else
                 {
@@ -1169,7 +1165,7 @@ namespace ModAdvancedGameChanges.Lopital
 
         /// <summary>
         /// Gets committee member saved in params as participant index + 1: chairman (<see cref="PARAM_CHAIRMAN"/>, chief of trainee's
-        /// specialization department) or training department chief (<see cref="PARAM_TRAINING_CHIEF"/>), or pedestrian replacing him/her.
+        /// specialization department) or consultant (<see cref="PARAM_CONSULTANT"/>, training department chief or doctor replacing him/her), or pedestrian replacing him/her.
         /// </summary>
         private Entity GetParticipant(List<Entity> participants, int param)
         {
@@ -1205,7 +1201,7 @@ namespace ModAdvancedGameChanges.Lopital
         private const int PARAM_EXAM_CHECK_TIME = 0;
         private const int PARAM_CHAIRMAN = 1;
         private const int PARAM_BUBBLE_TIME = 2;
-        private const int PARAM_TRAINING_CHIEF = 3;
+        private const int PARAM_CONSULTANT = 3;
         private const int PARAM_FINISHED_QUESTIONS = 4;
         private const int PARAM_TRAINEE_ACTIVITY = 5;
         private const int PARAM_TRAINEE_ACTIVITY_TIME = 6;
@@ -1229,7 +1225,7 @@ namespace ModAdvancedGameChanges.Lopital
         public const string STATE_AT_WORKPLACE = "AT_WORKPLACE";
         public const string STATE_GOING_TO_EXAM_ROOM = "GOING_TO_EXAM_ROOM";
         public const string STATE_COMMITTEE_CHIEF_SPEECH = "COMMITTEE_CHIEF_SPEECH";
-        public const string STATE_TRAINING_CHIEF_SPEECH = "TRAINING_CHIEF_SPEECH";
+        public const string STATE_CONSULTANT_SPEECH = "CONSULTANT_SPEECH";
         public const string STATE_EXAM_QUESTION = "EXAM_QUESTION";
         public const string STATE_EXAM_BREAK = "EXAM_BREAK";
         public const string STATE_IDLE = "IDLE";

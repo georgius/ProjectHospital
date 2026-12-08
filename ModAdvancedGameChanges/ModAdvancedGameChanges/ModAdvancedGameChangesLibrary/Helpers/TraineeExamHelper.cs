@@ -1004,6 +1004,19 @@ namespace ModAdvancedGameChanges.Helpers
                 chiefs.Add(chief);
             }
 
+            // training department chief not in committee (none, opposite shift, the trainee, own pending exam, in another exam)
+            // is replaced by consultant (free clinic doctor), when nobody is free, by pedestrian
+            Entity trainingChief = TraineeExamHelper.GetChief(trainingDepartment);
+            if ((trainingChief == null) || (!chiefs.Contains(trainingChief)))
+            {
+                Entity consultant = TraineeExamHelper.FindConsultant(trainee, trainingDepartment, chiefs);
+                if (consultant != null)
+                {
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{trainee.Name}, training department chief replaced by consultant {consultant.Name}");
+                    chiefs.Add(consultant);
+                }
+            }
+
             int pedestriansCount = TraineeExamHelper.CommitteeSize - chiefs.Count;
             pedestrians = TraineeExamHelper.GetAvailablePedestrians(pedestriansCount);
 
@@ -1243,26 +1256,145 @@ namespace ModAdvancedGameChanges.Helpers
 
             foreach (Skill specialization in new Skill[] { skillSet.m_specialization2, skillSet.m_specialization1 })
             {
-                GameDBSkill skill = (specialization != null) ? specialization.m_gameDBSkill.Entry : null;
-                if (skill == null)
+                Department department = TraineeExamHelper.GetDepartmentOfSpecialization(specialization);
+                if (department != null)
                 {
-                    continue;
-                }
-
-                foreach (Department department in Hospital.Instance.m_departments)
-                {
-                    GameDBDepartment departmentType = department.GetDepartmentType();
-
-                    if (((departmentType.SecondDoctorSpecializations != null) && Array.Exists(departmentType.SecondDoctorSpecializations, s => s.Entry == skill))
-                        || ((departmentType.FirstDoctorSpecialization != null) && (departmentType.FirstDoctorSpecialization.Entry == skill))
-                        || ((departmentType.SurgerySpecialization != null) && (departmentType.SurgerySpecialization.Entry == skill)))
-                    {
-                        return department;
-                    }
+                    return department;
                 }
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// Finds the department of the specialization.
+        /// </summary>
+        /// <returns>The department in hospital, or <c>null</c> when no specialization or no department matches.</returns>
+        private static Department GetDepartmentOfSpecialization(Skill specialization)
+        {
+            GameDBSkill skill = (specialization != null) ? specialization.m_gameDBSkill.Entry : null;
+            if (skill == null)
+            {
+                return null;
+            }
+
+            foreach (Department department in Hospital.Instance.m_departments)
+            {
+                GameDBDepartment departmentType = department.GetDepartmentType();
+
+                if (((departmentType.SecondDoctorSpecializations != null) && Array.Exists(departmentType.SecondDoctorSpecializations, s => s.Entry == skill))
+                    || ((departmentType.FirstDoctorSpecialization != null) && (departmentType.FirstDoctorSpecialization.Entry == skill))
+                    || ((departmentType.SurgerySpecialization != null) && (departmentType.SurgerySpecialization.Entry == skill)))
+                {
+                    return department;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Checks if the member is in committee of exam of another trainee.
+        /// </summary>
+        public static bool IsInAnotherExam(Entity member, Entity trainee)
+        {
+            ProcedureScriptTraineeExam exam = TraineeExamHelper.GetCommitteeExam(member);
+
+            return (exam != null) && (exam.m_stateData.m_procedureScene.MainCharacter != trainee);
+        }
+
+        /// <summary>
+        /// Finds consultant replacing training department chief in exam committee: a free clinic doctor in the same shift as the trainee.
+        /// Departments with only one clinic doctor in the shift are skipped (his/her work is not interrupted), the department of trainee's
+        /// first specialization is preferred, then the doctor with the highest level.
+        /// </summary>
+        /// <returns>The consultant, or <c>null</c> when no clinic doctor is free (replaced by pedestrian).</returns>
+        private static Entity FindConsultant(Entity trainee, Department trainingDepartment, List<Entity> committee)
+        {
+            EmployeeComponent traineeEmployee = trainee.GetComponent<EmployeeComponent>();
+            Shift traineeShift = traineeEmployee.m_state.m_shift;
+            Department preferred = TraineeExamHelper.GetDepartmentOfSpecialization(traineeEmployee.m_state.m_skillSet.m_specialization1);
+            Entity chairman = TraineeExamHelper.GetChairmanChief(trainee);
+
+            Entity best = null;
+            bool bestPreferred = false;
+            int bestLevel = -1;
+
+            foreach (Department department in Hospital.Instance.m_departments)
+            {
+                if ((department == trainingDepartment) || department.IsClosed())
+                {
+                    continue;
+                }
+
+                List<Entity> clinicDoctors = new List<Entity>();
+                foreach (EntityIDPointer<Entity> doctorPointer in department.m_departmentPersistentData.m_doctors)
+                {
+                    Entity doctor = doctorPointer.GetEntity();
+
+                    if ((doctor != null) && (!TraineeExamHelper.IsFired(doctor)) && TraineeExamHelper.IsClinicDoctor(doctor)
+                        && (doctor.GetComponent<EmployeeComponent>().m_state.m_shift == traineeShift))
+                    {
+                        clinicDoctors.Add(doctor);
+                    }
+                }
+
+                if (clinicDoctors.Count < 2)
+                {
+                    // the only clinic doctor of the department keeps working
+                    continue;
+                }
+
+                bool isPreferred = (department == preferred);
+                foreach (Entity doctor in clinicDoctors)
+                {
+                    if ((doctor == trainee) || (doctor == chairman) || committee.Contains(doctor) || (!TraineeExamHelper.IsConsultantFree(doctor)))
+                    {
+                        continue;
+                    }
+
+                    int level = doctor.GetComponent<EmployeeComponent>().m_state.m_level;
+                    if ((best == null) || (isPreferred && (!bestPreferred)) || ((isPreferred == bestPreferred) && (level > bestLevel)))
+                    {
+                        best = doctor;
+                        bestPreferred = isPreferred;
+                        bestLevel = level;
+                    }
+                }
+            }
+
+            return best;
+        }
+
+        /// <summary>
+        /// Checks if the doctor works in clinic (home room accepts outpatients).
+        /// </summary>
+        private static bool IsClinicDoctor(Entity doctor)
+        {
+            EmployeeComponent employeeComponent = doctor.GetComponent<EmployeeComponent>();
+            Room homeRoom = ((employeeComponent != null) && (employeeComponent.m_state.m_homeRoom != null)) ? employeeComponent.m_state.m_homeRoom.GetEntity() : null;
+
+            return (doctor.GetComponent<BehaviorDoctor>() != null) && (homeRoom != null) && homeRoom.m_roomPersistentData.m_roomType.Entry.AcceptsOutpatients;
+        }
+
+        /// <summary>
+        /// Checks if the doctor can be consultant: in hospital, idle (no patient, no procedure, not reserved), without critical need,
+        /// not needed in committee of scheduled exam, not in another exam and without own pending exam.
+        /// </summary>
+        private static bool IsConsultantFree(Entity doctor)
+        {
+            BehaviorDoctor behaviorDoctor = doctor.GetComponent<BehaviorDoctor>();
+
+            return (behaviorDoctor != null)
+                && (behaviorDoctor.m_state.m_doctorState == DoctorState.Idle)
+                && (!behaviorDoctor.GetReserved())
+                && ((behaviorDoctor.m_state.m_currentPatient == null) || (behaviorDoctor.m_state.m_currentPatient.GetEntity() == null))
+                && (!doctor.GetComponent<ProcedureComponent>().IsBusy())
+                && (!TraineeExamHelper.IsShiftOver(doctor))
+                && (!NeedsHelper.HasCriticalNeed(doctor))
+                && (!TraineeExamHelper.IsExamPending(doctor))
+                && (!TraineeExamHelper.IsCommitteeScheduled(doctor))
+                && (TraineeExamHelper.GetCommitteeExam(doctor) == null);
         }
 
         /// <summary>
@@ -1581,8 +1713,10 @@ namespace ModAdvancedGameChanges.Helpers
                 ? department.m_departmentPersistentData.m_chiefDoctor.GetEntity()
                 : null;
 
-            // chief with own pending exam takes the exam, he/she is replaced (two exams would wait for each other)
-            if ((chief != null) && (chief != trainee) && (!TraineeExamHelper.IsExamPending(chief)) && (!chiefs.Contains(chief)))
+            // chief with own pending exam takes the exam, he/she is replaced (two exams would wait for each other),
+            // chief in committee of another exam is replaced by consultant (see FindConsultant), so more exams can run in parallel
+            if ((chief != null) && (chief != trainee) && (!TraineeExamHelper.IsExamPending(chief))
+                && (!TraineeExamHelper.IsInAnotherExam(chief, trainee)) && (!chiefs.Contains(chief)))
             {
                 chiefs.Add(chief);
             }

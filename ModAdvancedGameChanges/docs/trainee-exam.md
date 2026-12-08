@@ -4,7 +4,7 @@ When the hospital has open *Training department*, employees get a new level or a
 an employee of another department takes it when free (see [Pending exam](#pending-exam)).
 The exam is procedure `AGC_TRAINEE_EXAM` taken in an exam room of *Training department* before an exam committee of 4 members.
 
-After the trainee and the committee sit in the exam room, the exam starts with [speeches](#speeches) of the chairman and the chief of *Training department*, followed by [exam questions](#exam-questions).
+After the trainee and the committee sit in the exam room, the exam starts with [speeches](#speeches) of the chairman and the consultant (usually the chief of *Training department*), followed by [exam questions](#exam-questions).
 The trainee and the committee stay in the exam room until the exam ends (also after the end of shift, see [Interruption](#interruption)).
 
 ## Level up after exam
@@ -105,8 +105,8 @@ The room and the chairs are released when the exam ends or is interrupted (see [
 Seating:
 - the **committee chairman** (see [Committee](#committee), or the pedestrian replacing him/her) takes the chair at the table with a computer and a printer (the free chair closest to a computer and a printer in the room),
 - the **trainee** takes the free chair closest to a *table mess* decoration (`OBJECT_DLC_TABLE_MESS`); with more table messes one of them is chosen randomly, without any table mess the trainee takes a random free chair,
-- the **chief of Training department** (or the pedestrian replacing him/her) takes the free chair closest to another table mess, chosen the same way (a random free chair when no other table mess is left),
-- pedestrians replace missing chiefs in order: the chairman first, then the chief of Training department,
+- the **consultant** (the chief of Training department, the doctor or the pedestrian replacing him/her) takes the free chair closest to another table mess, chosen the same way (a random free chair when no other table mess is left),
+- pedestrians replace missing members in order: the chairman first, then the consultant,
 - other committee members take the free chair closest to where they are when the exam is reserved,
 - when a participant sits on a chair with a computer, the computer is turned on,
 - when the exam is interrupted, all switchable equipment in the exam room not used by anybody is turned off: objects with a non-automatic light (computers, laptops, TVs, X-ray viewers, table lamps) and beamer screens,
@@ -114,17 +114,32 @@ Seating:
 
 ## Committee
 The committee consists of:
-1. the chief of *Training department*, if the chief is not the trainee,
+1. the **consultant**, the first existing of:
+   1. the chief of *Training department*,
+   2. a consultant doctor (see below),
+   3. a pedestrian.
+
+   The chief of *Training department* does not exist, when the department has no chief, the chief works in the opposite shift than the trainee,
+   or the chief is the trainee, has own pending exam or is already in the committee of another trainee's exam (so more exam rooms are used in parallel),
 2. the **chairman**, the first existing of:
    1. the chief of the department of trainee's specialization (second specialization preferred): the department, which has the specialization as first, second or surgery doctor specialization,
    2. the chief of *Emergency* department,
    3. a pedestrian.
 
    The chief does not exist, when the department or its chief does not exist, the chief works in the opposite shift than the trainee,
-   or the chief is the trainee, the chief of *Training department*, fired or has own pending exam,
+   or the chief is the trainee, the chief of *Training department*, fired or has own pending exam.
+   A chairman in the committee of another trainee's exam is not replaced, the trainee waits,
 3. pedestrians up to 4 members: pedestrians in suits (business clothing style) are preferred, then casual pedestrians without shorts, then any pedestrians.
 
-The chief of *Training department* in the opposite shift than the trainee is replaced by a pedestrian.
+The consultant doctor replacing the chief of *Training department* is chosen, when the rest of the committee is available, from clinic doctors
+(home room accepts outpatients, not *Training department*) in the same shift as the trainee:
+- departments with only one clinic doctor in the shift are skipped, so their work is not interrupted,
+- the doctor must be idle (no patient, no procedure, not reserved), in his/her shift, without a critical need, without own pending exam,
+  not marked for the committee of a scheduled exam and not in another committee,
+- the department of trainee's first specialization is preferred, then the doctor with the highest level.
+
+When no clinic doctor is free, a pedestrian replaces the chief of *Training department*. The consultant doctor is not held in advance.
+
 A chief of the same shift must be available, otherwise the trainee waits:
 - **chief in training** finishes the current training session and then waits for the exam at his/her workplace instead of starting the next session.
   Like the trainee, the waiting chief checks needs every 10 game minutes; when a need has to be fulfilled, the chief stops waiting, fulfills the need, returns to workplace and waits again,
@@ -137,7 +152,7 @@ A chief of the same shift must be available, otherwise the trainee waits:
 A waiting or held chief is released, when no trainee with scheduled exam in the same shift needs him/her anymore, or when his/her shift is over.
 
 A chief with own pending exam is not a committee member, he/she is replaced (the chairman by the next chief in the list above or a pedestrian,
-the chief of *Training department* by a pedestrian), so two exams never wait for each other.
+the chief of *Training department* by a consultant doctor or a pedestrian), so two exams never wait for each other.
 While waiting or held, the chief does not fulfill needs.
 
 The pedestrians can be waiting off map or walking on the street, pedestrians going to pharmacy or in another committee are not used.
@@ -146,7 +161,7 @@ Committee pedestrians can enter staff only areas, after the exam they walk back.
 ## Speeches
 The exam starts with two speeches (see [Miscellaneous tweakables](tweakables-miscellaneous.md)):
 1. the speech of the committee chairman (see [Committee](#committee)), it takes `AGC_TWEAKABLE_TRAINEE_EXAM_COMMITTEE_CHIEF_SPEECH_MINUTES` game minutes,
-2. the speech of the chief of *Training department* (or the pedestrian replacing him/her), it takes `AGC_TWEAKABLE_TRAINEE_EXAM_TRAINING_CHIEF_SPEECH_MINUTES` game minutes.
+2. the speech of the consultant (the chief of *Training department*, the doctor or the pedestrian replacing him/her), it takes `AGC_TWEAKABLE_TRAINEE_EXAM_CONSULTANT_SPEECH_MINUTES` game minutes.
 
 During a speech:
 - the speaker talks (*answer* and occasionally *exclamation* bubbles),

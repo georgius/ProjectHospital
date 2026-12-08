@@ -4,7 +4,7 @@ The tweakable `AGC_TWEAKABLE_ENABLE_EXTRA_LEVELING_PERCENT` is described in [Non
 | Tweakable | Type | Default | Minimum | Maximum | Description |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | AGC_TWEAKABLE_TRAINEE_EXAM_COMMITTEE_CHIEF_SPEECH_MINUTES | int | 10 | 1 | 60 | The duration in game minutes of exam committee chairman's speech at the start of trainee exam. See [Trainee exam](trainee-exam.md#speeches). |
-| AGC_TWEAKABLE_TRAINEE_EXAM_TRAINING_CHIEF_SPEECH_MINUTES | int | 10 | 1 | 60 | The duration in game minutes of *Training department* chief's speech after chairman's speech in trainee exam. See [Trainee exam](trainee-exam.md#speeches). |
+| AGC_TWEAKABLE_TRAINEE_EXAM_CONSULTANT_SPEECH_MINUTES | int | 10 | 1 | 60 | The duration in game minutes of consultant's speech (the chief of *Training department* or the doctor or pedestrian replacing him/her) after chairman's speech in trainee exam. See [Trainee exam](trainee-exam.md#speeches). |
 | AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES | int | 10 | 1 | 60 | The duration in game minutes of one question of trainee exam. See [Trainee exam](trainee-exam.md). |
 | AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_QUESTIONS | int | 20 | 1 | | The count of questions of trainee exam of first specialization (default 3 hours 20 minutes of questions). See [Trainee exam](trainee-exam.md). |
 | AGC_TWEAKABLE_TRAINEE_EXAM_SECOND_SPECIALIZATION_QUESTIONS | int | 40 | AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_QUESTIONS | | The count of questions of trainee exam of second specialization (default 6 hours 40 minutes of questions). See [Trainee exam](trainee-exam.md). |
