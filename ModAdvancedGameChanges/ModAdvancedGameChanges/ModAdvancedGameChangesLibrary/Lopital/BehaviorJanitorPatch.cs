@@ -1014,16 +1014,14 @@ namespace ModAdvancedGameChanges .Lopital
             GameDBRoomType homeRoomType = employeeComponent.GetHomeRoomType();
             Entity oppositeShiftEmployee = employeeComponent.GetOppositeShiftEmployee();
 
-            bool canGoToWorkplace = (oppositeShiftEmployee == null) ||
-                    ((oppositeShiftEmployee != null) && ((oppositeShiftEmployee.GetComponent<BehaviorJanitor>().m_state.m_janitorState == BehaviorJanitorState.AtHome)
-                        || (oppositeShiftEmployee.GetComponent<BehaviorJanitor>().m_state.m_janitorState == BehaviorJanitorState.GoingHome)
-                        || (oppositeShiftEmployee.GetComponent<BehaviorJanitor>().m_state.m_janitorState == BehaviorJanitorState.FiredAtHome)));
+            // opposite shift employee can be of another type (trainee room desks are shared)
+            bool canGoToWorkplace = WorkplaceHelper.IsOppositeShiftEmployeeAway(oppositeShiftEmployee);
 
             canGoToWorkplace &= ((employeeComponent.GetWorkChair() != null)
                 || (instance.GetWorkDesk() != null)
                 || ((employeeComponent.m_state.m_workPlacePosition != Vector2i.ZERO_VECTOR) && (employeeComponent.m_state.m_workPlacePosition != walkComponent.GetCurrentTile())));
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, opposite shift employee: {oppositeShiftEmployee?.Name ?? "NULL"}, state: {oppositeShiftEmployee?.GetComponent<BehaviorJanitor>().m_state.m_janitorState.ToString() ?? "NULL"}");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, opposite shift employee: {oppositeShiftEmployee?.Name ?? "NULL"}, state: {WorkplaceHelper.GetEmployeeStateText(oppositeShiftEmployee)}");
 
             return canGoToWorkplace;
         }

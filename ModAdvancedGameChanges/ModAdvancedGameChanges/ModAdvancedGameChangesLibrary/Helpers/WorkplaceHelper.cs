@@ -24,6 +24,81 @@ namespace ModAdvancedGameChanges.Helpers
     public static class WorkplaceHelper
     {
         /// <summary>
+        /// Checks if the employee of the opposite shift using the same workplace is away (at home, going home or fired).
+        /// The employee can be of any type (trainee room desks are shared by doctors, nurses, lab specialists and janitors).
+        /// </summary>
+        /// <returns><c>true</c> when there is no such employee or he/she is away.</returns>
+        public static bool IsOppositeShiftEmployeeAway(Entity oppositeShiftEmployee)
+        {
+            if (oppositeShiftEmployee == null)
+            {
+                return true;
+            }
+
+            BehaviorDoctor doctor = oppositeShiftEmployee.GetComponent<BehaviorDoctor>();
+            if (doctor != null)
+            {
+                DoctorState state = doctor.m_state.m_doctorState;
+                return (state == DoctorState.AtHome) || (state == DoctorState.GoingHome) || (state == DoctorState.FiredAtHome);
+            }
+
+            BehaviorNurse nurse = oppositeShiftEmployee.GetComponent<BehaviorNurse>();
+            if (nurse != null)
+            {
+                NurseState state = nurse.m_state.m_nurseState;
+                return (state == NurseState.AtHome) || (state == NurseState.GoingHome) || (state == NurseState.FiredAtHome);
+            }
+
+            BehaviorLabSpecialist labSpecialist = oppositeShiftEmployee.GetComponent<BehaviorLabSpecialist>();
+            if (labSpecialist != null)
+            {
+                LabSpecialistState state = labSpecialist.m_state.m_labSpecialistState;
+                return (state == LabSpecialistState.AtHome) || (state == LabSpecialistState.GoingHome) || (state == LabSpecialistState.FiredAtHome);
+            }
+
+            BehaviorJanitor janitor = oppositeShiftEmployee.GetComponent<BehaviorJanitor>();
+            if (janitor != null)
+            {
+                BehaviorJanitorState state = janitor.m_state.m_janitorState;
+                return (state == BehaviorJanitorState.AtHome) || (state == BehaviorJanitorState.GoingHome) || (state == BehaviorJanitorState.FiredAtHome);
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Gets behavior state of the employee of any type (for logging).
+        /// </summary>
+        public static string GetEmployeeStateText(Entity employee)
+        {
+            if (employee == null)
+            {
+                return "NULL";
+            }
+
+            BehaviorDoctor doctor = employee.GetComponent<BehaviorDoctor>();
+            if (doctor != null)
+            {
+                return doctor.m_state.m_doctorState.ToString();
+            }
+
+            BehaviorNurse nurse = employee.GetComponent<BehaviorNurse>();
+            if (nurse != null)
+            {
+                return nurse.m_state.m_nurseState.ToString();
+            }
+
+            BehaviorLabSpecialist labSpecialist = employee.GetComponent<BehaviorLabSpecialist>();
+            if (labSpecialist != null)
+            {
+                return labSpecialist.m_state.m_labSpecialistState.ToString();
+            }
+
+            BehaviorJanitor janitor = employee.GetComponent<BehaviorJanitor>();
+            return (janitor != null) ? janitor.m_state.m_janitorState.ToString() : "NULL";
+        }
+
+        /// <summary>
         /// Sends the employee to his/her workplace: work chair, work desk or work place position (in this order).
         /// Only walking is handled, the behavior state of the employee is not changed.
         /// </summary>

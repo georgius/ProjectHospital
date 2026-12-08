@@ -95,60 +95,9 @@
 		<LayerObjects>true</LayerObjects>
 	</GameDBPrefabObject>
 	
-	<GameDBPrefabObject ID="AGC_PREFAB_ROOM_TYPE_EMPLOYEE_DOCTOR">
-		<AbbreviationLocID>AGC_PREFAB_ROOM_TYPE_EMPLOYEE_DOCTOR_ABBR</AbbreviationLocID>
-		<PrefabAssetRef>AGC_ASSET_PREFAB_ROOM_TYPE_EMPLOYEE_DOCTOR</PrefabAssetRef>
-		<DisplayedSizeX>3</DisplayedSizeX>
-		<DisplayedSizeY>5</DisplayedSizeY>
-		<Cost>2200</Cost>
-		<IconIndex>-1</IconIndex>
-		<CustomIconAssetRef>AGC_ASSET_TRAINEE_OFFICE</CustomIconAssetRef>
-		<Tags>
-			<Tag>ui_prefab_training</Tag>
-		</Tags>
-		<LayerFloors>true</LayerFloors>
-		<LayerWalls>true</LayerWalls>
-		<LayerDoors>true</LayerDoors>
-		<LayerObjects>true</LayerObjects>
-	</GameDBPrefabObject>
-	
-	<GameDBPrefabObject ID="AGC_PREFAB_ROOM_TYPE_EMPLOYEE_NURSE">
-		<AbbreviationLocID>AGC_PREFAB_ROOM_TYPE_EMPLOYEE_NURSE_ABBR</AbbreviationLocID>
-		<PrefabAssetRef>AGC_ASSET_PREFAB_ROOM_TYPE_EMPLOYEE_NURSE</PrefabAssetRef>
-		<DisplayedSizeX>3</DisplayedSizeX>
-		<DisplayedSizeY>5</DisplayedSizeY>
-		<Cost>2200</Cost>
-		<IconIndex>-1</IconIndex>
-		<CustomIconAssetRef>AGC_ASSET_TRAINEE_OFFICE</CustomIconAssetRef>
-		<Tags>
-			<Tag>ui_prefab_training</Tag>
-		</Tags>
-		<LayerFloors>true</LayerFloors>
-		<LayerWalls>true</LayerWalls>
-		<LayerDoors>true</LayerDoors>
-		<LayerObjects>true</LayerObjects>
-	</GameDBPrefabObject>
-	
-	<GameDBPrefabObject ID="AGC_PREFAB_ROOM_TYPE_EMPLOYEE_LAB_SPECIALIST">
-		<AbbreviationLocID>AGC_PREFAB_ROOM_TYPE_EMPLOYEE_LAB_SPECIALIST_ABBR</AbbreviationLocID>
-		<PrefabAssetRef>AGC_ASSET_PREFAB_ROOM_TYPE_EMPLOYEE_LAB_SPECIALIST</PrefabAssetRef>
-		<DisplayedSizeX>3</DisplayedSizeX>
-		<DisplayedSizeY>5</DisplayedSizeY>
-		<Cost>2200</Cost>
-		<IconIndex>-1</IconIndex>
-		<CustomIconAssetRef>AGC_ASSET_TRAINEE_OFFICE</CustomIconAssetRef>
-		<Tags>
-			<Tag>ui_prefab_training</Tag>
-		</Tags>
-		<LayerFloors>true</LayerFloors>
-		<LayerWalls>true</LayerWalls>
-		<LayerDoors>true</LayerDoors>
-		<LayerObjects>true</LayerObjects>
-	</GameDBPrefabObject>
-	
-	<GameDBPrefabObject ID="AGC_PREFAB_ROOM_TYPE_EMPLOYEE_JANITOR">
-		<AbbreviationLocID>AGC_PREFAB_ROOM_TYPE_EMPLOYEE_JANITOR_ABBR</AbbreviationLocID>
-		<PrefabAssetRef>AGC_ASSET_PREFAB_ROOM_TYPE_EMPLOYEE_JANITOR</PrefabAssetRef>
+	<GameDBPrefabObject ID="AGC_PREFAB_ROOM_TYPE_TRAINEE">
+		<AbbreviationLocID>AGC_PREFAB_ROOM_TYPE_TRAINEE_ABBR</AbbreviationLocID>
+		<PrefabAssetRef>AGC_ASSET_PREFAB_ROOM_TYPE_TRAINEE</PrefabAssetRef>
 		<DisplayedSizeX>3</DisplayedSizeX>
 		<DisplayedSizeY>5</DisplayedSizeY>
 		<Cost>2200</Cost>

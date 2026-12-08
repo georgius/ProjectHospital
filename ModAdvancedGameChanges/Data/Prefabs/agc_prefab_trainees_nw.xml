@@ -2045,7 +2045,7 @@
   <m_rooms>
 	<PrefabRoom>
       <m_roomType>
-        <GameDBPointer ID="AGC_ROOM_TYPE_EMPLOYEE_LAB_SPECIALIST" />
+        <GameDBPointer ID="AGC_ROOM_TYPE_TRAINEE" />
       </m_roomType>
       <m_positionTop>
         <m_x>2</m_x>

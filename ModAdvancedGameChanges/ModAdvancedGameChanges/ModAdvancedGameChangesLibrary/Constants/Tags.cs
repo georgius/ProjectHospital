@@ -9,6 +9,7 @@
             public const string LabSpecialistTrainingWorkspace = "lab_specialist_training_workspace";
             public const string JanitorTrainingWorkspace = "janitor_training_workspace";
             public const string ExamWorkspace = "exam_workspace";
+            public const string TraineeWorkspace = "trainee_workspace";
         }
 
         public static class Vanilla

@@ -69,39 +69,12 @@
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
-				<LocID>AGC_ROOM_TYPE_EMPLOYEE_DOCTOR</LocID>
-				<Text>Doctors</Text>
+				<LocID>AGC_ROOM_TYPE_TRAINEE</LocID>
+				<Text>Trainees</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
-				<LocID>AGC_ROOM_TYPE_EMPLOYEE_DOCTOR_DESCRIPTION</LocID>
-				<Text>Employed doctors will go only to training.</Text>
-			</GameDBLocalizedString>
-			
-			<GameDBLocalizedString>
-				<LocID>AGC_ROOM_TYPE_EMPLOYEE_NURSE</LocID>
-				<Text>Nurses</Text>
-			</GameDBLocalizedString>
-			<GameDBLocalizedString>
-				<LocID>AGC_ROOM_TYPE_EMPLOYEE_NURSE_DESCRIPTION</LocID>
-				<Text>Employed nurses will go only to training.</Text>
-			</GameDBLocalizedString>
-			
-			<GameDBLocalizedString>
-				<LocID>AGC_ROOM_TYPE_EMPLOYEE_LAB_SPECIALIST</LocID>
-				<Text>Technologists</Text>
-			</GameDBLocalizedString>
-			<GameDBLocalizedString>
-				<LocID>AGC_ROOM_TYPE_EMPLOYEE_LAB_SPECIALIST_DESCRIPTION</LocID>
-				<Text>Employed technologists will go only to training.</Text>
-			</GameDBLocalizedString>
-			
-			<GameDBLocalizedString>
-				<LocID>AGC_ROOM_TYPE_EMPLOYEE_JANITOR</LocID>
-				<Text>Janitors</Text>
-			</GameDBLocalizedString>
-			<GameDBLocalizedString>
-				<LocID>AGC_ROOM_TYPE_EMPLOYEE_JANITOR_DESCRIPTION</LocID>
-				<Text>Employed janitors will go only to training.</Text>
+				<LocID>AGC_ROOM_TYPE_TRAINEE_DESCRIPTION</LocID>
+				<Text>Employed doctors, nurses, lab specialists and janitors will go only to training. Right click on an empty desk in logistics switches the hired staff type.</Text>
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
@@ -414,20 +387,8 @@
 				<Text>Exam room</Text>  
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
-				<LocID>AGC_PREFAB_ROOM_TYPE_EMPLOYEE_DOCTOR_ABBR</LocID>
-				<Text>Doctor's office</Text>  
-			</GameDBLocalizedString>
-			<GameDBLocalizedString>
-				<LocID>AGC_PREFAB_ROOM_TYPE_EMPLOYEE_NURSE_ABBR</LocID>
-				<Text>Nurse's office</Text>  
-			</GameDBLocalizedString>
-			<GameDBLocalizedString>
-				<LocID>AGC_PREFAB_ROOM_TYPE_EMPLOYEE_LAB_SPECIALIST_ABBR</LocID>
-				<Text>Lab specialist's office</Text>  
-			</GameDBLocalizedString>
-			<GameDBLocalizedString>
-				<LocID>AGC_PREFAB_ROOM_TYPE_EMPLOYEE_JANITOR_ABBR</LocID>
-				<Text>Janitor's office</Text>  
+				<LocID>AGC_PREFAB_ROOM_TYPE_TRAINEE_ABBR</LocID>
+				<Text>Trainee office</Text>  
 			</GameDBLocalizedString>
 			
 			<!-- night shift lunch -->

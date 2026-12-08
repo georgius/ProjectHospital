@@ -958,16 +958,14 @@ namespace ModAdvancedGameChanges.Lopital
                 WalkComponent walkComponent = instance.GetComponent<WalkComponent>();
                 Entity oppositeShiftEmployee = employeeComponent.GetOppositeShiftEmployee();
 
-                bool canGoToWorkplace = (oppositeShiftEmployee == null) ||
-                    ((oppositeShiftEmployee != null) && ((oppositeShiftEmployee.GetComponent<BehaviorDoctor>().m_state.m_doctorState == DoctorState.AtHome)
-                        || (oppositeShiftEmployee.GetComponent<BehaviorDoctor>().m_state.m_doctorState == DoctorState.GoingHome)
-                        || (oppositeShiftEmployee.GetComponent<BehaviorDoctor>().m_state.m_doctorState == DoctorState.FiredAtHome)));
+                // opposite shift employee can be of another type (trainee room desks are shared)
+                bool canGoToWorkplace = WorkplaceHelper.IsOppositeShiftEmployeeAway(oppositeShiftEmployee);
 
                 canGoToWorkplace &= ((employeeComponent.GetWorkChair() != null)
                     || (instance.GetWorkDesk() != null)
                     || ((employeeComponent.m_state.m_workPlacePosition != Vector2i.ZERO_VECTOR) && (employeeComponent.m_state.m_workPlacePosition != walkComponent.GetCurrentTile())));
 
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, opposite shift employee: {oppositeShiftEmployee?.Name ?? "NULL"}, state: {oppositeShiftEmployee?.GetComponent<BehaviorDoctor>().m_state.m_doctorState.ToString() ?? "NULL"}");
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, opposite shift employee: {oppositeShiftEmployee?.Name ?? "NULL"}, state: {WorkplaceHelper.GetEmployeeStateText(oppositeShiftEmployee)}");
 
                 if (canGoToWorkplace)
                 {

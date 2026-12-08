@@ -27,27 +27,9 @@
             </GameDBDepartmentRoomRequirement>
 			
 			<GameDBDepartmentRoomRequirement>
-                <RoomDatabaseEntryRef>AGC_ROOM_TYPE_EMPLOYEE_DOCTOR</RoomDatabaseEntryRef>
+                <RoomDatabaseEntryRef>AGC_ROOM_TYPE_TRAINEE</RoomDatabaseEntryRef>
                 <MinCount>0</MinCount>
-                <MaxCount>1</MaxCount>
-            </GameDBDepartmentRoomRequirement>
-			
-			<GameDBDepartmentRoomRequirement>
-                <RoomDatabaseEntryRef>AGC_ROOM_TYPE_EMPLOYEE_NURSE</RoomDatabaseEntryRef>
-                <MinCount>0</MinCount>
-                <MaxCount>1</MaxCount>
-            </GameDBDepartmentRoomRequirement>
-			
-			<GameDBDepartmentRoomRequirement>
-                <RoomDatabaseEntryRef>AGC_ROOM_TYPE_EMPLOYEE_LAB_SPECIALIST</RoomDatabaseEntryRef>
-                <MinCount>0</MinCount>
-                <MaxCount>1</MaxCount>
-            </GameDBDepartmentRoomRequirement>
-			
-			<GameDBDepartmentRoomRequirement>
-                <RoomDatabaseEntryRef>AGC_ROOM_TYPE_EMPLOYEE_JANITOR</RoomDatabaseEntryRef>
-                <MinCount>0</MinCount>
-                <MaxCount>1</MaxCount>
+                <MaxCount>4</MaxCount>
             </GameDBDepartmentRoomRequirement>
 			
 			<GameDBDepartmentRoomRequirement>

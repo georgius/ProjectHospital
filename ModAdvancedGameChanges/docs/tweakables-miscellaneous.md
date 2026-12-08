@@ -26,6 +26,15 @@ The mod changes these vanilla tweakables:
 | TWEAKABLE_MAX_INSURANCE_COMPANIES | int | 99 (vanilla 3) | | | The maximum count of insurance companies the hospital can have contract with. Not validated by mod. |
 
 ## Training
+Employees of *Training department* work in the **Trainees** room (prefab *Trainee office*, up to 4 rooms in the department), one room for doctors, nurses, lab specialists and janitors.
+Every desk (computer) can be used by any of them, by one employee in each shift. In logistics view:
+- right click on an empty desk switches the staff type of the desk (doctor, nurse, lab specialist, janitor), hiring at the desk offers candidates of this type,
+  an occupied desk shows the type of its owner (the switched type is not kept in saved game, after loading an empty desk shows doctor or the type of the other shift's owner),
+- the assign button of a desk lists all employees of the department,
+- an employee selected for a workspace can be placed at any desk of the room.
+
+The room needs a lab specialist only for room status (without him/her the room shows missing staff, it still works).
+
 When a training session of an employee in training workspace of *Training department* finishes:
 1. one of trained skills is chosen randomly,
 2. the skill points are `AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS` multiplied by random value between 0 and 3,

@@ -46,21 +46,9 @@
 		<Type>PREFAB</Type>
 		<File>MOD_ROOT/Prefabs/agc_prefab_exam_room_nw.xml</File>
 	</GameDBAsset>
-	<GameDBAsset ID="AGC_ASSET_PREFAB_ROOM_TYPE_EMPLOYEE_DOCTOR">
+	<GameDBAsset ID="AGC_ASSET_PREFAB_ROOM_TYPE_TRAINEE">
 		<Type>PREFAB</Type>
-		<File>MOD_ROOT/Prefabs/agc_prefab_doctors_nw.xml</File>
-	</GameDBAsset>
-	<GameDBAsset ID="AGC_ASSET_PREFAB_ROOM_TYPE_EMPLOYEE_NURSE">
-		<Type>PREFAB</Type>
-		<File>MOD_ROOT/Prefabs/agc_prefab_nurses_nw.xml</File>
-	</GameDBAsset>
-	<GameDBAsset ID="AGC_ASSET_PREFAB_ROOM_TYPE_EMPLOYEE_LAB_SPECIALIST">
-		<Type>PREFAB</Type>
-		<File>MOD_ROOT/Prefabs/agc_prefab_lab_specialists_nw.xml</File>
-	</GameDBAsset>
-	<GameDBAsset ID="AGC_ASSET_PREFAB_ROOM_TYPE_EMPLOYEE_JANITOR">
-		<Type>PREFAB</Type>
-		<File>MOD_ROOT/Prefabs/agc_prefab_janitors_nw.xml</File>
+		<File>MOD_ROOT/Prefabs/agc_prefab_trainees_nw.xml</File>
 	</GameDBAsset>
 
 </Database>

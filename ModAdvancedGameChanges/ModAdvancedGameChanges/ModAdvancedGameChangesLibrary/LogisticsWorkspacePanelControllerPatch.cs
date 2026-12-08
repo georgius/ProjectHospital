@@ -1,0 +1,239 @@
+using GLib;
+using HarmonyLib;
+using Lopital;
+using ModAdvancedGameChanges.Constants;
+using ModAdvancedGameChanges.Helpers;
+using System.Collections.Generic;
+using System.Reflection;
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+namespace ModAdvancedGameChanges
+{
+    /// <summary>
+    /// Trainee room (room type with <see cref="Tags.Mod.TraineeWorkspace"/> tag) has workspaces of doctors, nurses, lab specialists and janitors.
+    /// Vanilla logistics gives each desk one staff type by the first workspace tag of the room (doctor), so:
+    /// - the type of an empty desk (hired staff type, role icon) is switched by right click on the desk, an occupied desk shows its owner's type,
+    /// - the assign button of a desk lists all department employees,
+    /// - a desk accepts any employee selected for a workspace (the desk type follows the selected employee).
+    /// The switched desk type is not saved (after loading saved game an empty desk shows doctor or the type of the other shift's owner).
+    /// </summary>
+    [HarmonyPatch(typeof(LogisticsWorkspacePanelController))]
+    public static class LogisticsWorkspacePanelControllerPatch
+    {
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(LogisticsWorkspacePanelController), nameof(LogisticsWorkspacePanelController.Init))]
+        public static bool InitPrefix(ref DisplayedCharacterType characterType, TileObject tileObject)
+        {
+            if (ViewSettingsPatch.m_enabled && TraineeRoomHelper.IsTraineeDesk(tileObject))
+            {
+                characterType = TraineeRoomHelper.GetDeskType(tileObject);
+            }
+
+            return true;
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(LogisticsWorkspacePanelController), nameof(LogisticsWorkspacePanelController.Init))]
+        public static void InitPostfix(TileObject tileObject, LogisticsWorkspacePanelController __instance)
+        {
+            if ((!ViewSettingsPatch.m_enabled) || (!TraineeRoomHelper.IsTraineeDesk(tileObject)))
+            {
+                return;
+            }
+
+            TraineeRoomHelper.AddDeskTypeSwitch(__instance, __instance.m_button, tileObject, Shift.DAY);
+            TraineeRoomHelper.AddDeskTypeSwitch(__instance, __instance.m_buttonNight, tileObject, Shift.NIGHT);
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(LogisticsWorkspacePanelController), nameof(LogisticsWorkspacePanelController.SetButton))]
+        public static bool SetButtonPrefix(ref DisplayedCharacterType characterType, TileObject tileObject)
+        {
+            if (ViewSettingsPatch.m_enabled && TraineeRoomHelper.IsTraineeDesk(tileObject))
+            {
+                // assign button lists all employees of the department (hiring uses the desk type, see OpenHiringCard)
+                characterType = DisplayedCharacterType.ALL_EMPLOYEES;
+            }
+
+            return true;
+        }
+    }
+
+    [HarmonyPatch(typeof(LogisticsUIController))]
+    public static class LogisticsUIControllerPatch
+    {
+        private static readonly FieldInfo m_workspacePanelsField = AccessTools.Field(typeof(LogisticsUIController), "m_workspacePanels");
+
+        /// <summary>
+        /// Updates staff type of trainee room desks: the type of the employee selecting a workspace (the desk accepts him/her),
+        /// otherwise the desk type (switched by right click or the type of the owner). The role icon of an empty desk is updated
+        /// in the next update (the panels are refreshed each update).
+        /// </summary>
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(LogisticsUIController), nameof(LogisticsUIController.UpdateWorkspacePanels))]
+        public static void UpdateWorkspacePanelsPostfix(LogisticsUIController __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            Dictionary<Entity, GameObject> panels = LogisticsUIControllerPatch.m_workspacePanelsField?.GetValue(__instance) as Dictionary<Entity, GameObject>;
+            if (panels == null)
+            {
+                return;
+            }
+
+            Entity selecting = (__instance.m_characterSelectingWorkspace != null) ? __instance.m_characterSelectingWorkspace.GetEntity() : null;
+            DisplayedCharacterType? selectingType = TraineeRoomHelper.GetCharacterType(selecting);
+
+            foreach (KeyValuePair<Entity, GameObject> pair in panels)
+            {
+                TileObject desk = pair.Key as TileObject;
+                LogisticsWorkspacePanelController panel = (pair.Value != null) ? pair.Value.GetComponent<LogisticsWorkspacePanelController>() : null;
+
+                if ((desk == null) || (panel == null) || (!TraineeRoomHelper.IsTraineeDesk(desk)))
+                {
+                    continue;
+                }
+
+                panel.m_characterType = selectingType ?? TraineeRoomHelper.GetDeskType(desk);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Switches staff type of an empty trainee room desk by right click.
+    /// </summary>
+    public class TraineeDeskTypeSwitch : MonoBehaviour, IPointerClickHandler
+    {
+        public LogisticsWorkspacePanelController m_panel;
+        public TileObject m_desk;
+        public Shift m_shift;
+
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if ((!ViewSettingsPatch.m_enabled) || (eventData.button != PointerEventData.InputButton.Right) || (this.m_panel == null) || (this.m_desk == null))
+            {
+                return;
+            }
+
+            if (this.m_desk.GetWorkspaceOwner(this.m_shift) != null)
+            {
+                // occupied desk shows its owner's type
+                UISoundManager.sm_instance.PlaySoundEvent("SFX_UI_FORBIDDEN", 1f);
+                return;
+            }
+
+            DisplayedCharacterType type = TraineeRoomHelper.SwitchDeskType(this.m_desk);
+            this.m_panel.m_characterType = type;
+
+            UISoundManager.sm_instance.PlaySoundEvent("SFX_UI_BEEP", 1f);
+        }
+    }
+
+    public static class TraineeRoomHelper
+    {
+        /// <summary>
+        /// Staff types of trainee room desks switched by the player, not saved.
+        /// </summary>
+        private static readonly Dictionary<TileObject, DisplayedCharacterType> m_deskTypes = new Dictionary<TileObject, DisplayedCharacterType>();
+
+        private static readonly DisplayedCharacterType[] DeskTypes = new DisplayedCharacterType[]
+        {
+            DisplayedCharacterType.DOCTOR,
+            DisplayedCharacterType.NURSE,
+            DisplayedCharacterType.LAB_SPECIALIST,
+            DisplayedCharacterType.JANITOR
+        };
+
+        public static bool IsTraineeDesk(TileObject desk)
+        {
+            if ((desk == null) || (MapScriptInterface.Instance == null))
+            {
+                return false;
+            }
+
+            Room room = MapScriptInterface.Instance.GetRoomAt(desk.m_state.m_position, desk.GetFloorIndex());
+
+            return (room != null) && room.m_roomPersistentData.m_roomType.Entry.HasTag(Tags.Mod.TraineeWorkspace);
+        }
+
+        public static DisplayedCharacterType? GetCharacterType(Entity employee)
+        {
+            if (employee == null)
+            {
+                return null;
+            }
+
+            if (employee.GetComponent<BehaviorDoctor>() != null)
+            {
+                return DisplayedCharacterType.DOCTOR;
+            }
+
+            if (employee.GetComponent<BehaviorNurse>() != null)
+            {
+                return DisplayedCharacterType.NURSE;
+            }
+
+            if (employee.GetComponent<BehaviorLabSpecialist>() != null)
+            {
+                return DisplayedCharacterType.LAB_SPECIALIST;
+            }
+
+            if (employee.GetComponent<BehaviorJanitor>() != null)
+            {
+                return DisplayedCharacterType.JANITOR;
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Gets staff type of the desk: switched by the player, otherwise the type of the day or night owner, otherwise doctor.
+        /// </summary>
+        public static DisplayedCharacterType GetDeskType(TileObject desk)
+        {
+            DisplayedCharacterType type;
+            if (TraineeRoomHelper.m_deskTypes.TryGetValue(desk, out type))
+            {
+                return type;
+            }
+
+            return TraineeRoomHelper.GetCharacterType(desk.GetWorkspaceOwner(Shift.DAY))
+                ?? TraineeRoomHelper.GetCharacterType(desk.GetWorkspaceOwner(Shift.NIGHT))
+                ?? DisplayedCharacterType.DOCTOR;
+        }
+
+        /// <summary>
+        /// Switches the desk to the next staff type (doctor, nurse, lab specialist, janitor).
+        /// </summary>
+        public static DisplayedCharacterType SwitchDeskType(TileObject desk)
+        {
+            int index = System.Array.IndexOf(TraineeRoomHelper.DeskTypes, TraineeRoomHelper.GetDeskType(desk));
+            DisplayedCharacterType type = TraineeRoomHelper.DeskTypes[(index + 1) % TraineeRoomHelper.DeskTypes.Length];
+
+            TraineeRoomHelper.m_deskTypes[desk] = type;
+            return type;
+        }
+
+        public static void AddDeskTypeSwitch(LogisticsWorkspacePanelController panel, GameObject button, TileObject desk, Shift shift)
+        {
+            if (button == null)
+            {
+                return;
+            }
+
+            // Unity objects must not be compared with ??
+            TraineeDeskTypeSwitch deskTypeSwitch = button.GetComponent<TraineeDeskTypeSwitch>();
+            if (deskTypeSwitch == null)
+            {
+                deskTypeSwitch = button.AddComponent<TraineeDeskTypeSwitch>();
+            }
+            deskTypeSwitch.m_panel = panel;
+            deskTypeSwitch.m_desk = desk;
+            deskTypeSwitch.m_shift = shift;
+        }
+    }
+}
