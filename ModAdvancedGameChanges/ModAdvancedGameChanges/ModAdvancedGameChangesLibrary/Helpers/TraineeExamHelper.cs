@@ -117,6 +117,31 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Reschedules the scheduled trainee exam to employee's next shift: the exam is pending again (not taken in the current shift),
+        /// it is scheduled when the shift ends (see <see cref="UpdateScheduledExams"/>), committee chiefs are unmarked and released.
+        /// </summary>
+        public static void RescheduleExam(Entity character)
+        {
+            MoodComponent moodComponent = character.GetComponent<MoodComponent>();
+
+            if ((moodComponent == null) || (!moodComponent.HasSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamScheduled)))
+            {
+                return;
+            }
+
+            moodComponent.RemoveSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamScheduled);
+            if (!moodComponent.HasSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamPending))
+            {
+                moodComponent.AddSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamPending);
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{character.Name}, trainee exam rescheduled to next shift");
+
+            // committee chiefs are unmarked in the next update, held chiefs are released (not needed anymore)
+            TraineeExamHelper.m_committeeMarkersDirty = true;
+        }
+
+        /// <summary>
         /// Shift in the last update, <c>null</c> after loading saved game (the first update only remembers the shift).
         /// </summary>
         private static Shift? m_lastShift = null;

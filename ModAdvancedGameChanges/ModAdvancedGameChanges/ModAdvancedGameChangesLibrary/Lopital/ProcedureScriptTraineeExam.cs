@@ -222,14 +222,26 @@ namespace ModAdvancedGameChanges.Lopital
 
             Room examRoom;
             List<TileObject> chairs = TraineeExamHelper.FindFreeExamRoomChairs(trainingDepartment, out examRoom);
+            List<Entity> chiefs;
+            List<Entity> pedestrians;
+
             if (chairs == null)
             {
-                // no free exam room, wait
+                if (TraineeExamHelper.HasExamRoom(trainingDepartment)
+                    && TraineeExamHelper.GetAvailableCommittee(mainCharacter, trainingDepartment, out chiefs, out pedestrians))
+                {
+                    // the committee is ready, but all exam rooms are used by other exams: the committee is not held waiting for a room,
+                    // the exam is rescheduled to trainee's next shift (held chiefs are released, the trainee continues training)
+                    Debug.Log(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, committee ready, no free exam room, trainee exam rescheduled to next shift");
+
+                    TraineeExamHelper.RescheduleExam(mainCharacter);
+                    this.SwitchState(ProcedureScriptTraineeExam.STATE_IDLE);
+                }
+
+                // no free exam room (or no exam room at all), wait
                 return;
             }
 
-            List<Entity> chiefs;
-            List<Entity> pedestrians;
             if (!TraineeExamHelper.GetAvailableCommittee(mainCharacter, trainingDepartment, out chiefs, out pedestrians))
             {
                 // exam committee not available, wait
