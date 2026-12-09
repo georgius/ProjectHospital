@@ -33,7 +33,7 @@
 	
 	<!-- ================================================== Prefabs ================================================== -->
 	
-	<GameDBAsset ID="AGC_ASSET_TRAINEE_OFFICE">    
+	<GameDBAsset ID="AGC_ASSET_TRAINEE_ROOM">    
 		<Type>TEXTURE_CUSTOM_PREFAB_SPRITE</Type>
 		<File>MOD_ROOT/Assets/trainee_office.png</File>
 	</GameDBAsset>
@@ -46,9 +46,9 @@
 		<Type>PREFAB</Type>
 		<File>MOD_ROOT/Prefabs/agc_prefab_exam_room_nw.xml</File>
 	</GameDBAsset>
-	<GameDBAsset ID="AGC_ASSET_PREFAB_ROOM_TYPE_TRAINEE">
+	<GameDBAsset ID="AGC_ASSET_PREFAB_ROOM_TYPE_TRAINEE_ROOM">
 		<Type>PREFAB</Type>
-		<File>MOD_ROOT/Prefabs/agc_prefab_trainees_nw.xml</File>
+		<File>MOD_ROOT/Prefabs/agc_prefab_trainee_room_nw.xml</File>
 	</GameDBAsset>
 
 </Database>

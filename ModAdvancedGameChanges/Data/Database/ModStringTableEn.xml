@@ -69,11 +69,11 @@
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
-				<LocID>AGC_ROOM_TYPE_TRAINEE</LocID>
-				<Text>Trainees</Text>
+				<LocID>AGC_ROOM_TYPE_TRAINEE_ROOM</LocID>
+				<Text>Trainee room</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
-				<LocID>AGC_ROOM_TYPE_TRAINEE_DESCRIPTION</LocID>
+				<LocID>AGC_ROOM_TYPE_TRAINEE_ROOM_DESCRIPTION</LocID>
 				<Text>Employed doctors, nurses, lab specialists and janitors will go only to training. Right click on an empty desk in logistics switches the hired staff type.</Text>
 			</GameDBLocalizedString>
 			
@@ -387,8 +387,8 @@
 				<Text>Exam room</Text>  
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
-				<LocID>AGC_PREFAB_ROOM_TYPE_TRAINEE_ABBR</LocID>
-				<Text>Trainee office</Text>  
+				<LocID>AGC_PREFAB_ROOM_TYPE_TRAINEE_ROOM_ABBR</LocID>
+				<Text>Trainee room</Text>  
 			</GameDBLocalizedString>
 			
 			<!-- night shift lunch -->

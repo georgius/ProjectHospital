@@ -61,23 +61,6 @@
 		<LayerObjects>true</LayerObjects>
 	</GameDBPrefabObject>
 	
-	<GameDBPrefabObject ID="AGC_PREFAB_ROOM_STUDY_ROOM">
-		<AbbreviationLocID>PREFAB_ROOM_STUDY_ROOM_ABBR</AbbreviationLocID>
-		<PrefabNW>room_study_room.xml</PrefabNW>
-		<DisplayedSizeX>12</DisplayedSizeX>
-		<DisplayedSizeY>6</DisplayedSizeY>
-		<Cost>9500</Cost>
-		<IconIndex>-1</IconIndex>
-		<CustomIconAssetRef>ASSET_PREFAB_ICON_STUDY_ROOM</CustomIconAssetRef>
-		<Tags>
-			<Tag>ui_prefab_training</Tag>
-		</Tags>
-		<LayerFloors>true</LayerFloors>
-		<LayerWalls>true</LayerWalls>
-		<LayerDoors>true</LayerDoors>
-		<LayerObjects>true</LayerObjects>
-	</GameDBPrefabObject>
-	
 	<GameDBPrefabObject ID="AGC_PREFAB_ROOM_TYPE_EXAM_ROOM">
 		<AbbreviationLocID>AGC_PREFAB_ROOM_TYPE_EXAM_ROOM_ABBR</AbbreviationLocID>
 		<PrefabAssetRef>AGC_ASSET_PREFAB_ROOM_TYPE_EXAM_ROOM</PrefabAssetRef>
@@ -95,14 +78,14 @@
 		<LayerObjects>true</LayerObjects>
 	</GameDBPrefabObject>
 	
-	<GameDBPrefabObject ID="AGC_PREFAB_ROOM_TYPE_TRAINEE">
-		<AbbreviationLocID>AGC_PREFAB_ROOM_TYPE_TRAINEE_ABBR</AbbreviationLocID>
-		<PrefabAssetRef>AGC_ASSET_PREFAB_ROOM_TYPE_TRAINEE</PrefabAssetRef>
-		<DisplayedSizeX>3</DisplayedSizeX>
-		<DisplayedSizeY>5</DisplayedSizeY>
-		<Cost>2200</Cost>
+	<GameDBPrefabObject ID="AGC_PREFAB_ROOM_TYPE_TRAINEE_ROOM">
+		<AbbreviationLocID>AGC_PREFAB_ROOM_TYPE_TRAINEE_ROOM_ABBR</AbbreviationLocID>
+		<PrefabAssetRef>AGC_ASSET_PREFAB_ROOM_TYPE_TRAINEE_ROOM</PrefabAssetRef>
+		<DisplayedSizeX>12</DisplayedSizeX>
+		<DisplayedSizeY>6</DisplayedSizeY>
+		<Cost>9700</Cost>
 		<IconIndex>-1</IconIndex>
-		<CustomIconAssetRef>AGC_ASSET_TRAINEE_OFFICE</CustomIconAssetRef>
+		<CustomIconAssetRef>AGC_ASSET_TRAINEE_ROOM</CustomIconAssetRef>
 		<Tags>
 			<Tag>ui_prefab_training</Tag>
 		</Tags>
@@ -111,6 +94,6 @@
 		<LayerDoors>true</LayerDoors>
 		<LayerObjects>true</LayerObjects>
 	</GameDBPrefabObject>
-	
+
 	
 </Database>

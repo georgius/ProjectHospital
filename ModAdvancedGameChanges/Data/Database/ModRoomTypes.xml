@@ -2,17 +2,23 @@
 
 	<!-- trainee room: doctors, nurses, lab specialists and janitors of Training department work here (workspace of each type),
 	     in logistics the type of an empty desk is switched by right click (see LogisticsWorkspacePanelControllerPatch) -->
-	<GameDBRoomType ID="AGC_ROOM_TYPE_TRAINEE">
-		<AbbreviationLocID>AGC_ROOM_TYPE_TRAINEE_DESCRIPTION</AbbreviationLocID>
-		<TextureID>395</TextureID>
-		<IconIndex>822</IconIndex>
+	<GameDBRoomType ID="AGC_ROOM_TYPE_TRAINEE_ROOM">
+		<AbbreviationLocID>AGC_ROOM_TYPE_TRAINEE_ROOM_DESCRIPTION</AbbreviationLocID>
+		<TextureID>352</TextureID>
+        <IconIndex>2538</IconIndex>
 		<AccessRights>STAFF</AccessRights>
 		
 		<RequiredEquipment>
 			<GameDBRequiredEquipment>    <Tag>ui_pc</Tag>            			<MinCount>1</MinCount>     </GameDBRequiredEquipment>
 			<GameDBRequiredEquipment>    <Tag>ui_print</Tag>             			<MinCount>1</MinCount>    </GameDBRequiredEquipment>
-			<GameDBRequiredEquipment>    <Tag>ui_office_desk</Tag>    			<MinCount>1</MinCount>     </GameDBRequiredEquipment>
 			<GameDBRequiredEquipment>    <Tag>ui_chair_office</Tag>    			<MinCount>1</MinCount>     </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_radiology_viewer</Tag>             <MinCount>1</MinCount>  </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_pathology_viewer</Tag>             <MinCount>1</MinCount>  </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_xray_viewer</Tag>     				<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_whiteboard</Tag>          		    <MinCount>1</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_bookcase</Tag>          		    <MinCount>1</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_beamer</Tag>            	    <MinCount>1</MinCount>     </GameDBRequiredEquipment>
+        	<GameDBRequiredEquipment>    <Tag>ui_beamer_screen</Tag>            <MinCount>1</MinCount>     </GameDBRequiredEquipment>
 		</RequiredEquipment>
 		
 		<BuildingModeFilters>
@@ -25,9 +31,18 @@
 			<Tag>ui_decorations</Tag>
 			<Tag>ui_trash_bins</Tag>
 			<Tag>ui_print</Tag>
+			<Tag>ui_radiology_viewer</Tag>
+			<Tag>ui_pathology_viewer</Tag>
+			<Tag>ui_xray_viewer</Tag>
+			<Tag>ui_whiteboard</Tag>
+			<Tag>ui_bookcase</Tag>
+			<Tag>ui_beamer</Tag>
+			<Tag>ui_beamer_screen</Tag>			
+			<Tag>ui_equipment_table</Tag>
 		</BuildingModeFilters>
 
 		<Tags>
+			<Tag>classroom</Tag>      
 			<Tag>trainee_workspace</Tag>
 			<Tag>intern_workspace</Tag>
 			<Tag>doctor_workspace</Tag>
@@ -40,8 +55,8 @@
 			<Tag>janitor_training_workspace</Tag>
 		</Tags>
 
-		<MinWidth>2</MinWidth>
-		<MinHeight>2</MinHeight>
+		<MinWidth>4</MinWidth>
+        <MinHeight>3</MinHeight>
 	</GameDBRoomType>
 	
 	<GameDBRoomType ID="AGC_ROOM_TYPE_EXAM">
