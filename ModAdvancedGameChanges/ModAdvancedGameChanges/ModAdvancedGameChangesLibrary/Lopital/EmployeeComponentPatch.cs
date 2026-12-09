@@ -702,18 +702,23 @@ namespace ModAdvancedGameChanges .Lopital
                 return true;
             }
 
-            // normalize satisfaction
-            __result = Mathf.Max(0f, Mathf.Min(100f, (float)__instance.m_entity.GetComponent<MoodComponent>().GetTotalSatisfaction()));
-            __result *= UnityEngine.Random.Range(Tweakable.Mod.EfficiencySatisfactionMinimum(), Tweakable.Mod.EfficiencySatisfactionMaximum()) / 100f;
+            MoodComponent moodComponent = __instance.m_entity.GetComponent<MoodComponent>();
+
+            // map satisfaction <-100, 100> to mood <0, 100> as vanilla does (satisfaction 0 => 50)
+            int satisfaction = moodComponent.GetTotalSatisfaction();
+            float mood = Mathf.Max(-100f, Mathf.Min(100f, (float)satisfaction)) * 0.5f + 50f;
+            mood *=UnityEngine.Random.Range(Tweakable.Mod.EfficiencySatisfactionMinimum(), Tweakable.Mod.EfficiencySatisfactionMaximum()) / 100f;
 
             PerkComponent perkComponent = __instance.m_entity.GetComponent<PerkComponent>();
             Entity chief = (__instance.m_state.m_supervisor == null) ? null : __instance.m_state.m_supervisor.GetEntity();
 
+            float chiefBonus = 0f;
             if ((chief != null) && chief.GetComponent<PerkComponent>().m_perkSet.HasPerk(Perks.Vanilla.GoodBoss))
             {
-                __result += UnityEngine.Random.Range(Tweakable.Mod.EfficiencyGoodBossMinimum(), Tweakable.Mod.EfficiencyGoodBossMaximum());
+                chiefBonus = UnityEngine.Random.Range(Tweakable.Mod.EfficiencyGoodBossMinimum(), Tweakable.Mod.EfficiencyGoodBossMaximum());
             }
 
+            float shift = 0f;
             if (perkComponent.m_perkSet.HasPerk(Perks.Vanilla.EarlyBird) || perkComponent.m_perkSet.HasPerk(Perks.Vanilla.NightOwl))
             {
                 // if multiplier is +1 => add to efficiency (early bird in day shift, night owl in night shift)
@@ -723,21 +728,32 @@ namespace ModAdvancedGameChanges .Lopital
                     ? (dayShift ? 1f : -1f)
                     : (dayShift ? -1f : 1f);
 
-                __result += multiplier * UnityEngine.Random.Range(Tweakable.Mod.EfficiencyShiftPreferenceMinimum(), Tweakable.Mod.EfficiencyShiftPreferenceMaximum());
+                shift = multiplier * UnityEngine.Random.Range(Tweakable.Mod.EfficiencyShiftPreferenceMinimum(), Tweakable.Mod.EfficiencyShiftPreferenceMaximum());
             }
 
             // penalties from needs
-            float needValue = Mathf.Max(Needs.NeedMinimum, Mathf.Min(Needs.NeedMaximum, __instance.m_entity.GetComponent<MoodComponent>().GetNeed(Needs.Vanilla.Bladder).m_currentValue));
-            __result -= needValue / Needs.NeedMaximum * Tweakable.Mod.EfficiencyNeedBladderPenalty();
+            float bladder = Mathf.Max(Needs.NeedMinimum, Mathf.Min(Needs.NeedMaximum, moodComponent.GetNeed(Needs.Vanilla.Bladder).m_currentValue));
+            float bladderPenalty = bladder / Needs.NeedMaximum * Tweakable.Mod.EfficiencyNeedBladderPenalty();
 
-            needValue = Mathf.Max(Needs.NeedMinimum, Mathf.Min(Needs.NeedMaximum, __instance.m_entity.GetComponent<MoodComponent>().GetNeed(Needs.Vanilla.HungerStaff).m_currentValue));
-            __result -= needValue / Needs.NeedMaximum * Tweakable.Mod.EfficiencyNeedHungerPenalty();
+            float hunger = Mathf.Max(Needs.NeedMinimum, Mathf.Min(Needs.NeedMaximum, moodComponent.GetNeed(Needs.Vanilla.HungerStaff).m_currentValue));
+            float hungerPenalty = hunger / Needs.NeedMaximum * Tweakable.Mod.EfficiencyNeedHungerPenalty();
 
-            needValue = Mathf.Max(Needs.NeedMinimum, Mathf.Min(Needs.NeedMaximum, __instance.m_entity.GetComponent<MoodComponent>().GetNeed(Needs.Vanilla.Rest).m_currentValue));
-            __result -= needValue / Needs.NeedMaximum * Tweakable.Mod.EfficiencyNeedRestPenalty();
+            float rest = Mathf.Max(Needs.NeedMinimum, Mathf.Min(Needs.NeedMaximum, moodComponent.GetNeed(Needs.Vanilla.Rest).m_currentValue));
+            float restPenalty = rest / Needs.NeedMaximum * Tweakable.Mod.EfficiencyNeedRestPenalty();
+
+            float efficiency = mood + chiefBonus + shift - bladderPenalty - hungerPenalty - restPenalty;
 
             // sanitize output, do not go under minimum efficiency
-            __result = Mathf.Max(Tweakable.Mod.EfficiencyMinimum(), __result);
+            __result = Mathf.Max(Tweakable.Mod.EfficiencyMinimum(), efficiency);
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(),
+                $"{__instance.m_entity.Name}, efficiency {__result.ToString(CultureInfo.InvariantCulture)}"
+                + $" (raw {efficiency.ToString(CultureInfo.InvariantCulture)}):"
+                + $" satisfaction {satisfaction.ToString(CultureInfo.InvariantCulture)}, mood {mood.ToString(CultureInfo.InvariantCulture)},"
+                + $" chief {chiefBonus.ToString(CultureInfo.InvariantCulture)}, shift {shift.ToString(CultureInfo.InvariantCulture)},"
+                + $" bladder {bladder.ToString(CultureInfo.InvariantCulture)} (-{bladderPenalty.ToString(CultureInfo.InvariantCulture)}),"
+                + $" hunger {hunger.ToString(CultureInfo.InvariantCulture)} (-{hungerPenalty.ToString(CultureInfo.InvariantCulture)}),"
+                + $" rest {rest.ToString(CultureInfo.InvariantCulture)} (-{restPenalty.ToString(CultureInfo.InvariantCulture)})");
 
             return false;
         }

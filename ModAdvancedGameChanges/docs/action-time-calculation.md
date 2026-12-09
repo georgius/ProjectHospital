@@ -38,10 +38,12 @@ The efficiency (including all its random parts) is calculated again for each act
 Define $\mathit{mood}$ as
 
 ```math
-\mathit{mood} = \frac{\mathit{satisfaction}}{100.0} \cdot \mathrm{random} \begin{pmatrix} \mathsf{AGC\_TWEAKABLE\_EFFICIENCY\_SATISFACTION\_MAXIMUM} \\ \mathsf{AGC\_TWEAKABLE\_EFFICIENCY\_SATISFACTION\_MINIMUM} \end{pmatrix}
+\mathit{mood} = \left( \frac{\mathit{satisfaction}}{2.0} + 50.0 \right) \cdot \frac{1}{100.0} \cdot \mathrm{random} \begin{pmatrix} \mathsf{AGC\_TWEAKABLE\_EFFICIENCY\_SATISFACTION\_MAXIMUM} \\ \mathsf{AGC\_TWEAKABLE\_EFFICIENCY\_SATISFACTION\_MINIMUM} \end{pmatrix}
 ```
 
-where $\mathit{satisfaction} \in \langle 0.0, 100.0 \rangle$.
+where $\mathit{satisfaction} \in \langle -100.0, 100.0 \rangle$ is employee's total satisfaction (limited to this interval).
+As in the vanilla game, satisfaction $-100$ gives mood $0$, satisfaction $0$ gives mood $50$ and satisfaction $100$ gives mood $100$
+(a new employee starts with satisfaction $50$, i.e. mood about $75$).
 In other words, higher satisfaction means higher efficiency.
 
 ##### <ins>Chief</ins>
@@ -107,6 +109,6 @@ Define $\mathit{needs}$ as
 | AGC_TWEAKABLE_EFFICIENCY_GOOD_BOSS_MAXIMUM | float | 10.0 | AGC_TWEAKABLE_EFFICIENCY_GOOD_BOSS_MINIMUM | 100.0 | The maximum value to be added to efficiency if employee's chief has perk **Good Boss**. |
 | AGC_TWEAKABLE_EFFICIENCY_SHIFT_PREFERENCE_MINIMUM | float | 20.0 | 0.0 | 100.0 | The minimum value to be added to efficiency if employee has shift perk (**Early Bird** or **Night Owl**) and is assigned to correct shift. |
 | AGC_TWEAKABLE_EFFICIENCY_SHIFT_PREFERENCE_MAXIMUM | float | 40.0 | AGC_TWEAKABLE_EFFICIENCY_SHIFT_PREFERENCE_MINIMUM | 100.0 | The maximum value to be added to efficiency if employee has shift perk (**Early Bird** or **Night Owl**) and is assigned to correct shift. |
-| AGC_TWEAKABLE_EFFICIENCY_NEED_BLADDER_PENALTY | float | 30.0 | 0.0 |  | The maximum penalty for efficiency if employee has full bladder. |
-| AGC_TWEAKABLE_EFFICIENCY_NEED_HUNGER_PENALTY | float | 20.0 | 0.0 |  | The maximum penalty for efficiency if employee is hungry. |
-| AGC_TWEAKABLE_EFFICIENCY_NEED_REST_PENALTY | float | 80.0 | 0.0 |  | The maximum penalty for efficiency if employee is exhausted. |
+| AGC_TWEAKABLE_EFFICIENCY_NEED_BLADDER_PENALTY | float | 15.0 | 0.0 |  | The maximum penalty for efficiency if employee has full bladder. |
+| AGC_TWEAKABLE_EFFICIENCY_NEED_HUNGER_PENALTY | float | 10.0 | 0.0 |  | The maximum penalty for efficiency if employee is hungry. |
+| AGC_TWEAKABLE_EFFICIENCY_NEED_REST_PENALTY | float | 40.0 | 0.0 |  | The maximum penalty for efficiency if employee is exhausted. |

@@ -112,13 +112,13 @@
 	</GameDBTweakableFloat>
 	
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_EFFICIENCY_NEED_BLADDER_PENALTY">
-		<Value>30</Value>
+		<Value>15</Value>
 	</GameDBTweakableFloat>
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_EFFICIENCY_NEED_HUNGER_PENALTY">
-		<Value>20</Value>
+		<Value>10</Value>
 	</GameDBTweakableFloat>
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_EFFICIENCY_NEED_REST_PENALTY">
-		<Value>80</Value>
+		<Value>40</Value>
 	</GameDBTweakableFloat>
 	
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_ENABLE_EXTRA_LEVELING_PERCENT">
