@@ -1,30 +1,34 @@
 <Database>
 
 	<!-- trainee room: doctors, nurses, lab specialists and janitors of Training department work here (workspace of each type),
-	     in logistics the type of an empty desk is switched by right click (see LogisticsWorkspacePanelControllerPatch) -->
+	     in logistics the type of an empty desk is switched by right click (see LogisticsWorkspacePanelControllerPatch);
+	     it is also the classroom of Training department (tag classroom): its employees study only here (beamer chairs,
+	     bookcase, free PC), never in the classroom of Administrative department (see EmployeeComponentPatch.GoToTrainingPrefix) -->
 	<GameDBRoomType ID="AGC_ROOM_TYPE_TRAINEE_ROOM">
 		<AbbreviationLocID>AGC_ROOM_TYPE_TRAINEE_ROOM_DESCRIPTION</AbbreviationLocID>
 		<TextureID>352</TextureID>
-        <IconIndex>2538</IconIndex>
+		<IconIndex>2538</IconIndex>
 		<AccessRights>STAFF</AccessRights>
-		
+
 		<RequiredEquipment>
-			<GameDBRequiredEquipment>    <Tag>ui_pc</Tag>            			<MinCount>1</MinCount>     </GameDBRequiredEquipment>
-			<GameDBRequiredEquipment>    <Tag>ui_print</Tag>             			<MinCount>1</MinCount>    </GameDBRequiredEquipment>
-			<GameDBRequiredEquipment>    <Tag>ui_chair_office</Tag>    			<MinCount>1</MinCount>     </GameDBRequiredEquipment>
-			<GameDBRequiredEquipment>    <Tag>ui_radiology_viewer</Tag>             <MinCount>1</MinCount>  </GameDBRequiredEquipment>
-			<GameDBRequiredEquipment>    <Tag>ui_pathology_viewer</Tag>             <MinCount>1</MinCount>  </GameDBRequiredEquipment>
-			<GameDBRequiredEquipment>    <Tag>ui_xray_viewer</Tag>     				<MinCount>1</MinCount>  </GameDBRequiredEquipment>
-			<GameDBRequiredEquipment>    <Tag>ui_whiteboard</Tag>          		    <MinCount>1</MinCount>    </GameDBRequiredEquipment>
-			<GameDBRequiredEquipment>    <Tag>ui_bookcase</Tag>          		    <MinCount>1</MinCount>    </GameDBRequiredEquipment>
-			<GameDBRequiredEquipment>    <Tag>ui_beamer</Tag>            	    <MinCount>1</MinCount>     </GameDBRequiredEquipment>
-        	<GameDBRequiredEquipment>    <Tag>ui_beamer_screen</Tag>            <MinCount>1</MinCount>     </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_pc</Tag>                   <MinCount>1</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_print</Tag>                <MinCount>1</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_chair_office</Tag>         <MinCount>1</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_chair_def</Tag>            <MinCount>1</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_radiology_viewer</Tag>     <MinCount>1</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_pathology_viewer</Tag>     <MinCount>1</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_xray_viewer</Tag>          <MinCount>1</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_whiteboard</Tag>           <MinCount>1</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_bookcase</Tag>             <MinCount>1</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_beamer</Tag>               <MinCount>1</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_beamer_screen</Tag>        <MinCount>1</MinCount>    </GameDBRequiredEquipment>
 		</RequiredEquipment>
-		
+
 		<BuildingModeFilters>
 			<Tag>ui_pc</Tag>
 			<Tag>ui_chair_office</Tag>
 			<Tag>ui_office_desk</Tag>
+			<Tag>ui_equipment_table</Tag>
 			<Tag>ui_cabinets</Tag>
 			<Tag>ui_bookcase</Tag>
 			<Tag>ui_card_file</Tag>
@@ -35,14 +39,14 @@
 			<Tag>ui_pathology_viewer</Tag>
 			<Tag>ui_xray_viewer</Tag>
 			<Tag>ui_whiteboard</Tag>
-			<Tag>ui_bookcase</Tag>
 			<Tag>ui_beamer</Tag>
-			<Tag>ui_beamer_screen</Tag>			
-			<Tag>ui_equipment_table</Tag>
+			<Tag>ui_beamer_screen</Tag>
+			<Tag>ui_sofa</Tag>
+			<Tag>ui_coffee_table</Tag>
 		</BuildingModeFilters>
 
 		<Tags>
-			<Tag>classroom</Tag>      
+			<Tag>classroom</Tag>
 			<Tag>trainee_workspace</Tag>
 			<Tag>intern_workspace</Tag>
 			<Tag>doctor_workspace</Tag>
@@ -56,7 +60,7 @@
 		</Tags>
 
 		<MinWidth>4</MinWidth>
-        <MinHeight>3</MinHeight>
+		<MinHeight>3</MinHeight>
 	</GameDBRoomType>
 	
 	<GameDBRoomType ID="AGC_ROOM_TYPE_EXAM">

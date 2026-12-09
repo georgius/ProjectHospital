@@ -26,14 +26,16 @@ The mod changes these vanilla tweakables:
 | TWEAKABLE_MAX_INSURANCE_COMPANIES | int | 99 (vanilla 3) | | | The maximum count of insurance companies the hospital can have contract with. Not validated by mod. |
 
 ## Training
-Employees of *Training department* work in the **Trainees** room (prefab *Trainee office*, up to 4 rooms in the department), one room for doctors, nurses, lab specialists and janitors.
+Employees of *Training department* work in the **Trainee room** (prefab *Trainee room*, one room in the department), one room for doctors, nurses, lab specialists and janitors.
+The room is also the classroom of the department (it replaces the vanilla *Classroom*): its employees study only here (beamer chairs, bookcase, free computer); when no place is free, they wait at their desk and try again later.
+Employees of other departments are trained only in the classroom of *Administrative department*.
 Every desk (computer) can be used by any of them, by one employee in each shift. In logistics view:
 - right click on an empty desk switches the staff type of the desk (doctor, nurse, lab specialist, janitor), hiring at the desk offers candidates of this type,
   an occupied desk shows the type of its owner (the switched type is not kept in saved game, after loading an empty desk shows doctor or the type of the other shift's owner),
 - the assign button of a desk lists all employees of the department,
 - an employee selected for a workspace can be placed at any desk of the room.
 
-The room needs a lab specialist only for room status (without him/her the room shows missing staff, it still works).
+The room has no required staff, it does not show missing staff without a lab specialist.
 
 When a training session of an employee in training workspace of *Training department* finishes:
 1. one of trained skills is chosen randomly,

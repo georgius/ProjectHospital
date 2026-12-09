@@ -4,6 +4,7 @@ using Lopital;
 using ModAdvancedGameChanges.Constants;
 using ModAdvancedGameChanges.Helpers;
 using System.Collections.Generic;
+using System.Reflection.Emit;
 
 namespace ModAdvancedGameChanges
 {
@@ -79,6 +80,33 @@ namespace ModAdvancedGameChanges
             }
 
             return false;
+        }
+
+        [HarmonyTranspiler]
+        [HarmonyPatch(typeof(Floor), nameof(Floor.ValidateRooms))]
+        public static IEnumerable<CodeInstruction> ValidateRoomsTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            // vanilla: room type with tag lab_specialist_workspace and no lab specialist is MISSING_STAFF;
+            // trainee room of Training department has no required staff
+            return new CodeMatcher(instructions)
+                .MatchStartForward(
+                    new CodeMatch(OpCodes.Ldstr, Tags.Vanilla.LabSpecialistWorkspace),
+                    new CodeMatch(OpCodes.Callvirt, AccessTools.Method(typeof(GameDBRoomType), nameof(GameDBRoomType.HasTag))))
+                .ThrowIfInvalid("Floor.ValidateRooms: lab_specialist_workspace tag check not found")
+                .Advance(1)
+                .SetInstruction(new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(FloorPatch), nameof(RoomTypeRequiresLabSpecialist))))
+                .InstructionEnumeration();
+        }
+
+        // Replaces GameDBRoomType.HasTag(lab_specialist_workspace) in Floor.ValidateRooms; same stack signature (GameDBRoomType, string -> bool).
+        public static bool RoomTypeRequiresLabSpecialist(GameDBRoomType roomType, string tag)
+        {
+            if (ViewSettingsPatch.m_enabled && roomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace))
+            {
+                return false;
+            }
+
+            return roomType.HasTag(tag);
         }
 
         [HarmonyPrefix]

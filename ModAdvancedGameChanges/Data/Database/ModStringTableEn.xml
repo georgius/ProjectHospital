@@ -74,7 +74,7 @@
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
 				<LocID>AGC_ROOM_TYPE_TRAINEE_ROOM_DESCRIPTION</LocID>
-				<Text>Employed doctors, nurses, lab specialists and janitors will go only to training. Right click on an empty desk in logistics switches the hired staff type.</Text>
+				<Text>Employed doctors, nurses, lab specialists and janitors will go only to training. They study only in this room. Right click on an empty desk in logistics switches the hired staff type.</Text>
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>

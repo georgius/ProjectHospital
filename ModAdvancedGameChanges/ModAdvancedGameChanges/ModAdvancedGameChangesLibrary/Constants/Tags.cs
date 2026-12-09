@@ -35,6 +35,7 @@
             public const string FruitSnack = "ui_fruit_snack";
             public const string Inventory = "inventory";
             public const string Juice = "ui_juice";
+            public const string LabSpecialistWorkspace = "lab_specialist_workspace";
             public const string LunchRoom = "lunch_room";
             public const string MealCounter = "ui_meal_counter";
             public const string Printer = "printer";

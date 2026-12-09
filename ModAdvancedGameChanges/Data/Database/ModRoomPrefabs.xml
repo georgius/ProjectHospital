@@ -81,8 +81,8 @@
 	<GameDBPrefabObject ID="AGC_PREFAB_ROOM_TYPE_TRAINEE_ROOM">
 		<AbbreviationLocID>AGC_PREFAB_ROOM_TYPE_TRAINEE_ROOM_ABBR</AbbreviationLocID>
 		<PrefabAssetRef>AGC_ASSET_PREFAB_ROOM_TYPE_TRAINEE_ROOM</PrefabAssetRef>
-		<DisplayedSizeX>12</DisplayedSizeX>
-		<DisplayedSizeY>6</DisplayedSizeY>
+		<DisplayedSizeX>6</DisplayedSizeX>
+		<DisplayedSizeY>12</DisplayedSizeY>
 		<Cost>9700</Cost>
 		<IconIndex>-1</IconIndex>
 		<CustomIconAssetRef>AGC_ASSET_TRAINEE_ROOM</CustomIconAssetRef>
@@ -95,5 +95,4 @@
 		<LayerObjects>true</LayerObjects>
 	</GameDBPrefabObject>
 
-	
 </Database>
