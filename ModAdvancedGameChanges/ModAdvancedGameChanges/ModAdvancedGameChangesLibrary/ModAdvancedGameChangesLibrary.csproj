@@ -74,6 +74,7 @@
     <Compile Include="Lopital\BehaviorPedestrianPatch.cs" />
     <Compile Include="Lopital\DepartmentPatch.cs" />
     <Compile Include="Lopital\DLCProcedureScriptPharmacyPatch.cs" />
+    <Compile Include="Lopital\DLCProcedureTrainingPatch.cs" />
     <Compile Include="Lopital\EmployeeComponentPatch.cs" />
     <Compile Include="Lopital\FloorPatch.cs" />
     <Compile Include="Lopital\HiringManagerPatch.cs" />

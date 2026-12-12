@@ -3,7 +3,7 @@
 	<!-- trainee room: doctors, nurses, lab specialists and janitors of Training department work here (workspace of each type),
 	     in logistics the type of an empty desk is switched by right click (see LogisticsWorkspacePanelControllerPatch);
 	     it is also the classroom of Training department (tag classroom): its employees study only here (beamer chairs,
-	     bookcase, free PC), never in the classroom of Administrative department (see EmployeeComponentPatch.GoToTrainingPrefix) -->
+	     bookcase, own desk PC, see DLCProcedureTrainingPatch), never in the classroom of Administrative department (see EmployeeComponentPatch.GoToTrainingPrefix) -->
 	<GameDBRoomType ID="AGC_ROOM_TYPE_TRAINEE_ROOM">
 		<AbbreviationLocID>AGC_ROOM_TYPE_TRAINEE_ROOM_DESCRIPTION</AbbreviationLocID>
 		<TextureID>352</TextureID>
