@@ -72,9 +72,9 @@ namespace ModAdvancedGameChanges.Lopital
 
                 GameDBRoomType homeRoomType = employeeComponent.GetHomeRoomType();
 
-                if ((homeRoomType != null) && homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace))
+                if ((homeRoomType != null) && (homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace) || homeRoomType.HasTag(Tags.Mod.ConsultantWorkspace)))
                 {
-                    // employee is in janitor training workspace
+                    // employee is in janitor training workspace or in consultant room
                     // we will set supervisor to chief doctor of training department
 
                     employeeComponent.m_state.m_supervisor = department.m_departmentPersistentData.m_chiefDoctor;

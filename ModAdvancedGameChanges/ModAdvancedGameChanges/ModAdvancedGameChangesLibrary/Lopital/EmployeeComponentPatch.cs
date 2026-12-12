@@ -607,6 +607,7 @@ namespace ModAdvancedGameChanges .Lopital
                         || homeRoomType.HasTag(Tags.Mod.NurseTrainingWorkspace)
                         || homeRoomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace)
                         || homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace)
+                        || homeRoomType.HasTag(Tags.Mod.ConsultantWorkspace)
                         ))
                 {
                     Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, in training workplace");
@@ -641,6 +642,7 @@ namespace ModAdvancedGameChanges .Lopital
                         || homeRoomType.HasTag(Tags.Mod.NurseTrainingWorkspace)
                         || homeRoomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace)
                         || homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace)
+                        || homeRoomType.HasTag(Tags.Mod.ConsultantWorkspace)
                         ))
                 {
                     Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, in training workplace");
@@ -674,6 +676,7 @@ namespace ModAdvancedGameChanges .Lopital
                         || homeRoomType.HasTag(Tags.Mod.NurseTrainingWorkspace)
                         || homeRoomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace)
                         || homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace)
+                        || homeRoomType.HasTag(Tags.Mod.ConsultantWorkspace)
                     ))
                 {
                     __instance.m_state.m_supervisor = __instance.m_state.m_department.GetEntity().m_departmentPersistentData.m_chiefDoctor;

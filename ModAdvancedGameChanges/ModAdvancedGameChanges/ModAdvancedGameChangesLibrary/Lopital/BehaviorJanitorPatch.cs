@@ -539,8 +539,10 @@ namespace ModAdvancedGameChanges .Lopital
                         Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, nothing to do, filling free time");
                         __instance.SwitchState(BehaviorJanitorState.FillingFreeTime);
                     }
-                    else if ((homeRoomType != null) && homeRoomType.HasTag(Tags.Vanilla.JanitorAdminWorkplace))
+                    else if ((homeRoomType != null)
+                        && (homeRoomType.HasTag(Tags.Vanilla.JanitorAdminWorkplace) || homeRoomType.HasTag(Tags.Mod.ConsultantWorkspace)))
                     {
+                        // janitor admin manages janitors, janitor in consultant room only works at desk (same state, not janitor manager)
                         TileObject entity = employeeComponent.m_state.m_workDesk.GetEntity();
                         if (entity != null)
                         {
@@ -1056,6 +1058,14 @@ namespace ModAdvancedGameChanges .Lopital
                     if ((homeRoomType != null) && homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace))
                     {
                         Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, going to janitor training workplace");
+
+                        instance.GoToWorkPlace();
+                        return true;
+                    }
+
+                    if ((homeRoomType != null) && homeRoomType.HasTag(Tags.Mod.ConsultantWorkspace))
+                    {
+                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, going to consultant workplace");
 
                         instance.GoToWorkPlace();
                         return true;

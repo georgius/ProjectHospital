@@ -87,7 +87,7 @@ namespace ModAdvancedGameChanges
         public static IEnumerable<CodeInstruction> ValidateRoomsTranspiler(IEnumerable<CodeInstruction> instructions)
         {
             // vanilla: room type with tag lab_specialist_workspace and no lab specialist is MISSING_STAFF;
-            // trainee room of Training department has no required staff
+            // trainee room and consultant room of Training department have no required staff
             return new CodeMatcher(instructions)
                 .MatchStartForward(
                     new CodeMatch(OpCodes.Ldstr, Tags.Vanilla.LabSpecialistWorkspace),
@@ -101,7 +101,7 @@ namespace ModAdvancedGameChanges
         // Replaces GameDBRoomType.HasTag(lab_specialist_workspace) in Floor.ValidateRooms; same stack signature (GameDBRoomType, string -> bool).
         public static bool RoomTypeRequiresLabSpecialist(GameDBRoomType roomType, string tag)
         {
-            if (ViewSettingsPatch.m_enabled && roomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace))
+            if (ViewSettingsPatch.m_enabled && (roomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace) || roomType.HasTag(Tags.Mod.ConsultantWorkspace)))
             {
                 return false;
             }

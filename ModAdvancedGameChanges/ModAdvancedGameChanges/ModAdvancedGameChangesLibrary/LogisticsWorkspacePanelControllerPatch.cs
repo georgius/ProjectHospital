@@ -11,7 +11,7 @@ using UnityEngine.EventSystems;
 namespace ModAdvancedGameChanges
 {
     /// <summary>
-    /// Trainee room (room type with <see cref="Tags.Mod.TraineeWorkspace"/> tag) has workspaces of doctors, nurses, lab specialists and janitors.
+    /// Trainee room and consultant room (room type with <see cref="Tags.Mod.TraineeWorkspace"/> or <see cref="Tags.Mod.ConsultantWorkspace"/> tag) have workspaces of doctors, nurses, lab specialists and janitors.
     /// Vanilla logistics gives each desk one staff type by the first workspace tag of the room (doctor), so:
     /// - the type of an empty desk (hired staff type, role icon) is switched by right click on the desk, an occupied desk shows its owner's type,
     /// - the assign button of a desk lists all department employees,
@@ -157,7 +157,9 @@ namespace ModAdvancedGameChanges
 
             Room room = MapScriptInterface.Instance.GetRoomAt(desk.m_state.m_position, desk.GetFloorIndex());
 
-            return (room != null) && room.m_roomPersistentData.m_roomType.Entry.HasTag(Tags.Mod.TraineeWorkspace);
+            return (room != null)
+                && (room.m_roomPersistentData.m_roomType.Entry.HasTag(Tags.Mod.TraineeWorkspace)
+                    || room.m_roomPersistentData.m_roomType.Entry.HasTag(Tags.Mod.ConsultantWorkspace));
         }
 
         public static DisplayedCharacterType? GetCharacterType(Entity employee)

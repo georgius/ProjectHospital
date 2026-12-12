@@ -78,6 +78,15 @@
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
+				<LocID>AGC_ROOM_TYPE_CONSULTANT_ROOM</LocID>
+				<Text>Consultant room</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_ROOM_TYPE_CONSULTANT_ROOM_DESCRIPTION</LocID>
+				<Text>Employed doctors, nurses, lab specialists and janitors work at their desks. Right click on an empty desk in logistics switches the hired staff type.</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
 				<LocID>AGC_ROOM_TYPE_EXAM</LocID>
 				<Text>Exam room</Text>
 			</GameDBLocalizedString>

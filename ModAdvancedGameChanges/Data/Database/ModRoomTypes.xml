@@ -63,6 +63,50 @@
 		<MinHeight>3</MinHeight>
 	</GameDBRoomType>
 	
+	<!-- consultant room: doctors, nurses, lab specialists and janitors of Training department work here at their desks
+	     (workspace of each type, no roles, no training, janitors neither clean nor manage janitors),
+	     in logistics the type of an empty desk is switched by right click (see LogisticsWorkspacePanelControllerPatch);
+	     no missing staff marker (see FloorPatch.ValidateRoomsTranspiler) -->
+	<GameDBRoomType ID="AGC_ROOM_TYPE_CONSULTANT_ROOM">
+		<AbbreviationLocID>AGC_ROOM_TYPE_CONSULTANT_ROOM_DESCRIPTION</AbbreviationLocID>
+		<TextureID>383</TextureID>
+		<IconIndex>2536</IconIndex>
+		<AccessRights>STAFF</AccessRights>
+
+		<RequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_pc</Tag>                   <MinCount>1</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_print</Tag>                <MinCount>1</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_office_desk</Tag>          <MinCount>1</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_chair_office</Tag>         <MinCount>1</MinCount>    </GameDBRequiredEquipment>
+		</RequiredEquipment>
+
+		<BuildingModeFilters>
+			<Tag>ui_pc</Tag>
+			<Tag>ui_print</Tag>
+			<Tag>ui_office_desk</Tag>
+			<Tag>ui_chair_office</Tag>
+			<Tag>ui_cabinets</Tag>
+			<Tag>ui_card_file</Tag>
+			<Tag>ui_bookcase</Tag>
+			<Tag>ui_decorations</Tag>
+			<Tag>ui_trash_bins</Tag>
+			<Tag>ui_sofa</Tag>
+			<Tag>ui_coffee_table</Tag>
+		</BuildingModeFilters>
+
+		<Tags>
+			<Tag>consultant_workspace</Tag>
+			<Tag>intern_workspace</Tag>
+			<Tag>doctor_workspace</Tag>
+			<Tag>nurse_workspace</Tag>
+			<Tag>lab_specialist_workspace</Tag>
+			<Tag>janitor_workspace</Tag>
+		</Tags>
+
+		<MinWidth>3</MinWidth>
+		<MinHeight>2</MinHeight>
+	</GameDBRoomType>
+
 	<GameDBRoomType ID="AGC_ROOM_TYPE_EXAM">
 		<AbbreviationLocID>AGC_ROOM_TYPE_EXAM_DESCRIPTION</AbbreviationLocID>
 		<TextureID>352</TextureID>
