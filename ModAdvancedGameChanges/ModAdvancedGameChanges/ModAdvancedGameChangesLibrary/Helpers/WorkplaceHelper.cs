@@ -1,5 +1,6 @@
 using GLib;
 using Lopital;
+using ModAdvancedGameChanges.Constants;
 
 namespace ModAdvancedGameChanges.Helpers
 {
@@ -23,6 +24,20 @@ namespace ModAdvancedGameChanges.Helpers
 
     public static class WorkplaceHelper
     {
+        /// <summary>
+        /// Checks if the employee's workplace is a training workspace (trainee room of Training department).
+        /// </summary>
+        public static bool IsInTrainingWorkspace(EmployeeComponent employeeComponent)
+        {
+            GameDBRoomType homeRoomType = employeeComponent?.GetHomeRoomType();
+
+            return (homeRoomType != null)
+                && (homeRoomType.HasTag(Tags.Mod.DoctorTrainingWorkspace)
+                    || homeRoomType.HasTag(Tags.Mod.NurseTrainingWorkspace)
+                    || homeRoomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace)
+                    || homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace));
+        }
+
         /// <summary>
         /// Checks if the employee of the opposite shift using the same workplace is away (at home, going home or fired).
         /// The employee can be of any type (trainee room desks are shared by doctors, nurses, lab specialists and janitors).

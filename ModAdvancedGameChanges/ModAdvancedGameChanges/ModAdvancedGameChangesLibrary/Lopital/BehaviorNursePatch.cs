@@ -14,6 +14,27 @@ namespace ModAdvancedGameChanges.Lopital
     public static class BehaviorNursePatch
     {
         [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorNurse), nameof(BehaviorNurse.CancelBrowsing))]
+        public static bool CancelBrowsingPrefix(BehaviorNurse __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            if (WorkplaceHelper.IsInTrainingWorkspace(__instance.GetComponent<EmployeeComponent>()))
+            {
+                // vanilla turns on the work desk computer (frame 1) on every state switch;
+                // in trainee room the computer is on only while the employee studies on it
+                __instance.m_state.m_isBrowsing = false;
+                return false;
+            }
+
+            return true;
+        }
+
+        [HarmonyPrefix]
         [HarmonyPatch(typeof(BehaviorNurse), nameof(BehaviorNurse.AddToHospital))]
         public static bool AddToHospitalPrefix(BehaviorNurse __instance)
         {
@@ -517,13 +538,6 @@ namespace ModAdvancedGameChanges.Lopital
                 {
                     if ((homeRoomType != null) && homeRoomType.HasTag(Tags.Mod.NurseTrainingWorkspace))
                     {
-                        TileObject entity = employeeComponent.m_state.m_workDesk.GetEntity();
-                        if (entity != null)
-                        {
-                            entity.SetLightEnabled(true);
-                            entity.GetComponent<AnimatedObjectComponent>().ForceFrame(1);
-                        }
-
                         Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, nothing to do, filling free time");
                         __instance.SwitchState(NurseState.FillingFreeTime);
                     }
