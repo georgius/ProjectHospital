@@ -1024,6 +1024,15 @@ namespace ModAdvancedGameChanges.Lopital
                     return true;
                 }
 
+                // consultant idle at workplace goes to one training session in trainee room
+                if (ConsultantTrainingHelper.TryStartTraining(instance, (instance.m_state.m_doctorState == DoctorState.Idle) && ((instance.m_state.m_currentPatient == null) || (instance.m_state.m_currentPatient.GetEntity() == null))))
+                {
+                    instance.SwitchState(DoctorState.Training);
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, consultant training");
+                    return true;
+                }
+
                 if ((homeRoomType != null) && homeRoomType.HasTag(Tags.Mod.DoctorTrainingWorkspace))
                 {
                     // it is doctor in training

@@ -16,6 +16,7 @@ The tweakable `AGC_TWEAKABLE_ENABLE_EXTRA_LEVELING_PERCENT` is described in [Non
 | AGC_TWEAKABLE_TRAINEE_EXAM_PASS_PERCENT | int | 75 | 1 | 100 | The percentage of maximum exam points required to pass trainee exam. See [Trainee exam](trainee-exam.md#evaluation). |
 | AGC_TWEAKABLE_TRAINEE_EXAM_MAGNA_CUM_LAUDE_PERCENT | int | 85 | AGC_TWEAKABLE_TRAINEE_EXAM_PASS_PERCENT | 100 | The percentage of maximum exam points required to pass trainee exam *magna cum laude*. See [Trainee exam](trainee-exam.md#evaluation). |
 | AGC_TWEAKABLE_TRAINEE_EXAM_SUMMA_CUM_LAUDE_PERCENT | int | 95 | AGC_TWEAKABLE_TRAINEE_EXAM_MAGNA_CUM_LAUDE_PERCENT | 100 | The percentage of maximum exam points required to pass trainee exam *summa cum laude*. See [Trainee exam](trainee-exam.md#evaluation). |
+| AGC_TWEAKABLE_CONSULTANT_IDLE_MINUTES_BEFORE_TRAINING | int | 20 | 1 | 720 | The game minutes, which an employee in Consultant room is idle at the desk before going to one training session in the Trainee room. See [Training](#training). |
 | AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS | int | 10 | 1 | | The base value of skill points for trainees in *Training department*, added after each training session. See [Training](#training). |
 
 ## Vanilla tweakables
@@ -38,7 +39,11 @@ Every desk (computer) can be used by any of them, by one employee in each shift.
 The room has no required staff, it does not show missing staff without a lab specialist.
 
 The department can also have a **Consultant room** (prefab *Consultant room*, one room in the department, required equipment: computer, printer, office desk, office chair).
-Doctors, nurses, lab specialists and janitors employed there don't go to training on their own, they work at their desks (doctors, nurses and lab specialists browse on the computer, janitors neither clean nor manage janitors).
+Doctors, nurses, lab specialists and janitors employed there work at their desks (doctors, nurses and lab specialists browse on the computer, janitors neither clean nor manage janitors).
+When an employee in the consultant room is idle at the desk for `AGC_TWEAKABLE_CONSULTANT_IDLE_MINUTES_BEFORE_TRAINING` game minutes, he/she goes to one training session in the Trainee room (only on a free computer or chair, which is not a work desk of a trainee) and then returns to the desk.
+The trained skill is the Consultant specialization until it reaches maximum level, otherwise a random skill (qualification or specialization) which is not on maximum level; an employee with all skills on maximum level does not go.
+The session is free and it is evaluated the same way as training of trainees (see [Training](#training)), except that a pending trainee exam is taken at the desk.
+When there is no free place in the Trainee room, the employee stays at the desk and tries again after the next idle time (no notification).
 They have no roles, their supervisor is always the chief doctor of *Training department*, also for janitors (never the janitor manager) and lab specialists (never the chief of *Emergency*). Janitors in the consultant room are not managed by the janitor manager, so no rooms to clean can be selected for them.
 Desks are switched and assigned in logistics view the same way as in the Trainee room, and the room does not show missing staff either.
 Anyone can work in the consultant room, no specialization is required.
@@ -49,7 +54,7 @@ SKILL_DOC_SPEC_CONSULTANT, SKILL_NURSE_SPEC_CONSULTANT, SKILL_LAB_SPECIALIST_SPE
 As with vanilla specializations, the level of the previous specialization is remembered and restored when it is selected again.
 A doctor with Consultant specialization gets a random second specialization of *Emergency* department when leveling up (Consultant has no second specializations).
 
-When a training session of an employee in training workspace of *Training department* finishes:
+When a training session of an employee in training workspace or Consultant room of *Training department* finishes:
 1. one of trained skills is chosen randomly,
 2. the skill points are `AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS` multiplied by random value between 0 and 3,
 3. if the employee has a supervisor (other than the employee itself), the points are multiplied by random value between 0 and supervisor's skill level

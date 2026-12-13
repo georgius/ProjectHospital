@@ -920,6 +920,28 @@ namespace ModAdvancedGameChanges .Lopital
 
                 return false;
             }
+            else if ((homeRoomType != null) && homeRoomType.HasTag(Tags.Mod.ConsultantWorkspace))
+            {
+                // consultant has no patients, studies only in trainee room of Training department (see ConsultantTrainingHelper)
+                if (procedureComponent.GetProcedureAvailabilty(staffTraining, __instance.m_entity, trainingDepartment, AccessRights.STAFF, EquipmentListRules.ONLY_FREE) == ProcedureSceneAvailability.AVAILABLE)
+                {
+                    procedureComponent.StartProcedure(staffTraining, __instance.m_entity, trainingDepartment, AccessRights.STAFF, EquipmentListRules.ONLY_FREE);
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, consultant, starting training in training department");
+
+                    __result = true;
+                }
+                else
+                {
+                    // no notification, consultant tries again after next idle time
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, consultant, not found free space for training in training department");
+
+                    ConsultantTrainingHelper.ClearTraining(__instance);
+                    __result = false;
+                }
+
+                return false;
+            }
             else
             {
                 // trainee in regular place
@@ -1381,9 +1403,10 @@ namespace ModAdvancedGameChanges .Lopital
                     || homeRoomType.HasTag(Tags.Mod.NurseTrainingWorkspace)
                     || homeRoomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace)
                     || homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace)
+                    || homeRoomType.HasTag(Tags.Mod.ConsultantWorkspace)
                     ))
             {
-                // employee is in training department, employee is in training workspace
+                // employee is in training department, employee is in training workspace or consultant room (free training in trainee room)
 
                 if (__instance.m_state.m_trainingData.m_trainingSkillsToTrain.Contains(skill.m_gameDBSkill.Entry))
                 {
@@ -1493,9 +1516,11 @@ namespace ModAdvancedGameChanges .Lopital
                     || homeRoomType.HasTag(Tags.Mod.NurseTrainingWorkspace)
                     || homeRoomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace)
                     || homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace)
+                    || homeRoomType.HasTag(Tags.Mod.ConsultantWorkspace)
                     ))
             {
-                // employee in training department, employee is in training workspace
+                // employee in training department, employee is in training workspace or consultant room
+                bool consultant = homeRoomType.HasTag(Tags.Mod.ConsultantWorkspace);
                 __instance.m_state.m_trainingData.m_trainingRemainingHours = 0;
 
                 if (__instance.m_state.m_trainingData.m_trainingSkillsToTrain.Count == 0)
@@ -1589,6 +1614,16 @@ namespace ModAdvancedGameChanges .Lopital
                     {
                         __instance.m_state.m_trainingData.m_trainingSkillsToTrain.Remove(skill.m_gameDBSkill.Entry);
                     }
+                }
+
+                if (consultant)
+                {
+                    // consultant trains only one session, then returns to workplace
+                    // (pending trainee exam of consultant is taken at workplace, see StartTraineeExamAtWork)
+                    ConsultantTrainingHelper.ClearTraining(__instance);
+
+                    __result = true;
+                    return false;
                 }
 
                 if (TraineeExamHelper.IsExamScheduled(__instance.m_entity))

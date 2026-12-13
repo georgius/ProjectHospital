@@ -1115,6 +1115,15 @@ namespace ModAdvancedGameChanges .Lopital
                     return true;
                 }
 
+                // consultant idle at workplace goes to one training session in trainee room
+                if (ConsultantTrainingHelper.TryStartTraining(instance, instance.m_state.m_janitorState == BehaviorJanitorState.AdminIdle))
+                {
+                    instance.SwitchState(BehaviorJanitorState.Training);
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, consultant training");
+                    return true;
+                }
+
                 if ((homeRoomType != null) && homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace))
                 {
                     // it is janitor in training

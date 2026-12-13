@@ -1040,6 +1040,15 @@ namespace ModAdvancedGameChanges.Lopital
                     return true;
                 }
 
+                // consultant idle at workplace goes to one training session in trainee room
+                if (ConsultantTrainingHelper.TryStartTraining(instance, (instance.m_state.m_labSpecialistState == LabSpecialistState.Idle) && ((instance.m_state.m_currentPatient == null) || (instance.m_state.m_currentPatient.GetEntity() == null))))
+                {
+                    instance.SwitchState(LabSpecialistState.Training);
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, consultant training");
+                    return true;
+                }
+
                 if ((homeRoomType != null) && homeRoomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace))
                 {
                     // it is lab specialist in training

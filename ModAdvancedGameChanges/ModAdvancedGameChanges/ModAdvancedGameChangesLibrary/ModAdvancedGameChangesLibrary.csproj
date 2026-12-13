@@ -57,6 +57,7 @@
     <Compile Include="Constants\Departments.cs" />
     <Compile Include="Constants\Localizations.cs" />
     <Compile Include="Helpers\ConsultantSkillHelper.cs" />
+    <Compile Include="Helpers\ConsultantTrainingHelper.cs" />
     <Compile Include="Helpers\ExamLevelHelper.cs" />
     <Compile Include="Helpers\MethodAccessHelper.cs" />
     <Compile Include="Helpers\NeedsHelper.cs" />

@@ -140,6 +140,11 @@
 		<Value>3</Value>
 	</GameDBTweakableInt>
 	
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_CONSULTANT_IDLE_MINUTES_BEFORE_TRAINING">
+		<!-- game minutes, which employee in consultant room is idle at workplace before going to one training session in trainee room (1 - 720, 12 hours) -->
+		<Value>20</Value>
+	</GameDBTweakableInt>
+
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS">
 		<Value>10</Value>
 	</GameDBTweakableInt>
