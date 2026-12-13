@@ -38,7 +38,7 @@ The values can be changed in `ModSatisfactionModifiers.xml`.
 - every employee has at least exam level 1, an employee without exam level (new employee, older saved game) gets the exam level of his/her current level
   (nurse, lab specialist or janitor with specialization or with points at least `LEVEL_POINTS_1` on first level has exam level 2,
   with points at least `LEVEL_POINTS_3` on second level has exam level 4),
-- the employee gains points as usual, but the level and specializations do not change,
+- the employee gains points as usual, but the level and specializations do not change; the points never exceed the points of the next exam level (points above it are lost), so no level is skipped before passing the exam; the same limit applies always, also without open *Training department* and on maximum level (e.g. clinic doctor on allowed level, who never takes an exam),
 - when the points are enough for the next exam level, the exam is pending,
 - after a passed exam (any result except *failed*, see [Evaluation](#evaluation)) the employee gets the next exam level (one level per exam):
   - real level (doctors, exam level 3 and 5 of other employees): the level up is applied the same way as without exam (points are reset to 0, the level up notification is shown),

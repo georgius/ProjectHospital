@@ -187,6 +187,28 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Maximum points of employee by passed exam level: points needed for the next exam level (real or virtual level),
+        /// points above it are lost, so the employee never gets over the next level before passing the exam; on maximum level
+        /// (also clinic doctor on allowed level) points needed for the next level of current level.
+        /// </summary>
+        /// <returns>The maximum points, or <see cref="int.MaxValue"/> when there is no limit (e.g. real level does not match the next exam level).</returns>
+        public static int GetMaximumPoints(EmployeeComponent instance)
+        {
+            int nextLevel = ExamLevelHelper.GetNextExamLevel(instance);
+            if (nextLevel == 0)
+            {
+                // maximum level
+                return instance.GetPointsNeededForNextLevel();
+            }
+
+            int realLevel;
+            int points;
+            ExamLevelHelper.GetRequirement(instance, nextLevel, out realLevel, out points);
+
+            return ((realLevel > 0) && (instance.m_state.m_level == realLevel)) ? points : int.MaxValue;
+        }
+
+        /// <summary>
         /// Checks if the next exam level is a real level up (otherwise virtual level: first specialization or only exam level).
         /// </summary>
         public static bool IsRealLevelUp(EmployeeComponent instance, int nextLevel)

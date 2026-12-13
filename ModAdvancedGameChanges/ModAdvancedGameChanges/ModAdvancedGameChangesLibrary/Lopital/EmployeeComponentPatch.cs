@@ -44,6 +44,13 @@ namespace ModAdvancedGameChanges .Lopital
 
                 __instance.m_state.m_points += (int)deferredPoints;
 
+                // points never exceed the next exam level (no level is skipped while waiting for exam)
+                int maximumPoints = ExamLevelHelper.GetMaximumPoints(__instance);
+                if (__instance.m_state.m_points > maximumPoints)
+                {
+                    __instance.m_state.m_points = maximumPoints;
+                }
+
                 bool levelUpReady = EmployeeComponentPatch.IsLevelUpReady(__instance);
 
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, level: {__instance.m_state.m_level.ToString(CultureInfo.InvariantCulture)}, points: {points.ToString(CultureInfo.InvariantCulture)}, added: {((int)deferredPoints).ToString(CultureInfo.InvariantCulture)}, actual: {__instance.m_state.m_points.ToString(CultureInfo.InvariantCulture)}, level up ready (after trainee exam): {levelUpReady}");
@@ -576,13 +583,26 @@ namespace ModAdvancedGameChanges .Lopital
         [HarmonyPatch(typeof(EmployeeComponent), nameof(EmployeeComponent.AddExperiencePoints))]
         public static void AddExperiencePointsPostfix(EmployeeComponent __instance)
         {
-            if ((!ViewSettingsPatch.m_enabled) || EmployeeComponentPatch.m_applyingExamLevelUp || EmployeeComponentPatch.IsLevelUpAfterExam())
+            if (!ViewSettingsPatch.m_enabled)
             {
                 return;
             }
 
-            // level up without trainee exam (no open Training department), exam level follows employee's level
-            ExamLevelHelper.SyncExamLevel(__instance);
+            if ((!EmployeeComponentPatch.m_applyingExamLevelUp) && (!EmployeeComponentPatch.IsLevelUpAfterExam()))
+            {
+                // level up without trainee exam (no open Training department), exam level follows employee's level
+                ExamLevelHelper.SyncExamLevel(__instance);
+            }
+
+            // points never exceed the next level (by passed exam level), in every case: waiting for exam,
+            // employee on maximum level (e.g. clinic doctor on allowed level, who never takes exam), vanilla leveling
+            int maximumPoints = ExamLevelHelper.GetMaximumPoints(__instance);
+            if (__instance.m_state.m_points > maximumPoints)
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, points {__instance.m_state.m_points.ToString(CultureInfo.InvariantCulture)} limited to {maximumPoints.ToString(CultureInfo.InvariantCulture)}");
+
+                __instance.m_state.m_points = maximumPoints;
+            }
         }
 
         [HarmonyPrefix]
