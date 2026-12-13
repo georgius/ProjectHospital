@@ -37,7 +37,7 @@ Every desk (computer) can be used by any of them, by one employee in each shift.
 
 The room has no required staff, it does not show missing staff without a lab specialist.
 
-The department can also have a **Consultant room** (one room in the department, required equipment: computer, printer, office desk, office chair).
+The department can also have a **Consultant room** (prefab *Consultant room*, one room in the department, required equipment: computer, printer, office desk, office chair).
 Doctors, nurses, lab specialists and janitors employed there don't go to training on their own, they work at their desks (doctors, nurses and lab specialists browse on the computer, janitors neither clean nor manage janitors).
 They have no roles, their supervisor is always the chief doctor of *Training department*, also for janitors (never the janitor manager) and lab specialists (never the chief of *Emergency*). Janitors in the consultant room are not managed by the janitor manager, so no rooms to clean can be selected for them.
 Desks are switched and assigned in logistics view the same way as in the Trainee room, and the room does not show missing staff either.

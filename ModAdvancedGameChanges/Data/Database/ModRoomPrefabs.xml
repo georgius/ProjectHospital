@@ -95,4 +95,21 @@
 		<LayerObjects>true</LayerObjects>
 	</GameDBPrefabObject>
 
+	<GameDBPrefabObject ID="AGC_PREFAB_ROOM_TYPE_CONSULTANT_ROOM">
+		<AbbreviationLocID>AGC_PREFAB_ROOM_TYPE_CONSULTANT_ROOM_ABBR</AbbreviationLocID>
+		<PrefabAssetRef>AGC_ASSET_PREFAB_ROOM_TYPE_CONSULTANT_ROOM</PrefabAssetRef>
+		<DisplayedSizeX>6</DisplayedSizeX>
+		<DisplayedSizeY>6</DisplayedSizeY>
+		<Cost>6300</Cost>
+		<IconIndex>-1</IconIndex>
+		<CustomIconAssetRef>AGC_ASSET_CONSULTANT_ROOM</CustomIconAssetRef>
+		<Tags>
+			<Tag>ui_prefab_training</Tag>
+		</Tags>
+		<LayerFloors>true</LayerFloors>
+		<LayerWalls>true</LayerWalls>
+		<LayerDoors>true</LayerDoors>
+		<LayerObjects>true</LayerObjects>
+	</GameDBPrefabObject>
+
 </Database>

@@ -397,7 +397,11 @@
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
 				<LocID>AGC_PREFAB_ROOM_TYPE_TRAINEE_ROOM_ABBR</LocID>
-				<Text>Trainee room</Text>  
+				<Text>Trainee room</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_PREFAB_ROOM_TYPE_CONSULTANT_ROOM_ABBR</LocID>
+				<Text>Consultant room</Text>
 			</GameDBLocalizedString>
 			
 			<!-- night shift lunch -->
