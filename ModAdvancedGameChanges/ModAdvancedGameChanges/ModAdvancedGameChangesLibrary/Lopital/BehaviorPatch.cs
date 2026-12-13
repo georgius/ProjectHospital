@@ -1,6 +1,7 @@
 ﻿using HarmonyLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
+using ModAdvancedGameChanges.Helpers;
 using System.Collections.Generic;
 
 namespace ModAdvancedGameChanges.Lopital
@@ -18,7 +19,8 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 foreach (var skill in employeeComponent.m_state.m_skillSet.m_qualifications)
                 {
-                    if (skill.m_level < Skills.SkillLevelMaximum)
+                    // consultant skill is not trained on own initiative
+                    if ((skill.m_level < Skills.SkillLevelMaximum) && (!ConsultantSkillHelper.IsConsultantSkill(skill)))
                     {
                         skills.Add(skill);
                     }

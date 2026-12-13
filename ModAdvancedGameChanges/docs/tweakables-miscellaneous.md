@@ -41,6 +41,11 @@ The department can also have a **Consultant room** (prefab *Consultant room*, on
 Doctors, nurses, lab specialists and janitors employed there don't go to training on their own, they work at their desks (doctors, nurses and lab specialists browse on the computer, janitors neither clean nor manage janitors).
 They have no roles, their supervisor is always the chief doctor of *Training department*, also for janitors (never the janitor manager) and lab specialists (never the chief of *Emergency*). Janitors in the consultant room are not managed by the janitor manager, so no rooms to clean can be selected for them.
 Desks are switched and assigned in logistics view the same way as in the Trainee room, and the room does not show missing staff either.
+An employee working in the consultant room gets the qualification **Consultant** (level 1) as the second qualification when he/she does not have it yet:
+SKILL_DOC_QUALIF_CONSULTANT, SKILL_NURSE_QUALIF_CONSULTANT, SKILL_LAB_SPECIALIST_QUALIF_CONSULTANT or SKILL_JANITOR_QUALIF_CONSULTANT (extra leveling percent 0).
+For doctors it replaces *Diagnosis* (SKILL_DOC_QUALIF_DIAGNOSIS), for janitors it replaces *Dexterity* (SKILL_JANITOR_QUALIF_DEXTERITY); the replaced qualification is lost (level 0 when the employee diagnoses or cleans later).
+Nurses and lab specialists have only one qualification, so they get it in addition.
+The qualification is kept after leaving the consultant room. It is not tested in trainee exam and employees don't choose it for training on their own.
 
 When a training session of an employee in training workspace of *Training department* finishes:
 1. one of trained skills is chosen randomly,

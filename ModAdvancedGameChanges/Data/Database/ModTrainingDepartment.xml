@@ -117,5 +117,38 @@
         <AbbreviationLocID>SKILL_LAB_SPECIALIST_SPEC_HISTOLOGY_DESCRIPTION</AbbreviationLocID>
         <IconIndex>2340</IconIndex>
     </GameDBSkill>
+
+	<!-- consultant skills: qualification of employees working in the consultant room of Training department (icon: graduation cap, custom icon colored for both dark and light background) -->
+	<GameDBSkill ID="SKILL_DOC_QUALIF_CONSULTANT">
+        <AbbreviationLocID>SKILL_DOC_QUALIF_CONSULTANT_DESCRIPTION</AbbreviationLocID>
+        <IconIndex>2535</IconIndex>
+        <CustomIconAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconAssetRef>
+        <CustomIconLightBackgroundAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconLightBackgroundAssetRef>
+        <ExtraLevelingPercent>0</ExtraLevelingPercent>
+    </GameDBSkill>
+
+	<GameDBSkill ID="SKILL_NURSE_QUALIF_CONSULTANT">
+        <AbbreviationLocID>SKILL_NURSE_QUALIF_CONSULTANT_DESCRIPTION</AbbreviationLocID>
+        <IconIndex>2535</IconIndex>
+        <CustomIconAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconAssetRef>
+        <CustomIconLightBackgroundAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconLightBackgroundAssetRef>
+        <ExtraLevelingPercent>0</ExtraLevelingPercent>
+    </GameDBSkill>
+
+	<GameDBSkill ID="SKILL_LAB_SPECIALIST_QUALIF_CONSULTANT">
+        <AbbreviationLocID>SKILL_LAB_SPECIALIST_QUALIF_CONSULTANT_DESCRIPTION</AbbreviationLocID>
+        <IconIndex>2535</IconIndex>
+        <CustomIconAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconAssetRef>
+        <CustomIconLightBackgroundAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconLightBackgroundAssetRef>
+        <ExtraLevelingPercent>0</ExtraLevelingPercent>
+    </GameDBSkill>
+
+	<GameDBSkill ID="SKILL_JANITOR_QUALIF_CONSULTANT">
+        <AbbreviationLocID>SKILL_JANITOR_QUALIF_CONSULTANT_DESCRIPTION</AbbreviationLocID>
+        <IconIndex>2535</IconIndex>
+        <CustomIconAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconAssetRef>
+        <CustomIconLightBackgroundAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconLightBackgroundAssetRef>
+        <ExtraLevelingPercent>0</ExtraLevelingPercent>
+    </GameDBSkill>
 	
 </Database>
