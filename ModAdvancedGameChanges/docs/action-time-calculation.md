@@ -58,7 +58,7 @@ Define $\mathit{chief}$ as
 \end{cases}
 ```
 
-The employee's chief is the employee's supervisor - the chief doctor of employee's department, or the janitor manager for janitors.
+The employee's chief is the employee's supervisor - the chief doctor of employee's department, or the janitor manager for janitors (except janitors in the trainee room or consultant room of *Training department*, their chief is the chief doctor of *Training department*).
 In other words, if employee's chief has perk **Good Boss**, efficiency is increased, otherwise efficiency is not affected.
 
 ##### <ins>Shift</ins>

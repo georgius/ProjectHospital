@@ -39,6 +39,57 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Gets room type of the employee's workplace: home room, or the room of the work desk when home room is not set yet
+        /// (vanilla sets home room only in <see cref="EmployeeComponent.UpdateHomeRoom"/>, which runs after the boss checks when hired or arriving to workplace).
+        /// </summary>
+        public static GameDBRoomType GetWorkplaceRoomType(EmployeeComponent employeeComponent)
+        {
+            if (employeeComponent == null)
+            {
+                return null;
+            }
+
+            GameDBRoomType homeRoomType = employeeComponent.GetHomeRoomType();
+            if (homeRoomType != null)
+            {
+                return homeRoomType;
+            }
+
+            TileObject workDesk = (employeeComponent.m_state.m_workDesk != null) ? employeeComponent.m_state.m_workDesk.GetEntity() : null;
+            if (workDesk == null)
+            {
+                return null;
+            }
+
+            Room room = MapScriptInterface.Instance.GetRoomAt(workDesk.m_state.m_position, workDesk.GetFloorIndex());
+            return (room != null) ? room.m_roomPersistentData.m_roomType.Entry : null;
+        }
+
+        /// <summary>
+        /// Checks if the employee works in a trainee room or in the consultant room of Training department.
+        /// Such employee's supervisor is always the chief doctor of Training department (never janitor manager nor Emergency chief doctor).
+        /// </summary>
+        public static bool IsSupervisedByTrainingChief(EmployeeComponent employeeComponent)
+        {
+            if ((employeeComponent == null)
+                || (employeeComponent.m_state.m_department == null)
+                || (employeeComponent.m_state.m_department.GetEntity() == null)
+                || (employeeComponent.m_state.m_department.GetEntity().GetDepartmentType() != Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment)))
+            {
+                return false;
+            }
+
+            GameDBRoomType roomType = WorkplaceHelper.GetWorkplaceRoomType(employeeComponent);
+
+            return (roomType != null)
+                && (roomType.HasTag(Tags.Mod.DoctorTrainingWorkspace)
+                    || roomType.HasTag(Tags.Mod.NurseTrainingWorkspace)
+                    || roomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace)
+                    || roomType.HasTag(Tags.Mod.JanitorTrainingWorkspace)
+                    || roomType.HasTag(Tags.Mod.ConsultantWorkspace));
+        }
+
+        /// <summary>
         /// Checks if the employee of the opposite shift using the same workplace is away (at home, going home or fired).
         /// The employee can be of any type (trainee room desks are shared by doctors, nurses, lab specialists and janitors).
         /// </summary>

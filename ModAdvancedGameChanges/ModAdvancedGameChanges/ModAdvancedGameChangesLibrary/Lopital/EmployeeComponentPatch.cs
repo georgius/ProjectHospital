@@ -668,17 +668,9 @@ namespace ModAdvancedGameChanges .Lopital
             {
                 // employee is in training department
 
-                GameDBRoomType homeRoomType = __instance.GetHomeRoomType();
-
-                if ((homeRoomType != null)
-                    && (
-                        homeRoomType.HasTag(Tags.Mod.DoctorTrainingWorkspace)
-                        || homeRoomType.HasTag(Tags.Mod.NurseTrainingWorkspace)
-                        || homeRoomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace)
-                        || homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace)
-                        || homeRoomType.HasTag(Tags.Mod.ConsultantWorkspace)
-                    ))
+                if (WorkplaceHelper.IsSupervisedByTrainingChief(__instance))
                 {
+                    // trainee room or consultant room: always chief doctor of training department (also janitors, no janitor manager)
                     __instance.m_state.m_supervisor = __instance.m_state.m_department.GetEntity().m_departmentPersistentData.m_chiefDoctor;
                     __instance.CheckBossModifiers();
 
