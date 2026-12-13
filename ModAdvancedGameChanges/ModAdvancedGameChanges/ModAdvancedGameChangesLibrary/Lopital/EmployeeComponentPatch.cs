@@ -670,9 +670,6 @@ namespace ModAdvancedGameChanges .Lopital
 
                 if (WorkplaceHelper.IsSupervisedByTrainingChief(__instance))
                 {
-                    // called on hiring and on arriving to workplace for all staff types: consultant gets consultant skill
-                    ConsultantSkillHelper.EnsureConsultantSkill(__instance);
-
                     // trainee room or consultant room: always chief doctor of training department (also janitors, no janitor manager)
                     __instance.m_state.m_supervisor = __instance.m_state.m_department.GetEntity().m_departmentPersistentData.m_chiefDoctor;
                     __instance.CheckBossModifiers();

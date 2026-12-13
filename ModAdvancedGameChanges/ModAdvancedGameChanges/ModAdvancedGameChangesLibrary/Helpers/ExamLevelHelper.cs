@@ -118,13 +118,6 @@ namespace ModAdvancedGameChanges.Helpers
             SkillSet skillSet = instance.m_state.m_skillSet;
             Skill firstBaseSkill = ((skillSet.m_qualifications != null) && (skillSet.m_qualifications.Count > 0)) ? skillSet.m_qualifications[0] : null;
             Skill secondBaseSkill = ((skillSet.m_qualifications != null) && (skillSet.m_qualifications.Count > 1)) ? skillSet.m_qualifications[1] : null;
-
-            if (ConsultantSkillHelper.IsConsultantSkill(secondBaseSkill))
-            {
-                // consultant skill is the second qualification of consultants (replaces doctor's and janitor's second base skill), it is not tested
-                secondBaseSkill = null;
-            }
-
             switch (examLevel)
             {
                 case 3:

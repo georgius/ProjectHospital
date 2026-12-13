@@ -105,6 +105,7 @@
     <Compile Include="Lopital\SkillSetPatch.cs" />
     <Compile Include="ModAdvancedGameChanges.cs" />
     <Compile Include="PopupPanelControllerPatch.cs" />
+    <Compile Include="SelectSpecializationFloatingControllerPatch.cs" />
     <Compile Include="Constants\Perks.cs" />
     <Compile Include="Constants\Procedures.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

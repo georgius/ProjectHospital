@@ -88,35 +88,35 @@
 
 			<!-- consultant skills -->
 			<GameDBLocalizedString>
-				<LocID>SKILL_DOC_QUALIF_CONSULTANT</LocID>
+				<LocID>SKILL_DOC_SPEC_CONSULTANT</LocID>
 				<Text>Consultant</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
-				<LocID>SKILL_DOC_QUALIF_CONSULTANT_DESCRIPTION</LocID>
+				<LocID>SKILL_DOC_SPEC_CONSULTANT_DESCRIPTION</LocID>
 				<Text>Doctor is capable of teaching and consulting other doctors.</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
-				<LocID>SKILL_NURSE_QUALIF_CONSULTANT</LocID>
+				<LocID>SKILL_NURSE_SPEC_CONSULTANT</LocID>
 				<Text>Consultant</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
-				<LocID>SKILL_NURSE_QUALIF_CONSULTANT_DESCRIPTION</LocID>
+				<LocID>SKILL_NURSE_SPEC_CONSULTANT_DESCRIPTION</LocID>
 				<Text>Nurse is capable of teaching and consulting other nurses.</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
-				<LocID>SKILL_LAB_SPECIALIST_QUALIF_CONSULTANT</LocID>
+				<LocID>SKILL_LAB_SPECIALIST_SPEC_CONSULTANT</LocID>
 				<Text>Consultant</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
-				<LocID>SKILL_LAB_SPECIALIST_QUALIF_CONSULTANT_DESCRIPTION</LocID>
+				<LocID>SKILL_LAB_SPECIALIST_SPEC_CONSULTANT_DESCRIPTION</LocID>
 				<Text>Lab specialist is capable of teaching and consulting other lab specialists.</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
-				<LocID>SKILL_JANITOR_QUALIF_CONSULTANT</LocID>
+				<LocID>SKILL_JANITOR_SPEC_CONSULTANT</LocID>
 				<Text>Consultant</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
-				<LocID>SKILL_JANITOR_QUALIF_CONSULTANT_DESCRIPTION</LocID>
+				<LocID>SKILL_JANITOR_SPEC_CONSULTANT_DESCRIPTION</LocID>
 				<Text>Janitor is capable of teaching and consulting other janitors.</Text>
 			</GameDBLocalizedString>
 
