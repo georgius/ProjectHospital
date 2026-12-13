@@ -2,6 +2,7 @@ using GLib;
 using HarmonyLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
+using ModAdvancedGameChanges.Helpers;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection.Emit;
@@ -37,6 +38,155 @@ namespace ModAdvancedGameChanges
                     CodeInstruction.StoreLocal(computersLocalIndex))
                 .InstructionEnumeration();
         }
+
+        /// <summary>
+        /// Trainee room of Training department: doctors, nurses and lab specialists can also study on a viewer (X-ray, radiology, pathology),
+        /// as one more activity besides vanilla ones (beamer, book, computer), chosen with the same chance and not twice in a row.
+        /// </summary>
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(DLCProcedureTraining), nameof(DLCProcedureTraining.SelectActivity))]
+        public static bool SelectActivityPrefix(DLCProcedureTraining __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            ProcedureScene scene = __instance.m_stateData.m_procedureScene;
+            Entity mainCharacter = scene.MainCharacter;
+            EmployeeComponent employeeComponent = mainCharacter?.GetComponent<EmployeeComponent>();
+            Room room = scene.m_room.GetEntity();
+
+            if ((employeeComponent == null)
+                || (room == null)
+                || (!room.m_roomPersistentData.m_roomType.Entry.HasTag(Tags.Mod.TraineeWorkspace))
+                || (mainCharacter.GetComponent<BehaviorJanitor>() != null)
+                || (employeeComponent.m_state.m_trainingData.previousActivity == DLCProcedureTrainingPatch.ActivityViewer)
+                || (UnityEngine.Random.Range(0, DLCProcedureTrainingPatch.ActivityCount) != 0))
+            {
+                // janitors don't use viewers, vanilla activities
+                return true;
+            }
+
+            List<TileObject> viewers = TraineeExamHelper.FindFreeViewers(room);
+            if (viewers.Count == 0)
+            {
+                return true;
+            }
+
+            TileObject viewer = viewers[UnityEngine.Random.Range(0, viewers.Count)];
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, studying on {viewer.m_state.m_gameDBObject.Entry.DatabaseID}");
+
+            employeeComponent.m_state.m_trainingData.previousActivity = DLCProcedureTrainingPatch.ActivityViewer;
+
+            // the same as vanilla: release objects reserved before (initial chair)
+            __instance.CallMethod("ClearUsedObjects");
+            scene.m_equipment[DLCProcedureTrainingPatch.EquipmentIndexInitialChair] = null;
+
+            // viewer is in library slot (released by vanilla ClearUsedObjects at the end of session)
+            scene.m_equipment[DLCProcedureTrainingPatch.EquipmentIndexViewer] = new EntityIDPointer<TileObject>(viewer);
+            mainCharacter.GetComponent<UseComponent>().ReserveObject(viewer);
+            mainCharacter.GetComponent<WalkComponent>().SetDestination(viewer.GetDefaultUsePosition(), viewer.GetFloorIndex(), MovementType.WALKING);
+
+            __instance.SwitchState(DLCProcedureTrainingPatch.StateGoingToViewer);
+            return false;
+        }
+
+        /// <summary>
+        /// Studying on a viewer (see <see cref="SelectActivityPrefix"/>): the viewer group is turned on while used,
+        /// the session takes the same time as vanilla activities.
+        /// </summary>
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(DLCProcedureTraining), nameof(DLCProcedureTraining.ScriptUpdate))]
+        public static void ScriptUpdatePostfix(DLCProcedureTraining __instance)
+        {
+            string state = __instance.m_stateData.m_state;
+            if ((state != DLCProcedureTrainingPatch.StateGoingToViewer) && (state != DLCProcedureTrainingPatch.StateUsingViewer))
+            {
+                return;
+            }
+
+            ProcedureScene scene = __instance.m_stateData.m_procedureScene;
+            Entity mainCharacter = scene.MainCharacter;
+            Room room = scene.m_room.GetEntity();
+            TileObject viewer = scene.m_equipment[DLCProcedureTrainingPatch.EquipmentIndexViewer].GetEntity();
+
+            if (mainCharacter == null)
+            {
+                return;
+            }
+
+            if (viewer == null)
+            {
+                // viewer was removed
+                mainCharacter.GetComponent<UseComponent>().Interrupt();
+                __instance.SwitchState(DLCProcedureTrainingPatch.StateFinal);
+                return;
+            }
+
+            if (state == DLCProcedureTrainingPatch.StateGoingToViewer)
+            {
+                if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
+                {
+                    TraineeExamHelper.SetViewerGroupEnabled(room, viewer, true);
+                    mainCharacter.GetComponent<UseComponent>().Activate(UseComponentMode.UNTIL_INTERRUPTED);
+                    __instance.SwitchState(DLCProcedureTrainingPatch.StateUsingViewer);
+                }
+
+                return;
+            }
+
+            if (DayTime.Instance.RealTimeSecondsToIngameTimeHours(__instance.m_stateData.m_timeInState) > DLCProcedureTraining.STUDY_SESSION_HOURS)
+            {
+                mainCharacter.GetComponent<UseComponent>().Interrupt();
+
+                if (!DLCProcedureTrainingPatch.IsViewerGroupUsedByAnother(room, viewer, mainCharacter))
+                {
+                    TraineeExamHelper.SetViewerGroupEnabled(room, viewer, false);
+                }
+
+                __instance.SwitchState(DLCProcedureTrainingPatch.StateFinal);
+            }
+        }
+
+        /// <summary>
+        /// Checks if another viewer of the same group (all of them show the same image) in the room is used by somebody else.
+        /// </summary>
+        private static bool IsViewerGroupUsedByAnother(Room room, TileObject viewer, Entity character)
+        {
+            foreach (string tag in new string[] { Tags.Vanilla.XrayViewer, Tags.Vanilla.RadiologyViewer, Tags.Vanilla.PathologyViewer })
+            {
+                if (!viewer.m_state.m_gameDBObject.Entry.HasTag(tag))
+                {
+                    continue;
+                }
+
+                foreach (TileObject groupViewer in MapScriptInterface.Instance.FindAllObjectWithTags(room, new string[] { tag }, AccessRights.STAFF, true))
+                {
+                    if ((groupViewer != viewer) && (groupViewer.User != null) && (groupViewer.User != character))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        // training activity: studying on a viewer (vanilla: 1 beamer, 2 book, 3 computer)
+        private const int ActivityViewer = 4;
+        private const int ActivityCount = 4;
+
+        // vanilla equipment slots: 0 initial chair, 3 library (used for viewer)
+        private const int EquipmentIndexInitialChair = 0;
+        private const int EquipmentIndexViewer = 3;
+
+        // script states (saved with the game)
+        private const string StateGoingToViewer = "AGC_GOING_TO_VIEWER";
+        private const string StateUsingViewer = "AGC_STUDYING_VIEWER";
+        private const string StateFinal = "FINAL_STATE";
 
         /// <summary>
         /// Filters free computers in the classroom, which the studying employee can use:
