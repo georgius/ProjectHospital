@@ -126,7 +126,7 @@
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
 				<LocID>AGC_ROOM_TYPE_EXAM_DESCRIPTION</LocID>
-				<Text>Trainee exam room.</Text>
+				<Text>Trainees take exams here before an exam committee. Trainees also consult their consultants here.</Text>
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
