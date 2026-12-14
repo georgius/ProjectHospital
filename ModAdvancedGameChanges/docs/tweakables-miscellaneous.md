@@ -55,6 +55,8 @@ They have no roles, their supervisor is always the chief doctor of *Training dep
 Desks are switched and assigned in logistics view the same way as in the Trainee room, and the room does not show missing staff either.
 Anyone can work in the consultant room, no specialization is required.
 
+Doctors of *Training department* (trainees, consultants, chief) have no patients, so the character panel shows *None* in *Last 20 patients* and *Previous day*, the same as for nurses, lab specialists and janitors.
+
 ### Consultation
 Once per shift (so once per day) a trainee in a training workspace has a **consultation** with a consultant of the same staff type
 (doctor with doctor, nurse with nurse, lab specialist with lab specialist, janitor with janitor) instead of one training session (procedure `AGC_TRAINEE_CONSULTATION`):
