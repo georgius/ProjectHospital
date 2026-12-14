@@ -4,7 +4,7 @@ When the hospital has open *Training department*, employees get a new level or a
 an employee of another department takes it when free (see [Pending exam](#pending-exam)).
 The exam is procedure `AGC_TRAINEE_EXAM` taken in an exam room of *Training department* before an exam committee of 4 members.
 
-After the trainee and the committee sit in the exam room, the exam starts with [speeches](#speeches) of the chairman and the consultant (usually the chief of *Training department*), followed by [exam questions](#exam-questions).
+After the trainee and the committee sit in the exam room, the exam starts with [speeches](#speeches) of the chairman and the consultant (a consultant of *Training department* of the trainee's staff type), followed by [exam questions](#exam-questions).
 The trainee and the committee stay in the exam room until the exam ends (also after the end of shift, see [Interruption](#interruption)).
 
 ## Level up after exam
@@ -58,15 +58,15 @@ The pending exam is shown in employee's satisfaction tooltip as *waiting for tra
 The exam is not taken at once, it is **scheduled for the employee's next shift**: when the employee's shift ends (the game switches between day and night shift),
 the pending exam is scheduled, shown as *trainee exam scheduled* (satisfaction modifier `AGC_SAT_MOD_TRAINEE_EXAM_SCHEDULED`, no effect on satisfaction, kept with saved game).
 When the exam becomes pending while the employee is not in his/her shift (e.g. after training at the end of shift, or when the retake waiting ends at the start of a day),
-it is scheduled at once. So the exam is always taken from the start of a shift (for day shift typically the next day), when the trainee and the committee chiefs
+it is scheduled at once. So the exam is always taken from the start of a shift (for day shift typically the next day), when the trainee and the committee employees (chairman chief, consultant)
 of the same shift come to work and are available:
 - the trainee is reserved for the exam as soon as he/she is free at work (see below) and waits at workplace,
-- the committee chiefs are held for the exam as soon as they are free at work, before they take patients (see [Committee](#committee)).
+- the chairman chief is held for the exam as soon as he/she is free at work, before he/she takes patients, the consultant does not start own training or consultation (see [Committee](#committee)).
 
-The committee chiefs of a scheduled exam (the chief of *Training department* and the chairman chief, see [Committee](#committee), only those in the same shift as the trainee)
-are marked too, shown in chief's satisfaction tooltip as *trainee exam committee scheduled* (satisfaction modifier `AGC_SAT_MOD_TRAINEE_EXAM_COMMITTEE_SCHEDULED`,
-no effect on satisfaction, kept with saved game). Only a marked chief is held for the exam. The marks follow the scheduled exams: they are updated every real second
-(e.g. when a department gets a new chief) and removed when the exam ends.
+The committee employees of a scheduled exam (the chairman chief and the consultant, see [Committee](#committee), only those in the same shift as the trainee)
+are marked too, shown in employee's satisfaction tooltip as *trainee exam committee scheduled* (satisfaction modifier `AGC_SAT_MOD_TRAINEE_EXAM_COMMITTEE_SCHEDULED`,
+no effect on satisfaction, kept with saved game). Only a marked chief is held for the exam and only a marked consultant stays at the desk for it. The marks follow the scheduled exams: they are updated every real second
+(e.g. when a department gets a new chief or the consultant is in another exam) and removed when the exam ends.
 
 Only a scheduled exam is taken. When it is not finished in the shift (e.g. interrupted, see [Interruption](#interruption)), it stays scheduled and is taken in the next shift.
 
@@ -98,7 +98,7 @@ The exam room and the committee are reserved at once, only when both are availab
 When the whole committee is available and an exam room is used by a trainee consultation (see [Consultation](tweakables-miscellaneous.md#consultation)), the exam waits for the room (held chiefs stay held), the consultation takes at most one training session.
 When the whole committee is available, but all exam rooms are used by other exams, the committee does not wait for a room:
 the exam is rescheduled to trainee's next shift (it is pending again and scheduled when the shift ends, see [Pending exam](#pending-exam)),
-the committee chiefs are unmarked and released to work, the trainee continues his/her work or training.
+the committee chief and consultant are unmarked and released to work, the trainee continues his/her work or training.
 Without any exam room in *Training department* the trainee keeps waiting (the chiefs are not held then).
 
 ## Exam room
@@ -111,7 +111,7 @@ The room and the chairs are released when the exam ends or is interrupted (see [
 Seating:
 - the **committee chairman** (see [Committee](#committee), or the pedestrian replacing him/her) takes the chair at the table with a computer and a printer (the free chair closest to a computer and a printer in the room),
 - the **trainee** takes the free chair closest to a *table mess* decoration (`OBJECT_DLC_TABLE_MESS`); with more table messes one of them is chosen randomly, without any table mess the trainee takes a random free chair,
-- the **consultant** (the chief of Training department, the doctor or the pedestrian replacing him/her) takes the free chair closest to another table mess, chosen the same way (a random free chair when no other table mess is left),
+- the **consultant** (see [Committee](#committee), or the pedestrian replacing him/her) takes the free chair closest to another table mess, chosen the same way (a random free chair when no other table mess is left),
 - pedestrians replace missing members in order: the chairman first, then the consultant,
 - other committee members take the free chair closest to where they are when the exam is reserved,
 - when a participant sits on a chair with a computer, the computer is turned on,
@@ -120,13 +120,12 @@ Seating:
 
 ## Committee
 The committee consists of:
-1. the **consultant**, the first existing of:
-   1. the chief of *Training department*,
-   2. a consultant doctor (see below),
-   3. a pedestrian.
+1. the **consultant**: a consultant of *Training department* (employee in the *Consultant room*) of the same staff type as the trainee
+   (doctor, nurse, lab specialist or janitor), otherwise a pedestrian.
 
-   The chief of *Training department* does not exist, when the department has no chief, the chief works in the opposite shift than the trainee,
-   or the chief is the trainee, has own pending exam or is already in the committee of another trainee's exam (so more exam rooms are used in parallel),
+   The consultant must work in the same shift as the trainee, must not be the trainee, fired, with own pending exam or already in the committee of another trainee's exam
+   (so more exam rooms are used in parallel). From more consultants the one with the highest level is chosen (the same one while the levels do not change),
+   so trainees of the same staff type with scheduled exams in the same shift usually share the consultant and their exams run one after another,
 2. the **chairman**, the first existing of:
    1. the chief of the department of trainee's specialization (second specialization preferred): the department, which has the specialization as first, second or surgery doctor specialization,
    2. the chief of *Emergency* department,
@@ -137,29 +136,27 @@ The committee consists of:
    A chairman in the committee of another trainee's exam is not replaced, the trainee waits,
 3. pedestrians up to 4 members: pedestrians in suits (business clothing style) are preferred, then casual pedestrians without shorts, then any pedestrians.
 
-The consultant doctor replacing the chief of *Training department* is chosen, when the rest of the committee is available, from clinic doctors
-(home room accepts outpatients, not *Training department*) in the same shift as the trainee:
-- departments with only one clinic doctor in the shift are skipped, so their work is not interrupted,
-- the doctor must be idle (no patient, no procedure, not reserved), in his/her shift, without a critical need, without own pending exam,
-  not marked for the committee of a scheduled exam and not in another committee,
-- the department of trainee's first specialization is preferred, then the doctor with the highest level.
+The chairman chief and the consultant are marked for the committee from the start of the shift with the scheduled exam (also before the trainee comes to work).
+Both must be available, otherwise the trainee waits.
 
-When no clinic doctor is free, a pedestrian replaces the chief of *Training department*. The consultant doctor is not held in advance.
+The **consultant** is held by the mark: a marked consultant does not start a new own training session or a trainee consultation (see [Consultation](tweakables-miscellaneous.md#consultation)),
+he/she finishes the current one and stays at his/her desk. He/she fulfills needs and goes home at the end of shift as usual.
+The consultant is available, when he/she is idle at the desk (not walking, no procedure), in his/her shift and without a critical need.
 
-A chief of the same shift must be available, otherwise the trainee waits:
+The **chairman chief**:
 - **chief in training** finishes the current training session and then waits for the exam at his/her workplace instead of starting the next session.
   Like the trainee, the waiting chief checks needs every 10 game minutes; when a need has to be fulfilled, the chief stops waiting, fulfills the need, returns to workplace and waits again,
 - **other chief** is held for the exam as soon as he/she is free (idle, filing reports or having free time without any procedure, not reserved by patient),
-  from the start of the shift with the scheduled exam (also before the trainee comes to work), when *Training department* has an exam room.
+  when *Training department* has an exam room.
   Filing reports is interrupted, remaining reports are filed later. The held chief does not take new patients until the exam starts;
   a marked chief is not free for new patients even before the hold (e.g. when he/she arrives to workplace, a waiting patient cannot call him/her first).
   The held chief waits at his/her workplace. Every 10 game minutes the chief checks needs (the same way as an idle doctor);
   when a need has to be fulfilled, the hold is released, the chief fulfills the need and is held again as soon as he/she is free.
 
-A waiting or held chief is released, when no trainee with scheduled exam in the same shift needs him/her anymore, or when his/her shift is over.
+A marked consultant, a waiting or held chief is released, when no trainee with scheduled exam in the same shift needs him/her anymore, or when his/her shift is over.
 
-A chief with own pending exam is not a committee member, he/she is replaced (the chairman by the next chief in the list above or a pedestrian,
-the chief of *Training department* by a consultant doctor or a pedestrian), so two exams never wait for each other.
+A chief or a consultant with own pending exam is not a committee member, he/she is replaced (the chairman by the next chief in the list above or a pedestrian,
+the consultant by another consultant or a pedestrian), so two exams never wait for each other.
 
 The pedestrians can be waiting off map or walking on the street, pedestrians going to pharmacy or in another committee are not used.
 Committee pedestrians can enter staff only areas, after the exam they walk back.
@@ -167,7 +164,7 @@ Committee pedestrians can enter staff only areas, after the exam they walk back.
 ## Speeches
 The exam starts with two speeches (see [Miscellaneous tweakables](tweakables-miscellaneous.md)):
 1. the speech of the committee chairman (see [Committee](#committee)), it takes `AGC_TWEAKABLE_TRAINEE_EXAM_COMMITTEE_CHIEF_SPEECH_MINUTES` game minutes,
-2. the speech of the consultant (the chief of *Training department*, the doctor or the pedestrian replacing him/her), it takes `AGC_TWEAKABLE_TRAINEE_EXAM_CONSULTANT_SPEECH_MINUTES` game minutes.
+2. the speech of the consultant (see [Committee](#committee), or the pedestrian replacing him/her), it takes `AGC_TWEAKABLE_TRAINEE_EXAM_CONSULTANT_SPEECH_MINUTES` game minutes.
 
 During a speech:
 - the speaker talks (*answer* and occasionally *exclamation* bubbles),
@@ -206,7 +203,7 @@ When a break starts while the trainee uses a viewer, the trainee stops using it 
 
 After each `AGC_TWEAKABLE_TRAINEE_EXAM_QUESTIONS_BETWEEN_BREAKS` continuous exam questions one break follows (not after the last exam question).
 The break takes at least `AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES` game minutes and it is not counted as exam question.
-During the break nobody talks or works on computer. The trainee and committee chiefs fulfill their needs (see [Needs fulfilling](needs-fulfilling.md)):
+During the break nobody talks or works on computer. The trainee and committee employees (chairman chief, consultant) fulfill their needs (see [Needs fulfilling](needs-fulfilling.md)):
 - every 4 real seconds each of them checks needs, a need over `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD` is fulfilled,
   when its procedure is available: bladder (WC) and hunger (food); rest has no procedure, the break itself is the rest,
 - rooms of *Training department* (where the exam room is) are preferred for both bladder and hunger, rooms of their own departments can be far away,
@@ -217,11 +214,11 @@ During the break nobody talks or works on computer. The trainee and committee ch
 
 The break ends, when its time is over and everybody sits on his/her chair again (the break is longer, when somebody still fulfills a need).
 Before the break ends, needs are checked once more, so nobody returns to the exam with an unfulfilled need, when it can be fulfilled.
-When the break ends, the rest need of the trainee and committee chiefs is reduced by `AGC_TWEAKABLE_NEED_REST_OTHER` (see [Needs tweakables](tweakables-needs.md)).
+When the break ends, the rest need of the trainee and committee employees is reduced by `AGC_TWEAKABLE_NEED_REST_OTHER` (see [Needs tweakables](tweakables-needs.md)).
 
 From going to the exam room until the end of the exam the trainee and the committee fulfill needs only in breaks.
 
-When all questions are finished, the exam ends: the exam is not pending anymore, the committee is released (chiefs return to work, pedestrians walk back)
+When all questions are finished, the exam ends: the exam is not pending anymore, the committee is released (chief and consultant return to work, pedestrians walk back)
 and the trainee continues with the next training session (or goes home or fulfills needs). The exam is evaluated, see [Evaluation](#evaluation).
 
 ## Evaluation
@@ -237,7 +234,7 @@ The exam tests one skill of the trainee, by the exam level the trainee takes the
 The target skill level is the exam level (e.g. 2.0 for exam level 2). The **skill ratio** is (skill level − 1) / (exam level − 1),
 from 0 (skill level 1.0) to 1 (skill level at the target or above).
 
-After each exam question every committee member (chiefs and pedestrians) gives the trainee `AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS` × skill ratio points,
+After each exam question every committee member (chief, consultant and pedestrians) gives the trainee `AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS` × skill ratio points,
 randomly rounded down or up (e.g. 3.4 gives 3 points with 60 % chance and 4 points with 40 % chance), so the expected exam result is the skill ratio
 (see [Miscellaneous tweakables](tweakables-miscellaneous.md)). Breaks give no points.
 
@@ -271,9 +268,9 @@ Before the exam room and the committee are reserved, the exam is interrupted whe
 or goes to fulfill needs (only while waiting at workplace). The exam stays pending.
 
 From the moment the trainee and the committee go to the exam room, they do not go home at the end of shift, they stay until the exam ends
-(then the trainee and the chiefs go home, if their shift is over). The exam is interrupted only by firing or closing *Training department*:
-- **fired trainee** or **closed Training department**: the committee is released (chiefs return to work, pedestrians walk back), the trainee goes home,
-- **fired committee chief**: the committee, the exam room and the chairs are released, the fired chief goes home,
+(then the trainee, the chief and the consultant go home, if their shift is over). The exam is interrupted only by firing or closing *Training department*:
+- **fired trainee** or **closed Training department**: the committee is released (chief and consultant return to work, pedestrians walk back), the trainee goes home,
+- **fired committee chief or consultant**: the committee, the exam room and the chairs are released, the fired employee goes home,
   the trainee returns to his/her workplace and waits for a free exam room and the whole committee again (see [Waiting at workplace](#waiting-at-workplace)).
 
 When the committee is released, the exam stays pending.
@@ -293,12 +290,12 @@ After a failed exam, *Ready for exam* is shown again when the exam is pending ag
 ## Status
 | Character | Status |
 | :-- | :-- |
-| trainee | *Exam: going to workplace*, *Exam: waiting for exam*, *Exam: going to exam room*, *Exam: waiting for committee*, *Exam: listening to chairman's speech*, *Exam: listening to training department chief's speech*, *Exam: question \<question\>/\<questions\>, rating \<rating\>* (exam question), *Exam: break after question \<question\>/\<questions\>, rating \<rating\>* and the same with *, fulfilling needs* (break) |
-| chief | *Reserved for trainee exam: \<trainee name\>* (held or waiting chief), *Exam committee: going to exam room*, *Exam committee: giving speech* (speaker), *Exam committee: listening to chairman's speech*, *Exam committee: listening to training department chief's speech*, *Exam committee: examining trainee* (exam question), *Exam committee: break*, *Exam committee: break, fulfilling needs* (break) |
+| trainee | *Exam: going to workplace*, *Exam: waiting for exam*, *Exam: going to exam room*, *Exam: waiting for committee*, *Exam: listening to chairman's speech*, *Exam: listening to consultant's speech*, *Exam: question \<question\>/\<questions\>, rating \<rating\>* (exam question), *Exam: break after question \<question\>/\<questions\>, rating \<rating\>* and the same with *, fulfilling needs* (break) |
+| chief, consultant | *Reserved for trainee exam: \<trainee name\>* (held or waiting chief, marked consultant idle at desk), *Exam committee: going to exam room*, *Exam committee: giving speech* (speaker), *Exam committee: listening to chairman's speech*, *Exam committee: listening to consultant's speech*, *Exam committee: examining trainee* (exam question), *Exam committee: break*, *Exam committee: break, fulfilling needs* (break) |
 
 The trainee's rating is the gained exam points in percent of the maximum points of finished exam questions (see [Evaluation](#evaluation)), *-* before the first question is finished.
 
 ## Saved game
-The pending and scheduled exam, the committee marks of chiefs, the exam state (including count of finished exam questions, gained exam points and trainee's use of a viewer), the reserved exam room and the committee are kept with saved game.
+The pending and scheduled exam, the committee marks of chiefs and consultants, the exam state (including count of finished exam questions, gained exam points and trainee's use of a viewer), the reserved exam room and the committee are kept with saved game.
 Working on computer is not kept, after loading the game committee members start working on computer again randomly.
 A chief in training waiting for the exam is not kept, after loading the game he/she takes one more training session and then waits again.

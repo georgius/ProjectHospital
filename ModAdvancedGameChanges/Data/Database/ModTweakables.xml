@@ -175,7 +175,7 @@
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_CONSULTANT_SPEECH_MINUTES">
-		<!-- the duration in game minutes of consultant's (training department chief or doctor replacing him/her) speech after chairman's speech in trainee exam (1 - 60) -->
+		<!-- the duration in game minutes of consultant's (Training department consultant of trainee's staff type or pedestrian replacing him/her) speech after chairman's speech in trainee exam (1 - 60) -->
 		<Value>10</Value>
 	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES">

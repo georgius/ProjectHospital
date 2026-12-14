@@ -932,7 +932,7 @@ namespace ModAdvancedGameChanges.Lopital
         /// <summary>
         /// Reserves exam room (released automatically when the script ends) and committee, sends trainee and committee to exam room.
         /// Equipment: chair of trainee at index 0, chairs of committee members follow in order of participants.
-        /// Committee: chiefs in doctors, pedestrians in indistinct employees (both saved with the script).
+        /// Committee: employees (chairman chief, consultant of any staff type) in doctors, pedestrians in indistinct employees (both saved with the script).
         /// </summary>
         private void ReserveExam(Room examRoom, List<TileObject> chairs, List<Entity> chiefs, List<Entity> pedestrians)
         {
@@ -953,7 +953,8 @@ namespace ModAdvancedGameChanges.Lopital
                     chief.GetComponent<EmployeeComponent>().SetReserved(string.Empty, null);
                 }
 
-                chief.GetComponent<BehaviorDoctor>().CancelBrowsing();
+                // committee consultant can be any staff type (doctor, nurse, lab specialist, janitor)
+                TraineeExamHelper.CancelBrowsing(chief);
                 this.SendMessage(chief, new Message(Messages.OVERRIDE_BY_PROCEDURE_SCRIPT));
             }
 
@@ -969,13 +970,13 @@ namespace ModAdvancedGameChanges.Lopital
             // chairman (chief of trainee's specialization department, chief of Emergency department, or the pedestrian replacing him/her)
             // gets the chair at the table with computer and printer
             Entity specializationChief = TraineeExamHelper.GetChairmanChief(mainCharacter);
-            // pedestrians replace missing chiefs in order: chairman first, then training department chief
+            // pedestrians replace missing committee employees in order: chairman first, then consultant
             int replacementIndex = 0;
             Entity chairman = ((specializationChief != null) && chiefs.Contains(specializationChief))
                 ? specializationChief
                 : ((replacementIndex < pedestrians.Count) ? pedestrians[replacementIndex++] : null);
 
-            // consultant: training department chief or the doctor replacing him/her (the other chief than chairman, see TraineeExamHelper.GetAvailableCommittee),
+            // consultant: Training department consultant of trainee's staff type (the other committee employee than chairman, see TraineeExamHelper.GetAvailableCommittee),
             // or the pedestrian replacing him/her, gets the chair at a table mess
             Entity consultant = chiefs.Find(chief => chief != chairman)
                 ?? ((replacementIndex < pedestrians.Count) ? pedestrians[replacementIndex++] : null);
@@ -1184,7 +1185,7 @@ namespace ModAdvancedGameChanges.Lopital
 
         /// <summary>
         /// Gets committee member saved in params as participant index + 1: chairman (<see cref="PARAM_CHAIRMAN"/>, chief of trainee's
-        /// specialization department) or consultant (<see cref="PARAM_CONSULTANT"/>, training department chief or doctor replacing him/her), or pedestrian replacing him/her.
+        /// specialization department) or consultant (<see cref="PARAM_CONSULTANT"/>, Training department consultant of trainee's staff type), or pedestrian replacing him/her.
         /// </summary>
         private Entity GetParticipant(List<Entity> participants, int param)
         {

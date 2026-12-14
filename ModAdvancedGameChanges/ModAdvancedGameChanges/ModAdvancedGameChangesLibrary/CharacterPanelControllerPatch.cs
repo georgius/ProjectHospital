@@ -136,14 +136,22 @@ namespace ModAdvancedGameChanges
                     ? StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_RESERVED, new string[] { trainee.GetComponent<CharacterPersonalInfoComponent>().m_personalInfo.GetFullName() })
                     : StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_WAITING, new string[0]);
             }
-            else if ((entity?.GetComponent<BehaviorDoctor>() != null)
-                && (entity.GetComponent<BehaviorDoctor>().m_state.m_doctorState == DoctorState.OverridenByProcedureScript))
+            else if ((entity?.GetComponent<EmployeeComponent>() != null)
+                && (TraineeExamHelper.GetCommitteeExam(entity) != null))
             {
-                // chief controlled by exam script
-                ProcedureScriptTraineeExam exam = TraineeExamHelper.GetCommitteeExam(entity);
-                if (exam != null)
+                // committee employee (chairman chief, consultant of any staff type) controlled by exam script
+                __instance.m_status.GetComponent<Text>().text = TraineeExamHelper.GetCommitteeExam(entity).GetCommitteeStatusText(entity);
+            }
+            else if ((entity?.GetComponent<EmployeeComponent>() != null)
+                && ConsultantTrainingHelper.IsConsultant(entity.GetComponent<EmployeeComponent>())
+                && TraineeConsultationHelper.IsIdle(entity)
+                && TraineeExamHelper.IsCommitteeScheduled(entity))
+            {
+                // committee consultant waiting at desk for scheduled exam (does not start own training nor consultation)
+                Entity trainee = TraineeExamHelper.GetTraineeNeedingChief(entity);
+                if (trainee != null)
                 {
-                    __instance.m_status.GetComponent<Text>().text = exam.GetCommitteeStatusText(entity);
+                    __instance.m_status.GetComponent<Text>().text = StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_RESERVED, new string[] { trainee.GetComponent<CharacterPersonalInfoComponent>().m_personalInfo.GetFullName() });
                 }
             }
             else if ((entity?.GetComponent<BehaviorJanitor>() != null)

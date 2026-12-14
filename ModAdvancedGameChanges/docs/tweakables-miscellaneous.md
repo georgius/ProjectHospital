@@ -4,7 +4,7 @@ The tweakable `AGC_TWEAKABLE_ENABLE_EXTRA_LEVELING_PERCENT` is described in [Non
 | Tweakable | Type | Default | Minimum | Maximum | Description |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | AGC_TWEAKABLE_TRAINEE_EXAM_COMMITTEE_CHIEF_SPEECH_MINUTES | int | 10 | 1 | 60 | The duration in game minutes of exam committee chairman's speech at the start of trainee exam. See [Trainee exam](trainee-exam.md#speeches). |
-| AGC_TWEAKABLE_TRAINEE_EXAM_CONSULTANT_SPEECH_MINUTES | int | 10 | 1 | 60 | The duration in game minutes of consultant's speech (the chief of *Training department* or the doctor or pedestrian replacing him/her) after chairman's speech in trainee exam. See [Trainee exam](trainee-exam.md#speeches). |
+| AGC_TWEAKABLE_TRAINEE_EXAM_CONSULTANT_SPEECH_MINUTES | int | 10 | 1 | 60 | The duration in game minutes of consultant's speech (a consultant of *Training department* of trainee's staff type or the pedestrian replacing him/her) after chairman's speech in trainee exam. See [Trainee exam](trainee-exam.md#speeches). |
 | AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES | int | 10 | 1 | 60 | The duration in game minutes of one question of trainee exam. See [Trainee exam](trainee-exam.md). |
 | AGC_TWEAKABLE_TRAINEE_EXAM_LEVEL_2_QUESTIONS | int | 20 | 1 | | The count of questions of trainee exam to exam level 2 (default 3 hours 20 minutes of questions). See [Trainee exam](trainee-exam.md#exam-questions). |
 | AGC_TWEAKABLE_TRAINEE_EXAM_LEVEL_3_QUESTIONS | int | 30 | 1 | | The count of questions of trainee exam to exam level 3 (default 5 hours of questions). |
@@ -50,6 +50,7 @@ When an employee in the consultant room is idle at the desk for `AGC_TWEAKABLE_C
 The trained skill is the Consultant specialization until it reaches maximum level, otherwise a random skill (qualification or specialization) which is not on maximum level; an employee with all skills on maximum level does not go.
 The session is free and it is evaluated the same way as training of trainees (see [Training](#training)), except that a pending trainee exam is taken at the desk.
 When there is no free place in the Trainee room, the employee stays at the desk and tries again after the next idle time (no notification).
+An employee of the consultant room is the **consultant in exam committees** of trainees of the same staff type (see [Trainee exam](trainee-exam.md#committee)): while marked for the committee of a scheduled exam, he/she does not go to training nor to consultations and waits at the desk.
 They have no roles, their supervisor is always the chief doctor of *Training department*, also for janitors (never the janitor manager) and lab specialists (never the chief of *Emergency*). Janitors in the consultant room are not managed by the janitor manager, so no rooms to clean can be selected for them.
 Desks are switched and assigned in logistics view the same way as in the Trainee room, and the room does not show missing staff either.
 Anyone can work in the consultant room, no specialization is required.

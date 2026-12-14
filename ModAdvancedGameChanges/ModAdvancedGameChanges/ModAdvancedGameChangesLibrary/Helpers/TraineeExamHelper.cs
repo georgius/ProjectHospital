@@ -210,7 +210,7 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Marks chiefs needed in committee of scheduled trainee exams (the chief of Training department and the chairman chief in the same shift as the trainee)
+        /// Marks employees needed in committee of scheduled trainee exams (the chairman chief and the committee consultant in the same shift as the trainee)
         /// with satisfaction modifier <see cref="SatisfationModifiers.Mod.TraineeExamCommitteeScheduled"/> (no effect on satisfaction, saved with the game),
         /// the marker is removed from chiefs not needed anymore.
         /// </summary>
@@ -235,9 +235,9 @@ namespace ModAdvancedGameChanges.Helpers
                                 continue;
                             }
 
-                            foreach (Entity chief in TraineeExamHelper.GetCommitteeChiefs(trainee, trainingDepartment))
+                            foreach (Entity member in TraineeExamHelper.GetCommitteeEmployees(trainee))
                             {
-                                needed.Add(chief);
+                                needed.Add(member);
                             }
                         }
                     }
@@ -269,18 +269,26 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Gets chiefs of trainee's exam committee in the same shift as the trainee (the chief of Training department and the chairman chief),
-        /// chiefs of the opposite shift are replaced by pedestrians.
+        /// Gets employees of trainee's exam committee (both in the same shift as the trainee, missing ones are replaced by pedestrians):
+        /// the chairman chief (see <see cref="GetChairmanChief"/>) and the committee consultant (see <see cref="GetCommitteeConsultant"/>).
         /// </summary>
-        private static List<Entity> GetCommitteeChiefs(Entity trainee, Department trainingDepartment)
+        public static List<Entity> GetCommitteeEmployees(Entity trainee)
         {
-            Shift traineeShift = trainee.GetComponent<EmployeeComponent>().m_state.m_shift;
+            List<Entity> members = new List<Entity>();
 
-            List<Entity> candidates = new List<Entity>();
-            TraineeExamHelper.AddChief(candidates, trainee, trainingDepartment);
-            TraineeExamHelper.AddChairman(candidates, trainee);
+            Entity chairman = TraineeExamHelper.GetChairmanChief(trainee);
+            if (chairman != null)
+            {
+                members.Add(chairman);
+            }
 
-            return candidates.FindAll(chief => chief.GetComponent<EmployeeComponent>()?.m_state.m_shift == traineeShift);
+            Entity consultant = TraineeExamHelper.GetCommitteeConsultant(trainee);
+            if ((consultant != null) && (!members.Contains(consultant)))
+            {
+                members.Add(consultant);
+            }
+
+            return members;
         }
 
         /// <summary>
@@ -994,53 +1002,40 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Gets available exam committee. The committee consists of training department chief (if not the trainee),
-        /// the chairman chief (see <see cref="GetChairmanChief"/>) and random pedestrians up to <see cref="CommitteeSize"/> members.
-        /// A chief of the same shift as the trainee must be in hospital and not busy (trainee waits),
-        /// a chief of the opposite shift is replaced by a pedestrian.
+        /// Gets available exam committee. The committee consists of the chairman chief (see <see cref="GetChairmanChief"/>),
+        /// the committee consultant (see <see cref="GetCommitteeConsultant"/>) and random pedestrians up to <see cref="CommitteeSize"/> members.
+        /// The chairman and the consultant (both in the same shift as the trainee) must be available (trainee waits),
+        /// a missing chairman or consultant is replaced by a pedestrian.
         /// </summary>
         /// <returns><c>true</c> when the whole committee is available.</returns>
         public static bool GetAvailableCommittee(Entity trainee, Department trainingDepartment, out List<Entity> chiefs, out List<Entity> pedestrians)
         {
-            Shift traineeShift = trainee.GetComponent<EmployeeComponent>().m_state.m_shift;
-
-            List<Entity> candidates = new List<Entity>();
-            TraineeExamHelper.AddChief(candidates, trainee, trainingDepartment);
-            TraineeExamHelper.AddChairman(candidates, trainee);
-
             chiefs = new List<Entity>();
             pedestrians = null;
 
-            foreach (Entity chief in candidates)
+            Entity chairman = TraineeExamHelper.GetChairmanChief(trainee);
+            if (chairman != null)
             {
-                if (chief.GetComponent<EmployeeComponent>().m_state.m_shift != traineeShift)
+                if (!TraineeExamHelper.IsChiefAvailable(chairman))
                 {
-                    // opposite shift, replaced by pedestrian
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{trainee.Name}, chief {chief.Name} in opposite shift, replaced by pedestrian");
-                    continue;
-                }
-
-                if (!TraineeExamHelper.IsChiefAvailable(chief))
-                {
-                    BehaviorDoctor doctor = chief.GetComponent<BehaviorDoctor>();
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{trainee.Name}, chief {chief.Name} not available, state {((doctor != null) ? doctor.m_state.m_doctorState.ToString() : "NULL")}, reserved {((doctor != null) && doctor.GetReserved())}, procedure busy {chief.GetComponent<ProcedureComponent>().IsBusy()}");
+                    BehaviorDoctor doctor = chairman.GetComponent<BehaviorDoctor>();
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{trainee.Name}, chairman {chairman.Name} not available, state {((doctor != null) ? doctor.m_state.m_doctorState.ToString() : "NULL")}, reserved {((doctor != null) && doctor.GetReserved())}, procedure busy {chairman.GetComponent<ProcedureComponent>().IsBusy()}");
                     return false;
                 }
 
-                chiefs.Add(chief);
+                chiefs.Add(chairman);
             }
 
-            // training department chief not in committee (none, opposite shift, the trainee, own pending exam, in another exam)
-            // is replaced by consultant (free clinic doctor), when nobody is free, by pedestrian
-            Entity trainingChief = TraineeExamHelper.GetChief(trainingDepartment);
-            if ((trainingChief == null) || (!chiefs.Contains(trainingChief)))
+            Entity consultant = TraineeExamHelper.GetCommitteeConsultant(trainee);
+            if ((consultant != null) && (!chiefs.Contains(consultant)))
             {
-                Entity consultant = TraineeExamHelper.FindConsultant(trainee, trainingDepartment, chiefs);
-                if (consultant != null)
+                if (!TraineeExamHelper.IsCommitteeConsultantAvailable(consultant))
                 {
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{trainee.Name}, training department chief replaced by consultant {consultant.Name}");
-                    chiefs.Add(consultant);
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{trainee.Name}, consultant {consultant.Name} not available, procedure busy {consultant.GetComponent<ProcedureComponent>().IsBusy()}, walking {consultant.GetComponent<WalkComponent>().IsBusy()}");
+                    return false;
                 }
+
+                chiefs.Add(consultant);
             }
 
             int pedestriansCount = TraineeExamHelper.CommitteeSize - chiefs.Count;
@@ -1169,7 +1164,7 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Gets the trainee with scheduled exam (in the same shift, shift not over), which needs the chief in exam committee.
+        /// Gets the trainee with scheduled exam (in the same shift, shift not over), which needs the chief (chairman) or the consultant in exam committee.
         /// </summary>
         /// <returns>The trainee, or <c>null</c> when no trainee needs the chief.</returns>
         public static Entity GetTraineeNeedingChief(Entity chief)
@@ -1207,11 +1202,7 @@ namespace ModAdvancedGameChanges.Helpers
                             continue;
                         }
 
-                        List<Entity> candidates = new List<Entity>();
-                        TraineeExamHelper.AddChief(candidates, trainee, trainingDepartment);
-                        TraineeExamHelper.AddChairman(candidates, trainee);
-
-                        if (candidates.Contains(chief))
+                        if (TraineeExamHelper.GetCommitteeEmployees(trainee).Contains(chief))
                         {
                             return trainee;
                         }
@@ -1349,62 +1340,42 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Finds consultant replacing training department chief in exam committee: a free clinic doctor in the same shift as the trainee.
-        /// Departments with only one clinic doctor in the shift are skipped (his/her work is not interrupted), the department of trainee's
-        /// first specialization is preferred, then the doctor with the highest level.
+        /// Gets the committee consultant: an employee of the Consultant room of Training department of the same staff type
+        /// (doctor, nurse, lab specialist, janitor) and shift as the trainee, not the trainee, not fired, without own pending exam
+        /// and not in committee of another trainee's exam (so more exams run in parallel). The consultant with the highest level is chosen
+        /// (the lowest entity ID when the levels are equal, so the choice is stable).
         /// </summary>
-        /// <returns>The consultant, or <c>null</c> when no clinic doctor is free (replaced by pedestrian).</returns>
-        private static Entity FindConsultant(Entity trainee, Department trainingDepartment, List<Entity> committee)
+        /// <returns>The consultant, or <c>null</c> when there is none (replaced by pedestrian).</returns>
+        public static Entity GetCommitteeConsultant(Entity trainee)
         {
             EmployeeComponent traineeEmployee = trainee.GetComponent<EmployeeComponent>();
-            Shift traineeShift = traineeEmployee.m_state.m_shift;
-            Department preferred = TraineeExamHelper.GetDepartmentOfSpecialization(traineeEmployee.m_state.m_skillSet.m_specialization1);
             Entity chairman = TraineeExamHelper.GetChairmanChief(trainee);
 
             Entity best = null;
-            bool bestPreferred = false;
             int bestLevel = -1;
 
-            foreach (Department department in Hospital.Instance.m_departments)
+            foreach (Entity character in Hospital.Instance.m_characters)
             {
-                if ((department == trainingDepartment) || department.IsClosed())
+                EmployeeComponent employeeComponent = character.GetComponent<EmployeeComponent>();
+
+                if ((employeeComponent == null)
+                    || (character == trainee)
+                    || (character == chairman)
+                    || (employeeComponent.m_state.m_shift != traineeEmployee.m_state.m_shift)
+                    || (!ConsultantTrainingHelper.IsConsultant(employeeComponent))
+                    || (!TraineeConsultationHelper.IsSameStaffType(character, trainee))
+                    || employeeComponent.IsFired()
+                    || TraineeExamHelper.IsExamPending(character)
+                    || TraineeExamHelper.IsInAnotherExam(character, trainee))
                 {
                     continue;
                 }
 
-                List<Entity> clinicDoctors = new List<Entity>();
-                foreach (EntityIDPointer<Entity> doctorPointer in department.m_departmentPersistentData.m_doctors)
+                int level = employeeComponent.m_state.m_level;
+                if ((best == null) || (level > bestLevel) || ((level == bestLevel) && (character.GetEntityID() < best.GetEntityID())))
                 {
-                    Entity doctor = doctorPointer.GetEntity();
-
-                    if ((doctor != null) && (!TraineeExamHelper.IsFired(doctor)) && TraineeExamHelper.IsClinicDoctor(doctor)
-                        && (doctor.GetComponent<EmployeeComponent>().m_state.m_shift == traineeShift))
-                    {
-                        clinicDoctors.Add(doctor);
-                    }
-                }
-
-                if (clinicDoctors.Count < 2)
-                {
-                    // the only clinic doctor of the department keeps working
-                    continue;
-                }
-
-                bool isPreferred = (department == preferred);
-                foreach (Entity doctor in clinicDoctors)
-                {
-                    if ((doctor == trainee) || (doctor == chairman) || committee.Contains(doctor) || (!TraineeExamHelper.IsConsultantFree(doctor)))
-                    {
-                        continue;
-                    }
-
-                    int level = doctor.GetComponent<EmployeeComponent>().m_state.m_level;
-                    if ((best == null) || (isPreferred && (!bestPreferred)) || ((isPreferred == bestPreferred) && (level > bestLevel)))
-                    {
-                        best = doctor;
-                        bestPreferred = isPreferred;
-                        bestLevel = level;
-                    }
+                    best = character;
+                    bestLevel = level;
                 }
             }
 
@@ -1412,34 +1383,34 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Checks if the doctor works in clinic (home room accepts outpatients).
+        /// Checks if the committee consultant is available for the exam: idle at workplace (no patient, no procedure, not walking, not reserved),
+        /// in his/her shift, without critical need. The consultant marked for committee of scheduled exam does not start own training session
+        /// nor trainee consultation (see <see cref="IsCommitteeScheduled"/>), so he/she is free after the current one.
         /// </summary>
-        private static bool IsClinicDoctor(Entity doctor)
+        public static bool IsCommitteeConsultantAvailable(Entity consultant)
         {
-            EmployeeComponent employeeComponent = doctor.GetComponent<EmployeeComponent>();
-            Room homeRoom = ((employeeComponent != null) && (employeeComponent.m_state.m_homeRoom != null)) ? employeeComponent.m_state.m_homeRoom.GetEntity() : null;
+            Behavior behavior = consultant.GetComponent<Behavior>();
 
-            return (doctor.GetComponent<BehaviorDoctor>() != null) && (homeRoom != null) && homeRoom.m_roomPersistentData.m_roomType.Entry.AcceptsOutpatients;
+            return (behavior != null)
+                && (!behavior.GetReserved())
+                && TraineeConsultationHelper.IsIdle(consultant)
+                && (!consultant.GetComponent<ProcedureComponent>().IsBusy())
+                && (!consultant.GetComponent<WalkComponent>().IsBusy())
+                && (!TraineeExamHelper.IsShiftOver(consultant))
+                && (!TraineeExamHelper.IsNeededGoHome(consultant))
+                && (!NeedsHelper.HasCriticalNeed(consultant))
+                && (TraineeExamHelper.GetCommitteeExam(consultant) == null)
+                && (TraineeConsultationHelper.GetConsultantConsultation(consultant) == null);
         }
 
         /// <summary>
-        /// Checks if the doctor can be consultant: in hospital, idle (no patient, no procedure, not reserved), without critical need,
-        /// not needed in committee of scheduled exam, not in another exam and without own pending exam.
+        /// Cancels browsing of committee employee (doctor, nurse, lab specialist), before he/she is controlled by procedure script.
         /// </summary>
-        private static bool IsConsultantFree(Entity doctor)
+        public static void CancelBrowsing(Entity employee)
         {
-            BehaviorDoctor behaviorDoctor = doctor.GetComponent<BehaviorDoctor>();
-
-            return (behaviorDoctor != null)
-                && (behaviorDoctor.m_state.m_doctorState == DoctorState.Idle)
-                && (!behaviorDoctor.GetReserved())
-                && ((behaviorDoctor.m_state.m_currentPatient == null) || (behaviorDoctor.m_state.m_currentPatient.GetEntity() == null))
-                && (!doctor.GetComponent<ProcedureComponent>().IsBusy())
-                && (!TraineeExamHelper.IsShiftOver(doctor))
-                && (!NeedsHelper.HasCriticalNeed(doctor))
-                && (!TraineeExamHelper.IsExamPending(doctor))
-                && (!TraineeExamHelper.IsCommitteeScheduled(doctor))
-                && (TraineeExamHelper.GetCommitteeExam(doctor) == null);
+            employee.GetComponent<BehaviorDoctor>()?.CancelBrowsing();
+            employee.GetComponent<BehaviorNurse>()?.CancelBrowsing();
+            employee.GetComponent<BehaviorLabSpecialist>()?.CancelBrowsing();
         }
 
         /// <summary>
@@ -1516,16 +1487,16 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Holds chiefs needed in trainee's exam committee as soon as they are free, so they do not take new patients
-        /// and wait until the whole committee is available. Chiefs in training are handled in training (see EmployeeComponentPatch).
+        /// Holds the chairman chief needed in trainee's exam committee as soon as he/she is free, so he/she does not take new patients
+        /// and waits until the whole committee is available. Chiefs in training are handled in training (see EmployeeComponentPatch).
         /// Held chief is released, when not needed anymore or his/her shift is over (see BehaviorDoctorPatch.CheckPatientReservationPrefix).
+        /// The committee consultant is held only by the committee marker (see <see cref="IsCommitteeConsultantAvailable"/>).
         /// </summary>
         public static void HoldAvailableChiefs(Entity trainee, Department trainingDepartment)
         {
             Shift traineeShift = trainee.GetComponent<EmployeeComponent>().m_state.m_shift;
 
             List<Entity> candidates = new List<Entity>();
-            TraineeExamHelper.AddChief(candidates, trainee, trainingDepartment);
             TraineeExamHelper.AddChairman(candidates, trainee);
 
             foreach (Entity chief in candidates)
@@ -1747,21 +1718,6 @@ namespace ModAdvancedGameChanges.Helpers
             Entity chief = TraineeExamHelper.GetChairmanChief(trainee);
 
             if ((chief != null) && (!chiefs.Contains(chief)))
-            {
-                chiefs.Add(chief);
-            }
-        }
-
-        private static void AddChief(List<Entity> chiefs, Entity trainee, Department department)
-        {
-            Entity chief = ((department != null) && (department.m_departmentPersistentData.m_chiefDoctor != null))
-                ? department.m_departmentPersistentData.m_chiefDoctor.GetEntity()
-                : null;
-
-            // chief with own pending exam takes the exam, he/she is replaced (two exams would wait for each other),
-            // chief in committee of another exam is replaced by consultant (see FindConsultant), so more exams can run in parallel
-            if ((chief != null) && (chief != trainee) && (!TraineeExamHelper.IsExamPending(chief))
-                && (!TraineeExamHelper.IsInAnotherExam(chief, trainee)) && (!chiefs.Contains(chief)))
             {
                 chiefs.Add(chief);
             }

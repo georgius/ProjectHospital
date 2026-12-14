@@ -193,7 +193,7 @@ namespace ModAdvancedGameChanges.Helpers
         /// <summary>
         /// Checks if the employee is idle at workplace by his/her behavior state (the same states as idle consultant going to training).
         /// </summary>
-        private static bool IsIdle(Entity employee)
+        public static bool IsIdle(Entity employee)
         {
             BehaviorDoctor doctor = employee.GetComponent<BehaviorDoctor>();
             if (doctor != null)

@@ -106,7 +106,7 @@ namespace ModAdvancedGameChanges.Lopital
             scene.m_indistinctEmployees.Clear();
             scene.m_indistinctEmployees.Add(new EntityIDPointer<Entity>(consultant));
 
-            ProcedureScriptTraineeConsultation.CancelBrowsing(consultant);
+            TraineeExamHelper.CancelBrowsing(consultant);
             this.SendMessage(consultant, new Message(Messages.OVERRIDE_BY_PROCEDURE_SCRIPT));
 
             List<TileObject> freeChairs = new List<TileObject>(chairs);
@@ -128,13 +128,6 @@ namespace ModAdvancedGameChanges.Lopital
             this.m_stateData.m_params[ProcedureScriptTraineeConsultation.PARAM_BEAMER_ON] = 0f;
 
             this.SetOwnerOfEquipment();
-        }
-
-        private static void CancelBrowsing(Entity employee)
-        {
-            employee.GetComponent<BehaviorDoctor>()?.CancelBrowsing();
-            employee.GetComponent<BehaviorNurse>()?.CancelBrowsing();
-            employee.GetComponent<BehaviorLabSpecialist>()?.CancelBrowsing();
         }
 
         private static TileObject FindClosestChair(Entity character, List<TileObject> chairs)
