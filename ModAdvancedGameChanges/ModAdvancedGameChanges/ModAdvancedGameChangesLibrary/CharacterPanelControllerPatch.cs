@@ -104,11 +104,17 @@ namespace ModAdvancedGameChanges
             Entity entity = (characterHelper.Field != null) ? characterHelper.Field.GetEntity() : null;
             ProcedureComponent procedureComponent = entity?.GetComponent<ProcedureComponent>();
             ProcedureScriptTraineeExam traineeExam = (entity?.GetComponent<EmployeeComponent>() != null) ? TraineeExamHelper.GetActiveExam(entity) : null;
+            ProcedureScriptTraineeConsultation consultation = (entity?.GetComponent<EmployeeComponent>() != null) ? TraineeConsultationHelper.GetConsultantConsultation(entity) : null;
 
             if (traineeExam != null)
             {
                 // trainee in exam, also while fulfilling needs in exam break (need procedure takes trainee's procedure slot)
                 __instance.m_status.GetComponent<Text>().text = traineeExam.GetStatusText();
+            }
+            else if (consultation != null)
+            {
+                // consultant controlled by consultation script (any staff type)
+                __instance.m_status.GetComponent<Text>().text = consultation.GetConsultantStatusText();
             }
             else if ((entity?.GetComponent<EmployeeComponent>() != null)
                 && (procedureComponent != null)
@@ -139,6 +145,14 @@ namespace ModAdvancedGameChanges
                 {
                     __instance.m_status.GetComponent<Text>().text = exam.GetCommitteeStatusText(entity);
                 }
+            }
+            else if ((entity?.GetComponent<BehaviorJanitor>() != null)
+                && (entity.GetComponent<BehaviorJanitor>().m_state.m_janitorState == BehaviorJanitorState.AdminIdle)
+                && WorkplaceHelper.IsSupervisedByTrainingChief(entity.GetComponent<EmployeeComponent>()))
+            {
+                // janitor idle at desk in Consultant room or trainee room uses admin idle state,
+                // vanilla shows it as managing janitors, show idle the same as other employees there
+                __instance.m_status.GetComponent<Text>().text = StringTable.GetInstance().GetLocalizedText(Localizations.Vanilla.DOCTOR_STATE_Idle, new string[0]);
             }
         }
     }

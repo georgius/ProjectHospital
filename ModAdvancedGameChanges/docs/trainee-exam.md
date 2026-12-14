@@ -95,14 +95,15 @@ While waiting, the trainee:
 
 The exam room and the committee are reserved at once, only when both are available. Then the trainee and all committee members go to the exam room and each of them takes a chair.
 
+When the whole committee is available and an exam room is used by a trainee consultation (see [Consultation](tweakables-miscellaneous.md#consultation)), the exam waits for the room (held chiefs stay held), the consultation takes at most one training session.
 When the whole committee is available, but all exam rooms are used by other exams, the committee does not wait for a room:
 the exam is rescheduled to trainee's next shift (it is pending again and scheduled when the shift ends, see [Pending exam](#pending-exam)),
 the committee chiefs are unmarked and released to work, the trainee continues his/her work or training.
 Without any exam room in *Training department* the trainee keeps waiting (the chiefs are not held then).
 
 ## Exam room
-The exam room is a valid room of *Training department* with `exam_workspace` tag (*Exam room*). The room is free when:
-- it is not reserved by another exam,
+The exam room is a valid room of *Training department* with `exam_workspace` tag (*Exam room*). It is also used for trainee consultations (see [Consultation](tweakables-miscellaneous.md#consultation)). The room is free when:
+- it is not reserved by another exam or a trainee consultation,
 - it has at least 5 free office chairs (trainee and 4 committee members).
 
 The room and the chairs are released when the exam ends or is interrupted (see [Interruption](#interruption)).

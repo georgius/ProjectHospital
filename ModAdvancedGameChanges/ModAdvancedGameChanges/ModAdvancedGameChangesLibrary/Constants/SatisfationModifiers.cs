@@ -24,6 +24,12 @@
             /// </summary>
             public const string PatientDoctorReleased = "AGC_SAT_MOD_PATIENT_DOCTOR_RELEASED";
 
+            /// <summary>
+            /// Trainee had a consultation with a consultant in this shift (satisfaction bonus). Not kept by <see cref="Lopital.MoodComponentPatch"/>,
+            /// so it is cleared at the start of employee's next shift, the trainee has at most one consultation per shift (day).
+            /// </summary>
+            public const string TraineeConsultation = "AGC_SAT_MOD_TRAINEE_CONSULTATION";
+
             /// <summary>Marker of remaining days (1 - 7) until trainee exam can be taken again after failed exam, satisfaction -2 per remaining day.</summary>
             public static string TraineeExamRetakeDays(int days)
             {

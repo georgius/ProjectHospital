@@ -383,6 +383,27 @@
 				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_RESERVED</LocID>
 				<Text>Reserved for trainee exam: {1}</Text>
 			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_CONSULTATION_GOING</LocID>
+				<Text>Consultation: going to exam room</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_CONSULTATION_WAITING</LocID>
+				<Text>Consultation: waiting for {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_CONSULTATION_TRAINEE</LocID>
+				<Text>Consultation with {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_CONSULTATION_CONSULTANT</LocID>
+				<Text>Consulting trainee {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_CONSULTATION</LocID>
+				<Text>had consultation with consultant</Text>
+			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_GOING</LocID>

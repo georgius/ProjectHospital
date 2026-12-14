@@ -11,6 +11,14 @@
             <Tag>exam_workspace</Tag>
         </RequiredRoomTags>
     </GameDBProcedure>
+
+	<GameDBProcedure ID="AGC_TRAINEE_CONSULTATION">
+        <ProcedureScript>ProcedureScriptTraineeConsultation</ProcedureScript>
+		<StaffSelectionRules>IGNORE</StaffSelectionRules>
+		<RequiredRoomTags>
+            <Tag>exam_workspace</Tag>
+        </RequiredRoomTags>
+    </GameDBProcedure>
 	
 </Database>
 

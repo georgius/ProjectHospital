@@ -523,8 +523,9 @@ namespace ModAdvancedGameChanges.Helpers
         /// Finds a free exam room in the training department: valid room with exam workspace tag
         /// and with at least one office chair for trainee and each committee member, all chairs free.
         /// </summary>
+        /// <param name="chairsNeeded">Count of free office chairs needed, by default trainee and committee (trainee consultation needs 2).</param>
         /// <returns>The free office chairs of the room, or <c>null</c> when no exam room is free.</returns>
-        public static List<TileObject> FindFreeExamRoomChairs(Department trainingDepartment, out Room examRoom)
+        public static List<TileObject> FindFreeExamRoomChairs(Department trainingDepartment, out Room examRoom, int chairsNeeded = TraineeExamHelper.CommitteeSize + 1)
         {
             examRoom = null;
 
@@ -559,7 +560,7 @@ namespace ModAdvancedGameChanges.Helpers
                 int chairsCount = chairs.Count;
                 chairs.RemoveAll(chair => (chair.User != null) || (chair.Owner != null));
 
-                if (chairs.Count >= (TraineeExamHelper.CommitteeSize + 1))
+                if (chairs.Count >= chairsNeeded)
                 {
                     examRoom = room;
                     return chairs;

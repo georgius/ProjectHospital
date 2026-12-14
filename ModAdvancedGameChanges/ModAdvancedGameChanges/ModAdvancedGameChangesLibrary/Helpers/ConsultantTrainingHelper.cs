@@ -114,6 +114,29 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Cancels consultant's own training session, when the consultant is called to trainee consultation:
+        /// the studied part of the session is evaluated (points multiplied by the studied part), training is cleared.
+        /// The caller overrides the consultant by the consultation script.
+        /// </summary>
+        public static void CancelTrainingForConsultation(Entity consultant)
+        {
+            EmployeeComponent employeeComponent = consultant.GetComponent<EmployeeComponent>();
+            DLCProcedureTraining training = consultant.GetComponent<ProcedureComponent>().m_state.m_currentProcedureScript.GetEntity() as DLCProcedureTraining;
+
+            float fraction = (training != null) ? global::ModAdvancedGameChanges.DLCProcedureTrainingPatch.CancelSession(training) : 0f;
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{consultant.Name}, consultant training cancelled for consultation, studied part {fraction.ToString(CultureInfo.InvariantCulture)}");
+
+            if (fraction > 0f)
+            {
+                global::ModAdvancedGameChanges.Lopital.EmployeeComponentPatch.EvaluateTrainingSession(employeeComponent, fraction);
+            }
+
+            ConsultantTrainingHelper.ClearTraining(employeeComponent);
+            ConsultantTrainingHelper.m_idleTimes.Remove(consultant);
+        }
+
+        /// <summary>
         /// Clears training of consultant (after one training session or when training is not possible).
         /// </summary>
         public static void ClearTraining(EmployeeComponent employeeComponent)

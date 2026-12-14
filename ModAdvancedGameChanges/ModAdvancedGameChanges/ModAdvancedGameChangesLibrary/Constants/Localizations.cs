@@ -44,12 +44,21 @@
                     public const string AGC_TRAINEE_EXAM_RESULT_MAGNA_CUM_LAUDE = "AGC_TRAINEE_EXAM_RESULT_MAGNA_CUM_LAUDE";
                     public const string AGC_TRAINEE_EXAM_RESULT_SUMMA_CUM_LAUDE = "AGC_TRAINEE_EXAM_RESULT_SUMMA_CUM_LAUDE";
                 }
+
+                public static class TraineeConsultation
+                {
+                    public const string AGC_EMPLOYEE_STATE_CONSULTATION_GOING = "AGC_EMPLOYEE_STATE_CONSULTATION_GOING";
+                    public const string AGC_EMPLOYEE_STATE_CONSULTATION_WAITING = "AGC_EMPLOYEE_STATE_CONSULTATION_WAITING";
+                    public const string AGC_EMPLOYEE_STATE_CONSULTATION_TRAINEE = "AGC_EMPLOYEE_STATE_CONSULTATION_TRAINEE";
+                    public const string AGC_EMPLOYEE_STATE_CONSULTATION_CONSULTANT = "AGC_EMPLOYEE_STATE_CONSULTATION_CONSULTANT";
+                }
             }
         }
 
         public static class Vanilla
         {
             public const string DOCTOR = "DOCTOR";
+            public const string DOCTOR_STATE_Idle = "DOCTOR_STATE_Idle";
             public const string DOCTORS = "DOCTORS";
 
             public const string NURSE = "NURSE";

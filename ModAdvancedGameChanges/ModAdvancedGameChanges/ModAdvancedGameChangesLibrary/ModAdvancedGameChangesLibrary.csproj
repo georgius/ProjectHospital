@@ -63,6 +63,7 @@
     <Compile Include="Helpers\NeedsHelper.cs" />
     <Compile Include="Helpers\PrivateFieldAccessHelper.cs" />
     <Compile Include="Helpers\ProcedureScriptHelper.cs" />
+    <Compile Include="Helpers\TraineeConsultationHelper.cs" />
     <Compile Include="Helpers\TraineeExamHelper.cs" />
     <Compile Include="Helpers\WorkplaceHelper.cs" />
     <Compile Include="Lopital\BehaviorDoctorPatch.cs" />
@@ -100,6 +101,7 @@
     <Compile Include="Lopital\ProcedureScriptNeedHungerPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptStaffLunchPatch.cs" />
+    <Compile Include="Lopital\ProcedureScriptTraineeConsultation.cs" />
     <Compile Include="Lopital\ProcedureScriptTraineeExam.cs" />
     <Compile Include="Lopital\RoomPatch.cs" />
     <Compile Include="Lopital\SkillPatch.cs" />

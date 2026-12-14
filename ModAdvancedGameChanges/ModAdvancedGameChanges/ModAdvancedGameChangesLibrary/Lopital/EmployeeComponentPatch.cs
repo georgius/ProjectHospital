@@ -922,6 +922,16 @@ namespace ModAdvancedGameChanges .Lopital
                     TraineeExamHelper.StartChiefWaitingForExam(__instance.m_entity);
                     __result = true;
                 }
+                else if (TraineeConsultationHelper.TryStartConsultation(__instance, procedureComponent))
+                {
+                    // once per shift consultation with consultant instead of one training session
+                    // trainee waits in training state until consultation is finished (see UpdateTrainingPrefix)
+                    EmployeeComponentPatch.m_traineesInConsultation.Add(__instance.m_entity);
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, consultation started");
+
+                    __result = true;
+                }
                 else if (procedureComponent.GetProcedureAvailabilty(staffTraining, __instance.m_entity, trainingDepartment, AccessRights.STAFF, EquipmentListRules.ONLY_FREE) == ProcedureSceneAvailability.AVAILABLE)
                 {
                     procedureComponent.StartProcedure(staffTraining, __instance.m_entity, trainingDepartment, AccessRights.STAFF, EquipmentListRules.ONLY_FREE);
@@ -1475,8 +1485,23 @@ namespace ModAdvancedGameChanges .Lopital
                     // trainee is in exam, remember it (also after loading saved game)
                     EmployeeComponentPatch.m_traineesInExam.Add(__instance.m_entity);
                 }
+                else if (procedureComponent.m_state.m_currentProcedureScript.GetEntity() is ProcedureScriptTraineeConsultation)
+                {
+                    // trainee is in consultation, remember it (also after loading saved game)
+                    EmployeeComponentPatch.m_traineesInConsultation.Add(__instance.m_entity);
+                }
 
                 __result = false;
+                return false;
+            }
+
+            if (EmployeeComponentPatch.m_traineesInConsultation.Remove(__instance.m_entity))
+            {
+                // consultation finished (or interrupted), it replaces one training session without skill points,
+                // the trainee continues with the next training session
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, consultation finished");
+
+                __result = true;
                 return false;
             }
 
@@ -1551,90 +1576,7 @@ namespace ModAdvancedGameChanges .Lopital
                     return false;
                 }
 
-                // randomly choose skill which is trained
-                Skill skill = __instance.m_state.m_skillSet.GetSkill(__instance.m_state.m_trainingData.m_trainingSkillsToTrain[UnityEngine.Random.Range(0, __instance.m_state.m_trainingData.m_trainingSkillsToTrain.Count)].Entry);
-                if (skill == null)
-                {
-                    __result = true;
-                    return false;
-                }
-
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, training finished, skill {skill.m_gameDBSkill.Entry.DatabaseID}");
-
-                float points = Tweakable.Mod.TrainingHourSkillPoints();
-                points *= UnityEngine.Random.Range(0f, 3f);
-
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, points {points.ToString(CultureInfo.InvariantCulture)}");
-
-                if ((__instance.m_state.m_supervisor != null)
-                    && (__instance.m_state.m_supervisor.GetEntity() != null)
-                    && (__instance.m_state.m_supervisor.GetEntity() != __instance.m_entity))
-                {
-                    // employee has chief (trainee can't be own chief)
-
-                    GLib.Entity chief = __instance.m_state.m_supervisor.GetEntity();
-                    EmployeeComponent chiefEmployeeComponent = chief.GetComponent<EmployeeComponent>();
-                    BehaviorDoctor doctor = chief.GetComponent<BehaviorDoctor>();
-                    BehaviorJanitor janitor = chief.GetComponent<BehaviorJanitor>();
-
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, chief {chief.Name}, doctor {doctor != null}, janitor {janitor != null}");
-
-                    if (janitor != null)
-                    {
-                        // chief is janitor => janitor manager
-
-                        Skill managementSkill = chiefEmployeeComponent.m_state.m_skillSet.GetSkill(Database.Instance.GetEntry<GameDBSkill>(Skills.Vanilla.DLC_SKILL_JANITOR_SPEC_MANAGER));
-
-                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, management skill level {(managementSkill?.m_level ?? 0f).ToString(CultureInfo.InvariantCulture)}");
-
-                        if (managementSkill != null)
-                        {
-                            points *= UnityEngine.Random.Range(0f, managementSkill.m_level);
-                        }
-
-                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, points {points.ToString(CultureInfo.InvariantCulture)}");
-                    }
-                    if (doctor != null)
-                    {
-                        // chief is doctor
-
-                        Skill medicineSkill = chiefEmployeeComponent.m_state.m_skillSet.GetSkill(Database.Instance.GetEntry<GameDBSkill>(Skills.Vanilla.SKILL_DOC_QUALIF_GENERAL_MEDICINE));
-
-                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, general medicine skill level {(medicineSkill?.m_level ?? 0f).ToString(CultureInfo.InvariantCulture)}");
-
-                        if (medicineSkill != null)
-                        {
-                            points *= UnityEngine.Random.Range(0f, medicineSkill.m_level);
-                        }
-
-                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, points {points.ToString(CultureInfo.InvariantCulture)}");
-                    }
-                }
-
-                // when level up is ready, trainee exam is pending (see AddExperiencePointsPrefix)
-                skill.AddPoints((int)points, __instance.m_entity);
-                __instance.AddExperiencePoints((int)points);
-
-                if (skill.m_level >= Skills.SkillLevelMaximum)
-                {
-                    // skill was trained to maximum level
-                    // remove skill from training
-
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, training finished, skill {skill.m_gameDBSkill.Entry.DatabaseID} on maximum level, removing from training");
-
-                    NotificationManager.GetInstance().AddMessage(
-                        __instance.m_entity,
-                        Notifications.Vanilla.NOTIF_TRAINING_FINISHED, 
-                        StringTable.GetInstance().GetLocalizedText(skill.m_gameDBSkill.m_id.ToString(), new string[0]), 
-                        string.Empty, 
-                        string.Empty, 
-                        0, 0, 0, 0, null, null);
-
-                    if (__instance.m_state.m_trainingData.m_trainingSkillsToTrain.Contains(skill.m_gameDBSkill.Entry))
-                    {
-                        __instance.m_state.m_trainingData.m_trainingSkillsToTrain.Remove(skill.m_gameDBSkill.Entry);
-                    }
-                }
+                EmployeeComponentPatch.EvaluateTrainingSession(__instance, 1f);
 
                 if (consultant)
                 {
@@ -1666,9 +1608,116 @@ namespace ModAdvancedGameChanges .Lopital
             return true;
         }
 
+        /// <summary>
+        /// Evaluates a training session of employee in training workspace or Consultant room of Training department: one of trained skills
+        /// chosen randomly gets AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS x random 0 - 3 (x random 0 - supervisor's skill level) points,
+        /// the same points are added as experience. A skill on maximum level is removed from training.
+        /// </summary>
+        /// <param name="instance">Trained employee with at least one trained skill.</param>
+        /// <param name="sessionFraction">Part of the session the employee studied (1 = whole session), the points are multiplied by it.</param>
+        public static void EvaluateTrainingSession(EmployeeComponent instance, float sessionFraction)
+        {
+            if (instance.m_state.m_trainingData.m_trainingSkillsToTrain.Count == 0)
+            {
+                return;
+            }
+
+            // randomly choose skill which is trained
+            Skill skill = instance.m_state.m_skillSet.GetSkill(instance.m_state.m_trainingData.m_trainingSkillsToTrain[UnityEngine.Random.Range(0, instance.m_state.m_trainingData.m_trainingSkillsToTrain.Count)].Entry);
+            if (skill == null)
+            {
+                return;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, training finished, skill {skill.m_gameDBSkill.Entry.DatabaseID}");
+
+            float points = Tweakable.Mod.TrainingHourSkillPoints();
+            points *= UnityEngine.Random.Range(0f, 3f);
+
+            // interrupted session (e.g. consultant called to consultation) gives points for the elapsed part
+            points *= UnityEngine.Mathf.Clamp01(sessionFraction);
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, points {points.ToString(CultureInfo.InvariantCulture)}");
+
+            if ((instance.m_state.m_supervisor != null)
+                && (instance.m_state.m_supervisor.GetEntity() != null)
+                && (instance.m_state.m_supervisor.GetEntity() != instance.m_entity))
+            {
+                // employee has chief (trainee can't be own chief)
+
+                GLib.Entity chief = instance.m_state.m_supervisor.GetEntity();
+                EmployeeComponent chiefEmployeeComponent = chief.GetComponent<EmployeeComponent>();
+                BehaviorDoctor doctor = chief.GetComponent<BehaviorDoctor>();
+                BehaviorJanitor janitor = chief.GetComponent<BehaviorJanitor>();
+
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, chief {chief.Name}, doctor {doctor != null}, janitor {janitor != null}");
+
+                if (janitor != null)
+                {
+                    // chief is janitor => janitor manager
+
+                    Skill managementSkill = chiefEmployeeComponent.m_state.m_skillSet.GetSkill(Database.Instance.GetEntry<GameDBSkill>(Skills.Vanilla.DLC_SKILL_JANITOR_SPEC_MANAGER));
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, management skill level {(managementSkill?.m_level ?? 0f).ToString(CultureInfo.InvariantCulture)}");
+
+                    if (managementSkill != null)
+                    {
+                        points *= UnityEngine.Random.Range(0f, managementSkill.m_level);
+                    }
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, points {points.ToString(CultureInfo.InvariantCulture)}");
+                }
+                if (doctor != null)
+                {
+                    // chief is doctor
+
+                    Skill medicineSkill = chiefEmployeeComponent.m_state.m_skillSet.GetSkill(Database.Instance.GetEntry<GameDBSkill>(Skills.Vanilla.SKILL_DOC_QUALIF_GENERAL_MEDICINE));
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, general medicine skill level {(medicineSkill?.m_level ?? 0f).ToString(CultureInfo.InvariantCulture)}");
+
+                    if (medicineSkill != null)
+                    {
+                        points *= UnityEngine.Random.Range(0f, medicineSkill.m_level);
+                    }
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, points {points.ToString(CultureInfo.InvariantCulture)}");
+                }
+            }
+
+            // when level up is ready, trainee exam is pending (see AddExperiencePointsPrefix)
+            skill.AddPoints((int)points, instance.m_entity);
+            instance.AddExperiencePoints((int)points);
+
+            if (skill.m_level >= Skills.SkillLevelMaximum)
+            {
+                // skill was trained to maximum level
+                // remove skill from training
+
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, training finished, skill {skill.m_gameDBSkill.Entry.DatabaseID} on maximum level, removing from training");
+
+                NotificationManager.GetInstance().AddMessage(
+                    instance.m_entity,
+                    Notifications.Vanilla.NOTIF_TRAINING_FINISHED, 
+                    StringTable.GetInstance().GetLocalizedText(skill.m_gameDBSkill.m_id.ToString(), new string[0]), 
+                    string.Empty, 
+                    string.Empty, 
+                    0, 0, 0, 0, null, null);
+
+                if (instance.m_state.m_trainingData.m_trainingSkillsToTrain.Contains(skill.m_gameDBSkill.Entry))
+                {
+                    instance.m_state.m_trainingData.m_trainingSkillsToTrain.Remove(skill.m_gameDBSkill.Entry);
+                }
+            }
+
+        }
+
         // trainees, which are in trainee exam
         // not saved, it is restored by UpdateTrainingPrefix() while exam is running
         private static readonly HashSet<Entity> m_traineesInExam = new HashSet<Entity>();
+
+        // trainees, which are in consultation with consultant
+        // not saved, it is restored by UpdateTrainingPrefix() while consultation is running
+        private static readonly HashSet<Entity> m_traineesInConsultation = new HashSet<Entity>();
 
         // level up applied after successful trainee exam (AddExperiencePoints runs the level up)
         private static bool m_applyingExamLevelUp = false;

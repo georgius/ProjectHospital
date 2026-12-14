@@ -227,7 +227,9 @@ namespace ModAdvancedGameChanges.Lopital
 
             if (chairs == null)
             {
+                // an exam room used by trainee consultation is free again after at most one training session, the exam waits for it
                 if (TraineeExamHelper.HasExamRoom(trainingDepartment)
+                    && (!TraineeConsultationHelper.IsExamRoomInConsultation(trainingDepartment))
                     && TraineeExamHelper.GetAvailableCommittee(mainCharacter, trainingDepartment, out chiefs, out pedestrians))
                 {
                     // the committee is ready, but all exam rooms are used by other exams: the committee is not held waiting for a room,

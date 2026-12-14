@@ -7,6 +7,8 @@
             public const string JanitorCleaning = "AGC_JANITOR_CLEANING";
 
             public const string TraineeExam = "AGC_TRAINEE_EXAM";
+
+            public const string TraineeConsultation = "AGC_TRAINEE_CONSULTATION";
         }
 
         public static class Vanilla

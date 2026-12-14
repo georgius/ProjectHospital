@@ -39,7 +39,7 @@ Every desk (computer) can be used by any of them, by one employee in each shift.
 The room has no required staff, it does not show missing staff without a lab specialist.
 
 The department can also have a **Consultant room** (prefab *Consultant room*, one room in the department, required equipment: computer, printer, office desk, office chair).
-Doctors, nurses, lab specialists and janitors employed there work at their desks (doctors, nurses and lab specialists browse on the computer, janitors neither clean nor manage janitors).
+Doctors, nurses, lab specialists and janitors employed there work at their desks (doctors, nurses and lab specialists browse on the computer, janitors neither clean nor manage janitors; an idle janitor at the desk shows status *Idle*, not vanilla *Managing janitors*).
 When an employee in the consultant room is idle at the desk for `AGC_TWEAKABLE_CONSULTANT_IDLE_MINUTES_BEFORE_TRAINING` game minutes, he/she goes to one training session in the Trainee room (only on a free computer or chair, which is not a work desk of a trainee) and then returns to the desk.
 The trained skill is the Consultant specialization until it reaches maximum level, otherwise a random skill (qualification or specialization) which is not on maximum level; an employee with all skills on maximum level does not go.
 The session is free and it is evaluated the same way as training of trainees (see [Training](#training)), except that a pending trainee exam is taken at the desk.
@@ -47,6 +47,31 @@ When there is no free place in the Trainee room, the employee stays at the desk 
 They have no roles, their supervisor is always the chief doctor of *Training department*, also for janitors (never the janitor manager) and lab specialists (never the chief of *Emergency*). Janitors in the consultant room are not managed by the janitor manager, so no rooms to clean can be selected for them.
 Desks are switched and assigned in logistics view the same way as in the Trainee room, and the room does not show missing staff either.
 Anyone can work in the consultant room, no specialization is required.
+
+### Consultation
+Once per shift (so once per day) a trainee in a training workspace has a **consultation** with a consultant of the same staff type
+(doctor with doctor, nurse with nurse, lab specialist with lab specialist, janitor with janitor) instead of one training session (procedure `AGC_TRAINEE_CONSULTATION`):
+- before each training session the trainee checks whether he/she has not had a consultation in this shift yet, has no scheduled trainee exam,
+  a consultant is free and an exam room of *Training department* is free (see [Trainee exam](trainee-exam.md#exam-room), the consultation needs only 2 free office chairs);
+  otherwise the trainee goes to the training session and checks again before the next one,
+- a free consultant works in the Consultant room in the same shift as the trainee, is idle at the desk (no patient, no procedure, not walking, not reserved), without critical need,
+  not in training, without own pending or scheduled exam and not needed in an exam committee; with more free consultants the one with the highest level is chosen,
+- when no consultant is idle, a consultant in his/her own training session in the Trainee room (see above) is called (the same conditions, the highest level is chosen):
+  the session is cancelled and the studied part is evaluated as a training session (see below) with the points multiplied by the studied part
+  (time spent in the studying activity / session time, nothing while still going to it), then the consultant goes to the consultation; after it the consultant returns to the desk,
+- the consultant takes the chair at the table with a computer and a printer, the trainee the chair at a table mess (the same as committee chairman and trainee in the exam),
+- the consultation takes one training session (1 game hour) from the moment both sit: the consultant explains and the trainee asks (bubbles), the consultant turns on all beamer screens in the room,
+  the computer at the consultant's chair is turned on and the consultant works on it from time to time, and the trainee uses X-ray, radiology and pathology viewers in the room
+  the same way as in the [trainee exam](trainee-exam.md#exam-questions) (`AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_*` tweakables); a **janitor** consultation uses only the beamer (no computer, no viewers),
+- after the consultation the trainee gets the satisfaction modifier *had consultation with consultant* (`AGC_SAT_MOD_TRAINEE_CONSULTATION`, +3, can be changed in `ModSatisfactionModifiers.xml`),
+  which lasts until the start of the trainee's next shift (vanilla reset of satisfaction modifiers), the consultant returns to the desk and the trainee continues with training,
+- the consultation itself gives no skill or experience points,
+- the consultation is interrupted (without bonus) when the trainee or the consultant is fired or *Training department* is closed; the end of shift does not interrupt it,
+- equipment in the room is turned off at the end, the same way as after the exam,
+- status: trainee *Consultation: going to exam room*, *Consultation: waiting for \<consultant\>*, *Consultation with \<consultant\>*; consultant *Consultation: going to exam room*, *Consulting trainee \<trainee\>*,
+- the consultation is kept with saved game.
+
+When a trainee exam has its committee ready but all exam rooms are used and one of them by a consultation, the exam is not rescheduled, it waits for the room (at most one training session).
 
 Doctors, nurses, lab specialists and janitors can select the specialization **Consultant** as their first specialization in the character panel, the same way as vanilla specializations
 (it is offered in addition to vanilla ones, it is never assigned randomly when an employee gets the first specialization):
