@@ -17,6 +17,10 @@ The tweakable `AGC_TWEAKABLE_ENABLE_EXTRA_LEVELING_PERCENT` is described in [Non
 | AGC_TWEAKABLE_TRAINEE_EXAM_MAGNA_CUM_LAUDE_PERCENT | int | 85 | AGC_TWEAKABLE_TRAINEE_EXAM_PASS_PERCENT | 100 | The percentage of maximum exam points required to pass trainee exam *magna cum laude*. See [Trainee exam](trainee-exam.md#evaluation). |
 | AGC_TWEAKABLE_TRAINEE_EXAM_SUMMA_CUM_LAUDE_PERCENT | int | 95 | AGC_TWEAKABLE_TRAINEE_EXAM_MAGNA_CUM_LAUDE_PERCENT | 100 | The percentage of maximum exam points required to pass trainee exam *summa cum laude*. See [Trainee exam](trainee-exam.md#evaluation). |
 | AGC_TWEAKABLE_CONSULTANT_IDLE_MINUTES_BEFORE_TRAINING | int | 20 | 1 | 720 | The game minutes, which an employee in Consultant room is idle at the desk before going to one training session in the Trainee room. See [Training](#training). |
+| AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS | int | 50 | 0 | | The skill points of Consultant specialization (and the same experience points) the consultant gets for one finished trainee consultation, 0 = no points. See [Consultation](#consultation). |
+| AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_1_RATIO | float | 0.33 | 0 | 1 | The ratio of `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS` the consultant with exam level 1 gets (exam levels 4 and 5 get full points). See [Consultation](#consultation). |
+| AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_2_RATIO | float | 0.5 | 0 | 1 | The ratio of `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS` the consultant with exam level 2 gets. |
+| AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_3_RATIO | float | 0.66 | 0 | 1 | The ratio of `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS` the consultant with exam level 3 gets. |
 | AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS | int | 10 | 1 | | The base value of skill points for trainees in *Training department*, added after each training session. See [Training](#training). |
 
 ## Vanilla tweakables
@@ -65,7 +69,19 @@ Once per shift (so once per day) a trainee in a training workspace has a **consu
   the same way as in the [trainee exam](trainee-exam.md#exam-questions) (`AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_*` tweakables); a **janitor** consultation uses only the beamer (no computer, no viewers),
 - after the consultation the trainee gets the satisfaction modifier *had consultation with consultant* (`AGC_SAT_MOD_TRAINEE_CONSULTATION`, +3, can be changed in `ModSatisfactionModifiers.xml`),
   which lasts until the start of the trainee's next shift (vanilla reset of satisfaction modifiers), the consultant returns to the desk and the trainee continues with training,
-- the consultation itself gives no skill or experience points,
+- after the consultation the consultant gets `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS` skill points to his/her Consultant specialization
+  (when he/she has it and it is not on maximum level, see [Non-linear skill leveling](non-linear-skill-leveling.md), *Fast learner* / *Slow learner* apply)
+  and the same experience points to employee level (see [Non-linear employee leveling](non-linear-employee-leveling.md), multiplied by `LEVELING_RATE_PERCENT`, limited by the next exam level);
+  the points depend on the consultant's exam level (see [Trainee exam](trainee-exam.md#level-up-after-exam)), with default values 50 points:
+
+  | Consultant's exam level | Points | Default |
+  | :-- | :-- | --: |
+  | 1 | `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS` × `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_1_RATIO`, rounded | 17 |
+  | 2 | `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS` × `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_2_RATIO`, rounded | 25 |
+  | 3 | `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS` × `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_3_RATIO`, rounded | 33 |
+  | 4, 5 | `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS` | 50 |
+
+  the trainee gets no skill or experience points for the consultation,
 - the consultation is interrupted (without bonus) when the trainee or the consultant is fired or *Training department* is closed; the end of shift does not interrupt it,
 - equipment in the room is turned off at the end, the same way as after the exam,
 - status: trainee *Consultation: going to exam room*, *Consultation: waiting for \<consultant\>*, *Consultation with \<consultant\>*; consultant *Consultation: going to exam room*, *Consulting trainee \<trainee\>*,

@@ -617,6 +617,25 @@ namespace ModAdvancedGameChanges
 
             new TweakableValidation(() =>
             {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS);
+                if (value.Value < 0)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS}' must be greater than or equal to 0.");
+                }
+
+                for (int level = 1; level <= Tweakables.Mod.ConsultationConsultantReducedLevels; level++)
+                {
+                    string id = Tweakables.Mod.AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_RATIO(level);
+                    var ratio = TweakableValidation.EnsureExists<GameDBTweakableFloat>(id);
+                    if ((ratio.Value < 0f) || (ratio.Value > 1f))
+                    {
+                        throw new Exception($"The tweakable '{id}' must be between 0 and 1.");
+                    }
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
                 var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS);
                 if (value.Value < 1)
                 {

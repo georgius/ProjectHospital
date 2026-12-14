@@ -495,8 +495,47 @@ namespace ModAdvancedGameChanges.Lopital
                 moodComponent.UpdateTotalSatisfaction();
             }
 
+            ProcedureScriptTraineeConsultation.AddConsultantPoints(this.GetConsultant());
+
             this.ReleaseConsultant();
             this.SwitchState(ProcedureScriptTraineeConsultation.STATE_IDLE);
+        }
+
+        /// <summary>
+        /// Consultant gets AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS for finished consultation: skill points of his/her Consultant specialization
+        /// (when he/she has it, see non-linear skill leveling) and the same experience points (employee level, limited by the next exam level).
+        /// </summary>
+        private static void AddConsultantPoints(Entity consultant)
+        {
+            EmployeeComponent employeeComponent = consultant?.GetComponent<EmployeeComponent>();
+            if (employeeComponent == null)
+            {
+                return;
+            }
+
+            // consultant with lower exam level (1 - 3) gets only part of the points (AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_X_RATIO)
+            int examLevel = ExamLevelHelper.GetExamLevel(employeeComponent);
+            int points = UnityEngine.Mathf.RoundToInt(Tweakable.Mod.ConsultationConsultantSkillPoints() * Tweakable.Mod.ConsultationConsultantLevelRatio(examLevel));
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{consultant.Name}, exam level {examLevel.ToString(System.Globalization.CultureInfo.InvariantCulture)}, ratio {Tweakable.Mod.ConsultationConsultantLevelRatio(examLevel).ToString(System.Globalization.CultureInfo.InvariantCulture)}");
+
+            if (points <= 0)
+            {
+                return;
+            }
+
+            GameDBSkill consultantSkillEntry = ConsultantSkillHelper.GetConsultantSkill(consultant);
+            Skill consultantSkill = (consultantSkillEntry != null) ? employeeComponent.m_state.m_skillSet.GetSkill(consultantSkillEntry) : null;
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{consultant.Name}, consultant points {points.ToString(System.Globalization.CultureInfo.InvariantCulture)}, consultant skill {((consultantSkill != null) ? consultantSkill.m_level.ToString(System.Globalization.CultureInfo.InvariantCulture) : "none")}");
+
+            if ((consultantSkill != null) && (consultantSkill.m_level < Skills.SkillLevelMaximum))
+            {
+                consultantSkill.AddPoints(points, consultant);
+            }
+
+            // when level up is ready, trainee exam is pending (see EmployeeComponentPatch.AddExperiencePointsPrefix)
+            employeeComponent.AddExperiencePoints(points);
         }
 
         /// <summary>

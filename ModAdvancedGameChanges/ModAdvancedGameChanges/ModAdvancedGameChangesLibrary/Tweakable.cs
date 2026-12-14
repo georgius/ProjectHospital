@@ -415,6 +415,24 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_IDLE_MINUTES_BEFORE_TRAINING).Value;
             }
 
+            public static int ConsultationConsultantSkillPoints()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS).Value;
+            }
+
+            /// <summary>
+            /// Ratio of consultant's consultation points by consultant's exam level: AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_X_RATIO for levels 1 - 3, 1 for levels 4 and 5.
+            /// </summary>
+            public static float ConsultationConsultantLevelRatio(int examLevel)
+            {
+                if ((examLevel < 1) || (examLevel > Tweakables.Mod.ConsultationConsultantReducedLevels))
+                {
+                    return 1f;
+                }
+
+                return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_RATIO(examLevel)).Value;
+            }
+
             public static int TrainingHourSkillPoints()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS).Value;

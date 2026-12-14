@@ -145,6 +145,26 @@
 		<Value>20</Value>
 	</GameDBTweakableInt>
 
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS">
+		<!-- skill points of consultant specialization (and experience points) of the consultant for one finished trainee consultation (0 - no points) -->
+		<Value>50</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableFloat ID="AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_1_RATIO">
+		<!-- ratio (0 - 1) of AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS for consultant with exam level 1 (levels 4 and 5 get full points) -->
+		<Value>0.33</Value>
+	</GameDBTweakableFloat>
+
+	<GameDBTweakableFloat ID="AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_2_RATIO">
+		<!-- ratio (0 - 1) of AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS for consultant with exam level 2 -->
+		<Value>0.5</Value>
+	</GameDBTweakableFloat>
+
+	<GameDBTweakableFloat ID="AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_3_RATIO">
+		<!-- ratio (0 - 1) of AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS for consultant with exam level 3 -->
+		<Value>0.66</Value>
+	</GameDBTweakableFloat>
+
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS">
 		<Value>10</Value>
 	</GameDBTweakableInt>

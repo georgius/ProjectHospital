@@ -117,6 +117,17 @@
 
             public const string AGC_TWEAKABLE_CONSULTANT_IDLE_MINUTES_BEFORE_TRAINING = "AGC_TWEAKABLE_CONSULTANT_IDLE_MINUTES_BEFORE_TRAINING";
 
+            public const string AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS = "AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS";
+
+            /// <summary>Ratio of consultant's consultation points for consultant with exam level 1 - 3 (levels 4 and 5 get full points).</summary>
+            public static string AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_RATIO(int examLevel)
+            {
+                return "AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_" + examLevel.ToString(System.Globalization.CultureInfo.InvariantCulture) + "_RATIO";
+            }
+
+            /// <summary>Exam levels of consultant with reduced consultation points (1 - 3).</summary>
+            public const int ConsultationConsultantReducedLevels = 3;
+
             public const string AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS = "AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS";
 
             public const string AGC_TWEAKABLE_VENDING_PAYMENT_EMPLOYEE_MINIMUM = "AGC_TWEAKABLE_VENDING_PAYMENT_EMPLOYEE_MINIMUM";
