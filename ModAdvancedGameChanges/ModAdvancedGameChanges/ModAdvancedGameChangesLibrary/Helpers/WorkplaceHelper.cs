@@ -222,5 +222,44 @@ namespace ModAdvancedGameChanges.Helpers
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{character.Name}, no workplace");
             return WorkplaceWalkResult.NoWorkplace;
         }
+
+        /// <summary>
+        /// Sends the employee released from a procedure script (consultant, exam committee member) back to his/her workplace:
+        /// after the override is cancelled, the behavior is idle wherever the employee is (e.g. sitting in exam room),
+        /// so the walk is started and the behavior is switched to going to workplace (doctor, nurse, lab specialist, janitor).
+        /// </summary>
+        public static void ReturnToWorkplace(Entity employee)
+        {
+            if ((employee == null) || (employee.GetComponent<EmployeeComponent>() == null)
+                || (WorkplaceHelper.GoToWorkplace(employee) != WorkplaceWalkResult.StartedWalking))
+            {
+                return;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, returning to workplace");
+
+            BehaviorDoctor doctor = employee.GetComponent<BehaviorDoctor>();
+            BehaviorNurse nurse = employee.GetComponent<BehaviorNurse>();
+            BehaviorLabSpecialist labSpecialist = employee.GetComponent<BehaviorLabSpecialist>();
+            BehaviorJanitor janitor = employee.GetComponent<BehaviorJanitor>();
+
+            if (doctor != null)
+            {
+                doctor.SwitchState(DoctorState.GoingToWorkPlace);
+            }
+            else if (nurse != null)
+            {
+                nurse.SwitchState(NurseState.GoingToWorkplace);
+            }
+            else if (labSpecialist != null)
+            {
+                labSpecialist.SwitchState(LabSpecialistState.GoingToWorkplace);
+            }
+            else if (janitor != null)
+            {
+                janitor.m_state.m_usingComputer = false;
+                janitor.SwitchState(BehaviorJanitorState.GoingToWorkplace);
+            }
+        }
     }
 }

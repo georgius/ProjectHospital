@@ -1150,6 +1150,13 @@ namespace ModAdvancedGameChanges.Lopital
                 if (chief != null)
                 {
                     this.SendMessage(chief, new Message(Messages.CANCEL_OVERRIDE_BY_PROCEDURE_SCRIPT));
+
+                    // committee employee would stay sitting in the exam room, he/she returns to workplace
+                    // (fired employee goes home by behavior)
+                    if (!TraineeExamHelper.IsFired(chief))
+                    {
+                        WorkplaceHelper.ReturnToWorkplace(chief);
+                    }
                 }
             }
             scene.m_doctors.Clear();

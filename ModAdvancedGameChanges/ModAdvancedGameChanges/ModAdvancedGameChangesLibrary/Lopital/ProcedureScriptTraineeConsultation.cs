@@ -613,6 +613,12 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 consultant.GetComponent<SpeechComponent>().HideBubble();
                 this.SendMessage(consultant, new Message(Messages.CANCEL_OVERRIDE_BY_PROCEDURE_SCRIPT));
+
+                // consultant would stay sitting in the exam room, he/she returns to the desk (fired consultant goes home by behavior)
+                if (!TraineeExamHelper.IsFired(consultant))
+                {
+                    WorkplaceHelper.ReturnToWorkplace(consultant);
+                }
             }
             scene.m_indistinctEmployees.Clear();
         }
