@@ -160,7 +160,6 @@ A waiting or held chief is released, when no trainee with scheduled exam in the 
 
 A chief with own pending exam is not a committee member, he/she is replaced (the chairman by the next chief in the list above or a pedestrian,
 the chief of *Training department* by a consultant doctor or a pedestrian), so two exams never wait for each other.
-While waiting or held, the chief does not fulfill needs.
 
 The pedestrians can be waiting off map or walking on the street, pedestrians going to pharmacy or in another committee are not used.
 Committee pedestrians can enter staff only areas, after the exam they walk back.
