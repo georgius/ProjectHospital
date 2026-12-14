@@ -205,7 +205,7 @@
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_QUESTIONS_BETWEEN_BREAKS">
 		<!-- the count of trainee exam questions between breaks, in break exam participants can fulfill their needs (at least 1) -->
-		<Value>10</Value>
+		<Value>5</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_CHANCE_PERCENT">
