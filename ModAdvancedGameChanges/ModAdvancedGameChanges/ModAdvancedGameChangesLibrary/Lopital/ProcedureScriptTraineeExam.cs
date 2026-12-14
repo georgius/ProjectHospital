@@ -880,15 +880,14 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         /// <summary>
-        /// Count of exam questions: second specialization exam, when the trainee has second specialization, otherwise first specialization exam.
+        /// Count of exam questions by the exam level the trainee takes the exam to (trainee's exam level + 1): AGC_TWEAKABLE_TRAINEE_EXAM_LEVEL_X_QUESTIONS.
+        /// The exam level is raised only after the exam is evaluated, so the count does not change during the exam.
         /// </summary>
         private int GetExamQuestionsCount()
         {
-            SkillSet skillSet = this.m_stateData.m_procedureScene.MainCharacter.GetComponent<EmployeeComponent>().m_state.m_skillSet;
+            EmployeeComponent employeeComponent = this.m_stateData.m_procedureScene.MainCharacter.GetComponent<EmployeeComponent>();
 
-            return ((skillSet.m_specialization2 != null) && (skillSet.m_specialization2.m_gameDBSkill.Entry != null))
-                ? Tweakable.Mod.TraineeExamSecondSpecializationQuestions()
-                : Tweakable.Mod.TraineeExamFirstSpecializationQuestions();
+            return Tweakable.Mod.TraineeExamQuestions(ExamLevelHelper.GetExamLevel(employeeComponent) + 1);
         }
 
         /// <summary>

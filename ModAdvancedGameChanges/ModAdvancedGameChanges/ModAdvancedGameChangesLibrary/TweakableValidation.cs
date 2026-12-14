@@ -499,18 +499,14 @@ namespace ModAdvancedGameChanges
             }),
             new TweakableValidation(() =>
             {
-                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_QUESTIONS);
-                if (value.Value < 1)
+                for (int level = Helpers.ExamLevelHelper.MinimumExamLevel + 1; level <= Helpers.ExamLevelHelper.MaximumExamLevel; level++)
                 {
-                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_QUESTIONS}' must be greater than 0.");
-                }
-            }),
-            new TweakableValidation(() =>
-            {
-                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_SECOND_SPECIALIZATION_QUESTIONS);
-                if (value.Value < Tweakable.Mod.TraineeExamFirstSpecializationQuestions())
-                {
-                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_SECOND_SPECIALIZATION_QUESTIONS}' must be greater than or equal to {Tweakable.Mod.TraineeExamFirstSpecializationQuestions().ToString(CultureInfo.InvariantCulture)}.");
+                    string id = Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_LEVEL_QUESTIONS(level);
+                    var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(id);
+                    if (value.Value < 1)
+                    {
+                        throw new Exception($"The tweakable '{id}' must be greater than 0.");
+                    }
                 }
             }),
             new TweakableValidation(() =>

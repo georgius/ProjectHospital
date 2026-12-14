@@ -178,8 +178,17 @@ Without the speaker (no committee member left) the speech is silent, it still ta
 
 ## Exam questions
 After the speeches the committee examines the trainee by questions, each question takes `AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES` game minutes (see [Miscellaneous tweakables](tweakables-miscellaneous.md)):
-- the trainee with second specialization takes `AGC_TWEAKABLE_TRAINEE_EXAM_SECOND_SPECIALIZATION_QUESTIONS` questions,
-- other trainees take `AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_QUESTIONS` questions.
+the count of questions depends on the exam level the trainee takes the exam to (see [Level up after exam](#level-up-after-exam)).
+With default values (10 minutes per question, break after each 10 questions, a break takes at least 10 minutes, usually about 25 minutes with needs):
+
+| Exam to level | Questions | Default | Questions time | Breaks | Exam time with speeches, minimum | Usual exam time |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| 2 | `AGC_TWEAKABLE_TRAINEE_EXAM_LEVEL_2_QUESTIONS` | 20 | 3 h 20 min | 1 | 3 h 50 min | ~4 h 25 min |
+| 3 | `AGC_TWEAKABLE_TRAINEE_EXAM_LEVEL_3_QUESTIONS` | 30 | 5 h | 2 | 5 h 40 min | ~6 h 30 min |
+| 4 | `AGC_TWEAKABLE_TRAINEE_EXAM_LEVEL_4_QUESTIONS` | 40 | 6 h 40 min | 3 | 7 h 30 min | ~8 h 35 min |
+| 5 | `AGC_TWEAKABLE_TRAINEE_EXAM_LEVEL_5_QUESTIONS` | 50 | 8 h 20 min | 4 | 9 h 20 min | ~10 h 40 min |
+
+The usual exam time includes about 20 minutes of walking of the trainee and the committee to the exam room. The exam is not interrupted by the end of the shift.
 
 At the start of the first exam question the trainee turns on all beamer screens in the exam room (*exclamation* bubble),
 the screens stay on through the whole exam (also during breaks) and they are turned off with other equipment when the committee is released.

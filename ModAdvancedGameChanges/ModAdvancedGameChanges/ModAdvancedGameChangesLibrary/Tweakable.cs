@@ -360,14 +360,13 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES).Value;
             }
 
-            public static int TraineeExamFirstSpecializationQuestions()
+            /// <summary>
+            /// Count of questions of trainee exam to exam level (2 - 5, clamped), AGC_TWEAKABLE_TRAINEE_EXAM_LEVEL_X_QUESTIONS.
+            /// </summary>
+            public static int TraineeExamQuestions(int examLevel)
             {
-                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_QUESTIONS).Value;
-            }
-
-            public static int TraineeExamSecondSpecializationQuestions()
-            {
-                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_SECOND_SPECIALIZATION_QUESTIONS).Value;
+                int level = System.Math.Max(Helpers.ExamLevelHelper.MinimumExamLevel + 1, System.Math.Min(Helpers.ExamLevelHelper.MaximumExamLevel, examLevel));
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_LEVEL_QUESTIONS(level)).Value;
             }
 
             public static int TraineeExamQuestionsBetweenBreaks()

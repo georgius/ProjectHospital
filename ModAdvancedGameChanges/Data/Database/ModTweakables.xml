@@ -183,19 +183,29 @@
 		<Value>10</Value>
 	</GameDBTweakableInt>
 
-	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_QUESTIONS">
-		<!-- the count of questions (AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES) of trainee exam of first specialization (at least 1) -->
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_LEVEL_2_QUESTIONS">
+		<!-- the count of questions (AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES) of trainee exam to exam level 2 (at least 1) -->
 		<Value>20</Value>
 	</GameDBTweakableInt>
 
-	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_SECOND_SPECIALIZATION_QUESTIONS">
-		<!-- the count of questions (AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES) of trainee exam of second specialization (at least AGC_TWEAKABLE_TRAINEE_EXAM_FIRST_SPECIALIZATION_QUESTIONS) -->
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_LEVEL_3_QUESTIONS">
+		<!-- the count of questions of trainee exam to exam level 3 (at least 1) -->
+		<Value>30</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_LEVEL_4_QUESTIONS">
+		<!-- the count of questions of trainee exam to exam level 4 (at least 1) -->
 		<Value>40</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_LEVEL_5_QUESTIONS">
+		<!-- the count of questions of trainee exam to exam level 5 (at least 1) -->
+		<Value>50</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_QUESTIONS_BETWEEN_BREAKS">
 		<!-- the count of trainee exam questions between breaks, in break exam participants can fulfill their needs (at least 1) -->
-		<Value>5</Value>
+		<Value>10</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_CHANCE_PERCENT">
