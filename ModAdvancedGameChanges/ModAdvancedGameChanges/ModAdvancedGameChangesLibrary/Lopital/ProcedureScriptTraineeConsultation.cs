@@ -36,6 +36,23 @@ namespace ModAdvancedGameChanges.Lopital
         {
             this.m_stateData.m_timeInState += deltaTime;
 
+            if (!this.m_sittingAnimationRestored)
+            {
+                // first update after loading saved game (or after start): seated trainee and consultant get looping sitting animation,
+                // computer work is not saved, a saved typing or non-looping animation would stay
+                this.m_sittingAnimationRestored = true;
+
+                if (this.m_stateData.m_state == ProcedureScriptTraineeConsultation.STATE_CONSULTATION)
+                {
+                    ProcedureScriptHelper.RestoreSittingAnimation(
+                        this.m_stateData.m_procedureScene.MainCharacter,
+                        this.m_stateData.m_procedureScene.m_equipment[ProcedureScriptTraineeConsultation.EQUIPMENT_TRAINEE_CHAIR].GetEntity());
+                    ProcedureScriptHelper.RestoreSittingAnimation(
+                        this.GetConsultant(),
+                        this.m_stateData.m_procedureScene.m_equipment[ProcedureScriptTraineeConsultation.EQUIPMENT_CONSULTANT_CHAIR].GetEntity());
+                }
+            }
+
             switch (this.m_stateData.m_state)
             {
                 case ProcedureScriptTraineeConsultation.STATE_GOING_TO_ROOM:
@@ -320,7 +337,8 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 AnimModelComponent animModelComponent = consultant.GetComponent<AnimModelComponent>();
                 animModelComponent.QueueAnimation(Animations.Vanilla.SitTypeOut, false, true);
-                animModelComponent.QueueAnimation(Animations.Vanilla.SitIdle, false, false);
+                // looping, the consultant keeps sitting (non-looping animation is restored as standing after loading saved game)
+                animModelComponent.QueueAnimation(Animations.Vanilla.SitIdle, true, false);
             }
 
             this.m_consultantWorkingOnComputer = false;
@@ -631,6 +649,9 @@ namespace ModAdvancedGameChanges.Lopital
 
         // consultant works on computer, not saved (after loading saved game the consultant starts working on computer again randomly)
         private bool m_consultantWorkingOnComputer = false;
+
+        // sitting animations restored after loading saved game, not saved
+        private bool m_sittingAnimationRestored;
 
         // params (saved with the script)
 

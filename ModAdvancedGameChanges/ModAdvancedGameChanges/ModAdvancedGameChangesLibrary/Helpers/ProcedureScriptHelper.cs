@@ -96,6 +96,26 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Plays the looping sitting animation of the chair (as vanilla <c>WalkComponent.PostLoad</c>), when the character sits on it.
+        /// Script-controlled characters keep the last animation for a long time; a non-looping one (e.g. <c>sit_idle</c> queued after typing)
+        /// is saved with time past its end and after loading the game the character is drawn standing.
+        /// </summary>
+        public static void RestoreSittingAnimation(Entity character, TileObject chair)
+        {
+            WalkComponent walkComponent = character?.GetComponent<WalkComponent>();
+
+            if ((chair == null) || (walkComponent == null) || (!walkComponent.IsSittingOn(chair)) || walkComponent.IsBusy() || walkComponent.m_state.m_lying)
+            {
+                return;
+            }
+
+            string[] animations = chair.m_state.m_gameDBObject.Entry.DefaultUseAnimations;
+            string animation = ((animations != null) && (animations.Length > 0)) ? animations[0] : Animations.Vanilla.SitIdle;
+
+            character.GetComponent<AnimModelComponent>().PlayAnimation(character.GetComponent<Behavior>().GetSpecificAnimation(animation), true);
+        }
+
+        /// <summary>
         /// Releases the specified tile object if it is currently reserved by the character.
         /// </summary>
         /// <param name="character">The character that may own the tile object.</param>

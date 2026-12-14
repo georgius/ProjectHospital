@@ -46,6 +46,14 @@ namespace ModAdvancedGameChanges.Lopital
                 return;
             }
 
+            if (!this.m_sittingAnimationRestored)
+            {
+                // first update after loading saved game (or after start): seated participants get looping sitting animation,
+                // nobody works on computer after loading (not saved), a saved typing or non-looping animation would stay
+                this.m_sittingAnimationRestored = true;
+                this.RestoreSittingAnimations();
+            }
+
             switch (this.m_stateData.m_state)
             {
                 case ProcedureScriptTraineeExam.STATE_GOING_TO_WORKPLACE:
@@ -776,6 +784,29 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         /// <summary>
+        /// Participants seated on their chairs (in exam room, from chairman's speech on) get looping sitting animation.
+        /// </summary>
+        private void RestoreSittingAnimations()
+        {
+            switch (this.m_stateData.m_state)
+            {
+                case ProcedureScriptTraineeExam.STATE_COMMITTEE_CHIEF_SPEECH:
+                case ProcedureScriptTraineeExam.STATE_CONSULTANT_SPEECH:
+                case ProcedureScriptTraineeExam.STATE_EXAM_QUESTION:
+                case ProcedureScriptTraineeExam.STATE_EXAM_BREAK:
+                    break;
+                default:
+                    return;
+            }
+
+            List<Entity> participants = this.GetParticipants();
+            for (int i = 0; i < participants.Count; i++)
+            {
+                ProcedureScriptHelper.RestoreSittingAnimation(participants[i], this.m_stateData.m_procedureScene.m_equipment[i].GetEntity());
+            }
+        }
+
+        /// <summary>
         /// Committee members working on computer stop working.
         /// </summary>
         private void StopComputerWork()
@@ -789,7 +820,8 @@ namespace ModAdvancedGameChanges.Lopital
 
                 AnimModelComponent animModelComponent = member.GetComponent<AnimModelComponent>();
                 animModelComponent.QueueAnimation(Animations.Vanilla.SitTypeOut, false, true);
-                animModelComponent.QueueAnimation(Animations.Vanilla.SitIdle, false, false);
+                // looping, the member keeps sitting (non-looping animation is restored as standing after loading saved game)
+                animModelComponent.QueueAnimation(Animations.Vanilla.SitIdle, true, false);
             }
 
             this.m_workingOnComputer.Clear();
@@ -866,7 +898,7 @@ namespace ModAdvancedGameChanges.Lopital
                 if (this.m_workingOnComputer.Remove(member))
                 {
                     animModelComponent.QueueAnimation(Animations.Vanilla.SitTypeOut, false, true);
-                    animModelComponent.QueueAnimation(Animations.Vanilla.SitIdle, false, false);
+                    animModelComponent.QueueAnimation(Animations.Vanilla.SitIdle, true, false);
                 }
                 else
                 {
@@ -1222,6 +1254,9 @@ namespace ModAdvancedGameChanges.Lopital
 
         // committee members working on computer, not saved (after loading saved game nobody works on computer)
         private readonly HashSet<Entity> m_workingOnComputer = new HashSet<Entity>();
+
+        // sitting animations restored after loading saved game, not saved
+        private bool m_sittingAnimationRestored;
 
         // params (saved with the script)
 
