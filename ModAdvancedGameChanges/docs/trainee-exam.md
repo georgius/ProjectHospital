@@ -108,6 +108,10 @@ The exam room is a valid room of *Training department* with `exam_workspace` tag
 
 The room and the chairs are released when the exam ends or is interrupted (see [Interruption](#interruption)).
 
+The exam room shows its **workload** like patient rooms: *Usage day* and *Usage night* in the room info (vanilla levels none, low, medium, high, critical),
+the room is counted in the workload of rooms in the department statistics of *Training department* and in the room usage notification at the end of shift.
+The room is used while it is reserved by an exam or a trainee consultation (from going to the room until the end); the vanilla statistic is the average of the last 12 game hours of the shift (day and night separately), kept with saved game.
+
 Seating:
 - the **committee chairman** (see [Committee](#committee), or the pedestrian replacing him/her) takes the chair at the table with a computer and a printer (the free chair closest to a computer and a printer in the room),
 - the **trainee** takes the free chair closest to a *table mess* decoration (`OBJECT_DLC_TABLE_MESS`); with more table messes one of them is chosen randomly, without any table mess the trainee takes a random free chair,

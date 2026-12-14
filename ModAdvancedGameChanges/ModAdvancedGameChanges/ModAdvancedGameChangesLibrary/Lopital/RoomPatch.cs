@@ -146,5 +146,21 @@ namespace ModAdvancedGameChanges.Lopital
 
             return true;
         }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(Room), nameof(Room.ShowsWorkloadStatistics))]
+        public static void ShowsWorkloadStatisticsPostfix(Room __instance, ref bool __result)
+        {
+            if ((!ViewSettingsPatch.m_enabled) || __result)
+            {
+                return;
+            }
+
+            // exam room (trainee exams and consultations reserve the room, see UpdateProcedureStatistics) is a staff room,
+            // vanilla measures its usage, but shows workload only for patient procedure and some special rooms:
+            // show it in room info (usage day / night) and in department statistics (workload of rooms)
+            GameDBRoomType roomType = __instance.m_roomPersistentData.m_roomType.Entry;
+            __result = (roomType != null) && roomType.HasTag(Tags.Mod.ExamWorkspace);
+        }
     }
 }
