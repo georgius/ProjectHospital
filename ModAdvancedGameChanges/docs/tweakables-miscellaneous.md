@@ -81,7 +81,11 @@ Once per shift (so once per day) a trainee in a training workspace has a **consu
   | 3 | `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS` × `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_3_RATIO`, rounded | 33 |
   | 4, 5 | `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS` | 50 |
 
-  the trainee gets no skill or experience points for the consultation,
+- after the consultation the trainee gets the consultant's points (above, after the level ratio) multiplied by (1 + consultant's Consultant specialization in percent / 100),
+  the percent as shown in the skill panel (skill level 1.0 = 0 %, 5.0 = 100 %, a consultant without the specialization counts as 0 %), so the trainee gets 1× to 2× the consultant's points, rounded;
+  the points are added to one randomly chosen trained skill (like after a training session, *Fast learner* / *Slow learner* apply, a skill on maximum level is removed from training)
+  and the same experience points to employee level (limited by the next exam level); a trainee without a trained skill gets only the experience points,
+  e.g. consultant with exam level 4 (50 points) and Consultant specialization 60 % gives the trainee 80 points,
 - the consultation is interrupted (without bonus) when the trainee or the consultant is fired or *Training department* is closed; the end of shift does not interrupt it,
 - equipment in the room is turned off at the end, the same way as after the exam,
 - status: trainee *Consultation: going to exam room*, *Consultation: waiting for \<consultant\>*, *Consultation with \<consultant\>*; consultant *Consultation: going to exam room*, *Consulting trainee \<trainee\>*,

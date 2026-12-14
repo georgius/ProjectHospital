@@ -1617,13 +1617,8 @@ namespace ModAdvancedGameChanges .Lopital
         /// <param name="sessionFraction">Part of the session the employee studied (1 = whole session), the points are multiplied by it.</param>
         public static void EvaluateTrainingSession(EmployeeComponent instance, float sessionFraction)
         {
-            if (instance.m_state.m_trainingData.m_trainingSkillsToTrain.Count == 0)
-            {
-                return;
-            }
-
             // randomly choose skill which is trained
-            Skill skill = instance.m_state.m_skillSet.GetSkill(instance.m_state.m_trainingData.m_trainingSkillsToTrain[UnityEngine.Random.Range(0, instance.m_state.m_trainingData.m_trainingSkillsToTrain.Count)].Entry);
+            Skill skill = EmployeeComponentPatch.GetRandomTrainedSkill(instance);
             if (skill == null)
             {
                 return;
@@ -1684,11 +1679,33 @@ namespace ModAdvancedGameChanges .Lopital
                 }
             }
 
-            // when level up is ready, trainee exam is pending (see AddExperiencePointsPrefix)
-            skill.AddPoints((int)points, instance.m_entity);
-            instance.AddExperiencePoints((int)points);
+            EmployeeComponentPatch.AddTrainingSkillPoints(instance, skill, (int)points);
+        }
 
-            if (skill.m_level >= Skills.SkillLevelMaximum)
+        /// <summary>
+        /// Chooses randomly one of trained skills of employee.
+        /// </summary>
+        /// <returns>The skill, or <c>null</c> when the employee has no trained skill.</returns>
+        public static Skill GetRandomTrainedSkill(EmployeeComponent instance)
+        {
+            if (instance.m_state.m_trainingData.m_trainingSkillsToTrain.Count == 0)
+            {
+                return null;
+            }
+
+            return instance.m_state.m_skillSet.GetSkill(instance.m_state.m_trainingData.m_trainingSkillsToTrain[UnityEngine.Random.Range(0, instance.m_state.m_trainingData.m_trainingSkillsToTrain.Count)].Entry);
+        }
+
+        /// <summary>
+        /// Adds points to trained skill (when not <c>null</c>) and the same experience points; a skill on maximum level is removed from training.
+        /// </summary>
+        public static void AddTrainingSkillPoints(EmployeeComponent instance, Skill skill, int points)
+        {
+            // when level up is ready, trainee exam is pending (see AddExperiencePointsPrefix)
+            skill?.AddPoints(points, instance.m_entity);
+            instance.AddExperiencePoints(points);
+
+            if ((skill != null) && (skill.m_level >= Skills.SkillLevelMaximum))
             {
                 // skill was trained to maximum level
                 // remove skill from training
