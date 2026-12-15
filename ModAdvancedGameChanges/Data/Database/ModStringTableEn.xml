@@ -130,6 +130,11 @@
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
+				<LocID>AGC_IN_COM_TRAINEE_CARE_NAME</LocID>
+				<Text>TraineeCare</Text>
+			</GameDBLocalizedString>
+			
+			<GameDBLocalizedString>
 				<LocID>AGC_DOCTOR_DESCRIPTION</LocID>
 				<Text>Doctors in training.</Text>
 			</GameDBLocalizedString>

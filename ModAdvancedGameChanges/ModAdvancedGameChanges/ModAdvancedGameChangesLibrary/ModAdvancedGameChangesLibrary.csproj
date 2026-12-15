@@ -44,6 +44,7 @@
     <Compile Include="Constants\EmployeeRoles.cs" />
     <Compile Include="Constants\Examinations.cs" />
     <Compile Include="Constants\Icons.cs" />
+    <Compile Include="Constants\InsuranceCompanies.cs" />
     <Compile Include="Constants\Levels.cs" />
     <Compile Include="Constants\Needs.cs" />
     <Compile Include="Constants\Notifications.cs" />
@@ -70,6 +71,7 @@
     <Compile Include="Lopital\BehaviorDoctorPatch.cs" />
     <Compile Include="Lopital\BehaviorJanitorPatch.cs" />
     <Compile Include="DepartmentManagementLogisticsHybridControllerPatch.cs" />
+    <Compile Include="HospitalManagementInsuranceCompanyControllerPatch.cs" />
     <Compile Include="LogisticsWorkspacePanelControllerPatch.cs" />
     <Compile Include="Lopital\BehaviorLabSpecialistPatch.cs" />
     <Compile Include="Lopital\BehaviorNursePatch.cs" />

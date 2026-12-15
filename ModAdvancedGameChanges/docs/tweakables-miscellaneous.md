@@ -58,6 +58,20 @@ Anyone can work in the consultant room, no specialization is required.
 
 Doctors of *Training department* (trainees, consultants, chief) have no patients, so the character panel shows *None* in *Last 20 patients* and *Previous day*, the same as for nurses, lab specialists and janitors.
 
+### Insurance company
+Insurance company **TraineeCare** rewards building of *Training department*. It sends no patients and has no requirements, the contract can be signed at any time.
+The objectives are completed one after another, only with signed contract (rooms built before signing count too):
+
+| Objective | Reward |
+| :-- | :-- |
+| 1 working Trainee room | $15000 |
+| 1 working Exam room | $15000 |
+| 1 working Consultant room | $10000 |
+| 2 working Exam rooms | $10000 |
+
+A room is working when it has all required equipment, is accessible and its department is not closed, no staff is needed.
+The company is defined in `Database\ModInsuranceCompanies.xml`.
+
 ### Consultation
 Once per shift (so once per day) a trainee in a training workspace has a **consultation** with a consultant of the same staff type
 (doctor with doctor, nurse with nurse, lab specialist with lab specialist, janitor with janitor) instead of one training session (procedure `AGC_TRAINEE_CONSULTATION`):
