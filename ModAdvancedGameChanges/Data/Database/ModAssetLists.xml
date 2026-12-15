@@ -53,6 +53,10 @@
 		<File>MOD_ROOT/Assets/consultant_room.png</File>
 	</GameDBAsset>
 	
+	<GameDBAsset ID="AGC_ASSET_PREFAB_ROOM_TYPE_RESTROOM">
+		<Type>PREFAB</Type>
+		<File>MOD_ROOT/Prefabs/agc_prefab_restroom_nw.xml</File>
+	</GameDBAsset>
 	<GameDBAsset ID="AGC_ASSET_PREFAB_ROOM_TYPE_EXAM_ROOM">
 		<Type>PREFAB</Type>
 		<File>MOD_ROOT/Prefabs/agc_prefab_exam_room_nw.xml</File>

@@ -31,6 +31,23 @@
 		<LayerObjects>true</LayerObjects>
 	</GameDBPrefabObject>
 	
+	<GameDBPrefabObject ID="AGC_PREFAB_ROOM_TYPE_RESTROOM">
+		<AbbreviationLocID>AGC_PREFAB_ROOM_TYPE_RESTROOM_ABBR</AbbreviationLocID>
+		<PrefabAssetRef>AGC_ASSET_PREFAB_ROOM_TYPE_RESTROOM</PrefabAssetRef>
+		<DisplayedSizeX>6</DisplayedSizeX>
+		<DisplayedSizeY>4</DisplayedSizeY>
+		<Cost>1300</Cost>
+		<IconIndex>-1</IconIndex>
+		<CustomIconAssetRef>ASSET_PREFAB_ICON_RESTROOM_SMALL</CustomIconAssetRef>
+		<Tags>
+			<Tag>ui_prefab_training</Tag>
+		</Tags>
+		<LayerFloors>true</LayerFloors>
+		<LayerWalls>true</LayerWalls>
+		<LayerDoors>true</LayerDoors>
+		<LayerObjects>true</LayerObjects>
+	</GameDBPrefabObject>
+	
 	<GameDBPrefabObject ID="AGC_PREFAB_ROOM_COMMON_ROOM">
 		<AbbreviationLocID>PREFAB_ROOM_COMMON_ROOM_ABBR</AbbreviationLocID>
 		<PrefabNW>room_common_room.xml</PrefabNW>

@@ -447,6 +447,10 @@
 			</GameDBLocalizedString>
 						
 			<GameDBLocalizedString>
+				<LocID>AGC_PREFAB_ROOM_TYPE_RESTROOM_ABBR</LocID>
+				<Text>Restroom (4 toilets)</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_PREFAB_ROOM_TYPE_EXAM_ROOM_ABBR</LocID>
 				<Text>Exam room</Text>  
 			</GameDBLocalizedString>
