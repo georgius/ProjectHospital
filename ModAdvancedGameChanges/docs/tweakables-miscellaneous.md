@@ -35,7 +35,7 @@ The mod changes these vanilla tweakables:
 ## Training
 Employees of *Training department* work in the **Trainee room** (prefab *Trainee room*, one room in the department), one room for doctors, nurses, lab specialists and janitors.
 The room is also the classroom of the department (it replaces the vanilla *Classroom*): its employees study only here (beamer chairs, bookcase, computer, and for doctors, nurses and lab specialists also X-ray, radiology and pathology viewers: one more activity with the same chance as the vanilla ones, not twice in a row, the viewers of the same type are turned on while used); when studying on a computer, the employee uses only the computer at his/her own desk, and computers at desks of other employees are never used for studying; a desk computer is turned on only while its employee studies on it; when no place is free, they wait at their desk and try again later.
-Employees of other departments are trained only in the classroom of *Administrative department*.
+All other employees (outside the Trainee room and the Consultant room) have vanilla paid training in the classroom of *Administrative department*; when it does not exist or has no free place, they are trained in the Trainee room (only on a free computer or chair, which is not a work desk of a trainee) for the same price and time.
 Every desk (computer) can be used by any of them, by one employee in each shift. In logistics view:
 - right click on an empty desk switches the staff type of the desk (doctor, nurse, lab specialist, janitor), hiring at the desk offers candidates of this type,
   an occupied desk shows the type of its owner (the switched type is not kept in saved game, after loading an empty desk shows doctor or the type of the other shift's owner),

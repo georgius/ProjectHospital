@@ -4,6 +4,7 @@ using Lopital;
 using ModAdvancedGameChanges.Constants;
 using ModAdvancedGameChanges.Helpers;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection.Emit;
 
 namespace ModAdvancedGameChanges
@@ -42,11 +43,8 @@ namespace ModAdvancedGameChanges
                 return false;
             }
 
-            // consultants study only in trainee room of Training department,
-            // other employees only in classroom of Administrative department (see EmployeeComponentPatch.GoToTrainingPrefix)
-            __result = MapScriptInterface.Instance.FindValidRoomWithTags(
-                new string[] { Tags.Vanilla.Classroom },
-                CharacterPanelSkillPanelControllerPatch.GetStudyDepartment(___m_character.GetEntity())) != null;
+            __result = CharacterPanelSkillPanelControllerPatch.GetStudyDepartments(___m_character.GetEntity())
+                .Any(department => MapScriptInterface.Instance.FindValidRoomWithTags(new string[] { Tags.Vanilla.Classroom }, department) != null);
 
             return false;
         }
@@ -70,9 +68,8 @@ namespace ModAdvancedGameChanges
 
             GameDBProcedure staffTraining = Database.Instance.GetEntry<GameDBProcedure>(Procedures.Vanilla.StaffTraining);
             // same rooms as in IsTrainingRoomAvailablePrefix
-            Department department = CharacterPanelSkillPanelControllerPatch.GetStudyDepartment(employee);
-
-            __result = employee.GetComponent<ProcedureComponent>().GetProcedureAvailabilty(staffTraining, employee, department, AccessRights.STAFF, EquipmentListRules.ONLY_FREE) == ProcedureSceneAvailability.AVAILABLE;
+            __result = CharacterPanelSkillPanelControllerPatch.GetStudyDepartments(employee)
+                .Any(department => employee.GetComponent<ProcedureComponent>().GetProcedureAvailabilty(staffTraining, employee, department, AccessRights.STAFF, EquipmentListRules.ONLY_FREE) == ProcedureSceneAvailability.AVAILABLE);
 
             return false;
         }
@@ -165,14 +162,18 @@ namespace ModAdvancedGameChanges
         }
 
         /// <summary>
-        /// Gets the department, where the employee outside training workspace studies.
+        /// Gets the departments, where the employee outside training workspace can study: consultant only in trainee room of Training department,
+        /// other employees in classroom of Administrative department or in trainee room (the same as in EmployeeComponentPatch.GoToTrainingPrefix).
         /// </summary>
-        private static Department GetStudyDepartment(Entity employee)
+        private static IEnumerable<Department> GetStudyDepartments(Entity employee)
         {
-            return MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(
-                CharacterPanelSkillPanelControllerPatch.IsInConsultantRoom(employee)
-                    ? Departments.Mod.TrainingDepartment
-                    : Departments.Vanilla.AdministrativeDepartment));
+            string[] departments = CharacterPanelSkillPanelControllerPatch.IsInConsultantRoom(employee)
+                ? new string[] { Departments.Mod.TrainingDepartment }
+                : new string[] { Departments.Vanilla.AdministrativeDepartment, Departments.Mod.TrainingDepartment };
+
+            return departments
+                .Select(department => MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(department)))
+                .Where(department => department != null);
         }
 
         private static bool IsInConsultantRoom(Entity employee)
