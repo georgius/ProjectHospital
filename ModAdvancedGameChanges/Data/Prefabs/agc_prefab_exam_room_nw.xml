@@ -1165,10 +1165,10 @@
         <m_y>0</m_y>
       </m_position>
       <m_wallSW>
-        <GameDBPointer ID="WALL_TYPE_DEFAULT" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSW>
       <m_wallSE>
-        <GameDBPointer ID="WALL_TYPE_DEFAULT" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSE>
       <m_wallColorSW>
         <r>0.828125</r>
@@ -1230,7 +1230,7 @@
         <GameDBPointer ID="" />
       </m_wallSW>
       <m_wallSE>
-        <GameDBPointer ID="WALL_TYPE_DEFAULT" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSE>
       <m_wallColorSW>
         <r>0</r>
@@ -1292,7 +1292,7 @@
         <GameDBPointer ID="" />
       </m_wallSW>
       <m_wallSE>
-        <GameDBPointer ID="WALL_TYPE_DEFAULT" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSE>
       <m_wallColorSW>
         <r>0</r>
@@ -1354,7 +1354,7 @@
         <GameDBPointer ID="" />
       </m_wallSW>
       <m_wallSE>
-        <GameDBPointer ID="WALL_TYPE_DEFAULT" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSE>
       <m_wallColorSW>
         <r>0</r>
@@ -1416,7 +1416,7 @@
         <GameDBPointer ID="" />
       </m_wallSW>
       <m_wallSE>
-        <GameDBPointer ID="WALL_TYPE_DEFAULT" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSE>
       <m_wallColorSW>
         <r>0</r>
@@ -1478,7 +1478,7 @@
         <GameDBPointer ID="" />
       </m_wallSW>
       <m_wallSE>
-        <GameDBPointer ID="WALL_TYPE_DEFAULT" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSE>
       <m_wallColorSW>
         <r>0</r>
@@ -1540,7 +1540,7 @@
         <GameDBPointer ID="" />
       </m_wallSW>
       <m_wallSE>
-        <GameDBPointer ID="WALL_TYPE_DEFAULT" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSE>
       <m_wallColorSW>
         <r>0</r>
@@ -1602,7 +1602,7 @@
         <GameDBPointer ID="" />
       </m_wallSW>
       <m_wallSE>
-        <GameDBPointer ID="WALL_TYPE_DEFAULT" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSE>
       <m_wallColorSW>
         <r>0</r>
@@ -1699,15 +1699,15 @@
       <m_doorSWOrientation>None</m_doorSWOrientation>
       <m_doorSEOrientation>None</m_doorSEOrientation>
       <m_wallSWOpposite>
-        <GameDBPointer ID="WALL_TYPE_CONCRETE_OUTSIDE_BOTTOM" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSWOpposite>
       <m_wallSEOpposite>
         <GameDBPointer ID="" />
       </m_wallSEOpposite>
       <m_wallColorSWOpposite>
-        <r>0.5429688</r>
-        <g>0.671875</g>
-        <b>0.8359375</b>
+        <r>0.828125</r>
+        <g>0.37109375</g>
+        <b>0.36328125</b>
         <a>1</a>
       </m_wallColorSWOpposite>
       <m_wallColorSEOpposite>
@@ -1723,7 +1723,7 @@
         <m_y>0</m_y>
       </m_position>
       <m_wallSW>
-        <GameDBPointer ID="WALL_TYPE_DEFAULT" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSW>
       <m_wallSE>
         <GameDBPointer ID="" />
@@ -2257,15 +2257,15 @@
       <m_doorSWOrientation>None</m_doorSWOrientation>
       <m_doorSEOrientation>None</m_doorSEOrientation>
       <m_wallSWOpposite>
-        <GameDBPointer ID="WALL_TYPE_CONCRETE_OUTSIDE_BOTTOM" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSWOpposite>
       <m_wallSEOpposite>
         <GameDBPointer ID="" />
       </m_wallSEOpposite>
       <m_wallColorSWOpposite>
-        <r>0.5429688</r>
-        <g>0.671875</g>
-        <b>0.8359375</b>
+        <r>0.828125</r>
+        <g>0.37109375</g>
+        <b>0.36328125</b>
         <a>1</a>
       </m_wallColorSWOpposite>
       <m_wallColorSEOpposite>
@@ -2281,7 +2281,7 @@
         <m_y>0</m_y>
       </m_position>
       <m_wallSW>
-        <GameDBPointer ID="WALL_TYPE_DEFAULT" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSW>
       <m_wallSE>
         <GameDBPointer ID="" />
@@ -2815,15 +2815,15 @@
       <m_doorSWOrientation>None</m_doorSWOrientation>
       <m_doorSEOrientation>None</m_doorSEOrientation>
       <m_wallSWOpposite>
-        <GameDBPointer ID="WALL_TYPE_CONCRETE_OUTSIDE_BOTTOM" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSWOpposite>
       <m_wallSEOpposite>
         <GameDBPointer ID="" />
       </m_wallSEOpposite>
       <m_wallColorSWOpposite>
-        <r>0.5429688</r>
-        <g>0.671875</g>
-        <b>0.8359375</b>
+        <r>0.828125</r>
+        <g>0.37109375</g>
+        <b>0.36328125</b>
         <a>1</a>
       </m_wallColorSWOpposite>
       <m_wallColorSEOpposite>
@@ -2839,7 +2839,7 @@
         <m_y>0</m_y>
       </m_position>
       <m_wallSW>
-        <GameDBPointer ID="WALL_TYPE_DEFAULT" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSW>
       <m_wallSE>
         <GameDBPointer ID="" />
@@ -3373,15 +3373,15 @@
       <m_doorSWOrientation>None</m_doorSWOrientation>
       <m_doorSEOrientation>None</m_doorSEOrientation>
       <m_wallSWOpposite>
-        <GameDBPointer ID="WALL_TYPE_CONCRETE_OUTSIDE_BOTTOM" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSWOpposite>
       <m_wallSEOpposite>
         <GameDBPointer ID="" />
       </m_wallSEOpposite>
       <m_wallColorSWOpposite>
-        <r>0.5429688</r>
-        <g>0.671875</g>
-        <b>0.8359375</b>
+        <r>0.828125</r>
+        <g>0.37109375</g>
+        <b>0.36328125</b>
         <a>1</a>
       </m_wallColorSWOpposite>
       <m_wallColorSEOpposite>
@@ -3397,7 +3397,7 @@
         <m_y>0</m_y>
       </m_position>
       <m_wallSW>
-        <GameDBPointer ID="WALL_TYPE_DEFAULT" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSW>
       <m_wallSE>
         <GameDBPointer ID="" />
@@ -3931,15 +3931,15 @@
       <m_doorSWOrientation>None</m_doorSWOrientation>
       <m_doorSEOrientation>None</m_doorSEOrientation>
       <m_wallSWOpposite>
-        <GameDBPointer ID="WALL_TYPE_CONCRETE_OUTSIDE_BOTTOM" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSWOpposite>
       <m_wallSEOpposite>
         <GameDBPointer ID="" />
       </m_wallSEOpposite>
       <m_wallColorSWOpposite>
-        <r>0.5429688</r>
-        <g>0.671875</g>
-        <b>0.8359375</b>
+        <r>0.828125</r>
+        <g>0.37109375</g>
+        <b>0.36328125</b>
         <a>1</a>
       </m_wallColorSWOpposite>
       <m_wallColorSEOpposite>
@@ -3955,7 +3955,7 @@
         <m_y>0</m_y>
       </m_position>
       <m_wallSW>
-        <GameDBPointer ID="WALL_TYPE_DEFAULT" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSW>
       <m_wallSE>
         <GameDBPointer ID="" />
@@ -4489,15 +4489,15 @@
       <m_doorSWOrientation>None</m_doorSWOrientation>
       <m_doorSEOrientation>None</m_doorSEOrientation>
       <m_wallSWOpposite>
-        <GameDBPointer ID="WALL_TYPE_CONCRETE_OUTSIDE_BOTTOM" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSWOpposite>
       <m_wallSEOpposite>
         <GameDBPointer ID="" />
       </m_wallSEOpposite>
       <m_wallColorSWOpposite>
-        <r>0.5429688</r>
-        <g>0.671875</g>
-        <b>0.8359375</b>
+        <r>0.828125</r>
+        <g>0.37109375</g>
+        <b>0.36328125</b>
         <a>1</a>
       </m_wallColorSWOpposite>
       <m_wallColorSEOpposite>
@@ -4513,7 +4513,7 @@
         <m_y>0</m_y>
       </m_position>
       <m_wallSW>
-        <GameDBPointer ID="WALL_TYPE_DEFAULT" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSW>
       <m_wallSE>
         <GameDBPointer ID="" />
@@ -5047,15 +5047,15 @@
       <m_doorSWOrientation>None</m_doorSWOrientation>
       <m_doorSEOrientation>None</m_doorSEOrientation>
       <m_wallSWOpposite>
-        <GameDBPointer ID="WALL_TYPE_CONCRETE_OUTSIDE_BOTTOM" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSWOpposite>
       <m_wallSEOpposite>
         <GameDBPointer ID="" />
       </m_wallSEOpposite>
       <m_wallColorSWOpposite>
-        <r>0.5429688</r>
-        <g>0.671875</g>
-        <b>0.8359375</b>
+        <r>0.828125</r>
+        <g>0.37109375</g>
+        <b>0.36328125</b>
         <a>1</a>
       </m_wallColorSWOpposite>
       <m_wallColorSEOpposite>
@@ -5071,7 +5071,7 @@
         <m_y>0</m_y>
       </m_position>
       <m_wallSW>
-        <GameDBPointer ID="WALL_TYPE_DEFAULT" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSW>
       <m_wallSE>
         <GameDBPointer ID="" />
@@ -5605,15 +5605,15 @@
       <m_doorSWOrientation>None</m_doorSWOrientation>
       <m_doorSEOrientation>None</m_doorSEOrientation>
       <m_wallSWOpposite>
-        <GameDBPointer ID="WALL_TYPE_CONCRETE_OUTSIDE_BOTTOM" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSWOpposite>
       <m_wallSEOpposite>
         <GameDBPointer ID="" />
       </m_wallSEOpposite>
       <m_wallColorSWOpposite>
-        <r>0.5429688</r>
-        <g>0.671875</g>
-        <b>0.8359375</b>
+        <r>0.828125</r>
+        <g>0.37109375</g>
+        <b>0.36328125</b>
         <a>1</a>
       </m_wallColorSWOpposite>
       <m_wallColorSEOpposite>
@@ -5629,7 +5629,7 @@
         <m_y>0</m_y>
       </m_position>
       <m_wallSW>
-        <GameDBPointer ID="WALL_TYPE_DEFAULT" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSW>
       <m_wallSE>
         <GameDBPointer ID="" />
@@ -6163,15 +6163,15 @@
       <m_doorSWOrientation>None</m_doorSWOrientation>
       <m_doorSEOrientation>None</m_doorSEOrientation>
       <m_wallSWOpposite>
-        <GameDBPointer ID="WALL_TYPE_CONCRETE_OUTSIDE_BOTTOM" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSWOpposite>
       <m_wallSEOpposite>
         <GameDBPointer ID="" />
       </m_wallSEOpposite>
       <m_wallColorSWOpposite>
-        <r>0.5429688</r>
-        <g>0.671875</g>
-        <b>0.8359375</b>
+        <r>0.828125</r>
+        <g>0.37109375</g>
+        <b>0.36328125</b>
         <a>1</a>
       </m_wallColorSWOpposite>
       <m_wallColorSEOpposite>
@@ -6228,7 +6228,7 @@
         <GameDBPointer ID="" />
       </m_wallSWOpposite>
       <m_wallSEOpposite>
-        <GameDBPointer ID="WALL_TYPE_CONCRETE_OUTSIDE_BOTTOM" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSEOpposite>
       <m_wallColorSWOpposite>
         <r>0</r>
@@ -6237,9 +6237,9 @@
         <a>0</a>
       </m_wallColorSWOpposite>
       <m_wallColorSEOpposite>
-        <r>0.5429688</r>
-        <g>0.671875</g>
-        <b>0.8359375</b>
+        <r>0.828125</r>
+        <g>0.37109375</g>
+        <b>0.36328125</b>
         <a>1</a>
       </m_wallColorSEOpposite>
     </PrefabTileWalls>
@@ -6290,7 +6290,7 @@
         <GameDBPointer ID="" />
       </m_wallSWOpposite>
       <m_wallSEOpposite>
-        <GameDBPointer ID="WALL_TYPE_CONCRETE_OUTSIDE_BOTTOM" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSEOpposite>
       <m_wallColorSWOpposite>
         <r>0</r>
@@ -6299,9 +6299,9 @@
         <a>0</a>
       </m_wallColorSWOpposite>
       <m_wallColorSEOpposite>
-        <r>0.5429688</r>
-        <g>0.671875</g>
-        <b>0.8359375</b>
+        <r>0.828125</r>
+        <g>0.37109375</g>
+        <b>0.36328125</b>
         <a>1</a>
       </m_wallColorSEOpposite>
     </PrefabTileWalls>
@@ -6352,7 +6352,7 @@
         <GameDBPointer ID="" />
       </m_wallSWOpposite>
       <m_wallSEOpposite>
-        <GameDBPointer ID="WALL_TYPE_CONCRETE_OUTSIDE_BOTTOM" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSEOpposite>
       <m_wallColorSWOpposite>
         <r>0</r>
@@ -6361,9 +6361,9 @@
         <a>0</a>
       </m_wallColorSWOpposite>
       <m_wallColorSEOpposite>
-        <r>0.5429688</r>
-        <g>0.671875</g>
-        <b>0.8359375</b>
+        <r>0.828125</r>
+        <g>0.37109375</g>
+        <b>0.36328125</b>
         <a>1</a>
       </m_wallColorSEOpposite>
     </PrefabTileWalls>
@@ -6414,7 +6414,7 @@
         <GameDBPointer ID="" />
       </m_wallSWOpposite>
       <m_wallSEOpposite>
-        <GameDBPointer ID="WALL_TYPE_CONCRETE_OUTSIDE_BOTTOM" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSEOpposite>
       <m_wallColorSWOpposite>
         <r>0</r>
@@ -6423,9 +6423,9 @@
         <a>0</a>
       </m_wallColorSWOpposite>
       <m_wallColorSEOpposite>
-        <r>0.5429688</r>
-        <g>0.671875</g>
-        <b>0.8359375</b>
+        <r>0.828125</r>
+        <g>0.37109375</g>
+        <b>0.36328125</b>
         <a>1</a>
       </m_wallColorSEOpposite>
     </PrefabTileWalls>
@@ -6476,7 +6476,7 @@
         <GameDBPointer ID="" />
       </m_wallSWOpposite>
       <m_wallSEOpposite>
-        <GameDBPointer ID="WALL_TYPE_CONCRETE_OUTSIDE_BOTTOM" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSEOpposite>
       <m_wallColorSWOpposite>
         <r>0</r>
@@ -6485,9 +6485,9 @@
         <a>0</a>
       </m_wallColorSWOpposite>
       <m_wallColorSEOpposite>
-        <r>0.5429688</r>
-        <g>0.671875</g>
-        <b>0.8359375</b>
+        <r>0.828125</r>
+        <g>0.37109375</g>
+        <b>0.36328125</b>
         <a>1</a>
       </m_wallColorSEOpposite>
     </PrefabTileWalls>
@@ -6538,7 +6538,7 @@
         <GameDBPointer ID="" />
       </m_wallSWOpposite>
       <m_wallSEOpposite>
-        <GameDBPointer ID="WALL_TYPE_CONCRETE_OUTSIDE_BOTTOM" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSEOpposite>
       <m_wallColorSWOpposite>
         <r>0</r>
@@ -6547,9 +6547,9 @@
         <a>0</a>
       </m_wallColorSWOpposite>
       <m_wallColorSEOpposite>
-        <r>0.5429688</r>
-        <g>0.671875</g>
-        <b>0.8359375</b>
+        <r>0.828125</r>
+        <g>0.37109375</g>
+        <b>0.36328125</b>
         <a>1</a>
       </m_wallColorSEOpposite>
     </PrefabTileWalls>
@@ -6600,7 +6600,7 @@
         <GameDBPointer ID="" />
       </m_wallSWOpposite>
       <m_wallSEOpposite>
-        <GameDBPointer ID="WALL_TYPE_CONCRETE_OUTSIDE_BOTTOM" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSEOpposite>
       <m_wallColorSWOpposite>
         <r>0</r>
@@ -6609,9 +6609,9 @@
         <a>0</a>
       </m_wallColorSWOpposite>
       <m_wallColorSEOpposite>
-        <r>0.5429688</r>
-        <g>0.671875</g>
-        <b>0.8359375</b>
+        <r>0.828125</r>
+        <g>0.37109375</g>
+        <b>0.36328125</b>
         <a>1</a>
       </m_wallColorSEOpposite>
     </PrefabTileWalls>
@@ -6662,7 +6662,7 @@
         <GameDBPointer ID="" />
       </m_wallSWOpposite>
       <m_wallSEOpposite>
-        <GameDBPointer ID="WALL_TYPE_CONCRETE_OUTSIDE_BOTTOM" />
+        <GameDBPointer ID="WALL_TYPE_CONCRETE_TILES" />
       </m_wallSEOpposite>
       <m_wallColorSWOpposite>
         <r>0</r>
@@ -6671,9 +6671,9 @@
         <a>0</a>
       </m_wallColorSWOpposite>
       <m_wallColorSEOpposite>
-        <r>0.5429688</r>
-        <g>0.671875</g>
-        <b>0.8359375</b>
+        <r>0.828125</r>
+        <g>0.37109375</g>
+        <b>0.36328125</b>
         <a>1</a>
       </m_wallColorSEOpposite>
     </PrefabTileWalls>
@@ -6751,8 +6751,8 @@
           <GameDBPointer ID="OBJECT_GROUND_PLANT_02" />
         </m_gameDBObject>
         <m_position>
-          <m_x>46</m_x>
-          <m_y>49</m_y>
+          <m_x>43</m_x>
+          <m_y>31</m_y>
         </m_position>
         <m_orientation>SW</m_orientation>
         <m_materialColor>
@@ -6773,8 +6773,8 @@
           <GameDBPointer ID="OBJECT_TRASH_BIN_02" />
         </m_gameDBObject>
         <m_position>
-          <m_x>46</m_x>
-          <m_y>50</m_y>
+          <m_x>43</m_x>
+          <m_y>32</m_y>
         </m_position>
         <m_orientation>SE</m_orientation>
         <m_materialColor>
@@ -6790,22 +6790,6 @@
         <m_x>0</m_x>
         <m_y>2</m_y>
       </m_position>
-      <m_objectSE>
-        <m_gameDBObject>
-          <GameDBPointer ID="OBJECT_POSTER_HEART" />
-        </m_gameDBObject>
-        <m_position>
-          <m_x>46</m_x>
-          <m_y>51</m_y>
-        </m_position>
-        <m_orientation>SE</m_orientation>
-        <m_materialColor>
-          <r>0.75</r>
-          <g>0.75</g>
-          <b>0.75</b>
-          <a>1</a>
-        </m_materialColor>
-      </m_objectSE>
     </PrefabTileObjects>
     <PrefabTileObjects>
       <m_position>
@@ -6817,8 +6801,8 @@
           <GameDBPointer ID="OBJECT_POSTER_ARTERIES" />
         </m_gameDBObject>
         <m_position>
-          <m_x>46</m_x>
-          <m_y>52</m_y>
+          <m_x>43</m_x>
+          <m_y>34</m_y>
         </m_position>
         <m_orientation>SE</m_orientation>
         <m_materialColor>
@@ -6834,22 +6818,6 @@
         <m_x>0</m_x>
         <m_y>4</m_y>
       </m_position>
-      <m_objectSE>
-        <m_gameDBObject>
-          <GameDBPointer ID="OBJECT_POSTER_DIGESTION" />
-        </m_gameDBObject>
-        <m_position>
-          <m_x>46</m_x>
-          <m_y>53</m_y>
-        </m_position>
-        <m_orientation>SE</m_orientation>
-        <m_materialColor>
-          <r>0.75</r>
-          <g>0.75</g>
-          <b>0.75</b>
-          <a>1</a>
-        </m_materialColor>
-      </m_objectSE>
     </PrefabTileObjects>
     <PrefabTileObjects>
       <m_position>
@@ -6858,11 +6826,11 @@
       </m_position>
       <m_objectSE>
         <m_gameDBObject>
-          <GameDBPointer ID="OBJECT_POSTER_EYE" />
+          <GameDBPointer ID="OBJECT_POSTER_DIGESTION" />
         </m_gameDBObject>
         <m_position>
-          <m_x>46</m_x>
-          <m_y>54</m_y>
+          <m_x>43</m_x>
+          <m_y>36</m_y>
         </m_position>
         <m_orientation>SE</m_orientation>
         <m_materialColor>
@@ -6883,8 +6851,8 @@
           <GameDBPointer ID="OBJECT_TRASH_BIN_02" />
         </m_gameDBObject>
         <m_position>
-          <m_x>46</m_x>
-          <m_y>55</m_y>
+          <m_x>43</m_x>
+          <m_y>37</m_y>
         </m_position>
         <m_orientation>SE</m_orientation>
         <m_materialColor>
@@ -6905,8 +6873,8 @@
           <GameDBPointer ID="OBJECT_GROUND_PLANT_02" />
         </m_gameDBObject>
         <m_position>
-          <m_x>46</m_x>
-          <m_y>56</m_y>
+          <m_x>43</m_x>
+          <m_y>38</m_y>
         </m_position>
         <m_orientation>SW</m_orientation>
         <m_materialColor>
@@ -6927,8 +6895,8 @@
           <GameDBPointer ID="OBJECT_XRAY_VIEWER" />
         </m_gameDBObject>
         <m_position>
-          <m_x>47</m_x>
-          <m_y>49</m_y>
+          <m_x>44</m_x>
+          <m_y>31</m_y>
         </m_position>
         <m_orientation>SW</m_orientation>
         <m_materialColor>
@@ -6961,8 +6929,8 @@
           <GameDBPointer ID="OBJECT_CHAIR_OFFICE_01" />
         </m_gameDBObject>
         <m_position>
-          <m_x>47</m_x>
-          <m_y>52</m_y>
+          <m_x>44</m_x>
+          <m_y>34</m_y>
         </m_position>
         <m_orientation>SE</m_orientation>
         <m_materialColor>
@@ -6996,44 +6964,12 @@
         <m_x>1</m_x>
         <m_y>7</m_y>
       </m_position>
-      <m_objectNE>
-        <m_gameDBObject>
-          <GameDBPointer ID="OBJECT_XRAY_VIEWER" />
-        </m_gameDBObject>
-        <m_position>
-          <m_x>47</m_x>
-          <m_y>56</m_y>
-        </m_position>
-        <m_orientation>NE</m_orientation>
-        <m_materialColor>
-          <r>0.75</r>
-          <g>0.75</g>
-          <b>0.75</b>
-          <a>1</a>
-        </m_materialColor>
-      </m_objectNE>
     </PrefabTileObjects>
     <PrefabTileObjects>
       <m_position>
         <m_x>2</m_x>
         <m_y>0</m_y>
       </m_position>
-      <m_objectSW>
-        <m_gameDBObject>
-          <GameDBPointer ID="OBJECT_CLOCK_WALL" />
-        </m_gameDBObject>
-        <m_position>
-          <m_x>48</m_x>
-          <m_y>49</m_y>
-        </m_position>
-        <m_orientation>SW</m_orientation>
-        <m_materialColor>
-          <r>0.75</r>
-          <g>0.75</g>
-          <b>0.75</b>
-          <a>1</a>
-        </m_materialColor>
-      </m_objectSW>
     </PrefabTileObjects>
     <PrefabTileObjects>
       <m_position>
@@ -7057,8 +6993,8 @@
           <GameDBPointer ID="OBJECT_PC_WHITE" />
         </m_gameDBObject>
         <m_position>
-          <m_x>48</m_x>
-          <m_y>52</m_y>
+          <m_x>45</m_x>
+          <m_y>34</m_y>
         </m_position>
         <m_orientation>NW</m_orientation>
         <m_materialColor>
@@ -7079,8 +7015,8 @@
           <GameDBPointer ID="OBJECT_PRINTER" />
         </m_gameDBObject>
         <m_position>
-          <m_x>48</m_x>
-          <m_y>53</m_y>
+          <m_x>45</m_x>
+          <m_y>35</m_y>
         </m_position>
         <m_orientation>NW</m_orientation>
         <m_materialColor>
@@ -7101,8 +7037,8 @@
           <GameDBPointer ID="OBJECT_PC_WHITE" />
         </m_gameDBObject>
         <m_position>
-          <m_x>48</m_x>
-          <m_y>54</m_y>
+          <m_x>45</m_x>
+          <m_y>36</m_y>
         </m_position>
         <m_orientation>SW</m_orientation>
         <m_materialColor>
@@ -7123,8 +7059,8 @@
           <GameDBPointer ID="OBJECT_CHAIR_OFFICE_01" />
         </m_gameDBObject>
         <m_position>
-          <m_x>48</m_x>
-          <m_y>55</m_y>
+          <m_x>45</m_x>
+          <m_y>37</m_y>
         </m_position>
         <m_orientation>NE</m_orientation>
         <m_materialColor>
@@ -7142,11 +7078,11 @@
       </m_position>
       <m_objectNE>
         <m_gameDBObject>
-          <GameDBPointer ID="OBJECT_CLOCK_WALL" />
+          <GameDBPointer ID="OBJECT_POSTER_EYE" />
         </m_gameDBObject>
         <m_position>
-          <m_x>48</m_x>
-          <m_y>56</m_y>
+          <m_x>45</m_x>
+          <m_y>38</m_y>
         </m_position>
         <m_orientation>NE</m_orientation>
         <m_materialColor>
@@ -7167,8 +7103,8 @@
           <GameDBPointer ID="OBJECT_PATHOLOGY_VIEWER" />
         </m_gameDBObject>
         <m_position>
-          <m_x>49</m_x>
-          <m_y>49</m_y>
+          <m_x>46</m_x>
+          <m_y>31</m_y>
         </m_position>
         <m_orientation>SW</m_orientation>
         <m_materialColor>
@@ -7189,8 +7125,8 @@
           <GameDBPointer ID="OBJECT_CHAIR_OFFICE_01" />
         </m_gameDBObject>
         <m_position>
-          <m_x>49</m_x>
-          <m_y>50</m_y>
+          <m_x>46</m_x>
+          <m_y>32</m_y>
         </m_position>
         <m_orientation>SW</m_orientation>
         <m_materialColor>
@@ -7211,8 +7147,8 @@
           <GameDBPointer ID="OBJECT_PC_WHITE" />
         </m_gameDBObject>
         <m_position>
-          <m_x>49</m_x>
-          <m_y>51</m_y>
+          <m_x>46</m_x>
+          <m_y>33</m_y>
         </m_position>
         <m_orientation>NE</m_orientation>
         <m_materialColor>
@@ -7252,22 +7188,6 @@
         <m_x>3</m_x>
         <m_y>7</m_y>
       </m_position>
-      <m_objectNE>
-        <m_gameDBObject>
-          <GameDBPointer ID="OBJECT_PATHOLOGY_VIEWER" />
-        </m_gameDBObject>
-        <m_position>
-          <m_x>49</m_x>
-          <m_y>56</m_y>
-        </m_position>
-        <m_orientation>NE</m_orientation>
-        <m_materialColor>
-          <r>0.75</r>
-          <g>0.75</g>
-          <b>0.75</b>
-          <a>1</a>
-        </m_materialColor>
-      </m_objectNE>
     </PrefabTileObjects>
     <PrefabTileObjects>
       <m_position>
@@ -7291,8 +7211,8 @@
           <GameDBPointer ID="OBJECT_TABLE_SQUERE" />
         </m_gameDBObject>
         <m_position>
-          <m_x>50</m_x>
-          <m_y>51</m_y>
+          <m_x>47</m_x>
+          <m_y>33</m_y>
         </m_position>
         <m_orientation>NE</m_orientation>
         <m_materialColor>
@@ -7307,8 +7227,8 @@
           <GameDBPointer ID="OBJECT_ACCUSCOPE" />
         </m_gameDBObject>
         <m_position>
-          <m_x>50</m_x>
-          <m_y>51</m_y>
+          <m_x>47</m_x>
+          <m_y>33</m_y>
         </m_position>
         <m_orientation>NE</m_orientation>
         <m_materialColor>
@@ -7341,8 +7261,8 @@
           <GameDBPointer ID="OBJECT_TABLE_SQUERE" />
         </m_gameDBObject>
         <m_position>
-          <m_x>50</m_x>
-          <m_y>54</m_y>
+          <m_x>47</m_x>
+          <m_y>36</m_y>
         </m_position>
         <m_orientation>SW</m_orientation>
         <m_materialColor>
@@ -7375,8 +7295,8 @@
           <GameDBPointer ID="OBJECT_RADIOLOGY_VIEWER" />
         </m_gameDBObject>
         <m_position>
-          <m_x>51</m_x>
-          <m_y>49</m_y>
+          <m_x>48</m_x>
+          <m_y>31</m_y>
         </m_position>
         <m_orientation>SW</m_orientation>
         <m_materialColor>
@@ -7403,8 +7323,8 @@
           <GameDBPointer ID="OBJECT_DLC_TABLE_MESS" />
         </m_gameDBObject>
         <m_position>
-          <m_x>51</m_x>
-          <m_y>51</m_y>
+          <m_x>48</m_x>
+          <m_y>33</m_y>
         </m_position>
         <m_orientation>NE</m_orientation>
         <m_materialColor>
@@ -7425,8 +7345,8 @@
           <GameDBPointer ID="OBJECT_BEAMER_BEAMER" />
         </m_gameDBObject>
         <m_position>
-          <m_x>51</m_x>
-          <m_y>52</m_y>
+          <m_x>48</m_x>
+          <m_y>34</m_y>
         </m_position>
         <m_orientation>SE</m_orientation>
         <m_materialColor>
@@ -7453,8 +7373,8 @@
           <GameDBPointer ID="OBJECT_PC_WHITE" />
         </m_gameDBObject>
         <m_position>
-          <m_x>51</m_x>
-          <m_y>54</m_y>
+          <m_x>48</m_x>
+          <m_y>36</m_y>
         </m_position>
         <m_orientation>SW</m_orientation>
         <m_materialColor>
@@ -7475,8 +7395,8 @@
           <GameDBPointer ID="OBJECT_CHAIR_OFFICE_01" />
         </m_gameDBObject>
         <m_position>
-          <m_x>51</m_x>
-          <m_y>55</m_y>
+          <m_x>48</m_x>
+          <m_y>37</m_y>
         </m_position>
         <m_orientation>NE</m_orientation>
         <m_materialColor>
@@ -7492,22 +7412,6 @@
         <m_x>5</m_x>
         <m_y>7</m_y>
       </m_position>
-      <m_objectNE>
-        <m_gameDBObject>
-          <GameDBPointer ID="OBJECT_RADIOLOGY_VIEWER" />
-        </m_gameDBObject>
-        <m_position>
-          <m_x>51</m_x>
-          <m_y>56</m_y>
-        </m_position>
-        <m_orientation>NE</m_orientation>
-        <m_materialColor>
-          <r>0.75</r>
-          <g>0.75</g>
-          <b>0.75</b>
-          <a>1</a>
-        </m_materialColor>
-      </m_objectNE>
     </PrefabTileObjects>
     <PrefabTileObjects>
       <m_position>
@@ -7525,8 +7429,8 @@
           <GameDBPointer ID="OBJECT_CHAIR_OFFICE_01" />
         </m_gameDBObject>
         <m_position>
-          <m_x>52</m_x>
-          <m_y>50</m_y>
+          <m_x>49</m_x>
+          <m_y>32</m_y>
         </m_position>
         <m_orientation>SW</m_orientation>
         <m_materialColor>
@@ -7547,8 +7451,8 @@
           <GameDBPointer ID="OBJECT_PC_WHITE" />
         </m_gameDBObject>
         <m_position>
-          <m_x>52</m_x>
-          <m_y>51</m_y>
+          <m_x>49</m_x>
+          <m_y>33</m_y>
         </m_position>
         <m_orientation>NE</m_orientation>
         <m_materialColor>
@@ -7581,8 +7485,8 @@
           <GameDBPointer ID="OBJECT_DLC_TABLE_MESS" />
         </m_gameDBObject>
         <m_position>
-          <m_x>52</m_x>
-          <m_y>54</m_y>
+          <m_x>49</m_x>
+          <m_y>36</m_y>
         </m_position>
         <m_orientation>SW</m_orientation>
         <m_materialColor>
@@ -7604,6 +7508,22 @@
         <m_x>6</m_x>
         <m_y>7</m_y>
       </m_position>
+      <m_objectNE>
+        <m_gameDBObject>
+          <GameDBPointer ID="OBJECT_POSTER_HEART" />
+        </m_gameDBObject>
+        <m_position>
+          <m_x>49</m_x>
+          <m_y>38</m_y>
+        </m_position>
+        <m_orientation>NE</m_orientation>
+        <m_materialColor>
+          <r>0.75</r>
+          <g>0.75</g>
+          <b>0.75</b>
+          <a>1</a>
+        </m_materialColor>
+      </m_objectNE>
     </PrefabTileObjects>
     <PrefabTileObjects>
       <m_position>
@@ -7663,8 +7583,8 @@
           <GameDBPointer ID="OBJECT_BOOKCASE" />
         </m_gameDBObject>
         <m_position>
-          <m_x>54</m_x>
-          <m_y>49</m_y>
+          <m_x>51</m_x>
+          <m_y>31</m_y>
         </m_position>
         <m_orientation>NW</m_orientation>
         <m_materialColor>
@@ -7685,8 +7605,8 @@
           <GameDBPointer ID="OBJECT_DLC_CHARTBOARD" />
         </m_gameDBObject>
         <m_position>
-          <m_x>54</m_x>
-          <m_y>50</m_y>
+          <m_x>51</m_x>
+          <m_y>32</m_y>
         </m_position>
         <m_orientation>NW</m_orientation>
         <m_materialColor>
@@ -7713,8 +7633,8 @@
           <GameDBPointer ID="COMPOSITE_OBJECT_BEAMER" />
         </m_gameDBObject>
         <m_position>
-          <m_x>54</m_x>
-          <m_y>52</m_y>
+          <m_x>51</m_x>
+          <m_y>34</m_y>
         </m_position>
         <m_orientation>NW</m_orientation>
         <m_materialColor>
@@ -7730,6 +7650,22 @@
         <m_x>8</m_x>
         <m_y>4</m_y>
       </m_position>
+      <m_objectNW>
+        <m_gameDBObject>
+          <GameDBPointer ID="OBJECT_CLOCK_WALL" />
+        </m_gameDBObject>
+        <m_position>
+          <m_x>51</m_x>
+          <m_y>35</m_y>
+        </m_position>
+        <m_orientation>NW</m_orientation>
+        <m_materialColor>
+          <r>0.75</r>
+          <g>0.75</g>
+          <b>0.75</b>
+          <a>1</a>
+        </m_materialColor>
+      </m_objectNW>
     </PrefabTileObjects>
     <PrefabTileObjects>
       <m_position>
@@ -7747,8 +7683,8 @@
           <GameDBPointer ID="OBJECT_DLC_CHARTBOARD" />
         </m_gameDBObject>
         <m_position>
-          <m_x>54</m_x>
-          <m_y>55</m_y>
+          <m_x>51</m_x>
+          <m_y>37</m_y>
         </m_position>
         <m_orientation>NW</m_orientation>
         <m_materialColor>
@@ -7769,8 +7705,8 @@
           <GameDBPointer ID="OBJECT_BOOKCASE" />
         </m_gameDBObject>
         <m_position>
-          <m_x>54</m_x>
-          <m_y>56</m_y>
+          <m_x>51</m_x>
+          <m_y>38</m_y>
         </m_position>
         <m_orientation>NW</m_orientation>
         <m_materialColor>

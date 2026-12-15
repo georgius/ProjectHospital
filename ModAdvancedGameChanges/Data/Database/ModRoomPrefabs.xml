@@ -66,7 +66,7 @@
 		<PrefabAssetRef>AGC_ASSET_PREFAB_ROOM_TYPE_EXAM_ROOM</PrefabAssetRef>
 		<DisplayedSizeX>9</DisplayedSizeX>
 		<DisplayedSizeY>8</DisplayedSizeY>
-		<Cost>10000</Cost>
+		<Cost>8600</Cost>
 		<IconIndex>-1</IconIndex>
 		<CustomIconAssetRef>AGC_ASSET_EXAM_ROOM</CustomIconAssetRef>
 		<Tags>
