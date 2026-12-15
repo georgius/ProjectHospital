@@ -14,7 +14,7 @@ namespace ModAdvancedGameChanges
     /// Trainee room and consultant room (room type with <see cref="Tags.Mod.TraineeWorkspace"/> or <see cref="Tags.Mod.ConsultantWorkspace"/> tag) have workspaces of doctors, nurses, lab specialists and janitors.
     /// Vanilla logistics gives each desk one staff type by the first workspace tag of the room (doctor), so:
     /// - the type of an empty desk (hired staff type, role icon) is switched by right click on the desk, an occupied desk shows its owner's type,
-    /// - the assign button of a desk lists all department employees,
+    /// - the assign button of a desk lists department employees of the staff type shown on the desk in the shift,
     /// - a desk accepts any employee selected for a workspace (the desk type follows the selected employee).
     /// The switched desk type is not saved (after loading saved game an empty desk shows doctor or the type of the other shift's owner).
     /// </summary>
@@ -46,18 +46,57 @@ namespace ModAdvancedGameChanges
             TraineeRoomHelper.AddDeskTypeSwitch(__instance, __instance.m_buttonNight, tileObject, Shift.NIGHT);
         }
 
-        [HarmonyPrefix]
+        /// <summary>
+        /// Vanilla sets the staff type of the assign button only once, when the panel is created, but the desk type can be changed later
+        /// (right click, other owner), so the opened list of employees is updated to the current type.
+        /// </summary>
+        [HarmonyPostfix]
         [HarmonyPatch(typeof(LogisticsWorkspacePanelController), nameof(LogisticsWorkspacePanelController.SetButton))]
-        public static bool SetButtonPrefix(ref DisplayedCharacterType characterType, TileObject tileObject)
+        public static void SetButtonPostfix(GameObject button, TileObject tileObject, Shift shift, LogisticsWorkspacePanelController __instance)
         {
-            if (ViewSettingsPatch.m_enabled && TraineeRoomHelper.IsTraineeDesk(tileObject))
+            if ((!ViewSettingsPatch.m_enabled) || (button == null) || (!TraineeRoomHelper.IsTraineeDesk(tileObject)))
             {
-                // assign button lists all employees of the department (hiring uses the desk type, see OpenHiringCard)
-                characterType = DisplayedCharacterType.ALL_EMPLOYEES;
+                return;
             }
 
-            return true;
+            // the field is set directly, SetOnClickedDelegate() logs a warning when the delegate is replaced
+            var buttonDelegate = new PrivateFieldAccessHelper<IconButtonController, IconButtonController.IconButtonOnClickDelegate>("m_iconButtonOnClickDelegate", button.GetComponent<IconButtonController>());
+            IconButtonController.IconButtonOnClickDelegate vanillaDelegate = buttonDelegate.Field;
+
+            buttonDelegate.Field = delegate
+            {
+                vanillaDelegate();
+                LogisticsWorkspacePanelControllerPatch.UpdateSelectCharactersPanel(__instance, tileObject, shift);
+            };
         }
+
+        private static void UpdateSelectCharactersPanel(LogisticsWorkspacePanelController panel, TileObject desk, Shift shift)
+        {
+            GameObject selectCharactersPanel = LogisticsWorkspacePanelControllerPatch.m_selectCharactersPanelField.GetValue(panel) as GameObject;
+
+            if ((selectCharactersPanel == null) || (!selectCharactersPanel.activeSelf) || (selectCharactersPanel.transform.parent != panel.transform))
+            {
+                // vanilla did not open the list (workspace rules, employee is being hired)
+                return;
+            }
+
+            // the list and the selection must use the same single staff type:
+            // the selected index is index in department employees of the type (not in all employees)
+            DisplayedCharacterType type = TraineeRoomHelper.GetDeskType(desk, shift);
+
+            SelectCharacterFloatingController controller = selectCharactersPanel.GetComponent<SelectCharacterFloatingController>();
+            controller.m_characterType = type;
+            controller.SetOnClickedDelegate(index =>
+            {
+                var characterSelected = LogisticsWorkspacePanelControllerPatch.m_delegateCharacterSelectedField.GetValue(panel) as LogisticsWorkspacePanelController.WorkspaceCharacterSelectedDelegate;
+
+                return (characterSelected != null) && characterSelected(index, type, shift);
+            });
+            controller.CreateButtons();
+        }
+
+        private static readonly FieldInfo m_selectCharactersPanelField = AccessTools.Field(typeof(LogisticsWorkspacePanelController), "m_selectCharactersPanel");
+        private static readonly FieldInfo m_delegateCharacterSelectedField = AccessTools.Field(typeof(LogisticsWorkspacePanelController), "m_delegateCharacterSelected");
     }
 
     [HarmonyPatch(typeof(LogisticsUIController))]
@@ -206,6 +245,14 @@ namespace ModAdvancedGameChanges
             return TraineeRoomHelper.GetCharacterType(desk.GetWorkspaceOwner(Shift.DAY))
                 ?? TraineeRoomHelper.GetCharacterType(desk.GetWorkspaceOwner(Shift.NIGHT))
                 ?? DisplayedCharacterType.DOCTOR;
+        }
+
+        /// <summary>
+        /// Gets staff type shown on the desk in the shift: the type of the owner, or the type of the empty desk.
+        /// </summary>
+        public static DisplayedCharacterType GetDeskType(TileObject desk, Shift shift)
+        {
+            return TraineeRoomHelper.GetCharacterType(desk.GetWorkspaceOwner(shift)) ?? TraineeRoomHelper.GetDeskType(desk);
         }
 
         /// <summary>
