@@ -101,6 +101,36 @@
 
             public const string AGC_TWEAKABLE_SKILL_RATIO_MINIMUM = "AGC_TWEAKABLE_SKILL_RATIO_MINIMUM";
 
+            public const string AGC_TWEAKABLE_TRAINEE_EXAM_COMMITTEE_CHIEF_SPEECH_MINUTES = "AGC_TWEAKABLE_TRAINEE_EXAM_COMMITTEE_CHIEF_SPEECH_MINUTES";
+            public const string AGC_TWEAKABLE_TRAINEE_EXAM_CONSULTANT_SPEECH_MINUTES = "AGC_TWEAKABLE_TRAINEE_EXAM_CONSULTANT_SPEECH_MINUTES";
+            public const string AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES = "AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES";
+            /// <summary>Count of questions of trainee exam to exam level 2 - 5.</summary>
+            public static string AGC_TWEAKABLE_TRAINEE_EXAM_LEVEL_QUESTIONS(int examLevel)
+            {
+                return "AGC_TWEAKABLE_TRAINEE_EXAM_LEVEL_" + examLevel.ToString(System.Globalization.CultureInfo.InvariantCulture) + "_QUESTIONS";
+            }
+            public const string AGC_TWEAKABLE_TRAINEE_EXAM_QUESTIONS_BETWEEN_BREAKS = "AGC_TWEAKABLE_TRAINEE_EXAM_QUESTIONS_BETWEEN_BREAKS";
+            public const string AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_CHANCE_PERCENT = "AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_CHANCE_PERCENT";
+            public const string AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MINIMUM = "AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MINIMUM";
+            public const string AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MAXIMUM = "AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MAXIMUM";
+            public const string AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS = "AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS";
+            public const string AGC_TWEAKABLE_TRAINEE_EXAM_PASS_PERCENT = "AGC_TWEAKABLE_TRAINEE_EXAM_PASS_PERCENT";
+            public const string AGC_TWEAKABLE_TRAINEE_EXAM_MAGNA_CUM_LAUDE_PERCENT = "AGC_TWEAKABLE_TRAINEE_EXAM_MAGNA_CUM_LAUDE_PERCENT";
+            public const string AGC_TWEAKABLE_TRAINEE_EXAM_SUMMA_CUM_LAUDE_PERCENT = "AGC_TWEAKABLE_TRAINEE_EXAM_SUMMA_CUM_LAUDE_PERCENT";
+
+            public const string AGC_TWEAKABLE_CONSULTANT_IDLE_MINUTES_BEFORE_TRAINING = "AGC_TWEAKABLE_CONSULTANT_IDLE_MINUTES_BEFORE_TRAINING";
+
+            public const string AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS = "AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS";
+
+            /// <summary>Ratio of consultant's consultation points for consultant with exam level 1 - 3 (levels 4 and 5 get full points).</summary>
+            public static string AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_RATIO(int examLevel)
+            {
+                return "AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_" + examLevel.ToString(System.Globalization.CultureInfo.InvariantCulture) + "_RATIO";
+            }
+
+            /// <summary>Exam levels of consultant with reduced consultation points (1 - 3).</summary>
+            public const int ConsultationConsultantReducedLevels = 3;
+
             public const string AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS = "AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS";
 
             public const string AGC_TWEAKABLE_VENDING_PAYMENT_EMPLOYEE_MINIMUM = "AGC_TWEAKABLE_VENDING_PAYMENT_EMPLOYEE_MINIMUM";

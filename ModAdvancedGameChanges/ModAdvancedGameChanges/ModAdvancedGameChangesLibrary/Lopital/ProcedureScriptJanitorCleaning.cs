@@ -5,7 +5,7 @@ using System.Globalization;
 
 namespace ModAdvancedGameChanges.Lopital
 {
-    public class ProcedureScriptJanitorCleaning : ProcedureScript
+    public class ProcedureScriptJanitorCleaning : ProcedureScriptMod
     {
         public ProcedureScriptJanitorCleaning() 
             : base()
@@ -156,6 +156,21 @@ namespace ModAdvancedGameChanges.Lopital
                 employeeComponent.AddSkillPoints(Skills.Vanilla.SKILL_JANITOR_QUALIF_DEXTERITY, Tweakable.Vanilla.JanitorDexteritySkillPoints(), true);
 
                 this.SwitchState(ProcedureScriptJanitorCleaning.STATE_IDLE);
+            }
+        }
+
+        public override string GetStatusText()
+        {
+            switch (this.m_stateData.m_state)
+            {
+                case ProcedureScriptJanitorCleaning.STATE_SEARCH_FOR_DIRTY_PLACE:
+                    return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.JanitorCleaning.AGC_EMPLOYEE_STATE_JANITOR_SEARCHING, new string[0]);
+                case ProcedureScriptJanitorCleaning.STATE_GOING_TO_DIRTY_PLACE:
+                    return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.JanitorCleaning.AGC_EMPLOYEE_STATE_JANITOR_GOING, new string[0]);
+                case ProcedureScriptJanitorCleaning.STATE_CLEANING_DIRTY_PLACE:
+                    return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.JanitorCleaning.AGC_EMPLOYEE_STATE_JANITOR_CLEANING, new string[0]);
+                default:
+                    return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.JanitorCleaning.AGC_EMPLOYEE_STATE_JANITOR_IDLE, new string[0]);
             }
         }
 

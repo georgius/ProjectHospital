@@ -345,6 +345,93 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_SKILL_RATIO_MINIMUM).Value;
             }
 
+            public static int TraineeExamCommitteeChiefSpeechMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_COMMITTEE_CHIEF_SPEECH_MINUTES).Value;
+            }
+
+            public static int TraineeExamConsultantSpeechMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_CONSULTANT_SPEECH_MINUTES).Value;
+            }
+
+            public static int TraineeExamQuestionMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES).Value;
+            }
+
+            /// <summary>
+            /// Count of questions of trainee exam to exam level (2 - 5, clamped), AGC_TWEAKABLE_TRAINEE_EXAM_LEVEL_X_QUESTIONS.
+            /// </summary>
+            public static int TraineeExamQuestions(int examLevel)
+            {
+                int level = System.Math.Max(Helpers.ExamLevelHelper.MinimumExamLevel + 1, System.Math.Min(Helpers.ExamLevelHelper.MaximumExamLevel, examLevel));
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_LEVEL_QUESTIONS(level)).Value;
+            }
+
+            public static int TraineeExamQuestionsBetweenBreaks()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_QUESTIONS_BETWEEN_BREAKS).Value;
+            }
+
+            public static int TraineeExamViewerChancePercent()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_CHANCE_PERCENT).Value;
+            }
+
+            public static int TraineeExamViewerMinutesMinimum()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MINIMUM).Value;
+            }
+
+            public static int TraineeExamViewerMinutesMaximum()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MAXIMUM).Value;
+            }
+
+            public static int TraineeExamQuestionPoints()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS).Value;
+            }
+
+            public static int TraineeExamPassPercent()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_PASS_PERCENT).Value;
+            }
+
+            public static int TraineeExamMagnaCumLaudePercent()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_MAGNA_CUM_LAUDE_PERCENT).Value;
+            }
+
+            public static int TraineeExamSummaCumLaudePercent()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_SUMMA_CUM_LAUDE_PERCENT).Value;
+            }
+
+            public static int ConsultantIdleMinutesBeforeTraining()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_IDLE_MINUTES_BEFORE_TRAINING).Value;
+            }
+
+            public static int ConsultationConsultantSkillPoints()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS).Value;
+            }
+
+            /// <summary>
+            /// Ratio of consultant's consultation points by consultant's exam level: AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_X_RATIO for levels 1 - 3, 1 for levels 4 and 5.
+            /// </summary>
+            public static float ConsultationConsultantLevelRatio(int examLevel)
+            {
+                if ((examLevel < 1) || (examLevel > Tweakables.Mod.ConsultationConsultantReducedLevels))
+                {
+                    return 1f;
+                }
+
+                return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_RATIO(examLevel)).Value;
+            }
+
             public static int TrainingHourSkillPoints()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS).Value;

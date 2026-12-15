@@ -1,0 +1,128 @@
+<Database>
+
+	<!-- marker of pending trainee exam, no effect on satisfaction -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_TRAINEE_EXAM_PENDING">
+		<Value>0</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of trainee exam scheduled for employee's next shift, no effect on satisfaction -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_TRAINEE_EXAM_SCHEDULED">
+		<Value>0</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of chief in committee of scheduled trainee exam, no effect on satisfaction -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_TRAINEE_EXAM_COMMITTEE_SCHEDULED">
+		<Value>0</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of patient released by doctor with critical need, first in priority group in waiting room queue, no effect on satisfaction -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_PATIENT_DOCTOR_RELEASED">
+		<Value>0</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- trainee had consultation with consultant in this shift, satisfaction bonus (cleared at the start of employee's next shift) -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_TRAINEE_CONSULTATION">
+		<Value>3</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 1 (level reached with trainee exam), no effect on satisfaction -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_1">
+		<Value>0</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 2 (level reached with trainee exam), no effect on satisfaction -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_2">
+		<Value>0</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 3 (level reached with trainee exam), no effect on satisfaction -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_3">
+		<Value>0</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 4 (level reached with trainee exam), no effect on satisfaction -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_4">
+		<Value>0</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 5 (level reached with trainee exam), no effect on satisfaction -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_5">
+		<Value>0</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 2 passed with magna cum laude, satisfaction bonus -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_2_MAGNA_CUM_LAUDE">
+		<Value>3</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 2 passed with summa cum laude, satisfaction bonus -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_2_SUMMA_CUM_LAUDE">
+		<Value>5</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 3 passed with magna cum laude, satisfaction bonus -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_3_MAGNA_CUM_LAUDE">
+		<Value>3</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 3 passed with summa cum laude, satisfaction bonus -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_3_SUMMA_CUM_LAUDE">
+		<Value>5</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 4 passed with magna cum laude, satisfaction bonus -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_4_MAGNA_CUM_LAUDE">
+		<Value>3</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 4 passed with summa cum laude, satisfaction bonus -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_4_SUMMA_CUM_LAUDE">
+		<Value>5</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 5 passed with magna cum laude, satisfaction bonus -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_5_MAGNA_CUM_LAUDE">
+		<Value>3</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of exam level 5 passed with summa cum laude, satisfaction bonus -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_5_SUMMA_CUM_LAUDE">
+		<Value>5</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of remaining days (1) until trainee exam can be taken again after failed exam, disappointment (-2 per remaining day) -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_1">
+		<Value>-2</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of remaining days (2) until trainee exam can be taken again after failed exam, disappointment (-2 per remaining day) -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_2">
+		<Value>-4</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of remaining days (3) until trainee exam can be taken again after failed exam, disappointment (-2 per remaining day) -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_3">
+		<Value>-6</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of remaining days (4) until trainee exam can be taken again after failed exam, disappointment (-2 per remaining day) -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_4">
+		<Value>-8</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of remaining days (5) until trainee exam can be taken again after failed exam, disappointment (-2 per remaining day) -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_5">
+		<Value>-10</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of remaining days (6) until trainee exam can be taken again after failed exam, disappointment (-2 per remaining day) -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_6">
+		<Value>-12</Value>
+	</GameDBSatisfactionModifier>
+
+	<!-- marker of remaining days (7) until trainee exam can be taken again after failed exam, disappointment (-2 per remaining day) -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_7">
+		<Value>-14</Value>
+	</GameDBSatisfactionModifier>
+
+</Database>

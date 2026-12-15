@@ -19,33 +19,15 @@
                 <MinCount>0</MinCount>
                 <MaxCount>1</MaxCount>
             </GameDBDepartmentRoomRequirement>
+			
+			<GameDBDepartmentRoomRequirement>
+                <RoomDatabaseEntryRef>AGC_ROOM_TYPE_TRAINEE_ROOM</RoomDatabaseEntryRef>
+                <MinCount>0</MinCount>
+                <MaxCount>1</MaxCount>
+            </GameDBDepartmentRoomRequirement>
 
-            <GameDBDepartmentRoomRequirement>
-                <RoomDatabaseEntryRef>DLC_ROOM_TYPE_CLASSROOM</RoomDatabaseEntryRef>
-                <MinCount>0</MinCount>
-                <MaxCount>1</MaxCount>
-            </GameDBDepartmentRoomRequirement>
-			
 			<GameDBDepartmentRoomRequirement>
-                <RoomDatabaseEntryRef>AGC_ROOM_TYPE_EMPLOYEE_DOCTOR</RoomDatabaseEntryRef>
-                <MinCount>0</MinCount>
-                <MaxCount>1</MaxCount>
-            </GameDBDepartmentRoomRequirement>
-			
-			<GameDBDepartmentRoomRequirement>
-                <RoomDatabaseEntryRef>AGC_ROOM_TYPE_EMPLOYEE_NURSE</RoomDatabaseEntryRef>
-                <MinCount>0</MinCount>
-                <MaxCount>1</MaxCount>
-            </GameDBDepartmentRoomRequirement>
-			
-			<GameDBDepartmentRoomRequirement>
-                <RoomDatabaseEntryRef>AGC_ROOM_TYPE_EMPLOYEE_LAB_SPECIALIST</RoomDatabaseEntryRef>
-                <MinCount>0</MinCount>
-                <MaxCount>1</MaxCount>
-            </GameDBDepartmentRoomRequirement>
-			
-			<GameDBDepartmentRoomRequirement>
-                <RoomDatabaseEntryRef>AGC_ROOM_TYPE_EMPLOYEE_JANITOR</RoomDatabaseEntryRef>
+                <RoomDatabaseEntryRef>AGC_ROOM_TYPE_CONSULTANT_ROOM</RoomDatabaseEntryRef>
                 <MinCount>0</MinCount>
                 <MaxCount>1</MaxCount>
             </GameDBDepartmentRoomRequirement>
@@ -134,6 +116,40 @@
 	<GameDBSkill ID="SKILL_LAB_SPECIALIST_SPEC_HISTOLOGY">
         <AbbreviationLocID>SKILL_LAB_SPECIALIST_SPEC_HISTOLOGY_DESCRIPTION</AbbreviationLocID>
         <IconIndex>2340</IconIndex>
+    </GameDBSkill>
+
+	<!-- consultant skills: first specialization selectable by doctors, nurses, lab specialists and janitors (icon: graduation cap, custom icon colored for both dark and light background);
+	     never assigned randomly: no ParentSkill (doctor's random first specialization takes children of SKILL_DOC_QUALIF_GENERAL_MEDICINE) -->
+	<GameDBSkill ID="SKILL_DOC_SPEC_CONSULTANT">
+        <AbbreviationLocID>SKILL_DOC_SPEC_CONSULTANT_DESCRIPTION</AbbreviationLocID>
+        <IconIndex>2535</IconIndex>
+        <CustomIconAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconAssetRef>
+        <CustomIconLightBackgroundAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconLightBackgroundAssetRef>
+        <ExtraLevelingPercent>0</ExtraLevelingPercent>
+    </GameDBSkill>
+
+	<GameDBSkill ID="SKILL_NURSE_SPEC_CONSULTANT">
+        <AbbreviationLocID>SKILL_NURSE_SPEC_CONSULTANT_DESCRIPTION</AbbreviationLocID>
+        <IconIndex>2535</IconIndex>
+        <CustomIconAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconAssetRef>
+        <CustomIconLightBackgroundAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconLightBackgroundAssetRef>
+        <ExtraLevelingPercent>0</ExtraLevelingPercent>
+    </GameDBSkill>
+
+	<GameDBSkill ID="SKILL_LAB_SPECIALIST_SPEC_CONSULTANT">
+        <AbbreviationLocID>SKILL_LAB_SPECIALIST_SPEC_CONSULTANT_DESCRIPTION</AbbreviationLocID>
+        <IconIndex>2535</IconIndex>
+        <CustomIconAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconAssetRef>
+        <CustomIconLightBackgroundAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconLightBackgroundAssetRef>
+        <ExtraLevelingPercent>0</ExtraLevelingPercent>
+    </GameDBSkill>
+
+	<GameDBSkill ID="SKILL_JANITOR_SPEC_CONSULTANT">
+        <AbbreviationLocID>SKILL_JANITOR_SPEC_CONSULTANT_DESCRIPTION</AbbreviationLocID>
+        <IconIndex>2535</IconIndex>
+        <CustomIconAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconAssetRef>
+        <CustomIconLightBackgroundAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconLightBackgroundAssetRef>
+        <ExtraLevelingPercent>0</ExtraLevelingPercent>
     </GameDBSkill>
 	
 </Database>

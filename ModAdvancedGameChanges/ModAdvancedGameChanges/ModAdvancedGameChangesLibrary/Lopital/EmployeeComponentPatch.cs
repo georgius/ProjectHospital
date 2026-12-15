@@ -2,7 +2,9 @@
 using HarmonyLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
+using ModAdvancedGameChanges.Helpers;
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
@@ -15,7 +17,53 @@ namespace ModAdvancedGameChanges .Lopital
         [HarmonyPatch(typeof(EmployeeComponent), nameof(EmployeeComponent.AddExperiencePoints))]
         public static bool AddExperiencePointsPrefix(int points, EmployeeComponent __instance)
         {
-            if ((!ViewSettingsPatch.m_enabled) || (!ViewSettingsPatch.m_enableNonLinearLeveling[SettingsManager.Instance.m_viewSettings].m_value))
+            if ((!ViewSettingsPatch.m_enabled) || (__instance.m_entity.GetComponent<PerkComponent>() == null))
+            {
+                // allow original method to run
+                return true;
+            }
+
+            if ((!EmployeeComponentPatch.m_applyingExamLevelUp) && EmployeeComponentPatch.IsLevelUpAfterExam())
+            {
+                // level up (and new specialization) is applied after successful trainee exam (see ApplyExamLevelUp),
+                // only points are added, exam is pending when level up is ready
+
+                // exam level must exist before points are added, otherwise the employee without exam level
+                // would get it by the new points (without exam)
+                ExamLevelHelper.GetExamLevel(__instance);
+
+                float deferredPoints = (float)points * Tweakable.Vanilla.LevelingRatePercent();
+                if (__instance.m_entity.GetComponent<PerkComponent>().m_perkSet.HasPerk(Perks.Vanilla.FastLearner))
+                {
+                    deferredPoints *= 1.1f;
+                }
+                else if (__instance.m_entity.GetComponent<PerkComponent>().m_perkSet.HasPerk(Perks.Vanilla.SlowLearner))
+                {
+                    deferredPoints *= 0.9f;
+                }
+
+                __instance.m_state.m_points += (int)deferredPoints;
+
+                // points never exceed the next exam level (no level is skipped while waiting for exam)
+                int maximumPoints = ExamLevelHelper.GetMaximumPoints(__instance);
+                if (__instance.m_state.m_points > maximumPoints)
+                {
+                    __instance.m_state.m_points = maximumPoints;
+                }
+
+                bool levelUpReady = EmployeeComponentPatch.IsLevelUpReady(__instance);
+
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, level: {__instance.m_state.m_level.ToString(CultureInfo.InvariantCulture)}, points: {points.ToString(CultureInfo.InvariantCulture)}, added: {((int)deferredPoints).ToString(CultureInfo.InvariantCulture)}, actual: {__instance.m_state.m_points.ToString(CultureInfo.InvariantCulture)}, level up ready (after trainee exam): {levelUpReady}");
+
+                if (levelUpReady)
+                {
+                    TraineeExamHelper.SetExamPending(__instance.m_entity);
+                }
+
+                return false;
+            }
+
+            if (!ViewSettingsPatch.m_enableNonLinearLeveling[SettingsManager.Instance.m_viewSettings].m_value)
             {
                 // allow original method to run
                 return true;
@@ -531,6 +579,32 @@ namespace ModAdvancedGameChanges .Lopital
             return false;
         }
 
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(EmployeeComponent), nameof(EmployeeComponent.AddExperiencePoints))]
+        public static void AddExperiencePointsPostfix(EmployeeComponent __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            if ((!EmployeeComponentPatch.m_applyingExamLevelUp) && (!EmployeeComponentPatch.IsLevelUpAfterExam()))
+            {
+                // level up without trainee exam (no open Training department), exam level follows employee's level
+                ExamLevelHelper.SyncExamLevel(__instance);
+            }
+
+            // points never exceed the next level (by passed exam level), in every case: waiting for exam,
+            // employee on maximum level (e.g. clinic doctor on allowed level, who never takes exam), vanilla leveling
+            int maximumPoints = ExamLevelHelper.GetMaximumPoints(__instance);
+            if (__instance.m_state.m_points > maximumPoints)
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, points {__instance.m_state.m_points.ToString(CultureInfo.InvariantCulture)} limited to {maximumPoints.ToString(CultureInfo.InvariantCulture)}");
+
+                __instance.m_state.m_points = maximumPoints;
+            }
+        }
+
         [HarmonyPrefix]
         [HarmonyPatch(typeof(EmployeeComponent), nameof(EmployeeComponent.GetRoleCount))]
         public static bool GetRoleCountPrefix(EmployeeComponent __instance, ref int __result)
@@ -553,6 +627,7 @@ namespace ModAdvancedGameChanges .Lopital
                         || homeRoomType.HasTag(Tags.Mod.NurseTrainingWorkspace)
                         || homeRoomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace)
                         || homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace)
+                        || homeRoomType.HasTag(Tags.Mod.ConsultantWorkspace)
                         ))
                 {
                     Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, in training workplace");
@@ -587,6 +662,7 @@ namespace ModAdvancedGameChanges .Lopital
                         || homeRoomType.HasTag(Tags.Mod.NurseTrainingWorkspace)
                         || homeRoomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace)
                         || homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace)
+                        || homeRoomType.HasTag(Tags.Mod.ConsultantWorkspace)
                         ))
                 {
                     Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, in training workplace");
@@ -612,16 +688,9 @@ namespace ModAdvancedGameChanges .Lopital
             {
                 // employee is in training department
 
-                GameDBRoomType homeRoomType = __instance.GetHomeRoomType();
-
-                if ((homeRoomType != null)
-                    && (
-                        homeRoomType.HasTag(Tags.Mod.DoctorTrainingWorkspace)
-                        || homeRoomType.HasTag(Tags.Mod.NurseTrainingWorkspace)
-                        || homeRoomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace)
-                        || homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace)
-                    ))
+                if (WorkplaceHelper.IsSupervisedByTrainingChief(__instance))
                 {
+                    // trainee room or consultant room: always chief doctor of training department (also janitors, no janitor manager)
                     __instance.m_state.m_supervisor = __instance.m_state.m_department.GetEntity().m_departmentPersistentData.m_chiefDoctor;
                     __instance.CheckBossModifiers();
 
@@ -648,18 +717,23 @@ namespace ModAdvancedGameChanges .Lopital
                 return true;
             }
 
-            // normalize satisfaction
-            __result = Mathf.Max(0f, Mathf.Min(100f, (float)__instance.m_entity.GetComponent<MoodComponent>().GetTotalSatisfaction()));
-            __result *= UnityEngine.Random.Range(Tweakable.Mod.EfficiencySatisfactionMinimum(), Tweakable.Mod.EfficiencySatisfactionMaximum()) / 100f;
+            MoodComponent moodComponent = __instance.m_entity.GetComponent<MoodComponent>();
+
+            // map satisfaction <-100, 100> to mood <0, 100> as vanilla does (satisfaction 0 => 50)
+            int satisfaction = moodComponent.GetTotalSatisfaction();
+            float mood = Mathf.Max(-100f, Mathf.Min(100f, (float)satisfaction)) * 0.5f + 50f;
+            mood *=UnityEngine.Random.Range(Tweakable.Mod.EfficiencySatisfactionMinimum(), Tweakable.Mod.EfficiencySatisfactionMaximum()) / 100f;
 
             PerkComponent perkComponent = __instance.m_entity.GetComponent<PerkComponent>();
             Entity chief = (__instance.m_state.m_supervisor == null) ? null : __instance.m_state.m_supervisor.GetEntity();
 
+            float chiefBonus = 0f;
             if ((chief != null) && chief.GetComponent<PerkComponent>().m_perkSet.HasPerk(Perks.Vanilla.GoodBoss))
             {
-                __result += UnityEngine.Random.Range(Tweakable.Mod.EfficiencyGoodBossMinimum(), Tweakable.Mod.EfficiencyGoodBossMaximum());
+                chiefBonus = UnityEngine.Random.Range(Tweakable.Mod.EfficiencyGoodBossMinimum(), Tweakable.Mod.EfficiencyGoodBossMaximum());
             }
 
+            float shift = 0f;
             if (perkComponent.m_perkSet.HasPerk(Perks.Vanilla.EarlyBird) || perkComponent.m_perkSet.HasPerk(Perks.Vanilla.NightOwl))
             {
                 // if multiplier is +1 => add to efficiency (early bird in day shift, night owl in night shift)
@@ -669,21 +743,32 @@ namespace ModAdvancedGameChanges .Lopital
                     ? (dayShift ? 1f : -1f)
                     : (dayShift ? -1f : 1f);
 
-                __result += multiplier * UnityEngine.Random.Range(Tweakable.Mod.EfficiencyShiftPreferenceMinimum(), Tweakable.Mod.EfficiencyShiftPreferenceMaximum());
+                shift = multiplier * UnityEngine.Random.Range(Tweakable.Mod.EfficiencyShiftPreferenceMinimum(), Tweakable.Mod.EfficiencyShiftPreferenceMaximum());
             }
 
             // penalties from needs
-            float needValue = Mathf.Max(Needs.NeedMinimum, Mathf.Min(Needs.NeedMaximum, __instance.m_entity.GetComponent<MoodComponent>().GetNeed(Needs.Vanilla.Bladder).m_currentValue));
-            __result -= needValue / Needs.NeedMaximum * Tweakable.Mod.EfficiencyNeedBladderPenalty();
+            float bladder = Mathf.Max(Needs.NeedMinimum, Mathf.Min(Needs.NeedMaximum, moodComponent.GetNeed(Needs.Vanilla.Bladder).m_currentValue));
+            float bladderPenalty = bladder / Needs.NeedMaximum * Tweakable.Mod.EfficiencyNeedBladderPenalty();
 
-            needValue = Mathf.Max(Needs.NeedMinimum, Mathf.Min(Needs.NeedMaximum, __instance.m_entity.GetComponent<MoodComponent>().GetNeed(Needs.Vanilla.HungerStaff).m_currentValue));
-            __result -= needValue / Needs.NeedMaximum * Tweakable.Mod.EfficiencyNeedHungerPenalty();
+            float hunger = Mathf.Max(Needs.NeedMinimum, Mathf.Min(Needs.NeedMaximum, moodComponent.GetNeed(Needs.Vanilla.HungerStaff).m_currentValue));
+            float hungerPenalty = hunger / Needs.NeedMaximum * Tweakable.Mod.EfficiencyNeedHungerPenalty();
 
-            needValue = Mathf.Max(Needs.NeedMinimum, Mathf.Min(Needs.NeedMaximum, __instance.m_entity.GetComponent<MoodComponent>().GetNeed(Needs.Vanilla.Rest).m_currentValue));
-            __result -= needValue / Needs.NeedMaximum * Tweakable.Mod.EfficiencyNeedRestPenalty();
+            float rest = Mathf.Max(Needs.NeedMinimum, Mathf.Min(Needs.NeedMaximum, moodComponent.GetNeed(Needs.Vanilla.Rest).m_currentValue));
+            float restPenalty = rest / Needs.NeedMaximum * Tweakable.Mod.EfficiencyNeedRestPenalty();
+
+            float efficiency = mood + chiefBonus + shift - bladderPenalty - hungerPenalty - restPenalty;
 
             // sanitize output, do not go under minimum efficiency
-            __result = Mathf.Max(Tweakable.Mod.EfficiencyMinimum(), __result);
+            __result = Mathf.Max(Tweakable.Mod.EfficiencyMinimum(), efficiency);
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(),
+                $"{__instance.m_entity.Name}, efficiency {__result.ToString(CultureInfo.InvariantCulture)}"
+                + $" (raw {efficiency.ToString(CultureInfo.InvariantCulture)}):"
+                + $" satisfaction {satisfaction.ToString(CultureInfo.InvariantCulture)}, mood {mood.ToString(CultureInfo.InvariantCulture)},"
+                + $" chief {chiefBonus.ToString(CultureInfo.InvariantCulture)}, shift {shift.ToString(CultureInfo.InvariantCulture)},"
+                + $" bladder {bladder.ToString(CultureInfo.InvariantCulture)} (-{bladderPenalty.ToString(CultureInfo.InvariantCulture)}),"
+                + $" hunger {hunger.ToString(CultureInfo.InvariantCulture)} (-{hungerPenalty.ToString(CultureInfo.InvariantCulture)}),"
+                + $" rest {rest.ToString(CultureInfo.InvariantCulture)} (-{restPenalty.ToString(CultureInfo.InvariantCulture)})");
 
             return false;
         }
@@ -818,7 +903,36 @@ namespace ModAdvancedGameChanges .Lopital
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, in training workplace");
 
-                if (procedureComponent.GetProcedureAvailabilty(staffTraining, __instance.m_entity, trainingDepartment, AccessRights.STAFF, EquipmentListRules.ONLY_FREE) == ProcedureSceneAvailability.AVAILABLE)
+                if (TraineeExamHelper.IsExamScheduled(__instance.m_entity) && EmployeeComponentPatch.StartTraineeExam(procedureComponent, __instance))
+                {
+                    // interrupted trainee exam (go home, needs) is taken again before next training
+                    // trainee waits in training state until exam is finished
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, pending trainee exam");
+
+                    __result = true;
+                }
+                else if (TraineeExamHelper.IsChiefNeededForExam(__instance.m_entity))
+                {
+                    // chief in training is needed in exam committee, chief waits for exam instead of next training session
+                    // (see UpdateTrainingPrefix)
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, chief waits for trainee exam");
+
+                    TraineeExamHelper.StartChiefWaitingForExam(__instance.m_entity);
+                    __result = true;
+                }
+                else if (TraineeConsultationHelper.TryStartConsultation(__instance, procedureComponent))
+                {
+                    // once per shift consultation with consultant instead of one training session
+                    // trainee waits in training state until consultation is finished (see UpdateTrainingPrefix)
+                    EmployeeComponentPatch.m_traineesInConsultation.Add(__instance.m_entity);
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, consultation started");
+
+                    __result = true;
+                }
+                else if (procedureComponent.GetProcedureAvailabilty(staffTraining, __instance.m_entity, trainingDepartment, AccessRights.STAFF, EquipmentListRules.ONLY_FREE) == ProcedureSceneAvailability.AVAILABLE)
                 {
                     procedureComponent.StartProcedure(staffTraining, __instance.m_entity, trainingDepartment, AccessRights.STAFF, EquipmentListRules.ONLY_FREE);
 
@@ -826,18 +940,33 @@ namespace ModAdvancedGameChanges .Lopital
 
                     __result = true;
                 }
-                else if (procedureComponent.GetProcedureAvailabilty(staffTraining, __instance.m_entity, administrativeDepartment, AccessRights.STAFF, EquipmentListRules.ONLY_FREE) == ProcedureSceneAvailability.AVAILABLE)
+                else
                 {
-                    procedureComponent.StartProcedure(staffTraining, __instance.m_entity, administrativeDepartment, AccessRights.STAFF, EquipmentListRules.ONLY_FREE);
+                    // employees in training workplace study only in trainee room of Training department
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, not found free space for training in training department");
 
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, starting training in administrative department");
+                    __result = false;
+                }
+
+                return false;
+            }
+            else if ((homeRoomType != null) && homeRoomType.HasTag(Tags.Mod.ConsultantWorkspace))
+            {
+                // consultant has no patients, studies only in trainee room of Training department (see ConsultantTrainingHelper)
+                if (procedureComponent.GetProcedureAvailabilty(staffTraining, __instance.m_entity, trainingDepartment, AccessRights.STAFF, EquipmentListRules.ONLY_FREE) == ProcedureSceneAvailability.AVAILABLE)
+                {
+                    procedureComponent.StartProcedure(staffTraining, __instance.m_entity, trainingDepartment, AccessRights.STAFF, EquipmentListRules.ONLY_FREE);
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, consultant, starting training in training department");
 
                     __result = true;
                 }
                 else
                 {
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, not found free space for training");
+                    // no notification, consultant tries again after next idle time
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, consultant, not found free space for training in training department");
 
+                    ConsultantTrainingHelper.ClearTraining(__instance);
                     __result = false;
                 }
 
@@ -966,6 +1095,12 @@ namespace ModAdvancedGameChanges .Lopital
         [HarmonyPatch(typeof(EmployeeComponent), nameof(EmployeeComponent.OnDayStart))]
         public static bool OnDayStartPrefix(EmployeeComponent __instance)
         {
+            if (ViewSettingsPatch.m_enabled)
+            {
+                // employee without exam level (new employee, older saved game) gets it by current level
+                ExamLevelHelper.GetExamLevel(__instance);
+            }
+
             if ((!ViewSettingsPatch.m_enabled) || (!ViewSettingsPatch.m_staffShiftsEqual[SettingsManager.Instance.m_viewSettings].m_value))
             {
                 // allow original method to run
@@ -1298,9 +1433,10 @@ namespace ModAdvancedGameChanges .Lopital
                     || homeRoomType.HasTag(Tags.Mod.NurseTrainingWorkspace)
                     || homeRoomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace)
                     || homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace)
+                    || homeRoomType.HasTag(Tags.Mod.ConsultantWorkspace)
                     ))
             {
-                // employee is in training department, employee is in training workspace
+                // employee is in training department, employee is in training workspace or consultant room (free training in trainee room)
 
                 if (__instance.m_state.m_trainingData.m_trainingSkillsToTrain.Contains(skill.m_gameDBSkill.Entry))
                 {
@@ -1344,7 +1480,74 @@ namespace ModAdvancedGameChanges .Lopital
 
             if (procedureComponent.IsBusy())
             {
+                if (procedureComponent.m_state.m_currentProcedureScript.GetEntity() is ProcedureScriptTraineeExam)
+                {
+                    // trainee is in exam, remember it (also after loading saved game)
+                    EmployeeComponentPatch.m_traineesInExam.Add(__instance.m_entity);
+                }
+                else if (procedureComponent.m_state.m_currentProcedureScript.GetEntity() is ProcedureScriptTraineeConsultation)
+                {
+                    // trainee is in consultation, remember it (also after loading saved game)
+                    EmployeeComponentPatch.m_traineesInConsultation.Add(__instance.m_entity);
+                }
+
                 __result = false;
+                return false;
+            }
+
+            if (EmployeeComponentPatch.m_traineesInConsultation.Remove(__instance.m_entity))
+            {
+                // consultation finished (or interrupted), it replaces one training session without skill points,
+                // the trainee continues with the next training session
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, consultation finished");
+
+                __result = true;
+                return false;
+            }
+
+            if (TraineeExamHelper.IsInActiveExam(__instance.m_entity))
+            {
+                // trainee's need procedure in exam break finished, the exam script takes the procedure slot back
+                EmployeeComponentPatch.m_traineesInExam.Add(__instance.m_entity);
+
+                __result = false;
+                return false;
+            }
+
+            if (EmployeeComponentPatch.m_traineesInExam.Remove(__instance.m_entity))
+            {
+                // trainee exam finished, training session was already evaluated
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, trainee exam finished");
+
+                __result = true;
+                return false;
+            }
+
+            if (TraineeExamHelper.IsChiefWaitingForExam(__instance.m_entity))
+            {
+                // chief waits for trainee exam at workplace (no training session is running)
+                if (TraineeExamHelper.IsChiefNeededForExam(__instance.m_entity) && (!TraineeExamHelper.IsNeededGoHome(__instance.m_entity)))
+                {
+                    if (!TraineeExamHelper.UpdateChiefWaitingForExam(__instance.m_entity))
+                    {
+                        __result = false;
+                        return false;
+                    }
+
+                    // chief fulfills needs (handled by behavior after training is finished),
+                    // then he/she waits again (see GoToTrainingPrefix)
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, chief stops waiting for trainee exam, fulfilling needs");
+
+                    TraineeExamHelper.StopChiefWaitingForExam(__instance.m_entity);
+                    __result = true;
+                    return false;
+                }
+
+                // not needed anymore or going home, behavior continues (go home, needs, next training session)
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, chief stops waiting for trainee exam");
+
+                TraineeExamHelper.StopChiefWaitingForExam(__instance.m_entity);
+                __result = true;
                 return false;
             }
 
@@ -1358,9 +1561,11 @@ namespace ModAdvancedGameChanges .Lopital
                     || homeRoomType.HasTag(Tags.Mod.NurseTrainingWorkspace)
                     || homeRoomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace)
                     || homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace)
+                    || homeRoomType.HasTag(Tags.Mod.ConsultantWorkspace)
                     ))
             {
-                // employee in training department, employee is in training workspace
+                // employee in training department, employee is in training workspace or consultant room
+                bool consultant = homeRoomType.HasTag(Tags.Mod.ConsultantWorkspace);
                 __instance.m_state.m_trainingData.m_trainingRemainingHours = 0;
 
                 if (__instance.m_state.m_trainingData.m_trainingSkillsToTrain.Count == 0)
@@ -1371,85 +1576,25 @@ namespace ModAdvancedGameChanges .Lopital
                     return false;
                 }
 
-                // randomly choose skill which is trained
-                Skill skill = __instance.m_state.m_skillSet.GetSkill(__instance.m_state.m_trainingData.m_trainingSkillsToTrain[UnityEngine.Random.Range(0, __instance.m_state.m_trainingData.m_trainingSkillsToTrain.Count)].Entry);
-                if (skill == null)
+                EmployeeComponentPatch.EvaluateTrainingSession(__instance, 1f);
+
+                if (consultant)
                 {
+                    // consultant trains only one session, then returns to workplace
+                    // (pending trainee exam of consultant is taken at workplace, see StartTraineeExamAtWork)
+                    ConsultantTrainingHelper.ClearTraining(__instance);
+
                     __result = true;
                     return false;
                 }
 
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, training finished, skill {skill.m_gameDBSkill.Entry.DatabaseID}");
-
-                float points = Tweakable.Mod.TrainingHourSkillPoints();
-                points *= UnityEngine.Random.Range(0f, 3f);
-
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, points {points.ToString(CultureInfo.InvariantCulture)}");
-
-                if (__instance.m_state.m_supervisor != null)
+                if (TraineeExamHelper.IsExamScheduled(__instance.m_entity))
                 {
-                    // employee has chief
-
-                    GLib.Entity chief = __instance.m_state.m_supervisor.GetEntity();
-                    EmployeeComponent chiefEmployeeComponent = chief.GetComponent<EmployeeComponent>();
-                    BehaviorDoctor doctor = chief.GetComponent<BehaviorDoctor>();
-                    BehaviorJanitor janitor = chief.GetComponent<BehaviorJanitor>();
-
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, chief {chief.Name}, doctor {doctor != null}, janitor {janitor != null}");
-
-                    if (janitor != null)
+                    if (EmployeeComponentPatch.StartTraineeExam(procedureComponent, __instance))
                     {
-                        // chief is janitor => janitor manager
-
-                        Skill managementSkill = chiefEmployeeComponent.m_state.m_skillSet.GetSkill(Database.Instance.GetEntry<GameDBSkill>(Skills.Vanilla.DLC_SKILL_JANITOR_SPEC_MANAGER));
-
-                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, management skill level {(managementSkill?.m_level ?? 0f).ToString(CultureInfo.InvariantCulture)}");
-
-                        if (managementSkill != null)
-                        {
-                            points *= UnityEngine.Random.Range(0f, managementSkill.m_level);
-                        }
-
-                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, points {points.ToString(CultureInfo.InvariantCulture)}");
-                    }
-                    if (doctor != null)
-                    {
-                        // chief is doctor
-
-                        Skill medicineSkill = chiefEmployeeComponent.m_state.m_skillSet.GetSkill(Database.Instance.GetEntry<GameDBSkill>(Skills.Vanilla.SKILL_DOC_QUALIF_GENERAL_MEDICINE));
-
-                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, general medicine skill level {(medicineSkill?.m_level ?? 0f).ToString(CultureInfo.InvariantCulture)}");
-
-                        if (medicineSkill != null)
-                        {
-                            points *= UnityEngine.Random.Range(0f, medicineSkill.m_level);
-                        }
-
-                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, points {points.ToString(CultureInfo.InvariantCulture)}");
-                    }
-                }
-
-                skill.AddPoints((int)points, __instance.m_entity);
-                __instance.AddExperiencePoints((int)points);
-
-                if (skill.m_level >= Skills.SkillLevelMaximum)
-                {
-                    // skill was trained to maximum level
-                    // remove skill from training
-
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, training finished, skill {skill.m_gameDBSkill.Entry.DatabaseID} on maximum level, removing from training");
-
-                    NotificationManager.GetInstance().AddMessage(
-                        __instance.m_entity,
-                        Notifications.Vanilla.NOTIF_TRAINING_FINISHED, 
-                        StringTable.GetInstance().GetLocalizedText(skill.m_gameDBSkill.m_id.ToString(), new string[0]), 
-                        string.Empty, 
-                        string.Empty, 
-                        0, 0, 0, 0, null, null);
-
-                    if (__instance.m_state.m_trainingData.m_trainingSkillsToTrain.Contains(skill.m_gameDBSkill.Entry))
-                    {
-                        __instance.m_state.m_trainingData.m_trainingSkillsToTrain.Remove(skill.m_gameDBSkill.Entry);
+                        // wait until exam is finished
+                        __result = false;
+                        return false;
                     }
                 }
 
@@ -1460,6 +1605,304 @@ namespace ModAdvancedGameChanges .Lopital
             // employee not in training department
             // training was requested by player
             // return to original code
+            return true;
+        }
+
+        /// <summary>
+        /// Evaluates a training session of employee in training workspace or Consultant room of Training department: one of trained skills
+        /// chosen randomly gets AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS x random 0 - 3 (x random 0 - supervisor's skill level) points,
+        /// the same points are added as experience. A skill on maximum level is removed from training.
+        /// </summary>
+        /// <param name="instance">Trained employee with at least one trained skill.</param>
+        /// <param name="sessionFraction">Part of the session the employee studied (1 = whole session), the points are multiplied by it.</param>
+        public static void EvaluateTrainingSession(EmployeeComponent instance, float sessionFraction)
+        {
+            // randomly choose skill which is trained
+            Skill skill = EmployeeComponentPatch.GetRandomTrainedSkill(instance);
+            if (skill == null)
+            {
+                return;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, training finished, skill {skill.m_gameDBSkill.Entry.DatabaseID}");
+
+            float points = Tweakable.Mod.TrainingHourSkillPoints();
+            points *= UnityEngine.Random.Range(0f, 3f);
+
+            // interrupted session (e.g. consultant called to consultation) gives points for the elapsed part
+            points *= UnityEngine.Mathf.Clamp01(sessionFraction);
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, points {points.ToString(CultureInfo.InvariantCulture)}");
+
+            if ((instance.m_state.m_supervisor != null)
+                && (instance.m_state.m_supervisor.GetEntity() != null)
+                && (instance.m_state.m_supervisor.GetEntity() != instance.m_entity))
+            {
+                // employee has chief (trainee can't be own chief)
+
+                GLib.Entity chief = instance.m_state.m_supervisor.GetEntity();
+                EmployeeComponent chiefEmployeeComponent = chief.GetComponent<EmployeeComponent>();
+                BehaviorDoctor doctor = chief.GetComponent<BehaviorDoctor>();
+                BehaviorJanitor janitor = chief.GetComponent<BehaviorJanitor>();
+
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, chief {chief.Name}, doctor {doctor != null}, janitor {janitor != null}");
+
+                if (janitor != null)
+                {
+                    // chief is janitor => janitor manager
+
+                    Skill managementSkill = chiefEmployeeComponent.m_state.m_skillSet.GetSkill(Database.Instance.GetEntry<GameDBSkill>(Skills.Vanilla.DLC_SKILL_JANITOR_SPEC_MANAGER));
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, management skill level {(managementSkill?.m_level ?? 0f).ToString(CultureInfo.InvariantCulture)}");
+
+                    if (managementSkill != null)
+                    {
+                        points *= UnityEngine.Random.Range(0f, managementSkill.m_level);
+                    }
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, points {points.ToString(CultureInfo.InvariantCulture)}");
+                }
+                if (doctor != null)
+                {
+                    // chief is doctor
+
+                    Skill medicineSkill = chiefEmployeeComponent.m_state.m_skillSet.GetSkill(Database.Instance.GetEntry<GameDBSkill>(Skills.Vanilla.SKILL_DOC_QUALIF_GENERAL_MEDICINE));
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, general medicine skill level {(medicineSkill?.m_level ?? 0f).ToString(CultureInfo.InvariantCulture)}");
+
+                    if (medicineSkill != null)
+                    {
+                        points *= UnityEngine.Random.Range(0f, medicineSkill.m_level);
+                    }
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, points {points.ToString(CultureInfo.InvariantCulture)}");
+                }
+            }
+
+            EmployeeComponentPatch.AddTrainingSkillPoints(instance, skill, (int)points);
+        }
+
+        /// <summary>
+        /// Chooses randomly one of trained skills of employee.
+        /// </summary>
+        /// <returns>The skill, or <c>null</c> when the employee has no trained skill.</returns>
+        public static Skill GetRandomTrainedSkill(EmployeeComponent instance)
+        {
+            if (instance.m_state.m_trainingData.m_trainingSkillsToTrain.Count == 0)
+            {
+                return null;
+            }
+
+            return instance.m_state.m_skillSet.GetSkill(instance.m_state.m_trainingData.m_trainingSkillsToTrain[UnityEngine.Random.Range(0, instance.m_state.m_trainingData.m_trainingSkillsToTrain.Count)].Entry);
+        }
+
+        /// <summary>
+        /// Adds points to trained skill (when not <c>null</c>) and the same experience points; a skill on maximum level is removed from training.
+        /// </summary>
+        public static void AddTrainingSkillPoints(EmployeeComponent instance, Skill skill, int points)
+        {
+            // when level up is ready, trainee exam is pending (see AddExperiencePointsPrefix)
+            skill?.AddPoints(points, instance.m_entity);
+            instance.AddExperiencePoints(points);
+
+            if ((skill != null) && (skill.m_level >= Skills.SkillLevelMaximum))
+            {
+                // skill was trained to maximum level
+                // remove skill from training
+
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, training finished, skill {skill.m_gameDBSkill.Entry.DatabaseID} on maximum level, removing from training");
+
+                NotificationManager.GetInstance().AddMessage(
+                    instance.m_entity,
+                    Notifications.Vanilla.NOTIF_TRAINING_FINISHED, 
+                    StringTable.GetInstance().GetLocalizedText(skill.m_gameDBSkill.m_id.ToString(), new string[0]), 
+                    string.Empty, 
+                    string.Empty, 
+                    0, 0, 0, 0, null, null);
+
+                if (instance.m_state.m_trainingData.m_trainingSkillsToTrain.Contains(skill.m_gameDBSkill.Entry))
+                {
+                    instance.m_state.m_trainingData.m_trainingSkillsToTrain.Remove(skill.m_gameDBSkill.Entry);
+                }
+            }
+
+        }
+
+        // trainees, which are in trainee exam
+        // not saved, it is restored by UpdateTrainingPrefix() while exam is running
+        private static readonly HashSet<Entity> m_traineesInExam = new HashSet<Entity>();
+
+        // trainees, which are in consultation with consultant
+        // not saved, it is restored by UpdateTrainingPrefix() while consultation is running
+        private static readonly HashSet<Entity> m_traineesInConsultation = new HashSet<Entity>();
+
+        // level up applied after successful trainee exam (AddExperiencePoints runs the level up)
+        private static bool m_applyingExamLevelUp = false;
+
+        /// <summary>
+        /// Level up (and new specialization) of all employees is applied after successful trainee exam,
+        /// when the hospital has open Training department (otherwise nobody could take the exam).
+        /// </summary>
+        public static bool IsLevelUpAfterExam()
+        {
+            Department trainingDepartment = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment));
+
+            return (trainingDepartment != null) && (!trainingDepartment.IsClosed());
+        }
+
+        /// <summary>
+        /// Checks if the employee has enough points for the next exam level (level up, new specialization or virtual level), see <see cref="ExamLevelHelper"/>.
+        /// </summary>
+        public static bool IsLevelUpReady(EmployeeComponent instance)
+        {
+            return ExamLevelHelper.IsLevelUpReady(instance);
+        }
+
+        /// <summary>
+        /// Applies the next exam level after successful trainee exam: real level up (the same way as without trainee exam, one level, with notification),
+        /// first specialization of nurse, lab specialist or janitor (virtual level 2), or only exam level (virtual level 4).
+        /// </summary>
+        public static void ApplyExamLevelUp(EmployeeComponent instance, TraineeExamResult result)
+        {
+            if (!ExamLevelHelper.IsLevelUpReady(instance))
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, level up after trainee exam not ready");
+                return;
+            }
+
+            int nextLevel = ExamLevelHelper.GetNextExamLevel(instance);
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, exam level {nextLevel.ToString(CultureInfo.InvariantCulture)} after trainee exam, real level up {ExamLevelHelper.IsRealLevelUp(instance, nextLevel)}");
+
+            ExamLevelHelper.SetExamLevel(instance, nextLevel, result);
+
+            if (ExamLevelHelper.IsRealLevelUp(instance, nextLevel))
+            {
+                EmployeeComponentPatch.m_applyingExamLevelUp = true;
+                try
+                {
+                    instance.AddExperiencePoints(0);
+                }
+                finally
+                {
+                    EmployeeComponentPatch.m_applyingExamLevelUp = false;
+                }
+            }
+            else if (nextLevel == 2)
+            {
+                ExamLevelHelper.AddFirstSpecialization(instance);
+            }
+        }
+
+        /// <summary>
+        /// Starts scheduled trainee exam of employee outside training department (not in training workplace), when the employee is free
+        /// and Training department has an exam room. The employee leaves his/her patients (like going to training) and waits for exam committee at workplace.
+        /// Employees in training workplace take the exam before the next training session (see <see cref="GoToTrainingPrefix"/>).
+        /// </summary>
+        /// <returns><c>true</c> when the exam was started, the caller switches the employee to training state.</returns>
+        public static bool StartTraineeExamAtWork(EmployeeComponent instance, ProcedureComponent procedureComponent)
+        {
+            if ((instance == null) || (procedureComponent == null) || (!TraineeExamHelper.IsExamScheduled(instance.m_entity)))
+            {
+                return false;
+            }
+
+            GameDBRoomType homeRoomType = instance.GetHomeRoomType();
+            if ((homeRoomType != null)
+                && (homeRoomType.HasTag(Tags.Mod.DoctorTrainingWorkspace)
+                    || homeRoomType.HasTag(Tags.Mod.NurseTrainingWorkspace)
+                    || homeRoomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace)
+                    || homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace)))
+            {
+                return false;
+            }
+
+            if (procedureComponent.IsBusy()
+                || instance.IsFired()
+                || TraineeExamHelper.IsChiefHeld(instance.m_entity)
+                || (TraineeExamHelper.GetCommitteeExam(instance.m_entity) != null)
+                || (!EmployeeComponentPatch.IsLevelUpAfterExam()))
+            {
+                return false;
+            }
+
+            Department trainingDepartment = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment));
+            if (!TraineeExamHelper.HasExamRoom(trainingDepartment))
+            {
+                // no exam room, employee keeps working
+                return false;
+            }
+
+            // exam scheduled for this shift, the employee is reserved for the exam from the start of the shift (the first time he/she is free)
+            // and waits at workplace for a free exam room and the committee (committee chiefs are held from the start of the shift too)
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, scheduled trainee exam, exam room found");
+
+            EmployeeComponentPatch.ReleasePatients(instance.m_entity);
+
+            return EmployeeComponentPatch.StartTraineeExam(procedureComponent, instance);
+        }
+
+        /// <summary>
+        /// Releases patients of employee (doctor, nurse, lab specialist), when the employee goes to training or trainee exam.
+        /// </summary>
+        private static void ReleasePatients(Entity employee)
+        {
+            BehaviorDoctor doctor = employee.GetComponent<BehaviorDoctor>();
+            BehaviorNurse nurse = employee.GetComponent<BehaviorNurse>();
+            BehaviorLabSpecialist labSpecialist = employee.GetComponent<BehaviorLabSpecialist>();
+
+            if (doctor != null)
+            {
+                doctor.CurrentPatient = null;
+            }
+            if (nurse != null)
+            {
+                nurse.CurrentPatient = null;
+            }
+            if (labSpecialist != null)
+            {
+                labSpecialist.CurrentPatient = null;
+            }
+
+            foreach (Entity entity in Hospital.Instance.m_characters)
+            {
+                BehaviorPatient patient = entity.GetComponent<BehaviorPatient>();
+                if (patient == null)
+                {
+                    continue;
+                }
+
+                if ((doctor != null) && (patient.m_state.m_doctor == employee))
+                {
+                    patient.SetDoctor(null);
+                }
+                if ((nurse != null) && (patient.m_state.m_nurse == employee))
+                {
+                    patient.m_state.m_nurse = null;
+                }
+                if ((labSpecialist != null) && (patient.m_state.m_labSpecialist == employee))
+                {
+                    patient.m_state.m_labSpecialist = null;
+                }
+            }
+        }
+
+        private static bool StartTraineeExam(ProcedureComponent procedureComponent, EmployeeComponent instance)
+        {
+            GameDBProcedure traineeExam = Database.Instance.GetEntry<GameDBProcedure>(Procedures.Mod.TraineeExam);
+            Department trainingDepartment = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment));
+
+            if ((traineeExam == null) || (trainingDepartment == null))
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, trainee exam procedure or training department not found");
+                return false;
+            }
+
+            // the exam is always started, if no exam room is available, the trainee waits in exam script
+            procedureComponent.StartProcedure(traineeExam, instance.m_entity, trainingDepartment, AccessRights.STAFF, EquipmentListRules.ONLY_FREE);
+            EmployeeComponentPatch.m_traineesInExam.Add(instance.m_entity);
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, trainee exam started");
             return true;
         }
     }

@@ -8,11 +8,57 @@
             public const string AGC_NURSE_DESCRIPTION = "AGC_NURSE_DESCRIPTION";
             public const string AGC_LAB_SPECIALIST_DESCRIPTION = "AGC_LAB_SPECIALIST_DESCRIPTION";
             public const string AGC_JANITOR_DESCRIPTION = "AGC_JANITOR_DESCRIPTION";
+
+            public static class Scripts
+            {
+                public static class JanitorCleaning
+                {
+                    public const string AGC_EMPLOYEE_STATE_JANITOR_SEARCHING = "AGC_EMPLOYEE_STATE_JANITOR_SEARCHING";
+                    public const string AGC_EMPLOYEE_STATE_JANITOR_GOING = "AGC_EMPLOYEE_STATE_JANITOR_GOING";
+                    public const string AGC_EMPLOYEE_STATE_JANITOR_CLEANING = "AGC_EMPLOYEE_STATE_JANITOR_CLEANING";
+                    public const string AGC_EMPLOYEE_STATE_JANITOR_IDLE = "AGC_EMPLOYEE_STATE_JANITOR_IDLE";
+                }
+
+                public static class TraineeExam
+                {
+                    public const string AGC_EMPLOYEE_STATE_TRAINEE_EXAM = "AGC_EMPLOYEE_STATE_TRAINEE_EXAM";
+                    public const string AGC_EMPLOYEE_STATE_TRAINEE_EXAM_GOING_TO_WORKPLACE = "AGC_EMPLOYEE_STATE_TRAINEE_EXAM_GOING_TO_WORKPLACE";
+                    public const string AGC_EMPLOYEE_STATE_TRAINEE_EXAM_WAITING = "AGC_EMPLOYEE_STATE_TRAINEE_EXAM_WAITING";
+                    public const string AGC_EMPLOYEE_STATE_TRAINEE_EXAM_GOING_TO_EXAM_ROOM = "AGC_EMPLOYEE_STATE_TRAINEE_EXAM_GOING_TO_EXAM_ROOM";
+                    public const string AGC_EMPLOYEE_STATE_TRAINEE_EXAM_WAITING_FOR_COMMITTEE = "AGC_EMPLOYEE_STATE_TRAINEE_EXAM_WAITING_FOR_COMMITTEE";
+                    public const string AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_WAITING = "AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_WAITING";
+                    public const string AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_GOING = "AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_GOING";
+                    public const string AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_EXAM = "AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_EXAM";
+                    public const string AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_RESERVED = "AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_RESERVED";
+                    public const string AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_GIVING_SPEECH = "AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_GIVING_SPEECH";
+                    public const string AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_LISTENING_SPEECH = "AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_LISTENING_SPEECH";
+                    public const string AGC_EMPLOYEE_STATE_TRAINEE_EXAM_LISTENING_SPEECH = "AGC_EMPLOYEE_STATE_TRAINEE_EXAM_LISTENING_SPEECH";
+                    public const string AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_LISTENING_CONSULTANT_SPEECH = "AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_LISTENING_CONSULTANT_SPEECH";
+                    public const string AGC_EMPLOYEE_STATE_TRAINEE_EXAM_LISTENING_CONSULTANT_SPEECH = "AGC_EMPLOYEE_STATE_TRAINEE_EXAM_LISTENING_CONSULTANT_SPEECH";
+                    public const string AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_BREAK = "AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_BREAK";
+                    public const string AGC_EMPLOYEE_STATE_TRAINEE_EXAM_BREAK = "AGC_EMPLOYEE_STATE_TRAINEE_EXAM_BREAK";
+                    public const string AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_BREAK_NEEDS = "AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_BREAK_NEEDS";
+                    public const string AGC_EMPLOYEE_STATE_TRAINEE_EXAM_BREAK_NEEDS = "AGC_EMPLOYEE_STATE_TRAINEE_EXAM_BREAK_NEEDS";
+                    public const string AGC_TRAINEE_EXAM_RESULT_FAILED = "AGC_TRAINEE_EXAM_RESULT_FAILED";
+                    public const string AGC_TRAINEE_EXAM_RESULT_PASSED = "AGC_TRAINEE_EXAM_RESULT_PASSED";
+                    public const string AGC_TRAINEE_EXAM_RESULT_MAGNA_CUM_LAUDE = "AGC_TRAINEE_EXAM_RESULT_MAGNA_CUM_LAUDE";
+                    public const string AGC_TRAINEE_EXAM_RESULT_SUMMA_CUM_LAUDE = "AGC_TRAINEE_EXAM_RESULT_SUMMA_CUM_LAUDE";
+                }
+
+                public static class TraineeConsultation
+                {
+                    public const string AGC_EMPLOYEE_STATE_CONSULTATION_GOING = "AGC_EMPLOYEE_STATE_CONSULTATION_GOING";
+                    public const string AGC_EMPLOYEE_STATE_CONSULTATION_WAITING = "AGC_EMPLOYEE_STATE_CONSULTATION_WAITING";
+                    public const string AGC_EMPLOYEE_STATE_CONSULTATION_TRAINEE = "AGC_EMPLOYEE_STATE_CONSULTATION_TRAINEE";
+                    public const string AGC_EMPLOYEE_STATE_CONSULTATION_CONSULTANT = "AGC_EMPLOYEE_STATE_CONSULTATION_CONSULTANT";
+                }
+            }
         }
 
         public static class Vanilla
         {
             public const string DOCTOR = "DOCTOR";
+            public const string DOCTOR_STATE_Idle = "DOCTOR_STATE_Idle";
             public const string DOCTORS = "DOCTORS";
 
             public const string NURSE = "NURSE";

@@ -28,6 +28,14 @@
             public const string DLC_SKILL_JANITOR_SPEC_MANAGER = "DLC_SKILL_JANITOR_SPEC_MANAGER";
         }
 
+        public static class Mod
+        {
+            public const string SKILL_DOC_SPEC_CONSULTANT = "SKILL_DOC_SPEC_CONSULTANT";
+            public const string SKILL_NURSE_SPEC_CONSULTANT = "SKILL_NURSE_SPEC_CONSULTANT";
+            public const string SKILL_LAB_SPECIALIST_SPEC_CONSULTANT = "SKILL_LAB_SPECIALIST_SPEC_CONSULTANT";
+            public const string SKILL_JANITOR_SPEC_CONSULTANT = "SKILL_JANITOR_SPEC_CONSULTANT";
+        }
+
         public const float SkillLevelMinimum = 1f;
         public const float SkillLevelMaximum = 5f;
     }

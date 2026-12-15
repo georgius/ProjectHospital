@@ -69,48 +69,64 @@
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
-				<LocID>AGC_ROOM_TYPE_EMPLOYEE_DOCTOR</LocID>
-				<Text>Doctors</Text>
+				<LocID>AGC_ROOM_TYPE_TRAINEE_ROOM</LocID>
+				<Text>Trainee room</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
-				<LocID>AGC_ROOM_TYPE_EMPLOYEE_DOCTOR_DESCRIPTION</LocID>
-				<Text>Employed doctors will go only to training.</Text>
+				<LocID>AGC_ROOM_TYPE_TRAINEE_ROOM_DESCRIPTION</LocID>
+				<Text>Employed doctors, nurses, lab specialists and janitors will go only to training. They study only in this room. Right click on an empty desk in logistics switches the hired staff type.</Text>
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
-				<LocID>AGC_ROOM_TYPE_EMPLOYEE_NURSE</LocID>
-				<Text>Nurses</Text>
+				<LocID>AGC_ROOM_TYPE_CONSULTANT_ROOM</LocID>
+				<Text>Consultant room</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
-				<LocID>AGC_ROOM_TYPE_EMPLOYEE_NURSE_DESCRIPTION</LocID>
-				<Text>Employed nurses will go only to training.</Text>
+				<LocID>AGC_ROOM_TYPE_CONSULTANT_ROOM_DESCRIPTION</LocID>
+				<Text>Employed doctors, nurses, lab specialists and janitors work at their desks. Right click on an empty desk in logistics switches the hired staff type.</Text>
 			</GameDBLocalizedString>
-			
+
+			<!-- consultant skills -->
 			<GameDBLocalizedString>
-				<LocID>AGC_ROOM_TYPE_EMPLOYEE_LAB_SPECIALIST</LocID>
-				<Text>Technologists</Text>
-			</GameDBLocalizedString>
-			<GameDBLocalizedString>
-				<LocID>AGC_ROOM_TYPE_EMPLOYEE_LAB_SPECIALIST_DESCRIPTION</LocID>
-				<Text>Employed technologists will go only to training.</Text>
-			</GameDBLocalizedString>
-			
-			<GameDBLocalizedString>
-				<LocID>AGC_ROOM_TYPE_EMPLOYEE_JANITOR</LocID>
-				<Text>Janitors</Text>
+				<LocID>SKILL_DOC_SPEC_CONSULTANT</LocID>
+				<Text>Consultant</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
-				<LocID>AGC_ROOM_TYPE_EMPLOYEE_JANITOR_DESCRIPTION</LocID>
-				<Text>Employed janitors will go only to training.</Text>
+				<LocID>SKILL_DOC_SPEC_CONSULTANT_DESCRIPTION</LocID>
+				<Text>Doctor is capable of teaching and consulting other doctors.</Text>
 			</GameDBLocalizedString>
-			
+			<GameDBLocalizedString>
+				<LocID>SKILL_NURSE_SPEC_CONSULTANT</LocID>
+				<Text>Consultant</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>SKILL_NURSE_SPEC_CONSULTANT_DESCRIPTION</LocID>
+				<Text>Nurse is capable of teaching and consulting other nurses.</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>SKILL_LAB_SPECIALIST_SPEC_CONSULTANT</LocID>
+				<Text>Consultant</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>SKILL_LAB_SPECIALIST_SPEC_CONSULTANT_DESCRIPTION</LocID>
+				<Text>Lab specialist is capable of teaching and consulting other lab specialists.</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>SKILL_JANITOR_SPEC_CONSULTANT</LocID>
+				<Text>Consultant</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>SKILL_JANITOR_SPEC_CONSULTANT_DESCRIPTION</LocID>
+				<Text>Janitor is capable of teaching and consulting other janitors.</Text>
+			</GameDBLocalizedString>
+
 			<GameDBLocalizedString>
 				<LocID>AGC_ROOM_TYPE_EXAM</LocID>
 				<Text>Exam room</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
 				<LocID>AGC_ROOM_TYPE_EXAM_DESCRIPTION</LocID>
-				<Text>Trainee exam room.</Text>
+				<Text>Trainees take exams here before an exam committee. Trainees also consult their consultants here.</Text>
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
@@ -130,6 +146,300 @@
 				<Text>Janitors in training and ensuring the department stays clean.</Text>
 			</GameDBLocalizedString>
 			
+			<!-- mod procedure scripts, employee status -->
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_JANITOR_SEARCHING</LocID>
+				<Text>Searching for dirty place</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_JANITOR_GOING</LocID>
+				<Text>Going to dirty place</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_JANITOR_CLEANING</LocID>
+				<Text>Cleaning</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_JANITOR_IDLE</LocID>
+				<Text>Cleaning finished</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM</LocID>
+				<Text>Exam: question {1}/{2}, rating {3}</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_PENDING</LocID>
+				<Text>waiting for trainee exam</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_SCHEDULED</LocID>
+				<Text>trainee exam scheduled</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_COMMITTEE_SCHEDULED</LocID>
+				<Text>trainee exam committee scheduled</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_PATIENT_DOCTOR_RELEASED</LocID>
+				<Text>doctor took a break</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_NOTIF_TRAINEE_EXAM_READY</LocID>
+				<Text>Ready for exam</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_NOTIF_TRAINEE_EXAM_READY_TEXT</LocID>
+				<Text>Employee has enough experience for exam level {1}. The exam takes place in Training department at the start of employee's next shift.</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_NOTIF_TRAINEE_EXAM_STARTED</LocID>
+				<Text>Exam started</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_NOTIF_TRAINEE_EXAM_STARTED_TEXT</LocID>
+				<Text>Employee and exam committee are going to the exam room. Exam for exam level {1}, {2} questions.</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_NOTIF_TRAINEE_EXAM_FINISHED</LocID>
+				<Text>Exam finished</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_NOTIF_TRAINEE_EXAM_FINISHED_TEXT</LocID>
+				<Text>Exam for exam level {1} finished, result: {2}, rating {3}.</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_TRAINEE_EXAM_RESULT_FAILED</LocID>
+				<Text>failed</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_TRAINEE_EXAM_RESULT_PASSED</LocID>
+				<Text>passed</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_TRAINEE_EXAM_RESULT_MAGNA_CUM_LAUDE</LocID>
+				<Text>magna cum laude</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_TRAINEE_EXAM_RESULT_SUMMA_CUM_LAUDE</LocID>
+				<Text>summa cum laude</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_1</LocID>
+				<Text>trainee exam retake in 1 day</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_2</LocID>
+				<Text>trainee exam retake in 2 days</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_3</LocID>
+				<Text>trainee exam retake in 3 days</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_4</LocID>
+				<Text>trainee exam retake in 4 days</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_5</LocID>
+				<Text>trainee exam retake in 5 days</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_6</LocID>
+				<Text>trainee exam retake in 6 days</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_7</LocID>
+				<Text>trainee exam retake in 7 days</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_1</LocID>
+				<Text>exam level 1</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_2</LocID>
+				<Text>exam level 2</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_3</LocID>
+				<Text>exam level 3</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_4</LocID>
+				<Text>exam level 4</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_5</LocID>
+				<Text>exam level 5</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_2_MAGNA_CUM_LAUDE</LocID>
+				<Text>exam level 2, magna cum laude</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_2_SUMMA_CUM_LAUDE</LocID>
+				<Text>exam level 2, summa cum laude</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_3_MAGNA_CUM_LAUDE</LocID>
+				<Text>exam level 3, magna cum laude</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_3_SUMMA_CUM_LAUDE</LocID>
+				<Text>exam level 3, summa cum laude</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_4_MAGNA_CUM_LAUDE</LocID>
+				<Text>exam level 4, magna cum laude</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_4_SUMMA_CUM_LAUDE</LocID>
+				<Text>exam level 4, summa cum laude</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_5_MAGNA_CUM_LAUDE</LocID>
+				<Text>exam level 5, magna cum laude</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_EXAM_LEVEL_5_SUMMA_CUM_LAUDE</LocID>
+				<Text>exam level 5, summa cum laude</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_GOING_TO_WORKPLACE</LocID>
+				<Text>Exam: going to workplace</Text>
+			</GameDBLocalizedString>
+			
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_WAITING</LocID>
+				<Text>Exam: waiting for exam</Text>
+			</GameDBLocalizedString>
+			
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_GOING_TO_EXAM_ROOM</LocID>
+				<Text>Exam: going to exam room</Text>
+			</GameDBLocalizedString>
+			
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_WAITING_FOR_COMMITTEE</LocID>
+				<Text>Exam: waiting for committee</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_LISTENING_SPEECH</LocID>
+				<Text>Exam: listening to chairman's speech</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_LISTENING_CONSULTANT_SPEECH</LocID>
+				<Text>Exam: listening to consultant's speech</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_BREAK</LocID>
+				<Text>Exam: break after question {1}/{2}, rating {3}</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_TRAINEE_EXAM_BREAK_NEEDS</LocID>
+				<Text>Exam: break after question {1}/{2}, rating {3}, fulfilling needs</Text>
+			</GameDBLocalizedString>
+			
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_WAITING</LocID>
+				<Text>Exam committee: waiting for exam</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_RESERVED</LocID>
+				<Text>Reserved for trainee exam: {1}</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_CONSULTATION_GOING</LocID>
+				<Text>Consultation: going to exam room</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_CONSULTATION_WAITING</LocID>
+				<Text>Consultation: waiting for {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_CONSULTATION_TRAINEE</LocID>
+				<Text>Consultation with {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_CONSULTATION_CONSULTANT</LocID>
+				<Text>Consulting trainee {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_CONSULTATION</LocID>
+				<Text>had consultation with consultant</Text>
+			</GameDBLocalizedString>
+			
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_GOING</LocID>
+				<Text>Exam committee: going to exam room</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_GIVING_SPEECH</LocID>
+				<Text>Exam committee: giving speech</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_LISTENING_SPEECH</LocID>
+				<Text>Exam committee: listening to chairman's speech</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_LISTENING_CONSULTANT_SPEECH</LocID>
+				<Text>Exam committee: listening to consultant's speech</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_BREAK</LocID>
+				<Text>Exam committee: break</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_BREAK_NEEDS</LocID>
+				<Text>Exam committee: break, fulfilling needs</Text>
+			</GameDBLocalizedString>
+			
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_EXAM</LocID>
+				<Text>Exam committee: examining trainee</Text>
+			</GameDBLocalizedString>
+			
 			<!-- prefabs -->
 			<GameDBLocalizedString>
 				<LocID>TOOLTIP_BUILDING_PREFAB_TRAINING</LocID>
@@ -141,20 +451,12 @@
 				<Text>Exam room</Text>  
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
-				<LocID>AGC_PREFAB_ROOM_TYPE_EMPLOYEE_DOCTOR_ABBR</LocID>
-				<Text>Doctor's office</Text>  
+				<LocID>AGC_PREFAB_ROOM_TYPE_TRAINEE_ROOM_ABBR</LocID>
+				<Text>Trainee room</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
-				<LocID>AGC_PREFAB_ROOM_TYPE_EMPLOYEE_NURSE_ABBR</LocID>
-				<Text>Nurse's office</Text>  
-			</GameDBLocalizedString>
-			<GameDBLocalizedString>
-				<LocID>AGC_PREFAB_ROOM_TYPE_EMPLOYEE_LAB_SPECIALIST_ABBR</LocID>
-				<Text>Lab specialist's office</Text>  
-			</GameDBLocalizedString>
-			<GameDBLocalizedString>
-				<LocID>AGC_PREFAB_ROOM_TYPE_EMPLOYEE_JANITOR_ABBR</LocID>
-				<Text>Janitor's office</Text>  
+				<LocID>AGC_PREFAB_ROOM_TYPE_CONSULTANT_ROOM_ABBR</LocID>
+				<Text>Consultant room</Text>
 			</GameDBLocalizedString>
 			
 			<!-- night shift lunch -->

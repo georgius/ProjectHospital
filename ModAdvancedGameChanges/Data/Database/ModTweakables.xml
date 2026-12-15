@@ -112,13 +112,13 @@
 	</GameDBTweakableFloat>
 	
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_EFFICIENCY_NEED_BLADDER_PENALTY">
-		<Value>30</Value>
+		<Value>15</Value>
 	</GameDBTweakableFloat>
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_EFFICIENCY_NEED_HUNGER_PENALTY">
-		<Value>20</Value>
+		<Value>10</Value>
 	</GameDBTweakableFloat>
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_EFFICIENCY_NEED_REST_PENALTY">
-		<Value>80</Value>
+		<Value>40</Value>
 	</GameDBTweakableFloat>
 	
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_ENABLE_EXTRA_LEVELING_PERCENT">
@@ -140,8 +140,107 @@
 		<Value>3</Value>
 	</GameDBTweakableInt>
 	
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_CONSULTANT_IDLE_MINUTES_BEFORE_TRAINING">
+		<!-- game minutes, which employee in consultant room is idle at workplace before going to one training session in trainee room (1 - 720, 12 hours) -->
+		<Value>20</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS">
+		<!-- skill points of consultant specialization (and experience points) of the consultant for one finished trainee consultation (0 - no points) -->
+		<Value>50</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableFloat ID="AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_1_RATIO">
+		<!-- ratio (0 - 1) of AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS for consultant with exam level 1 (levels 4 and 5 get full points) -->
+		<Value>0.33</Value>
+	</GameDBTweakableFloat>
+
+	<GameDBTweakableFloat ID="AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_2_RATIO">
+		<!-- ratio (0 - 1) of AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS for consultant with exam level 2 -->
+		<Value>0.5</Value>
+	</GameDBTweakableFloat>
+
+	<GameDBTweakableFloat ID="AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_3_RATIO">
+		<!-- ratio (0 - 1) of AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS for consultant with exam level 3 -->
+		<Value>0.66</Value>
+	</GameDBTweakableFloat>
+
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS">
 		<Value>10</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_COMMITTEE_CHIEF_SPEECH_MINUTES">
+		<!-- the duration in game minutes of exam committee chairman's speech at the start of trainee exam (1 - 60) -->
+		<Value>10</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_CONSULTANT_SPEECH_MINUTES">
+		<!-- the duration in game minutes of consultant's (Training department consultant of trainee's staff type or pedestrian replacing him/her) speech after chairman's speech in trainee exam (1 - 60) -->
+		<Value>10</Value>
+	</GameDBTweakableInt>
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES">
+		<!-- the duration in game minutes of one trainee exam question (1 - 60) -->
+		<Value>10</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_LEVEL_2_QUESTIONS">
+		<!-- the count of questions (AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES) of trainee exam to exam level 2 (at least 1) -->
+		<Value>20</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_LEVEL_3_QUESTIONS">
+		<!-- the count of questions of trainee exam to exam level 3 (at least 1) -->
+		<Value>30</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_LEVEL_4_QUESTIONS">
+		<!-- the count of questions of trainee exam to exam level 4 (at least 1) -->
+		<Value>40</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_LEVEL_5_QUESTIONS">
+		<!-- the count of questions of trainee exam to exam level 5 (at least 1) -->
+		<Value>50</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_QUESTIONS_BETWEEN_BREAKS">
+		<!-- the count of trainee exam questions between breaks, in break exam participants can fulfill their needs (at least 1) -->
+		<Value>5</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_CHANCE_PERCENT">
+		<!-- the chance in percent, that sitting trainee goes to a viewer during exam question, checked every 4 real seconds (0 - 100) -->
+		<Value>10</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MINIMUM">
+		<!-- the minimum duration in game minutes of using a viewer by trainee during exam question (1 - AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES) -->
+		<Value>2</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MAXIMUM">
+		<!-- the maximum duration in game minutes of using a viewer by trainee during exam question (AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_MINUTES_MINIMUM - AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES) -->
+		<Value>5</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS">
+		<!-- the maximum points given by each exam committee member to trainee after each exam question, each member gives random points from 0 to this value (at least 1) -->
+		<Value>5</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_PASS_PERCENT">
+		<!-- the percentage of maximum exam points required to pass trainee exam (1 - 100) -->
+		<Value>75</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_MAGNA_CUM_LAUDE_PERCENT">
+		<!-- the percentage of maximum exam points required to pass trainee exam magna cum laude (AGC_TWEAKABLE_TRAINEE_EXAM_PASS_PERCENT - 100) -->
+		<Value>85</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_SUMMA_CUM_LAUDE_PERCENT">
+		<!-- the percentage of maximum exam points required to pass trainee exam summa cum laude (AGC_TWEAKABLE_TRAINEE_EXAM_MAGNA_CUM_LAUDE_PERCENT - 100) -->
+		<Value>95</Value>
 	</GameDBTweakableInt>
 	
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_JANITOR_CLEANING_TIME_DIRT_MINUTES">

@@ -13,6 +13,27 @@ namespace ModAdvancedGameChanges .Lopital
     public static class BehaviorJanitorPatch
     {
         [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorJanitor), nameof(BehaviorJanitor.CancelUsingComputer))]
+        public static bool CancelUsingComputerPrefix(BehaviorJanitor __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            if (WorkplaceHelper.IsInTrainingWorkspace(__instance.GetComponent<EmployeeComponent>()))
+            {
+                // vanilla turns on the work desk computer (frame 1);
+                // in trainee room the computer is on only while the employee studies on it
+                __instance.m_state.m_usingComputer = false;
+                return false;
+            }
+
+            return true;
+        }
+
+        [HarmonyPrefix]
         [HarmonyPatch(typeof(BehaviorJanitor), nameof(BehaviorJanitor.AddToHospital))]
         public static bool AddToHospitalPrefix(BehaviorJanitor __instance)
         {
@@ -76,55 +97,32 @@ namespace ModAdvancedGameChanges .Lopital
             WalkComponent walkComponent = __instance.GetComponent<WalkComponent>(); ;
             GameDBRoomType homeRoomType = employeeComponent?.GetHomeRoomType();
 
-            if (employeeComponent.GetWorkChair() != null)
+            switch (WorkplaceHelper.GoToWorkplace(__instance.m_entity))
             {
-                TileObject workChair = employeeComponent.GetWorkChair();
-                if (!walkComponent.IsSittingOn(workChair) && !walkComponent.IsWalkingTo(workChair))
-                {
-                    walkComponent.GoSit(workChair, MovementType.WALKING);
-
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, going to chair");
-
+                case WorkplaceWalkResult.StartedWalking:
                     __instance.m_state.m_usingComputer = false;
                     __instance.SwitchState(BehaviorJanitorState.GoingToWorkplace);
-                }
-            }
-            else if (__instance.GetWorkDesk() != null)
-            {
-                Vector2f defaultUsePosition = __instance.GetWorkDesk().GetDefaultUsePosition();
-                if (defaultUsePosition.subtract(walkComponent.m_state.m_currentPosition).length() > 0.25f)
-                {
-                    walkComponent.SetDestination(defaultUsePosition, __instance.GetWorkDesk().GetFloorIndex(), MovementType.WALKING);
+                    break;
+                case WorkplaceWalkResult.AtWorkPlacePosition:
+                case WorkplaceWalkResult.NoWorkplace:
+                    {
+                        // by default, go to common room
+                        Vector3i position = MapScriptInterfacePatch.GetRandomFreePlaceInRoomTypePreferDepartment(__instance, RoomTypes.Vanilla.CommonRoom, employeeComponent.m_state.m_department.GetEntity(), AccessRights.STAFF);
 
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, going to work desk");
+                        if (position != Vector3i.ZERO_VECTOR)
+                        {
+                            __instance.GetComponent<WalkComponent>().SetDestination(new Vector2i(position.m_x, position.m_y), position.m_z, MovementType.WALKING);
 
-                    __instance.m_state.m_usingComputer = false;
-                    __instance.SwitchState(BehaviorJanitorState.GoingToWorkplace);
-                }
-            }
-            else if (employeeComponent.m_state.m_workPlacePosition != walkComponent.GetCurrentTile())
-            {
-                walkComponent.SetDestination(employeeComponent.m_state.m_workPlacePosition, employeeComponent.m_state.m_workPlaceFloorIndex, MovementType.WALKING);
+                            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, going to common room");
 
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, going to work place position");
-
-                __instance.m_state.m_usingComputer = false;
-                __instance.SwitchState(BehaviorJanitorState.GoingToWorkplace);
-            }
-            else
-            {
-                // by default, go to common room
-                Vector3i position = MapScriptInterfacePatch.GetRandomFreePlaceInRoomTypePreferDepartment(__instance, RoomTypes.Vanilla.CommonRoom, employeeComponent.m_state.m_department.GetEntity(), AccessRights.STAFF);
-
-                if (position != Vector3i.ZERO_VECTOR)
-                {
-                    __instance.GetComponent<WalkComponent>().SetDestination(new Vector2i(position.m_x, position.m_y), position.m_z, MovementType.WALKING);
-
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, going to common room");
-
-                    __instance.m_state.m_usingComputer = false;
-                    __instance.SwitchState(BehaviorJanitorState.GoingToWorkplace);
-                }
+                            __instance.m_state.m_usingComputer = false;
+                            __instance.SwitchState(BehaviorJanitorState.GoingToWorkplace);
+                        }
+                    }
+                    break;
+                default:
+                    // already at workplace or walking to it
+                    break;
             }
 
             return false;
@@ -538,18 +536,13 @@ namespace ModAdvancedGameChanges .Lopital
                 {
                     if ((homeRoomType != null) && homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace))
                     {
-                        TileObject entity = employeeComponent.m_state.m_workDesk.GetEntity();
-                        if (entity != null)
-                        {
-                            entity.SetLightEnabled(true);
-                            entity.GetComponent<AnimatedObjectComponent>().ForceFrame(1);
-                        }
-
                         Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, nothing to do, filling free time");
                         __instance.SwitchState(BehaviorJanitorState.FillingFreeTime);
                     }
-                    else if ((homeRoomType != null) && homeRoomType.HasTag(Tags.Vanilla.JanitorAdminWorkplace))
+                    else if ((homeRoomType != null)
+                        && (homeRoomType.HasTag(Tags.Vanilla.JanitorAdminWorkplace) || homeRoomType.HasTag(Tags.Mod.ConsultantWorkspace)))
                     {
+                        // janitor admin manages janitors, janitor in consultant room only works at desk (same state, not janitor manager)
                         TileObject entity = employeeComponent.m_state.m_workDesk.GetEntity();
                         if (entity != null)
                         {
@@ -920,7 +913,7 @@ namespace ModAdvancedGameChanges .Lopital
             return false;
         }
 
-        private static bool IsNeededHandleGoHome(BehaviorJanitor instance)
+        public static bool IsNeededHandleGoHome(BehaviorJanitor instance)
         {
             EmployeeComponent employeeComponent = instance.GetComponent<EmployeeComponent>();
 
@@ -1037,16 +1030,14 @@ namespace ModAdvancedGameChanges .Lopital
             GameDBRoomType homeRoomType = employeeComponent.GetHomeRoomType();
             Entity oppositeShiftEmployee = employeeComponent.GetOppositeShiftEmployee();
 
-            bool canGoToWorkplace = (oppositeShiftEmployee == null) ||
-                    ((oppositeShiftEmployee != null) && ((oppositeShiftEmployee.GetComponent<BehaviorJanitor>().m_state.m_janitorState == BehaviorJanitorState.AtHome)
-                        || (oppositeShiftEmployee.GetComponent<BehaviorJanitor>().m_state.m_janitorState == BehaviorJanitorState.GoingHome)
-                        || (oppositeShiftEmployee.GetComponent<BehaviorJanitor>().m_state.m_janitorState == BehaviorJanitorState.FiredAtHome)));
+            // opposite shift employee can be of another type (trainee room desks are shared)
+            bool canGoToWorkplace = WorkplaceHelper.IsOppositeShiftEmployeeAway(oppositeShiftEmployee);
 
             canGoToWorkplace &= ((employeeComponent.GetWorkChair() != null)
                 || (instance.GetWorkDesk() != null)
                 || ((employeeComponent.m_state.m_workPlacePosition != Vector2i.ZERO_VECTOR) && (employeeComponent.m_state.m_workPlacePosition != walkComponent.GetCurrentTile())));
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, opposite shift employee: {oppositeShiftEmployee?.Name ?? "NULL"}, state: {oppositeShiftEmployee?.GetComponent<BehaviorJanitor>().m_state.m_janitorState.ToString() ?? "NULL"}");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, opposite shift employee: {oppositeShiftEmployee?.Name ?? "NULL"}, state: {WorkplaceHelper.GetEmployeeStateText(oppositeShiftEmployee)}");
 
             return canGoToWorkplace;
         }
@@ -1067,6 +1058,14 @@ namespace ModAdvancedGameChanges .Lopital
                     if ((homeRoomType != null) && homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace))
                     {
                         Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, going to janitor training workplace");
+
+                        instance.GoToWorkPlace();
+                        return true;
+                    }
+
+                    if ((homeRoomType != null) && homeRoomType.HasTag(Tags.Mod.ConsultantWorkspace))
+                    {
+                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, going to consultant workplace");
 
                         instance.GoToWorkPlace();
                         return true;
@@ -1106,6 +1105,24 @@ namespace ModAdvancedGameChanges .Lopital
             {
                 EmployeeComponent employeeComponent = instance.GetComponent<EmployeeComponent>();
                 GameDBRoomType homeRoomType = employeeComponent?.GetHomeRoomType();
+
+                // employee outside training department with pending trainee exam goes to exam (in training state)
+                if (EmployeeComponentPatch.StartTraineeExamAtWork(employeeComponent, instance.GetComponent<ProcedureComponent>()))
+                {
+                    instance.SwitchState(BehaviorJanitorState.Training);
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, trainee exam");
+                    return true;
+                }
+
+                // consultant idle at workplace goes to one training session in trainee room
+                if (ConsultantTrainingHelper.TryStartTraining(instance, instance.m_state.m_janitorState == BehaviorJanitorState.AdminIdle))
+                {
+                    instance.SwitchState(BehaviorJanitorState.Training);
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, consultant training");
+                    return true;
+                }
 
                 if ((homeRoomType != null) && homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace))
                 {

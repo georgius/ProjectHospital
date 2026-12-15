@@ -3,6 +3,8 @@ using HarmonyLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
 using ModAdvancedGameChanges.Helpers;
+using ModAdvancedGameChanges.Lopital;
+using UnityEngine.UI;
 
 namespace ModAdvancedGameChanges
 {
@@ -83,6 +85,83 @@ namespace ModAdvancedGameChanges
             }
 
             return true;
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(CharacterPanelController), nameof(CharacterPanelController.Update))]
+        public static void UpdatePostfix(CharacterPanelController __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            // the status of employee is given by behavior state (e.g. Training),
+            // trainee exam runs in training state, so show it instead of training
+
+            var characterHelper = new PrivateFieldAccessHelper<CharacterPanelController, EntityIDPointer<Entity>>("m_character", __instance);
+
+            Entity entity = (characterHelper.Field != null) ? characterHelper.Field.GetEntity() : null;
+            ProcedureComponent procedureComponent = entity?.GetComponent<ProcedureComponent>();
+            ProcedureScriptTraineeExam traineeExam = (entity?.GetComponent<EmployeeComponent>() != null) ? TraineeExamHelper.GetActiveExam(entity) : null;
+            ProcedureScriptTraineeConsultation consultation = (entity?.GetComponent<EmployeeComponent>() != null) ? TraineeConsultationHelper.GetConsultantConsultation(entity) : null;
+
+            if (traineeExam != null)
+            {
+                // trainee in exam, also while fulfilling needs in exam break (need procedure takes trainee's procedure slot)
+                __instance.m_status.GetComponent<Text>().text = traineeExam.GetStatusText();
+            }
+            else if (consultation != null)
+            {
+                // consultant controlled by consultation script (any staff type)
+                __instance.m_status.GetComponent<Text>().text = consultation.GetConsultantStatusText();
+            }
+            else if ((entity?.GetComponent<EmployeeComponent>() != null)
+                && (procedureComponent != null)
+                && procedureComponent.IsBusy()
+                && (procedureComponent.m_state.m_currentProcedureScript.GetEntity() is ProcedureScriptMod))
+            {
+                ProcedureScriptMod scriptMod = procedureComponent.m_state.m_currentProcedureScript.GetEntity() as ProcedureScriptMod;
+
+                __instance.m_status.GetComponent<Text>().text = scriptMod.GetStatusText();
+            }
+            else if ((entity?.GetComponent<BehaviorDoctor>() != null)
+                && (TraineeExamHelper.IsChiefHeld(entity)
+                    || ((entity.GetComponent<BehaviorDoctor>().m_state.m_doctorState == DoctorState.Training) && TraineeExamHelper.IsChiefWaitingForExam(entity))))
+            {
+                // chief held for exam committee (game shows performing procedure without name)
+                Entity trainee = TraineeExamHelper.GetTraineeNeedingChief(entity);
+
+                __instance.m_status.GetComponent<Text>().text = (trainee != null)
+                    ? StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_RESERVED, new string[] { trainee.GetComponent<CharacterPersonalInfoComponent>().m_personalInfo.GetFullName() })
+                    : StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_WAITING, new string[0]);
+            }
+            else if ((entity?.GetComponent<EmployeeComponent>() != null)
+                && (TraineeExamHelper.GetCommitteeExam(entity) != null))
+            {
+                // committee employee (chairman chief, consultant of any staff type) controlled by exam script
+                __instance.m_status.GetComponent<Text>().text = TraineeExamHelper.GetCommitteeExam(entity).GetCommitteeStatusText(entity);
+            }
+            else if ((entity?.GetComponent<EmployeeComponent>() != null)
+                && ConsultantTrainingHelper.IsConsultant(entity.GetComponent<EmployeeComponent>())
+                && TraineeConsultationHelper.IsIdle(entity)
+                && TraineeExamHelper.IsCommitteeScheduled(entity))
+            {
+                // committee consultant waiting at desk for scheduled exam (does not start own training nor consultation)
+                Entity trainee = TraineeExamHelper.GetTraineeNeedingChief(entity);
+                if (trainee != null)
+                {
+                    __instance.m_status.GetComponent<Text>().text = StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_RESERVED, new string[] { trainee.GetComponent<CharacterPersonalInfoComponent>().m_personalInfo.GetFullName() });
+                }
+            }
+            else if ((entity?.GetComponent<BehaviorJanitor>() != null)
+                && (entity.GetComponent<BehaviorJanitor>().m_state.m_janitorState == BehaviorJanitorState.AdminIdle)
+                && WorkplaceHelper.IsSupervisedByTrainingChief(entity.GetComponent<EmployeeComponent>()))
+            {
+                // janitor idle at desk in Consultant room or trainee room uses admin idle state,
+                // vanilla shows it as managing janitors, show idle the same as other employees there
+                __instance.m_status.GetComponent<Text>().text = StringTable.GetInstance().GetLocalizedText(Localizations.Vanilla.DOCTOR_STATE_Idle, new string[0]);
+            }
         }
     }
 }

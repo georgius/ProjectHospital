@@ -17,7 +17,7 @@ Copy following files and folders to `ProjectHospital_Data\StreamingAssets\Addons
 # Changes in mod
 - completely changed flows of [doctors](docs/tweakables-doctors.md), [nurses](docs/tweakables-nurses.md), [lab specialists](docs/tweakables-lab-specialists.md), [janitors](docs/tweakables-janitors.md), [patients](docs/tweakables-patients.md), visitors and pedestrians
 - implemented [non-linear skill leveling](docs/non-linear-skill-leveling.md) and [non-linear employee leveling](docs/non-linear-employee-leveling.md)
-- implemented *Training department*, where employees can get higher skill or employee level without training costs (wages are still paid), see [Training](docs/tweakables-miscellaneous.md#training)
+- implemented *Training department*, where employees can get higher skill or employee level without training costs (wages are still paid), see [Training](docs/tweakables-miscellaneous.md#training) and [Trainee exam](docs/trainee-exam.md)
 - allowed pedestrians to go to pharmacy to buy drugs, see [pharmacy behavior](docs/pharmacy-behavior.md)
 - changed [action time calculation](docs/action-time-calculation.md)
 - changed [needs fulfilling](docs/needs-fulfilling.md)

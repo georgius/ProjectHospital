@@ -18,7 +18,8 @@ namespace ModAdvancedGameChanges.Lopital
                 return true;
             }
 
-            __result = AccessRights.PATIENT;
+            // exam committee members have to enter exam room (staff only)
+            __result = TraineeExamHelper.IsCommitteePedestrian(__instance.m_entity, false) ? AccessRights.STAFF : AccessRights.PATIENT;
             return false;
         }
 
@@ -182,6 +183,12 @@ namespace ModAdvancedGameChanges.Lopital
 
             if ((!__instance.GetComponent<WalkComponent>().IsBusy()) && (!__instance.GetComponent<ProcedureComponent>().IsBusy()))
             {
+                if (TraineeExamHelper.IsCommitteePedestrian(__instance.m_entity, true))
+                {
+                    // exam committee member, controlled by exam script
+                    return false;
+                }
+
                 __instance.Reset();
                 __instance.SwitchState(BehaviorPedestrianState.IdleAtDestination);
             }

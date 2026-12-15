@@ -1,0 +1,33 @@
+<Database>
+
+	<!-- trainee exam: employee has enough experience for the next exam level -->
+	<GameDBNotification ID="AGC_NOTIF_TRAINEE_EXAM_READY">
+		<TextLocID>AGC_NOTIF_TRAINEE_EXAM_READY_TEXT</TextLocID>
+		<DefaultMessageLevel>LOG</DefaultMessageLevel>
+		<PopupButtonActionA>POPUP_HIDDEN_BUTTON</PopupButtonActionA>
+		<PopupButtonActionB>POPUP_GOTO</PopupButtonActionB>
+		<PopupButtonActionC>POPUP_OK</PopupButtonActionC>
+		<DefaultColorRef>NOTIF_COLOR_DEFAULT</DefaultColorRef>
+	</GameDBNotification>
+
+	<!-- trainee exam: exam room and committee reserved, trainee and committee go to exam room -->
+	<GameDBNotification ID="AGC_NOTIF_TRAINEE_EXAM_STARTED">
+		<TextLocID>AGC_NOTIF_TRAINEE_EXAM_STARTED_TEXT</TextLocID>
+		<DefaultMessageLevel>POPUP</DefaultMessageLevel>
+		<PopupButtonActionA>POPUP_HIDDEN_BUTTON</PopupButtonActionA>
+		<PopupButtonActionB>POPUP_GOTO</PopupButtonActionB>
+		<PopupButtonActionC>POPUP_OK</PopupButtonActionC>
+		<DefaultColorRef>NOTIF_COLOR_DEFAULT</DefaultColorRef>
+	</GameDBNotification>
+
+	<!-- trainee exam: exam finished with result and rating -->
+	<GameDBNotification ID="AGC_NOTIF_TRAINEE_EXAM_FINISHED">
+		<TextLocID>AGC_NOTIF_TRAINEE_EXAM_FINISHED_TEXT</TextLocID>
+		<DefaultMessageLevel>POPUP</DefaultMessageLevel>
+		<PopupButtonActionA>POPUP_HIDDEN_BUTTON</PopupButtonActionA>
+		<PopupButtonActionB>POPUP_GOTO</PopupButtonActionB>
+		<PopupButtonActionC>POPUP_OK</PopupButtonActionC>
+		<DefaultColorRef>NOTIF_COLOR_DEFAULT</DefaultColorRef>
+	</GameDBNotification>
+
+</Database>

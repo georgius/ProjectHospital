@@ -104,6 +104,15 @@ namespace ModAdvancedGameChanges.Lopital
                     return 1;
                 }
 
+                // patient released by doctor with critical need is first in his/her priority group
+                // (his/her waiting time was reset when he/she was called)
+                bool released1 = patient1.GetComponent<MoodComponent>()?.HasSatisfactionModifier(SatisfationModifiers.Mod.PatientDoctorReleased) ?? false;
+                bool released2 = patient2.GetComponent<MoodComponent>()?.HasSatisfactionModifier(SatisfationModifiers.Mod.PatientDoctorReleased) ?? false;
+                if (released1 != released2)
+                {
+                    return released1 ? -1 : 1;
+                }
+
                 if (patient1.m_state.m_continuousWaitingTime > patient2.m_state.m_continuousWaitingTime)
                 {
                     return -1;
@@ -136,6 +145,22 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             return true;
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(Room), nameof(Room.ShowsWorkloadStatistics))]
+        public static void ShowsWorkloadStatisticsPostfix(Room __instance, ref bool __result)
+        {
+            if ((!ViewSettingsPatch.m_enabled) || __result)
+            {
+                return;
+            }
+
+            // exam room (trainee exams and consultations reserve the room, see UpdateProcedureStatistics) is a staff room,
+            // vanilla measures its usage, but shows workload only for patient procedure and some special rooms:
+            // show it in room info (usage day / night) and in department statistics (workload of rooms)
+            GameDBRoomType roomType = __instance.m_roomPersistentData.m_roomType.Entry;
+            __result = (roomType != null) && roomType.HasTag(Tags.Mod.ExamWorkspace);
         }
     }
 }

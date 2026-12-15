@@ -61,4 +61,4 @@ The penalties of needs to employee efficiency are described in [Action time calc
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | AGC_TWEAKABLE_NEED_REST_MINUTES | float | 20 | 0 | | The time in game minutes of employee's free time activity (resting, studying, playing games). |
 | AGC_TWEAKABLE_NEED_REST_PREFERRED | float | 70 | 0 | | The value by which the rest need is reduced after preferred free time activity: studying for employees with *Scholar* perk, playing games for employees with *Gamer* perk, resting for other employees. |
-| AGC_TWEAKABLE_NEED_REST_OTHER | float | 50 | 0 | | The value by which the rest need is reduced after other free time activity and after drinking coffee at lunch. |
+| AGC_TWEAKABLE_NEED_REST_OTHER | float | 50 | 0 | | The value by which the rest need is reduced after other free time activity, after drinking coffee at lunch and at the end of trainee exam break (see [Trainee exam](trainee-exam.md#exam-questions)). |

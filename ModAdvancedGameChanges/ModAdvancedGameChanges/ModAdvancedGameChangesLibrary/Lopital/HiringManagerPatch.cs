@@ -95,7 +95,7 @@ namespace ModAdvancedGameChanges .Lopital
                 availableCharacters.m_availableSpecialistNurses?.Clear();
             }
 
-            if (forceAllcharacters || characterType == LopitalTypes.CharacterTechnologist)
+            if ((forceAllcharacters || characterType == LopitalTypes.CharacterTechnologist) && (!HiringManagerPatch.RequiresBiochemistry(gameDBDepartment)))
             {
                 for (int i = availableCharacters.m_availableTechnologists.Count; i < numberOfCharactersForHire; i++)
                 {
@@ -164,6 +164,36 @@ namespace ModAdvancedGameChanges .Lopital
             }
 
             return false;
+        }
+
+        // With [AGC] Biochemistry lab employee, lab specialists in Medical laboratories must have Biochemistry specialization,
+        // so candidates without it (plain lab specialists, vanilla level 1-4 or generated earlier / loaded from a save) are removed.
+        // Biochemists are offered only by the Advanced biochemist button (none when lowest hire level is forced, like receptionists).
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(HiringManager), nameof(HiringManager.GenerateAvailableCharacters))]
+        public static void GenerateAvailableCharactersPostfix(AvailableCharacters availableCharacters, GameDBDepartment gameDBDepartment, LopitalTypes characterType, bool forceAllcharacters, HiringManager __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            if ((forceAllcharacters || characterType == LopitalTypes.CharacterTechnologist)
+                && HiringManagerPatch.RequiresBiochemistry(gameDBDepartment)
+                && (availableCharacters.m_availableTechnologists != null)
+                && (availableCharacters.m_availableTechnologists.Count > 0))
+            {
+                // destroys the entities and their portraits, then clears the list
+                __instance.DestroyAvailableCharacters(availableCharacters, LopitalTypes.CharacterTechnologist, false);
+            }
+        }
+
+        private static bool RequiresBiochemistry(GameDBDepartment gameDBDepartment)
+        {
+            return ViewSettingsPatch.m_enabled
+                && ViewSettingsPatch.m_labEmployeeBiochemistry[SettingsManager.Instance.m_viewSettings].m_value
+                && (gameDBDepartment != null)
+                && (gameDBDepartment == Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.MedicalLaboratories));
         }
     }
 }

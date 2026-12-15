@@ -2,6 +2,7 @@
 using HarmonyLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
+using ModAdvancedGameChanges.Helpers;
 using System.Globalization;
 using System.Reflection;
 
@@ -70,19 +71,17 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 // employee is in training department
 
-                GameDBRoomType homeRoomType = employeeComponent.GetHomeRoomType();
-
-                if ((homeRoomType != null) && homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace))
+                if (WorkplaceHelper.IsSupervisedByTrainingChief(employeeComponent))
                 {
-                    // employee is in janitor training workspace
-                    // we will set supervisor to chief doctor of training department
+                    // employee is in janitor training workspace or in consultant room
+                    // supervisor is always chief doctor of training department, never janitor manager
 
                     employeeComponent.m_state.m_supervisor = department.m_departmentPersistentData.m_chiefDoctor;
 
                     return false;
                 }
 
-                // employee does not have a home room type or is not in janitor training workspace
+                // employee does not have a workplace or is not in janitor training workspace nor consultant room
                 if (janitorManager != null)
                 {
                     employeeComponent.m_state.m_supervisor = janitorManager;
@@ -110,6 +109,23 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             return false;
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(Hospital), nameof(Hospital.HasJanitorManager))]
+        public static void HasJanitorManagerPostfix(Entity character, ref bool __result)
+        {
+            if ((!ViewSettingsPatch.m_enabled) || (!__result))
+            {
+                return;
+            }
+
+            // janitor in trainee room or consultant room of training department is not managed by janitor manager
+            // (character panel: no selection of rooms to clean)
+            if (WorkplaceHelper.IsSupervisedByTrainingChief(character.GetComponent<EmployeeComponent>()))
+            {
+                __result = false;
+            }
         }
 
         [HarmonyPrefix]
@@ -173,6 +189,19 @@ namespace ModAdvancedGameChanges.Lopital
 
             startTimeSetMethod.Invoke(schedule, new object[] { startTime });
             endTimeSetMethod.Invoke(schedule, new object[] { endTime });
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(Hospital), nameof(Hospital.OnDayStart))]
+        public static void OnDayStartPostfix()
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            // once per day (EmployeeComponent.OnDayStart runs once per floor)
+            ModAdvancedGameChanges.Helpers.TraineeExamHelper.UpdateExamRetakeDays();
         }
     }
 }

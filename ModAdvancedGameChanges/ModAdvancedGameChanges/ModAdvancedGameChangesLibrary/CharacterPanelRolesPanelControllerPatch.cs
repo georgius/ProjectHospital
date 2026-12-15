@@ -28,6 +28,7 @@ namespace ModAdvancedGameChanges
                     || homeRoomType.HasTag(Tags.Mod.NurseTrainingWorkspace)
                     || homeRoomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace)
                     || homeRoomType.HasTag(Tags.Mod.JanitorTrainingWorkspace)
+                    || homeRoomType.HasTag(Tags.Mod.ConsultantWorkspace)
                     ))
             {
                 __instance.m_rolesSegmentStatic.GetComponent<SegmentController>().SetLayout(0, 2);
