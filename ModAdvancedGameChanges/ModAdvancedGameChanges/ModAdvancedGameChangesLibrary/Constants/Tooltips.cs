@@ -4,6 +4,7 @@
     {
         public static class Mod
         {
+            public const string AGC_TOOLTIP_CONSULTANT_SEND_TO_TRAINING = "AGC_TOOLTIP_CONSULTANT_SEND_TO_TRAINING";
             public const string AGC_TOOLTIP_TRAINEE_SELECT_SKILL = "AGC_TOOLTIP_TRAINEE_SELECT_SKILL";
             public const string AGC_TOOLTIP_TRAINEE_SKILL_SELECTED = "AGC_TOOLTIP_TRAINEE_SKILL_SELECTED";
         }

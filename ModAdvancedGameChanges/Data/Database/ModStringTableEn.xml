@@ -440,7 +440,11 @@
 				<Text>Exam committee: examining trainee</Text>
 			</GameDBLocalizedString>
 			
-			<!-- training icon of trainee's skills ({2} = skill) -->
+			<!-- training icon of consultant's and trainee's skills ({2} = skill) -->
+			<GameDBLocalizedString>
+				<LocID>AGC_TOOLTIP_CONSULTANT_SEND_TO_TRAINING</LocID>
+				<Text>Send an employee to one training session of {2} in the Trainee room. Training in Training department is free.</Text>
+			</GameDBLocalizedString>
 			<GameDBLocalizedString>
 				<LocID>AGC_TOOLTIP_TRAINEE_SELECT_SKILL</LocID>
 				<Text>Select {2} as trained skill. Training in Training department is free.</Text>

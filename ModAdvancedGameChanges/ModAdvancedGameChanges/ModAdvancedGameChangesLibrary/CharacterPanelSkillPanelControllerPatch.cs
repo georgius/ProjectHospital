@@ -42,10 +42,11 @@ namespace ModAdvancedGameChanges
                 return false;
             }
 
-            // other employees study only in classroom of Administrative department (see EmployeeComponentPatch.GoToTrainingPrefix)
+            // consultants study only in trainee room of Training department,
+            // other employees only in classroom of Administrative department (see EmployeeComponentPatch.GoToTrainingPrefix)
             __result = MapScriptInterface.Instance.FindValidRoomWithTags(
                 new string[] { Tags.Vanilla.Classroom },
-                MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.AdministrativeDepartment))) != null;
+                CharacterPanelSkillPanelControllerPatch.GetStudyDepartment(___m_character.GetEntity())) != null;
 
             return false;
         }
@@ -69,7 +70,7 @@ namespace ModAdvancedGameChanges
 
             GameDBProcedure staffTraining = Database.Instance.GetEntry<GameDBProcedure>(Procedures.Vanilla.StaffTraining);
             // same rooms as in IsTrainingRoomAvailablePrefix
-            Department department = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.AdministrativeDepartment));
+            Department department = CharacterPanelSkillPanelControllerPatch.GetStudyDepartment(employee);
 
             __result = employee.GetComponent<ProcedureComponent>().GetProcedureAvailabilty(staffTraining, employee, department, AccessRights.STAFF, EquipmentListRules.ONLY_FREE) == ProcedureSceneAvailability.AVAILABLE;
 
@@ -122,35 +123,64 @@ namespace ModAdvancedGameChanges
             return matcher.InstructionEnumeration();
         }
 
-        // Training of trainee is free, negative balance does not matter.
+        // Training of trainee and consultant is free, negative balance does not matter.
         public static bool IsTrainingWithoutFunds(bool noFunds, CharacterPanelSkillPanelController instance)
         {
-            return noFunds && (!CharacterPanelSkillPanelControllerPatch.IsDisplayedTrainee(instance));
+            Entity employee = CharacterPanelSkillPanelControllerPatch.GetDisplayedEmployee(instance);
+
+            return noFunds
+                && (!CharacterPanelSkillPanelControllerPatch.IsInTrainingWorkplace(employee))
+                && (!CharacterPanelSkillPanelControllerPatch.IsInConsultantRoom(employee));
         }
 
-        // Vanilla tooltip shows training cost and hours, trainee only has the trained skill selected.
+        // Vanilla tooltip shows training cost and hours, trainee only has the trained skill selected
+        // and consultant goes to one free training session.
         public static string GetTrainingTooltip(string tooltip, CharacterPanelSkillPanelController instance)
         {
-            if (!CharacterPanelSkillPanelControllerPatch.IsDisplayedTrainee(instance))
+            Entity employee = CharacterPanelSkillPanelControllerPatch.GetDisplayedEmployee(instance);
+
+            if (CharacterPanelSkillPanelControllerPatch.IsInTrainingWorkplace(employee))
             {
-                return tooltip;
+                return (tooltip == Tooltips.Vanilla.DLC_TOOLTIP_TRAINING_SCHEDULED)
+                    ? Tooltips.Mod.AGC_TOOLTIP_TRAINEE_SKILL_SELECTED
+                    : Tooltips.Mod.AGC_TOOLTIP_TRAINEE_SELECT_SKILL;
             }
 
-            return (tooltip == Tooltips.Vanilla.DLC_TOOLTIP_TRAINING_SCHEDULED)
-                ? Tooltips.Mod.AGC_TOOLTIP_TRAINEE_SKILL_SELECTED
-                : Tooltips.Mod.AGC_TOOLTIP_TRAINEE_SELECT_SKILL;
+            if ((tooltip == Tooltips.Vanilla.DLC_TOOLTIP_SEND_TO_TRAINING) && CharacterPanelSkillPanelControllerPatch.IsInConsultantRoom(employee))
+            {
+                return Tooltips.Mod.AGC_TOOLTIP_CONSULTANT_SEND_TO_TRAINING;
+            }
+
+            return tooltip;
         }
 
-        private static bool IsDisplayedTrainee(CharacterPanelSkillPanelController instance)
+        /// <summary>
+        /// Gets the employee displayed in the panel, <c>null</c> when mod changes are disabled (vanilla behavior).
+        /// </summary>
+        private static Entity GetDisplayedEmployee(CharacterPanelSkillPanelController instance)
         {
-            if (!ViewSettingsPatch.m_enabled)
-            {
-                return false;
-            }
+            return ViewSettingsPatch.m_enabled
+                ? new PrivateFieldAccessHelper<CharacterPanelSkillPanelController, EntityIDPointer<Entity>>("m_character", instance).Field.GetEntity()
+                : null;
+        }
 
-            EntityIDPointer<Entity> character = new PrivateFieldAccessHelper<CharacterPanelSkillPanelController, EntityIDPointer<Entity>>("m_character", instance).Field;
+        /// <summary>
+        /// Gets the department, where the employee outside training workspace studies.
+        /// </summary>
+        private static Department GetStudyDepartment(Entity employee)
+        {
+            return MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(
+                CharacterPanelSkillPanelControllerPatch.IsInConsultantRoom(employee)
+                    ? Departments.Mod.TrainingDepartment
+                    : Departments.Vanilla.AdministrativeDepartment));
+        }
 
-            return CharacterPanelSkillPanelControllerPatch.IsInTrainingWorkplace(character.GetEntity());
+        private static bool IsInConsultantRoom(Entity employee)
+        {
+            // home room is not set until the employee arrives to workplace
+            GameDBRoomType homeRoomType = WorkplaceHelper.GetWorkplaceRoomType(employee?.GetComponent<EmployeeComponent>());
+
+            return (homeRoomType != null) && homeRoomType.HasTag(Tags.Mod.ConsultantWorkspace);
         }
 
         private static bool IsInTrainingWorkplace(Entity employee)
