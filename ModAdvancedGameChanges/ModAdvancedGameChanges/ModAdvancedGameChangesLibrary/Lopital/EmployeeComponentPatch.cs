@@ -1425,7 +1425,8 @@ namespace ModAdvancedGameChanges .Lopital
                 return true;
             }
 
-            GameDBRoomType homeRoomType = __instance.GetHomeRoomType();
+            // home room is not set until the employee arrives to workplace, the original method would charge the training cost
+            GameDBRoomType homeRoomType = WorkplaceHelper.GetWorkplaceRoomType(__instance);
 
             if ((homeRoomType != null)
                 && (

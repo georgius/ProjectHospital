@@ -104,6 +104,9 @@ SKILL_DOC_SPEC_CONSULTANT, SKILL_NURSE_SPEC_CONSULTANT, SKILL_LAB_SPECIALIST_SPE
 As with vanilla specializations, the level of the previous specialization is remembered and restored when it is selected again.
 A doctor with Consultant specialization gets a random second specialization of *Emergency* department when leveling up (Consultant has no second specializations).
 
+The training icons of skills in the character panel of an employee in training workspace only select which skills are trained: it is free, the balance of the hospital and free places in the Trainee room do not matter.
+More skills can be selected, a click on a selected skill removes it. The selection is kept for next sessions; when no skill is selected, one is chosen randomly before the next session.
+
 When a training session of an employee in training workspace or Consultant room of *Training department* finishes:
 1. one of trained skills is chosen randomly,
 2. the skill points are `AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS` multiplied by random value between 0 and 3,

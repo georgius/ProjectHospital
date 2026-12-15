@@ -2,6 +2,9 @@
 using HarmonyLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
+using ModAdvancedGameChanges.Helpers;
+using System.Collections.Generic;
+using System.Reflection.Emit;
 
 namespace ModAdvancedGameChanges
 {
@@ -32,15 +35,17 @@ namespace ModAdvancedGameChanges
                 return true;
             }
 
-            // employees in training workplace study only in trainee room of Training department,
-            // other employees only in classroom of Administrative department (see EmployeeComponentPatch.GoToTrainingPrefix)
-            string department = CharacterPanelSkillPanelControllerPatch.IsInTrainingWorkplace(___m_character.GetEntity())
-                ? Departments.Mod.TrainingDepartment
-                : Departments.Vanilla.AdministrativeDepartment;
+            if (CharacterPanelSkillPanelControllerPatch.IsInTrainingWorkplace(___m_character.GetEntity()))
+            {
+                // player only selects trained skills, trainee studies in trainee room when there is a free place
+                __result = true;
+                return false;
+            }
 
+            // other employees study only in classroom of Administrative department (see EmployeeComponentPatch.GoToTrainingPrefix)
             __result = MapScriptInterface.Instance.FindValidRoomWithTags(
                 new string[] { Tags.Vanilla.Classroom },
-                MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(department))) != null;
+                MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.AdministrativeDepartment))) != null;
 
             return false;
         }
@@ -55,22 +60,103 @@ namespace ModAdvancedGameChanges
                 return true;
             }
 
+            if (CharacterPanelSkillPanelControllerPatch.IsInTrainingWorkplace(employee))
+            {
+                // player only selects trained skills, no free place is needed
+                __result = true;
+                return false;
+            }
+
             GameDBProcedure staffTraining = Database.Instance.GetEntry<GameDBProcedure>(Procedures.Vanilla.StaffTraining);
             // same rooms as in IsTrainingRoomAvailablePrefix
-            Department department = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(
-                CharacterPanelSkillPanelControllerPatch.IsInTrainingWorkplace(employee)
-                    ? Departments.Mod.TrainingDepartment
-                    : Departments.Vanilla.AdministrativeDepartment));
+            Department department = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.AdministrativeDepartment));
 
             __result = employee.GetComponent<ProcedureComponent>().GetProcedureAvailabilty(staffTraining, employee, department, AccessRights.STAFF, EquipmentListRules.ONLY_FREE) == ProcedureSceneAvailability.AVAILABLE;
 
             return false;
         }
 
+        [HarmonyTranspiler]
+        [HarmonyPatch(typeof(CharacterPanelSkillPanelController), nameof(CharacterPanelSkillPanelController.UpdateSkills))]
+        public static IEnumerable<CodeInstruction> UpdateSkillsTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            // no funds flag: m_currentBalance < 0
+            IEnumerable<CodeInstruction> result = new CodeMatcher(instructions)
+                .MatchEndForward(
+                    new CodeMatch(OpCodes.Ldfld, AccessTools.Field(typeof(Budget), nameof(Budget.m_currentBalance))),
+                    new CodeMatch(OpCodes.Ldc_I4_0),
+                    new CodeMatch(OpCodes.Clt))
+                .ThrowIfInvalid("CharacterPanelSkillPanelController.UpdateSkills: balance check not found")
+                .Advance(1)
+                .Insert(
+                    new CodeInstruction(OpCodes.Ldarg_0),
+                    new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(CharacterPanelSkillPanelControllerPatch), nameof(IsTrainingWithoutFunds))))
+                .InstructionEnumeration();
+
+            return CharacterPanelSkillPanelControllerPatch.ReplaceTooltips(result, "UpdateSkills");
+        }
+
+        [HarmonyTranspiler]
+        [HarmonyPatch(typeof(CharacterPanelSkillPanelController), "UpdateSpecializationTooltip")]
+        public static IEnumerable<CodeInstruction> UpdateSpecializationTooltipTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return CharacterPanelSkillPanelControllerPatch.ReplaceTooltips(instructions, "UpdateSpecializationTooltip");
+        }
+
+        private static IEnumerable<CodeInstruction> ReplaceTooltips(IEnumerable<CodeInstruction> instructions, string methodName)
+        {
+            CodeMatcher matcher = new CodeMatcher(instructions);
+
+            foreach (string tooltip in new string[] { Tooltips.Vanilla.DLC_TOOLTIP_SEND_TO_TRAINING, Tooltips.Vanilla.DLC_TOOLTIP_TRAINING_SCHEDULED })
+            {
+                matcher
+                    .Start()
+                    .MatchStartForward(new CodeMatch(OpCodes.Ldstr, tooltip))
+                    .ThrowIfInvalid($"CharacterPanelSkillPanelController.{methodName}: {tooltip} not found")
+                    .Advance(1)
+                    .Insert(
+                        new CodeInstruction(OpCodes.Ldarg_0),
+                        new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(CharacterPanelSkillPanelControllerPatch), nameof(GetTrainingTooltip))));
+            }
+
+            return matcher.InstructionEnumeration();
+        }
+
+        // Training of trainee is free, negative balance does not matter.
+        public static bool IsTrainingWithoutFunds(bool noFunds, CharacterPanelSkillPanelController instance)
+        {
+            return noFunds && (!CharacterPanelSkillPanelControllerPatch.IsDisplayedTrainee(instance));
+        }
+
+        // Vanilla tooltip shows training cost and hours, trainee only has the trained skill selected.
+        public static string GetTrainingTooltip(string tooltip, CharacterPanelSkillPanelController instance)
+        {
+            if (!CharacterPanelSkillPanelControllerPatch.IsDisplayedTrainee(instance))
+            {
+                return tooltip;
+            }
+
+            return (tooltip == Tooltips.Vanilla.DLC_TOOLTIP_TRAINING_SCHEDULED)
+                ? Tooltips.Mod.AGC_TOOLTIP_TRAINEE_SKILL_SELECTED
+                : Tooltips.Mod.AGC_TOOLTIP_TRAINEE_SELECT_SKILL;
+        }
+
+        private static bool IsDisplayedTrainee(CharacterPanelSkillPanelController instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return false;
+            }
+
+            EntityIDPointer<Entity> character = new PrivateFieldAccessHelper<CharacterPanelSkillPanelController, EntityIDPointer<Entity>>("m_character", instance).Field;
+
+            return CharacterPanelSkillPanelControllerPatch.IsInTrainingWorkplace(character.GetEntity());
+        }
+
         private static bool IsInTrainingWorkplace(Entity employee)
         {
-            EmployeeComponent employeeComponent = employee?.GetComponent<EmployeeComponent>();
-            GameDBRoomType homeRoomType = employeeComponent?.GetHomeRoomType();
+            // home room is not set until the employee arrives to workplace
+            GameDBRoomType homeRoomType = WorkplaceHelper.GetWorkplaceRoomType(employee?.GetComponent<EmployeeComponent>());
 
             return (homeRoomType != null)
                 && (homeRoomType.HasTag(Tags.Mod.DoctorTrainingWorkspace)
