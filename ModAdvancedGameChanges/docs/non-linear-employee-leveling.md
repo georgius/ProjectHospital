@@ -18,10 +18,10 @@ The non-linear employee leveling for doctors is straightforward.
 
 | Doctor's level | Points needed for next level | Default |
 | -- | -- | --: |
-| Intern		 | AGC_TWEAKABLE_DOCTOR_LEVEL_POINTS_1 | 20 000 |
-| Resident		 | AGC_TWEAKABLE_DOCTOR_LEVEL_POINTS_2 | 40 000 |
-| Attending	     | AGC_TWEAKABLE_DOCTOR_LEVEL_POINTS_3 | 80 000 |
-| Fellow		 | AGC_TWEAKABLE_DOCTOR_LEVEL_POINTS_4 | 160 000 |
+| Intern		 | AGC_TWEAKABLE_DOCTOR_LEVEL_POINTS_1 | 30 000 |
+| Resident		 | AGC_TWEAKABLE_DOCTOR_LEVEL_POINTS_2 | 60 000 |
+| Attending	     | AGC_TWEAKABLE_DOCTOR_LEVEL_POINTS_3 | 120 000 |
+| Fellow		 | AGC_TWEAKABLE_DOCTOR_LEVEL_POINTS_4 | 240 000 |
 | Specialist	 | maximum level | |
 
 In table you can see the points needed for each level, and the default values.
@@ -50,10 +50,10 @@ Nurse gains specialization after `AGC_TWEAKABLE_NURSE_LEVEL_POINTS_1` points, ra
 
 | Nurse's level | Points needed for next level | Default |
 | -- | -- | --: |
-| Nursing intern | AGC_TWEAKABLE_NURSE_LEVEL_POINTS_1 | 20 000 |
-| Nursing intern | AGC_TWEAKABLE_NURSE_LEVEL_POINTS_2 | 40 000 |
-| Registered nurse | AGC_TWEAKABLE_NURSE_LEVEL_POINTS_3 | 80 000 |
-| Registered nurse | AGC_TWEAKABLE_NURSE_LEVEL_POINTS_4 | 160 000 |
+| Nursing intern | AGC_TWEAKABLE_NURSE_LEVEL_POINTS_1 | 30 000 |
+| Nursing intern | AGC_TWEAKABLE_NURSE_LEVEL_POINTS_2 | 60 000 |
+| Registered nurse | AGC_TWEAKABLE_NURSE_LEVEL_POINTS_3 | 120 000 |
+| Registered nurse | AGC_TWEAKABLE_NURSE_LEVEL_POINTS_4 | 240 000 |
 | Nurse specialist | maximum level | |
 
 ### Lab specialists
@@ -64,10 +64,10 @@ Lab specialist gains specialization after `AGC_TWEAKABLE_LAB_SPECIALIST_LEVEL_PO
 
 | Lab specialist's level | Points needed for next level | Default |
 | -- | -- | --: |
-| Junior scientist | AGC_TWEAKABLE_LAB_SPECIALIST_LEVEL_POINTS_1 | 20 000 |
-| Junior scientist | AGC_TWEAKABLE_LAB_SPECIALIST_LEVEL_POINTS_2 | 40 000 |
-| Senior scientist | AGC_TWEAKABLE_LAB_SPECIALIST_LEVEL_POINTS_3 | 80 000 |
-| Senior scientist | AGC_TWEAKABLE_LAB_SPECIALIST_LEVEL_POINTS_4 | 160 000 |
+| Junior scientist | AGC_TWEAKABLE_LAB_SPECIALIST_LEVEL_POINTS_1 | 30 000 |
+| Junior scientist | AGC_TWEAKABLE_LAB_SPECIALIST_LEVEL_POINTS_2 | 60 000 |
+| Senior scientist | AGC_TWEAKABLE_LAB_SPECIALIST_LEVEL_POINTS_3 | 120 000 |
+| Senior scientist | AGC_TWEAKABLE_LAB_SPECIALIST_LEVEL_POINTS_4 | 240 000 |
 | Master scientist | maximum level | |
 
 ### Janitors
@@ -78,10 +78,10 @@ Janitor gains specialization after `AGC_TWEAKABLE_JANITOR_LEVEL_POINTS_1` points
 
 | Janitor's level | Points needed for next level | Default |
 | -- | -- | --: |
-| Janitor | AGC_TWEAKABLE_JANITOR_LEVEL_POINTS_1 | 20 000 |
-| Janitor | AGC_TWEAKABLE_JANITOR_LEVEL_POINTS_2 | 40 000 |
-| Senior janitor | AGC_TWEAKABLE_JANITOR_LEVEL_POINTS_3 | 80 000 |
-| Senior janitor | AGC_TWEAKABLE_JANITOR_LEVEL_POINTS_4 | 160 000 |
+| Janitor | AGC_TWEAKABLE_JANITOR_LEVEL_POINTS_1 | 30 000 |
+| Janitor | AGC_TWEAKABLE_JANITOR_LEVEL_POINTS_2 | 60 000 |
+| Senior janitor | AGC_TWEAKABLE_JANITOR_LEVEL_POINTS_3 | 120 000 |
+| Senior janitor | AGC_TWEAKABLE_JANITOR_LEVEL_POINTS_4 | 240 000 |
 | Master janitor | maximum level | |
 
 ## Employee leveling tweakables
@@ -89,7 +89,7 @@ All level points tweakables are `int` with minimum 1 and no maximum.
 
 | Tweakable | Type | Default | Minimum | Maximum | Description |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| AGC_TWEAKABLE_DOCTOR_LEVEL_POINTS_1 - AGC_TWEAKABLE_DOCTOR_LEVEL_POINTS_4 | int | 20000, 40000, 80000, 160000 | 1 | | The points needed for doctor's next level, see [Doctors](#doctors). |
-| AGC_TWEAKABLE_NURSE_LEVEL_POINTS_1 - AGC_TWEAKABLE_NURSE_LEVEL_POINTS_4 | int | 20000, 40000, 80000, 160000 | 1 | | The points needed for nurse's (virtual) levels, see [Nurses](#nurses). |
-| AGC_TWEAKABLE_LAB_SPECIALIST_LEVEL_POINTS_1 - AGC_TWEAKABLE_LAB_SPECIALIST_LEVEL_POINTS_4 | int | 20000, 40000, 80000, 160000 | 1 | | The points needed for lab specialist's (virtual) levels, see [Lab specialists](#lab-specialists). |
-| AGC_TWEAKABLE_JANITOR_LEVEL_POINTS_1 - AGC_TWEAKABLE_JANITOR_LEVEL_POINTS_4 | int | 20000, 40000, 80000, 160000 | 1 | | The points needed for janitor's (virtual) levels, see [Janitors](#janitors). |
+| AGC_TWEAKABLE_DOCTOR_LEVEL_POINTS_1 - AGC_TWEAKABLE_DOCTOR_LEVEL_POINTS_4 | int | 30000, 60000, 120000, 240000 | 1 | | The points needed for doctor's next level, see [Doctors](#doctors). |
+| AGC_TWEAKABLE_NURSE_LEVEL_POINTS_1 - AGC_TWEAKABLE_NURSE_LEVEL_POINTS_4 | int | 30000, 60000, 120000, 240000 | 1 | | The points needed for nurse's (virtual) levels, see [Nurses](#nurses). |
+| AGC_TWEAKABLE_LAB_SPECIALIST_LEVEL_POINTS_1 - AGC_TWEAKABLE_LAB_SPECIALIST_LEVEL_POINTS_4 | int | 30000, 60000, 120000, 240000 | 1 | | The points needed for lab specialist's (virtual) levels, see [Lab specialists](#lab-specialists). |
+| AGC_TWEAKABLE_JANITOR_LEVEL_POINTS_1 - AGC_TWEAKABLE_JANITOR_LEVEL_POINTS_4 | int | 30000, 60000, 120000, 240000 | 1 | | The points needed for janitor's (virtual) levels, see [Janitors](#janitors). |

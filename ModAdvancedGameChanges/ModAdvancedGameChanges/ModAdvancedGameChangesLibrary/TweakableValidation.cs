@@ -432,6 +432,14 @@ namespace ModAdvancedGameChanges
                     throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_JANITOR_CLEANING_TIME_DIRT_MINUTES}' must be greater than 0.");
                 }
             }),
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_JANITOR_CURRENT_ROOM_SKILL_POINTS);
+                if (value.Value < 1)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_JANITOR_CURRENT_ROOM_SKILL_POINTS}' must be greater than 0.");
+                }
+            }),
 
             new TweakableValidation(() =>
             {

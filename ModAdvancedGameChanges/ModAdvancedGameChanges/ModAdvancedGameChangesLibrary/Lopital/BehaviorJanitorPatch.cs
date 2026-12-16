@@ -205,6 +205,30 @@ namespace ModAdvancedGameChanges .Lopital
         }
 
         [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorJanitor), "FreeRoom")]
+        public static bool FreeRoomPrefix(BehaviorJanitor __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            Room room = __instance.m_state.m_room.GetEntity();
+
+            // janitors do not reserve rooms, the reservation can belong to someone else (e.g. surgery, nurse)
+            // only own reservation (made by vanilla game) is released
+            if ((room != null) && (room.m_roomPersistentData.m_reservedByCharacter.GetEntity() == __instance.m_entity))
+            {
+                room.m_roomPersistentData.m_reservedByCharacter = null;
+            }
+
+            __instance.m_state.m_room = null;
+
+            return false;
+        }
+
+        [HarmonyPrefix]
         [HarmonyPatch(typeof(BehaviorJanitor), "TryToSelectTileInARoom")]
         public static bool TryToSelectTileInARoomPrefix(BehaviorJanitor __instance, ref bool __result)
         {
@@ -249,6 +273,10 @@ namespace ModAdvancedGameChanges .Lopital
 
                 employeeComponent.AddSkillPoints(Skills.Vanilla.SKILL_JANITOR_QUALIF_EFFICIENCY, (int)skillPoints, true);
 
+                // remember the room for searching in current room (see TryToSelectTileInCurrentRoomPrefix),
+                // the room is not reserved (unlike vanilla), more janitors can clean the same room
+                __instance.m_state.m_room = MapScriptInterface.Instance.GetRoomAt(dirtyTile, dirtyTileFloor.m_z);
+
                 __instance.GetComponent<WalkComponent>().SetDestination(dirtyTile, dirtyTileFloor.m_z, MovementType.WALKING);
 
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, dirty tile [{dirtyTile.m_x.ToString(CultureInfo.InvariantCulture)}, {dirtyTile.m_y.ToString(CultureInfo.InvariantCulture)}], current tile [{walkComponent.GetCurrentTile().m_x.ToString(CultureInfo.InvariantCulture)}, {walkComponent.GetCurrentTile().m_y.ToString(CultureInfo.InvariantCulture)}]");
@@ -274,6 +302,16 @@ namespace ModAdvancedGameChanges .Lopital
             EmployeeComponent employeeComponent = __instance.GetComponent<EmployeeComponent>();
             WalkComponent walkComponent = __instance.GetComponent<WalkComponent>();
 
+            if (__instance.m_state.m_forceTileSelection)
+            {
+                // assigned rooms were changed, search in all rooms
+                __instance.m_state.m_forceTileSelection = false;
+                __instance.FreeRoom();
+
+                __result = false;
+                return false;
+            }
+
             if (__instance.m_state.m_room == null)
             {
                 __result = false;
@@ -282,6 +320,16 @@ namespace ModAdvancedGameChanges .Lopital
 
             if (__instance.m_state.m_room.GetEntity() == null)
             {
+                __result = false;
+                return false;
+            }
+
+            Entity reservedBy = __instance.m_state.m_room.GetEntity().m_roomPersistentData.m_reservedByCharacter.GetEntity();
+            if ((reservedBy != null) && (reservedBy != __instance.m_entity))
+            {
+                // the room was meanwhile reserved by someone else (e.g. surgery), leave it
+                __instance.FreeRoom();
+
                 __result = false;
                 return false;
             }
@@ -323,7 +371,7 @@ namespace ModAdvancedGameChanges .Lopital
 
                 if (dirtyTile != Vector2i.ZERO_VECTOR)
                 {
-                    employeeComponent.AddSkillPoints(Skills.Vanilla.SKILL_JANITOR_QUALIF_EFFICIENCY, Tweakable.Vanilla.MainSkillPoints(), true);
+                    employeeComponent.AddSkillPoints(Skills.Vanilla.SKILL_JANITOR_QUALIF_EFFICIENCY, Tweakable.Mod.JanitorCurrentRoomSkillPoints(), true);
 
                     __instance.GetComponent<WalkComponent>().SetDestination(dirtyTile, __instance.m_state.m_room.GetEntity().GetFloorIndex(), MovementType.WALKING);
 

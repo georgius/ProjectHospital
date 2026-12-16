@@ -1,55 +1,55 @@
 ﻿<Database>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_DOCTOR_LEVEL_POINTS_1">
-		<Value>20000</Value>
+		<Value>30000</Value>
 	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_DOCTOR_LEVEL_POINTS_2">
-		<Value>40000</Value>
+		<Value>60000</Value>
 	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_DOCTOR_LEVEL_POINTS_3">
-		<Value>80000</Value>
+		<Value>120000</Value>
 	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_DOCTOR_LEVEL_POINTS_4">
-		<Value>160000</Value>
+		<Value>240000</Value>
 	</GameDBTweakableInt>
 	
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_NURSE_LEVEL_POINTS_1">
-		<Value>20000</Value>
+		<Value>30000</Value>
 	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_NURSE_LEVEL_POINTS_2">
-		<Value>40000</Value>
+		<Value>60000</Value>
 	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_NURSE_LEVEL_POINTS_3">
-		<Value>80000</Value>
+		<Value>120000</Value>
 	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_NURSE_LEVEL_POINTS_4">
-		<Value>160000</Value>
+		<Value>240000</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_SPECIALIST_LEVEL_POINTS_1">
-		<Value>20000</Value>
+		<Value>30000</Value>
 	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_SPECIALIST_LEVEL_POINTS_2">
-		<Value>40000</Value>
+		<Value>60000</Value>
 	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_SPECIALIST_LEVEL_POINTS_3">
-		<Value>80000</Value>
+		<Value>120000</Value>
 	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_SPECIALIST_LEVEL_POINTS_4">
-		<Value>160000</Value>
+		<Value>240000</Value>
 	</GameDBTweakableInt>
 	
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_JANITOR_LEVEL_POINTS_1">
-		<Value>20000</Value>
+		<Value>30000</Value>
 	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_JANITOR_LEVEL_POINTS_2">
-		<Value>40000</Value>
+		<Value>60000</Value>
 	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_JANITOR_LEVEL_POINTS_3">
-		<Value>80000</Value>
+		<Value>120000</Value>
 	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_JANITOR_LEVEL_POINTS_4">
-		<Value>160000</Value>
+		<Value>240000</Value>
 	</GameDBTweakableInt>	
 	
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_SKILL_LEVELS">
@@ -61,25 +61,25 @@
 		levels are counted from zero.
 		
 		Each AGC_TWEAKABLE_SKILL_POINTS_XX configuration value represents skill points
-		needed to fill interval.
+		needed to raise the skill by one whole level (1.0) in the interval.
 		-->
 		<Value>5</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_SKILL_POINTS_0">
-		<Value>300</Value>
+		<Value>450</Value>
 	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_SKILL_POINTS_1">
-		<Value>600</Value>
+		<Value>900</Value>
 	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_SKILL_POINTS_2">
-		<Value>1200</Value>
+		<Value>1800</Value>
 	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_SKILL_POINTS_3">
-		<Value>2400</Value>
+		<Value>3600</Value>
 	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_SKILL_POINTS_4">
-		<Value>4800</Value>
+		<Value>7200</Value>
 	</GameDBTweakableInt>
 	
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_SKILL_RATIO_MINIMUM">
@@ -250,6 +250,10 @@
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_JANITOR_CLEANING_TIME_BLOOD_MINUTES">
 		<!-- the base cleaning time in game minutes of tile with blood (whole tile, regardless of dirt level) -->
 		<Value>5</Value>
+	</GameDBTweakableInt>
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_JANITOR_CURRENT_ROOM_SKILL_POINTS">
+		<!-- the efficiency skill points (and experience points) of janitor for finding a dirty tile in the current room -->
+		<Value>2</Value>
 	</GameDBTweakableInt>
 	
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_NURSE_RECEPTION_QUESTION_MINUTES">
