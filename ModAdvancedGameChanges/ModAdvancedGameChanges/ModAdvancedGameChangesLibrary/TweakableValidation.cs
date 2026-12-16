@@ -434,10 +434,26 @@ namespace ModAdvancedGameChanges
             }),
             new TweakableValidation(() =>
             {
-                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_JANITOR_CURRENT_ROOM_SKILL_POINTS);
-                if (value.Value < 1)
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_JANITOR_CLOSE_TILE_SKILL_POINTS);
+                if (value.Value < 0)
                 {
-                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_JANITOR_CURRENT_ROOM_SKILL_POINTS}' must be greater than 0.");
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_JANITOR_CLOSE_TILE_SKILL_POINTS}' must be greater than or equal to 0.");
+                }
+                if (value.Value > 50)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_JANITOR_CLOSE_TILE_SKILL_POINTS}' must be less than or equal to 50.");
+                }
+            }),
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_JANITOR_DISTANT_TILE_SKILL_POINTS);
+                if (value.Value < 0)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_JANITOR_DISTANT_TILE_SKILL_POINTS}' must be greater than or equal to 0.");
+                }
+                if (value.Value > 50)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_JANITOR_DISTANT_TILE_SKILL_POINTS}' must be less than or equal to 50.");
                 }
             }),
 

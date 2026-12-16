@@ -5,7 +5,8 @@ The points needed for janitors' employee levels are described in [Non-linear emp
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | AGC_TWEAKABLE_JANITOR_CLEANING_TIME_DIRT_MINUTES | int | 1 | 1 | | The base time in game minutes for janitor to clean tile with dirt (whole tile, regardless of dirt level). See [Cleaning time](#cleaning-time). |
 | AGC_TWEAKABLE_JANITOR_CLEANING_TIME_BLOOD_MINUTES | int | 5 | 1 | | The base time in game minutes for janitor to clean tile with blood (whole tile, regardless of dirt level). See [Cleaning time](#cleaning-time). |
-| AGC_TWEAKABLE_JANITOR_CURRENT_ROOM_SKILL_POINTS | int | 2 | 1 | | The skill points to be added to SKILL_JANITOR_QUALIF_EFFICIENCY skill (and experience points) when a janitor finds a dirty tile in the current room. See more [Non-linear skill leveling](non-linear-skill-leveling.md). |
+| AGC_TWEAKABLE_JANITOR_CLOSE_TILE_SKILL_POINTS | int | 2 | 0 | 50 | The skill points to be added to SKILL_JANITOR_QUALIF_EFFICIENCY skill (and experience points) when a janitor selects a close dirty tile to clean. The tile is close, when it is on the same floor in 5x5 tiles with the janitor in the center (from -2 to +2 in both directions). See more [Non-linear skill leveling](non-linear-skill-leveling.md). |
+| AGC_TWEAKABLE_JANITOR_DISTANT_TILE_SKILL_POINTS | int | 1 | 0 | 50 | The skill points to be added to SKILL_JANITOR_QUALIF_EFFICIENCY skill (and experience points) when a janitor selects any other dirty tile in the current room or in other rooms. There are no points for a distant tile outside of these rooms (the closest dirty indoor tile on the floor, when no room needs cleaning). See more [Non-linear skill leveling](non-linear-skill-leveling.md). |
 
 ## Vanilla tweakables
 The mod changes or uses these vanilla tweakables:
@@ -13,7 +14,8 @@ The mod changes or uses these vanilla tweakables:
 | Tweakable | Type | Default | Minimum | Maximum | Description |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | TWEAKABLE_JANITOR_DEXTERITY_SKILL_POINTS | int | 1 (vanilla 5) | 1 | | The skill points to be added to SKILL_JANITOR_QUALIF_DEXTERITY skill after cleaning a tile. See more [Non-linear skill leveling](non-linear-skill-leveling.md). |
-| TWEAKABLE_MAIN_SKILL_POINTS | int | 5 (same as vanilla) | 1 | | The base skill points for janitors. When a janitor finds a dirty tile in other than the current room, SKILL_JANITOR_QUALIF_EFFICIENCY skill gets these points multiplied by random 0.25 - 0.75 (for the current room see `AGC_TWEAKABLE_JANITOR_CURRENT_ROOM_SKILL_POINTS`). When a janitor finds a dirty tile in any room, supervising janitor manager gets a random part of them to DLC_SKILL_JANITOR_SPEC_MANAGER skill. The tweakable is also used by vanilla game. See more [Non-linear skill leveling](non-linear-skill-leveling.md). |
+| TWEAKABLE_REPEAT_ACTION_FREE_TIME_SKILL_POINTS | int | 5 (vanilla 20) | 1 | | The skill points for studying in free time (all employees, not only janitors), multiplied by random 0.0 - 1.0 and rounded down. See [Needs fulfilling](needs-fulfilling.md). |
+| TWEAKABLE_MAIN_SKILL_POINTS | int | 5 (same as vanilla) | 1 | | The base skill points for janitor managers. When a janitor finds a dirty tile in any room, supervising janitor manager gets a random part of these points to DLC_SKILL_JANITOR_SPEC_MANAGER skill. The tweakable is also used by vanilla game. See more [Non-linear skill leveling](non-linear-skill-leveling.md). |
 | TWEAKABLE_JANITOR_MANAGER_CLEANING_BONUS_PERCENT | int | 10 | 1 | 100 | The maximum cleaning time bonus in percent for janitors supervised by janitor manager. Defined by *Hospital Services DLC*. See [Cleaning time](#cleaning-time). |
 
 ## Cleaning time

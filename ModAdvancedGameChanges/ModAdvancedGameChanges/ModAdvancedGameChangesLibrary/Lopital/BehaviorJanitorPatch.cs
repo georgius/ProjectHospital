@@ -271,7 +271,7 @@ namespace ModAdvancedGameChanges .Lopital
                     janitorManager.GetComponent<EmployeeComponent>().AddSkillPoints(Skills.Vanilla.DLC_SKILL_JANITOR_SPEC_MANAGER, (int)points, false);
                 }
 
-                employeeComponent.AddSkillPoints(Skills.Vanilla.SKILL_JANITOR_QUALIF_EFFICIENCY, (int)skillPoints, true);
+                BehaviorJanitorPatch.AddSelectedTileSkillPoints(__instance, dirtyTile, dirtyTileFloor.m_z, Tweakable.Mod.JanitorDistantTileSkillPoints());
 
                 // remember the room for searching in current room (see TryToSelectTileInCurrentRoomPrefix),
                 // the room is not reserved (unlike vanilla), more janitors can clean the same room
@@ -371,7 +371,7 @@ namespace ModAdvancedGameChanges .Lopital
 
                 if (dirtyTile != Vector2i.ZERO_VECTOR)
                 {
-                    employeeComponent.AddSkillPoints(Skills.Vanilla.SKILL_JANITOR_QUALIF_EFFICIENCY, Tweakable.Mod.JanitorCurrentRoomSkillPoints(), true);
+                    BehaviorJanitorPatch.AddSelectedTileSkillPoints(__instance, dirtyTile, __instance.m_state.m_room.GetEntity().GetFloorIndex(), Tweakable.Mod.JanitorDistantTileSkillPoints());
 
                     __instance.GetComponent<WalkComponent>().SetDestination(dirtyTile, __instance.m_state.m_room.GetEntity().GetFloorIndex(), MovementType.WALKING);
 
@@ -412,6 +412,9 @@ namespace ModAdvancedGameChanges .Lopital
             }
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, dirty tile [{dirtyTile.m_x.ToString(CultureInfo.InvariantCulture)}, {dirtyTile.m_y.ToString(CultureInfo.InvariantCulture)}], current tile [{walkComponent.GetCurrentTile().m_x.ToString(CultureInfo.InvariantCulture)}, {walkComponent.GetCurrentTile().m_y.ToString(CultureInfo.InvariantCulture)}]");
+
+            // only close tile is rewarded, the search outside of department rooms has no points for distant tiles
+            BehaviorJanitorPatch.AddSelectedTileSkillPoints(__instance, dirtyTile, walkComponent.GetFloorIndex(), 0);
 
             walkComponent.SetDestination(dirtyTile, walkComponent.GetFloorIndex(), MovementType.WALKING);
 
@@ -1244,6 +1247,28 @@ namespace ModAdvancedGameChanges .Lopital
             return false;
         }
 
+        /// <summary>
+        /// Adds efficiency skill points to janitor for selected dirty tile. Close tile is in 5x5 tiles around the janitor on the same floor.
+        /// </summary>
+        private static void AddSelectedTileSkillPoints(BehaviorJanitor instance, Vector2i dirtyTile, int floorIndex, int distantTilePoints)
+        {
+            WalkComponent walkComponent = instance.GetComponent<WalkComponent>();
+            Vector2i currentTile = walkComponent.GetCurrentTile();
+
+            bool closeTile = (walkComponent.GetFloorIndex() == floorIndex)
+                && (Mathf.Abs(dirtyTile.m_x - currentTile.m_x) <= BehaviorJanitorPatch.CloseTileDistance)
+                && (Mathf.Abs(dirtyTile.m_y - currentTile.m_y) <= BehaviorJanitorPatch.CloseTileDistance);
+
+            int points = closeTile ? Tweakable.Mod.JanitorCloseTileSkillPoints() : distantTilePoints;
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, close tile: {closeTile}, points: {points.ToString(CultureInfo.InvariantCulture)}");
+
+            if (points > 0)
+            {
+                instance.GetComponent<EmployeeComponent>().AddSkillPoints(Skills.Vanilla.SKILL_JANITOR_QUALIF_EFFICIENCY, points, true);
+            }
+        }
+
         private static Vector3i FindAnyDirtyTile(BehaviorJanitor instance)
         {
             Vector2i position = instance.GetComponent<WalkComponent>().GetCurrentTile();
@@ -1255,6 +1280,9 @@ namespace ModAdvancedGameChanges .Lopital
         }
 
         public const int DirtinessThreshold = 20;
+
+        // close tile is at most 2 tiles from janitor in both directions (5x5 tiles)
+        public const int CloseTileDistance = 2;
     }
 
     public static class BehaviorJanitorExtensions

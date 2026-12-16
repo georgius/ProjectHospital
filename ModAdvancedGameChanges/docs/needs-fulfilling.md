@@ -95,7 +95,7 @@ The employee fulfills rest need by free time in common room. The free time is al
 
 The free time activity is one of:
 - **resting** - watching TV or resting on a sofa,
-- **studying** - using an education object, the employee gets random skill points (up to vanilla `TWEAKABLE_REPEAT_ACTION_FREE_TIME_SKILL_POINTS`) to qualification skill (doctors: general medicine, nurses: patient care, lab specialists: science education, janitors: efficiency),
+- **studying** - using an education object, the employee gets random skill points (less than `TWEAKABLE_REPEAT_ACTION_FREE_TIME_SKILL_POINTS`, default 5, vanilla 20) to qualification skill (doctors: general medicine, nurses: patient care, lab specialists: science education, janitors: efficiency),
 - **playing games** - playing games on phone.
 
 When the rest need is above `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD`, the employee chooses the preferred activity: studying for employees with *Scholar* perk, playing games for employees with *Gamer* perk, resting for other employees.

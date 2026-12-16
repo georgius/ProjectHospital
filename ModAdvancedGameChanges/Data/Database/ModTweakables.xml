@@ -251,9 +251,13 @@
 		<!-- the base cleaning time in game minutes of tile with blood (whole tile, regardless of dirt level) -->
 		<Value>5</Value>
 	</GameDBTweakableInt>
-	<GameDBTweakableInt ID="AGC_TWEAKABLE_JANITOR_CURRENT_ROOM_SKILL_POINTS">
-		<!-- the efficiency skill points (and experience points) of janitor for finding a dirty tile in the current room -->
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_JANITOR_CLOSE_TILE_SKILL_POINTS">
+		<!-- the efficiency skill points (and experience points) of janitor for selecting a close dirty tile: in 5x5 tiles around the janitor, same floor (0 - 50) -->
 		<Value>2</Value>
+	</GameDBTweakableInt>
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_JANITOR_DISTANT_TILE_SKILL_POINTS">
+		<!-- the efficiency skill points (and experience points) of janitor for selecting any other dirty tile in rooms (0 - 50) -->
+		<Value>1</Value>
 	</GameDBTweakableInt>
 	
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_NURSE_RECEPTION_QUESTION_MINUTES">
@@ -438,6 +442,9 @@
 	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="TWEAKABLE_JANITOR_DEXTERITY_SKILL_POINTS">
 		<Value>1</Value>
+	</GameDBTweakableInt>
+	<GameDBTweakableInt ID="TWEAKABLE_REPEAT_ACTION_FREE_TIME_SKILL_POINTS">
+		<Value>5</Value>
 	</GameDBTweakableInt>
 	
 	<GameDBTweakableInt ID="TWEAKABLE_MAX_INSURANCE_COMPANIES">

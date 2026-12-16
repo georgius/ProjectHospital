@@ -122,9 +122,14 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_JANITOR_CLEANING_TIME_DIRT_MINUTES).Value;
             }
 
-            public static int JanitorCurrentRoomSkillPoints()
+            public static int JanitorCloseTileSkillPoints()
             {
-                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_JANITOR_CURRENT_ROOM_SKILL_POINTS).Value;
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_JANITOR_CLOSE_TILE_SKILL_POINTS).Value;
+            }
+
+            public static int JanitorDistantTileSkillPoints()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_JANITOR_DISTANT_TILE_SKILL_POINTS).Value;
             }
 
             public static int JanitorLevelPoints(int index)
