@@ -86,6 +86,15 @@
 				<Text>Employed doctors, nurses, lab specialists and janitors work at their desks. Right click on an empty desk in logistics switches the hired staff type.</Text>
 			</GameDBLocalizedString>
 
+			<GameDBLocalizedString>
+				<LocID>AGC_ROOM_TYPE_RADIOLOGY_ON_CALL_ROOM</LocID>
+				<Text>On-call room</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_ROOM_TYPE_RADIOLOGY_ON_CALL_ROOM_DESCRIPTION</LocID>
+				<Text>All lab specialists needed for running a department are based in here.\n\nMin. Staff requirements: \n1x Lab specialist</Text>
+			</GameDBLocalizedString>
+
 			<!-- consultant skills -->
 			<GameDBLocalizedString>
 				<LocID>SKILL_DOC_SPEC_CONSULTANT</LocID>

@@ -21,6 +21,17 @@ namespace ModAdvancedGameChanges
     [HarmonyPatch(typeof(LogisticsWorkspacePanelController))]
     public static class LogisticsWorkspacePanelControllerPatch
     {
+        // Vanilla CheckWorkspaceRules (assigning and hiring) allows only one employee per shift in a room that accepts outpatients
+        // or in a radiology room tagged lab_specialist_workspace:
+        //   if ((entry.AcceptsOutpatients || (department == DPT_RADIOLOGY && roomType.HasTag("lab_specialist_workspace"))) && room.GetEmployeeCount(shift) > num)
+        // The radiology on-call room has a workspace for each lab specialist.
+        [HarmonyTranspiler]
+        [HarmonyPatch(typeof(LogisticsWorkspacePanelController), nameof(LogisticsWorkspacePanelController.CheckWorkspaceRules))]
+        public static IEnumerable<CodeInstruction> CheckWorkspaceRulesTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return RadiologyOnCallRoomHelper.SkipRadiologyOnCallRoomInSingleEmployeeCheck(instructions, "LogisticsWorkspacePanelController.CheckWorkspaceRules");
+        }
+
         [HarmonyPrefix]
         [HarmonyPatch(typeof(LogisticsWorkspacePanelController), nameof(LogisticsWorkspacePanelController.Init))]
         public static bool InitPrefix(ref DisplayedCharacterType characterType, TileObject tileObject)

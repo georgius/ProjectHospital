@@ -152,4 +152,302 @@
 		<MinHeight>6</MinHeight>
 	</GameDBRoomType>
 	
+	<!-- radiology on-call room: copy of vanilla ROOM_TYPE_ON_CALL_ROOM, but its workspaces are for lab specialists
+	     (tag lab_specialist_workspace instead of doctor_workspace and hospitalization_workspace);
+	     unlike other radiology rooms, more lab specialists work here in one shift (see RadiologyOnCallRoomHelper);
+	     icon: stat lab microscope (804, locked or invalid 805) instead of the doctor of vanilla on-call room -->
+	<GameDBRoomType ID="AGC_ROOM_TYPE_RADIOLOGY_ON_CALL_ROOM">
+		<AbbreviationLocID>AGC_ROOM_TYPE_RADIOLOGY_ON_CALL_ROOM_DESCRIPTION</AbbreviationLocID>
+		<TextureID>395</TextureID>
+		<IconIndex>804</IconIndex>
+		<AccessRights>STAFF</AccessRights>
+
+		<RequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_pc</Tag>                   <MinCount>1</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_print</Tag>                <MinCount>1</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_office_desk</Tag>          <MinCount>0</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_chair_office</Tag>         <MinCount>0</MinCount>    </GameDBRequiredEquipment>
+		</RequiredEquipment>
+
+		<LockedByDefault>false</LockedByDefault>
+
+		<BuildingModeFilters>
+			<Tag>ui_cabinets</Tag>
+			<Tag>ui_card_file</Tag>
+			<Tag>ui_sofa</Tag>
+			<Tag>ui_bookcase</Tag>
+			<Tag>ui_tv</Tag>
+			<Tag>ui_coffee_table</Tag>
+		</BuildingModeFilters>
+
+		<MinWidth>4</MinWidth>
+		<MinHeight>3</MinHeight>
+
+		<Tags>
+			<Tag>lab_specialist_workspace</Tag>
+		</Tags>
+	</GameDBRoomType>
+
+    <!-- copy of vanilla ROOM_TYPE_X_RAY_ROOM (Database/RoomTypes.xml), replaces the built-in room type; changes are marked AGC -->
+    <GameDBRoomType ID="ROOM_TYPE_X_RAY_ROOM">
+        <AbbreviationLocID>ROOM_TYPE_X_RAY_ROOM_DESCRIPTION</AbbreviationLocID>
+        <TextureID>392</TextureID>
+        <IconIndex>816</IconIndex>
+        <AccessRights>PATIENT_PROCEDURE</AccessRights>
+
+        <RequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_pc</Tag>              				<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_xray_control_panel</Tag>     		<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_xray_machine</Tag>   				<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_xray_viewer</Tag>     				<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_cabinets_equipment</Tag>   		<MinCount>1</MinCount>  </GameDBRequiredEquipment> <!-- because of barrium swallov xray exm-->
+            <GameDBRequiredEquipment>    <Tag>ui_office_desk</Tag>    			    <MinCount>0</MinCount>     </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_chair_office</Tag>    			    <MinCount>0</MinCount>     </GameDBRequiredEquipment>
+        </RequiredEquipment>
+
+        <!--Will block the room for hospitalized patients :/ AcceptsOutpatients>true</AcceptsOutpatients-->
+
+        <LockedByDefault>false</LockedByDefault>
+
+        <BuildingModeFilters>
+        	<Tag>ui_cabinets</Tag>
+        	<Tag>ui_card_file</Tag>
+        	<Tag>ui_privacy_screens</Tag>
+        	<Tag>ui_equipment_table</Tag>
+        </BuildingModeFilters>
+
+        <Tags>
+            <!-- AGC: removed tag lab_specialist_workspace -->
+            <Tag>room_x_ray</Tag>
+        </Tags>
+        
+        <RequiredSkill>SKILL_LAB_SPECIALIST_SPEC_RADIOLOGY</RequiredSkill>
+		<!--<RequiredSkill>SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION</RequiredSkill>-->
+        
+        <MinWidth>5</MinWidth>
+        <MinHeight>5</MinHeight>
+        <StatisticsMultiplier>2.0</StatisticsMultiplier>
+    </GameDBRoomType>
+
+    <!-- copy of vanilla ROOM_TYPE_CT_ROOM (Database/RoomTypes.xml), replaces the built-in room type; changes are marked AGC -->
+    <GameDBRoomType ID="ROOM_TYPE_CT_ROOM">
+        <AbbreviationLocID>ROOM_TYPE_CT_ROOM_DESCRIPTION</AbbreviationLocID>
+        <TextureID>374</TextureID>
+        <IconIndex>844</IconIndex>
+        <AccessRights>PATIENT_PROCEDURE</AccessRights>
+
+        <RequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_pc</Tag>              				<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_ct</Tag>         					<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_cabinets_equipment</Tag>   		<MinCount>1</MinCount>  </GameDBRequiredEquipment> <!--because of ct enterography-->
+            <GameDBRequiredEquipment>    <Tag>ui_radiology_viewer</Tag>				<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_office_desk</Tag>    			    <MinCount>0</MinCount>     </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_chair_office</Tag>    			    <MinCount>0</MinCount>     </GameDBRequiredEquipment>
+        </RequiredEquipment>
+
+        <!--Will block the room for hospitalized patients :/ AcceptsOutpatients>true</AcceptsOutpatients-->
+        
+        <LockedByDefault>false</LockedByDefault>
+
+        <BuildingModeFilters>
+        	<Tag>ui_cabinets</Tag>
+        	<Tag>ui_card_file</Tag>
+        	<Tag>ui_privacy_screens</Tag>
+        	<Tag>ui_equipment_table</Tag>
+        </BuildingModeFilters>
+
+        <Tags>
+            <!-- AGC: removed tag lab_specialist_workspace -->
+            <Tag>room_ct</Tag>
+        </Tags>
+
+        <RequiredSkill>SKILL_LAB_SPECIALIST_SPEC_RADIOLOGY</RequiredSkill>
+        
+        <MinWidth>5</MinWidth>
+        <MinHeight>5</MinHeight>
+        <StatisticsMultiplier>2.0</StatisticsMultiplier>
+    </GameDBRoomType>
+
+    <!-- copy of vanilla ROOM_TYPE_MRI_ROOM (Database/RoomTypes.xml), replaces the built-in room type; changes are marked AGC -->
+    <GameDBRoomType ID="ROOM_TYPE_MRI_ROOM">
+        <AbbreviationLocID>ROOM_TYPE_MRI_ROOM_DESCRIPTION</AbbreviationLocID>
+        <TextureID>373</TextureID>
+        <IconIndex>842</IconIndex>
+        <AccessRights>PATIENT_PROCEDURE</AccessRights>
+        
+        <RequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_pc</Tag>              				<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_mri</Tag>        					<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_radiology_viewer</Tag>				<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_office_desk</Tag>    			    <MinCount>0</MinCount>     </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_chair_office</Tag>    			    <MinCount>0</MinCount>     </GameDBRequiredEquipment>
+        </RequiredEquipment>
+
+        <!--Will block the room for hospitalized patients :/ AcceptsOutpatients>true</AcceptsOutpatients-->
+        
+        <LockedByDefault>false</LockedByDefault>
+
+        <BuildingModeFilters>
+        	<Tag>ui_cabinets</Tag>
+        	<Tag>ui_card_file</Tag>
+        	<Tag>ui_privacy_screens</Tag>
+        	<Tag>ui_equipment_table</Tag>
+        	<Tag>ui_cabinets_equipment</Tag>
+        </BuildingModeFilters>
+
+        <Tags>
+            <!-- AGC: removed tag lab_specialist_workspace -->
+            <Tag>room_mri</Tag>
+        </Tags>
+
+        <RequiredSkill>SKILL_LAB_SPECIALIST_SPEC_RADIOLOGY</RequiredSkill>
+        
+        <MinWidth>6</MinWidth>
+        <MinHeight>5</MinHeight>
+        <StatisticsMultiplier>2.0</StatisticsMultiplier>
+    </GameDBRoomType>
+
+    <!-- copy of vanilla ROOM_TYPE_ANGIOGRAPHY_ROOM (Database/RoomTypes.xml), replaces the built-in room type; changes are marked AGC -->
+    <GameDBRoomType ID="ROOM_TYPE_ANGIOGRAPHY_ROOM">
+        <AbbreviationLocID>ROOM_TYPE_ANGIOGRAPHY_ROOM_DESCRIPTION</AbbreviationLocID>
+        <TextureID>372</TextureID>
+        <IconIndex>840</IconIndex>
+        <AccessRights>PATIENT_PROCEDURE</AccessRights>
+
+        <RequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_pc</Tag>              				<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_cabinets_equipment</Tag>   		<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_angiopanel</Tag>     				<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_angio_viewer</Tag>    				<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_angiography</Tag> 					<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_office_desk</Tag>    			    <MinCount>0</MinCount>     </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_chair_office</Tag>    			    <MinCount>0</MinCount>     </GameDBRequiredEquipment>
+        </RequiredEquipment>
+
+        <!--Will block the room for hospitalized patients :/ AcceptsOutpatients>true</AcceptsOutpatients-->
+
+        <LockedByDefault>false</LockedByDefault>
+
+        <BuildingModeFilters>
+        	<Tag>ui_cabinets</Tag>
+        	<Tag>ui_card_file</Tag>
+        	<Tag>ui_privacy_screens</Tag>
+        	<Tag>ui_equipment_table</Tag>
+        </BuildingModeFilters>
+
+        <Tags>
+            <!-- AGC: removed tag lab_specialist_workspace -->
+            <Tag>room_angiography</Tag>
+        </Tags>
+
+        <RequiredSkill>SKILL_LAB_SPECIALIST_SPEC_RADIOLOGY</RequiredSkill>
+
+        <MinWidth>5</MinWidth>
+        <MinHeight>5</MinHeight>
+        <StatisticsMultiplier>2.0</StatisticsMultiplier>
+
+    </GameDBRoomType>
+
+    <!-- copy of vanilla ROOM_TYPE_RADIO_CARDIO_UNIT (Database/RoomTypes.xml), replaces the built-in room type; changes are marked AGC -->
+    <GameDBRoomType ID="ROOM_TYPE_RADIO_CARDIO_UNIT">
+        <AbbreviationLocID>ROOM_TYPE_CARDIOVASCULAR_DIAGNOSTIC_UNIT_GS_DESCRIPTION</AbbreviationLocID>
+        <TextureID>369</TextureID>
+        <IconIndex>834</IconIndex>
+        <AccessRights>PATIENT_PROCEDURE</AccessRights>
+
+        <RequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_pc</Tag>                   			<MinCount>1</MinCount>    </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_print</Tag>              				<MinCount>1</MinCount>    </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_cabinets_equipment</Tag>        		<MinCount>1</MinCount>    </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_exam_table</Tag>           			<MinCount>1</MinCount>    </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_exam_lamp_def</Tag>        			<MinCount>1</MinCount>    </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_clean_hands</Tag>          			<MinCount>1</MinCount>    </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_usg</Tag>       						<MinCount>1</MinCount>    </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_electrocardiograph</Tag>   			<MinCount>1</MinCount>    </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_biohazard_bin</Tag>      				<MinCount>1</MinCount>    </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_lab_analyzer</Tag>                   	<MinCount>0</MinCount>    </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_office_desk</Tag>    			    <MinCount>0</MinCount>     </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_chair_office</Tag>    			    <MinCount>0</MinCount>     </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_equipment_table</Tag>          	<MinCount>0</MinCount>    </GameDBRequiredEquipment>
+        </RequiredEquipment>
+
+        <LockedByDefault>false</LockedByDefault>
+
+        <BuildingModeFilters>
+            <Tag>ui_mobile_cabinet</Tag>
+            <Tag>ui_cabinets</Tag>
+            <Tag>ui_bookcase</Tag>
+            <Tag>ui_card_file</Tag>
+            <Tag>ui_chair_def</Tag>
+            <Tag>ui_privacy_screens</Tag>
+        </BuildingModeFilters>
+
+        <Tags>
+            <!-- AGC: removed tag lab_specialist_workspace -->
+            <Tag>ultrasonograph</Tag>
+            <Tag>electrocardiograph</Tag>
+            <Tag>electrocardiograph_mandatory</Tag>
+            <Tag>cardio_unit</Tag>
+            <Tag>table_equipment</Tag>
+        </Tags>
+
+        <RequiredSkill>SKILL_LAB_SPECIALIST_SPEC_CARDIOLOGY</RequiredSkill>
+
+        <MinWidth>5</MinWidth>
+        <MinHeight>4</MinHeight>
+        <StatisticsMultiplier>2.0</StatisticsMultiplier>
+    </GameDBRoomType>
+
+    <!-- copy of vanilla ROOM_TYPE_RADIO_SONO_UNIT (Database/RoomTypes.xml), replaces the built-in room type; changes are marked AGC -->
+    <GameDBRoomType ID="ROOM_TYPE_RADIO_SONO_UNIT">
+        <AbbreviationLocID>ROOM_TYPE_DIAGNOSTIC_SONOGRAPHY_UNIT_GS_DESCRIPTION</AbbreviationLocID>
+        <TextureID>399</TextureID>
+        <IconIndex>830</IconIndex>
+        <AccessRights>PATIENT_PROCEDURE</AccessRights>
+
+        <RequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_pc</Tag>              					<MinCount>1</MinCount>    </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_print</Tag>         					<MinCount>1</MinCount>    </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_exam_table</Tag>      					<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_exam_lamp_def</Tag>   					<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_biohazard_bin</Tag> 					<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_clean_hands</Tag>     					<MinCount>1</MinCount>    </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_cabinets_equipment</Tag>   			<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_usg</Tag>  							<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_elastograph</Tag>     					<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_shockwave</Tag>       					<MinCount>1</MinCount>  </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_office_desk</Tag>    			    <MinCount>0</MinCount>     </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_chair_office</Tag>    			    <MinCount>0</MinCount>     </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_equipment_table</Tag>          	<MinCount>0</MinCount>    </GameDBRequiredEquipment>
+        </RequiredEquipment>
+
+        <LockedByDefault>false</LockedByDefault>
+
+        <BuildingModeFilters>
+            <Tag>ui_mobile_cabinet</Tag>
+            <Tag>ui_cabinets</Tag>
+            <Tag>ui_bookcase</Tag>
+            <Tag>ui_card_file</Tag>
+            <Tag>ui_chair_def</Tag>
+            <Tag>ui_privacy_screens</Tag>
+        </BuildingModeFilters>
+
+        <Tags>
+            <!-- AGC: removed tag lab_specialist_workspace -->
+            <Tag>ultrasonograph</Tag>
+            <Tag>shockwave</Tag>
+            <Tag>shockwave_mandatory</Tag>
+            <Tag>elastograph</Tag>
+            <Tag>elastograph_mandatory</Tag>
+            <Tag>sonography_unit</Tag>
+            <Tag>table_equipment</Tag>
+        </Tags>
+
+        <RequiredSkill>SKILL_LAB_SPECIALIST_SPEC_USG</RequiredSkill>
+
+        <MinWidth>5</MinWidth>
+        <MinHeight>4</MinHeight>
+        <StatisticsMultiplier>2.0</StatisticsMultiplier>
+    </GameDBRoomType>
+
 </Database>

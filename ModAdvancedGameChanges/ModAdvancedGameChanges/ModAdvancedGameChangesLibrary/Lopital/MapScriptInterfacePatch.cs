@@ -1,6 +1,7 @@
 ﻿using GLib;
 using HarmonyLib;
 using Lopital;
+using ModAdvancedGameChanges.Helpers;
 using System;
 using System.Collections.Generic;
 
@@ -9,6 +10,17 @@ namespace ModAdvancedGameChanges.Lopital
     [HarmonyPatch(typeof(MapScriptInterface))]
     public static class MapScriptInterfacePatch
     {
+        // Vanilla FindClosestWorkspace (placing an employee at a free desk, e.g. after hiring) drops the found desk
+        // when the room at the position accepts outpatients or belongs to radiology and already has an employee in the shift:
+        //   if (room != null && (room.AcceptsOutpatients || room.department == DPT_RADIOLOGY) && room.GetEmployeeCount(shift) > 0) => NOTIF_ROOM_FULL
+        // The radiology on-call room has a workspace for each lab specialist.
+        [HarmonyTranspiler]
+        [HarmonyPatch(typeof(MapScriptInterface), nameof(MapScriptInterface.FindClosestWorkspace))]
+        public static IEnumerable<CodeInstruction> FindClosestWorkspaceTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return RadiologyOnCallRoomHelper.SkipRadiologyOnCallRoomInSingleEmployeeCheck(instructions, "MapScriptInterface.FindClosestWorkspace");
+        }
+
         [HarmonyPrefix]
         [HarmonyPatch(typeof(MapScriptInterface), nameof(MapScriptInterface.FindClosestDirtyTileInARoom))]
         public static bool FindClosestDirtyTileInARoomPrefix(Room room, Vector2i characterPosition, MapScriptInterface __instance, ref Vector2i __result)

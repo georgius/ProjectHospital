@@ -66,6 +66,7 @@
     <Compile Include="Helpers\PharmacyHelper.cs" />
     <Compile Include="Helpers\PrivateFieldAccessHelper.cs" />
     <Compile Include="Helpers\ProcedureScriptHelper.cs" />
+    <Compile Include="Helpers\RadiologyOnCallRoomHelper.cs" />
     <Compile Include="Helpers\TraineeConsultationHelper.cs" />
     <Compile Include="Helpers\TraineeExamHelper.cs" />
     <Compile Include="Helpers\WorkplaceHelper.cs" />
@@ -73,6 +74,7 @@
     <Compile Include="Lopital\BehaviorJanitorPatch.cs" />
     <Compile Include="DepartmentManagementLogisticsHybridControllerPatch.cs" />
     <Compile Include="HospitalManagementInsuranceCompanyControllerPatch.cs" />
+    <Compile Include="LogisticsUIControllerAssignWorkspacePatch.cs" />
     <Compile Include="LogisticsWorkspacePanelControllerPatch.cs" />
     <Compile Include="Lopital\BehaviorLabSpecialistPatch.cs" />
     <Compile Include="Lopital\BehaviorNursePatch.cs" />
