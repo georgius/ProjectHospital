@@ -109,6 +109,7 @@
     <Compile Include="Lopital\RoomPatch.cs" />
     <Compile Include="Lopital\SkillPatch.cs" />
     <Compile Include="Lopital\SkillSetPatch.cs" />
+    <Compile Include="Lopital\WalkComponentPatch.cs" />
     <Compile Include="ModAdvancedGameChanges.cs" />
     <Compile Include="PopupPanelControllerPatch.cs" />
     <Compile Include="SelectSpecializationFloatingControllerPatch.cs" />

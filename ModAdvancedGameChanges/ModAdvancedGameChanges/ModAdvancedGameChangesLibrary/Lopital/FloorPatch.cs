@@ -154,6 +154,32 @@ namespace ModAdvancedGameChanges
 
             return false;
         }
+
+        // vanilla clears users at home only for employees; patient who left can keep a chair reserved
+        // (see WalkComponentPatch), release it on validation (day start after recycling patients, after dismissing a character);
+        // a returning patient is switched from Left back to Spawned before validation, so both states mean "not in hospital"
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(Floor), "ValidateObject")]
+        public static void ValidateObjectPostfix(TileObject tileObject)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            Entity user = tileObject.User;
+            BehaviorPatient patient = user?.GetComponent<BehaviorPatient>();
+
+            if ((patient != null)
+                && ((patient.m_state.m_patientState == PatientState.Left)
+                    || (patient.m_state.m_patientState == PatientState.Spawned)
+                    || (patient.m_state.m_patientState == PatientState.SpawnedFromDisabledInsurance)))
+            {
+                Debug.Log(System.Reflection.MethodBase.GetCurrentMethod(), $"{tileObject.m_state.m_gameDBObject.Entry.DatabaseID} at {tileObject.m_state.m_position}, user {user.Name} not in hospital ({patient.m_state.m_patientState}), cleared");
+
+                tileObject.User = null;
+            }
+        }
     }
 
     public static class FloorExtensions
