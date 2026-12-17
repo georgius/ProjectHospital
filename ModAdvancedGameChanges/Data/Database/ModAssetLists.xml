@@ -52,10 +52,22 @@
 		<Type>TEXTURE_CUSTOM_PREFAB_SPRITE</Type>
 		<File>MOD_ROOT/Assets/consultant_room.png</File>
 	</GameDBAsset>
+	<GameDBAsset ID="AGC_ASSET_RESTROOM">
+		<Type>TEXTURE_CUSTOM_PREFAB_SPRITE</Type>
+		<File>MOD_ROOT/Assets/restroom.png</File>
+	</GameDBAsset>
+	<GameDBAsset ID="AGC_ASSET_RESTROOM_2">
+		<Type>TEXTURE_CUSTOM_PREFAB_SPRITE</Type>
+		<File>MOD_ROOT/Assets/restroom_2.png</File>
+	</GameDBAsset>
 	
 	<GameDBAsset ID="AGC_ASSET_PREFAB_ROOM_TYPE_RESTROOM">
 		<Type>PREFAB</Type>
 		<File>MOD_ROOT/Prefabs/agc_prefab_restroom_nw.xml</File>
+	</GameDBAsset>
+	<GameDBAsset ID="AGC_ASSET_PREFAB_ROOM_TYPE_RESTROOM_2">
+		<Type>PREFAB</Type>
+		<File>MOD_ROOT/Prefabs/agc_prefab_restroom_2_nw.xml</File>
 	</GameDBAsset>
 	<GameDBAsset ID="AGC_ASSET_PREFAB_ROOM_TYPE_EXAM_ROOM">
 		<Type>PREFAB</Type>
