@@ -1674,6 +1674,10 @@ namespace ModAdvancedGameChanges.Lopital
 
                                     if (position != Vector2i.ZERO_VECTOR)
                                     {
+                                        // no reception examination, doctor has to start with interview
+                                        __instance.ScheduleExamination(Database.Instance.GetEntry<GameDBExamination>(Examinations.Vanilla.Interview));
+                                        __instance.m_state.m_finishedAtReception = true;
+
                                         __instance.GetComponent<WalkComponent>().SetDestination(position, room.GetFloorIndex(), MovementType.WALKING);
 
                                         __instance.SwitchState(PatientState.GoingToWaitingRoom);
