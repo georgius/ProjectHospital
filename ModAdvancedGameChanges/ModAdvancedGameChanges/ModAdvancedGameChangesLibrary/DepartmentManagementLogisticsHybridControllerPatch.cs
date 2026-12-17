@@ -394,6 +394,158 @@ namespace ModAdvancedGameChanges
             return true;
         }
 
+        // Vanilla CreateRoomButton places clinic room buttons in a grid of 4 rows (26 px) x 2 columns (115 px), and the panel
+        // is only wide enough for 2 columns, so a department with more than 8 clinic rooms overflows to the right.
+        // For such a department the grid gets more rows, and everything below it in the logistics panel moves down.
+        private const int VanillaClinicRoomRows = 4;
+        private const float RoomButtonRowHeight = 26f;
+        private const float RoomButtonColumnWidth = 115f;
+
+        // Prefab layout of the ClinicPanel children (by name) and of the ClinicPanel itself, captured before the first change.
+        private static Dictionary<string, Vector2> s_clinicPanelOriginalPositions;
+        private static Dictionary<string, Vector2> s_clinicPanelOriginalSizes;
+        private static Vector2 s_clinicPanelOriginalSize;
+
+        public static int GetClinicRoomRows(GameDBDepartment departmentType)
+        {
+            // NoClinic is not checked: radiology is NoClinic and NoDiagnoses, and vanilla UpdateLayout still shows its clinic panel
+            if (!ViewSettingsPatch.m_enabled || (departmentType == null) || (departmentType.RequiredRoomsClinic == null))
+            {
+                return VanillaClinicRoomRows;
+            }
+
+            // same rooms as in CreateRoomButtons
+            int count = departmentType.RequiredRoomsClinic.Count(r => !r.RoomDatabaseEntryRef.Entry.Hidden);
+
+            return Mathf.Max(VanillaClinicRoomRows, (count + 1) / 2);
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(DepartmentManagementLogisticsHybridController), "UpdateLayout")]
+        public static void UpdateLayoutPostfix(Department department, DepartmentManagementLogisticsHybridController __instance)
+        {
+            // Runs also with the mod disabled (rows are vanilla then), so that a layout changed before is restored.
+            GameDBDepartment departmentType = department.GetDepartmentType();
+            // vanilla UpdateLayout (or UpdateLayoutPrefix) has just decided whether the clinic panel is shown
+            float delta = __instance.m_panelClinic.activeSelf
+                ? (GetClinicRoomRows(departmentType) - VanillaClinicRoomRows) * RoomButtonRowHeight
+                : 0f;
+
+            if ((delta == 0f) && (s_clinicPanelOriginalPositions == null))
+            {
+                // nothing changed so far, prefab layout is intact
+                return;
+            }
+
+            RectTransform clinicPanel = __instance.m_panelClinic.GetComponent<RectTransform>();
+            RectTransform roomPanel = __instance.m_roomPanelClinic.GetComponent<RectTransform>();
+            RectTransform roomsLockedText = __instance.m_roomsLockedClinicText.GetComponent<RectTransform>();
+
+            if (s_clinicPanelOriginalPositions == null)
+            {
+                s_clinicPanelOriginalPositions = new Dictionary<string, Vector2>();
+                s_clinicPanelOriginalSizes = new Dictionary<string, Vector2>();
+                s_clinicPanelOriginalSize = clinicPanel.sizeDelta;
+
+                foreach (Transform child in clinicPanel)
+                {
+                    RectTransform rect = child as RectTransform;
+                    if ((rect != null) && !s_clinicPanelOriginalPositions.ContainsKey(rect.name))
+                    {
+                        s_clinicPanelOriginalPositions.Add(rect.name, rect.anchoredPosition);
+                        s_clinicPanelOriginalSizes.Add(rect.name, rect.sizeDelta);
+                    }
+                }
+            }
+
+            if (!s_clinicPanelOriginalPositions.ContainsKey(roomPanel.name))
+            {
+                Debug.Log(System.Reflection.MethodBase.GetCurrentMethod(), $"clinic room panel {roomPanel.name} not found in clinic panel, layout not changed");
+                return;
+            }
+
+            // room panel has its pivot at the top
+            float roomPanelBottom = s_clinicPanelOriginalPositions[roomPanel.name].y - s_clinicPanelOriginalSizes[roomPanel.name].y;
+
+            // ClinicPanel has its pivot at the top, so it grows down
+            clinicPanel.sizeDelta = new Vector2(s_clinicPanelOriginalSize.x, s_clinicPanelOriginalSize.y + delta);
+
+            foreach (Transform child in clinicPanel)
+            {
+                RectTransform rect = child as RectTransform;
+                Vector2 position;
+
+                if ((rect == null) || !s_clinicPanelOriginalPositions.TryGetValue(rect.name, out position))
+                {
+                    continue;
+                }
+
+                Vector2 size = s_clinicPanelOriginalSizes[rect.name];
+                float anchorY = rect.anchorMin.y;
+
+                // children anchored below the top of ClinicPanel move with its growing height; compensate to keep them in place
+                float y = position.y + (1f - anchorY) * delta;
+
+                if ((rect == roomPanel) || (rect == roomsLockedText))
+                {
+                    // pivot at the top: grows down
+                    rect.sizeDelta = new Vector2(size.x, size.y + delta);
+                }
+                else if (position.y + (anchorY - 1f) * s_clinicPanelOriginalSize.y < roomPanelBottom)
+                {
+                    // shared rooms, staff, separator, ... below the room grid
+                    y -= delta;
+                }
+
+                rect.anchoredPosition = new Vector2(position.x, y);
+            }
+
+            if (delta == 0f)
+            {
+                return;
+            }
+
+            // Vanilla UpdateLayout (or UpdateLayoutPrefix) set these absolutely just before.
+            // Its NoDiagnoses branch leaves the hidden statistics panel where it was, so don't move it there.
+            if (!departmentType.NoDiagnoses || (departmentType == Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment)))
+            {
+                RectTransform statistics = __instance.m_panelStatistics.GetComponent<RectTransform>();
+                statistics.anchoredPosition = new Vector2(statistics.anchoredPosition.x, statistics.anchoredPosition.y - delta);
+            }
+
+            RectTransform bottom = __instance.m_panelBottom.GetComponent<RectTransform>();
+            bottom.anchoredPosition = new Vector2(bottom.anchoredPosition.x, bottom.anchoredPosition.y - delta);
+
+            RectTransform panel = __instance.GetComponent<RectTransform>();
+            panel.sizeDelta = new Vector2(panel.sizeDelta.x, panel.sizeDelta.y + delta);
+        }
+
+        // Places the clinic room buttons into the grid with more rows (see UpdateLayoutPostfix).
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(DepartmentManagementLogisticsHybridController), nameof(DepartmentManagementLogisticsHybridController.CreateRoomButtons))]
+        public static void CreateRoomButtonsPostfix(bool clinic, bool shared, List<GameObject> ___m_roomButtons)
+        {
+            if (!ViewSettingsPatch.m_enabled || !clinic || shared)
+            {
+                return;
+            }
+
+            int rows = GetClinicRoomRows(Hospital.Instance.m_activeDepartment.GetEntity().GetDepartmentType());
+            if (rows == VanillaClinicRoomRows)
+            {
+                return;
+            }
+
+            for (int i = 0; i < ___m_roomButtons.Count; i++)
+            {
+                // same formula as vanilla CreateRoomButton, with more rows
+                ___m_roomButtons[i].GetComponent<RectTransform>().anchoredPosition = new Vector3(
+                    50f + (i / rows) * RoomButtonColumnWidth,
+                    -18f - (i % rows) * RoomButtonRowHeight,
+                    1000f);
+            }
+        }
+
         // Original Update() starts with:
         //   this.m_panelStatistics.SetActive(!activeDepartment...m_departmentType.Entry.NoDiagnoses);
         // Re-enabling the panel afterwards (postfix) toggles it every frame, which fires OnDisable/OnEnable on its children.
