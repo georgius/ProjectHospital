@@ -1,0 +1,52 @@
+<Database>
+
+	<GameDBSkill ID="SKILL_LAB_SPECIALIST_SPEC_HEMATOLOGY">
+        <AbbreviationLocID>SKILL_LAB_SPECIALIST_SPEC_HEMATOLOGY_DESCRIPTION</AbbreviationLocID>
+        <IconIndex>2382</IconIndex>
+    </GameDBSkill>
+	
+	<GameDBSkill ID="SKILL_LAB_SPECIALIST_SPEC_MICROBIOLOGY">
+        <AbbreviationLocID>SKILL_LAB_SPECIALIST_SPEC_MICROBIOLOGY_DESCRIPTION</AbbreviationLocID>
+        <IconIndex>2334</IconIndex>
+    </GameDBSkill>
+	
+	<GameDBSkill ID="SKILL_LAB_SPECIALIST_SPEC_HISTOLOGY">
+        <AbbreviationLocID>SKILL_LAB_SPECIALIST_SPEC_HISTOLOGY_DESCRIPTION</AbbreviationLocID>
+        <IconIndex>2340</IconIndex>
+    </GameDBSkill>
+
+	<!-- consultant skills: first specialization selectable by doctors, nurses, lab specialists and janitors (icon: graduation cap, custom icon colored for both dark and light background);
+	     never assigned randomly: no ParentSkill (doctor's random first specialization takes children of SKILL_DOC_QUALIF_GENERAL_MEDICINE) -->
+	<GameDBSkill ID="SKILL_DOC_SPEC_CONSULTANT">
+        <AbbreviationLocID>SKILL_DOC_SPEC_CONSULTANT_DESCRIPTION</AbbreviationLocID>
+        <IconIndex>2535</IconIndex>
+        <CustomIconAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconAssetRef>
+        <CustomIconLightBackgroundAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconLightBackgroundAssetRef>
+        <ExtraLevelingPercent>0</ExtraLevelingPercent>
+    </GameDBSkill>
+
+	<GameDBSkill ID="SKILL_NURSE_SPEC_CONSULTANT">
+        <AbbreviationLocID>SKILL_NURSE_SPEC_CONSULTANT_DESCRIPTION</AbbreviationLocID>
+        <IconIndex>2535</IconIndex>
+        <CustomIconAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconAssetRef>
+        <CustomIconLightBackgroundAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconLightBackgroundAssetRef>
+        <ExtraLevelingPercent>0</ExtraLevelingPercent>
+    </GameDBSkill>
+
+	<GameDBSkill ID="SKILL_LAB_SPECIALIST_SPEC_CONSULTANT">
+        <AbbreviationLocID>SKILL_LAB_SPECIALIST_SPEC_CONSULTANT_DESCRIPTION</AbbreviationLocID>
+        <IconIndex>2535</IconIndex>
+        <CustomIconAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconAssetRef>
+        <CustomIconLightBackgroundAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconLightBackgroundAssetRef>
+        <ExtraLevelingPercent>0</ExtraLevelingPercent>
+    </GameDBSkill>
+
+	<GameDBSkill ID="SKILL_JANITOR_SPEC_CONSULTANT">
+        <AbbreviationLocID>SKILL_JANITOR_SPEC_CONSULTANT_DESCRIPTION</AbbreviationLocID>
+        <IconIndex>2535</IconIndex>
+        <CustomIconAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconAssetRef>
+        <CustomIconLightBackgroundAssetRef>AGC_ASSET_SKILL_CONSULTANT</CustomIconLightBackgroundAssetRef>
+        <ExtraLevelingPercent>0</ExtraLevelingPercent>
+    </GameDBSkill>
+	
+</Database>
