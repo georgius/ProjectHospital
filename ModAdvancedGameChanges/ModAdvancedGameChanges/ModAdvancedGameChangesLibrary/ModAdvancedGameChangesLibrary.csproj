@@ -63,6 +63,7 @@
     <Compile Include="Helpers\ExamLevelHelper.cs" />
     <Compile Include="Helpers\MethodAccessHelper.cs" />
     <Compile Include="Helpers\NeedsHelper.cs" />
+    <Compile Include="Helpers\PharmacyHelper.cs" />
     <Compile Include="Helpers\PrivateFieldAccessHelper.cs" />
     <Compile Include="Helpers\ProcedureScriptHelper.cs" />
     <Compile Include="Helpers\TraineeConsultationHelper.cs" />

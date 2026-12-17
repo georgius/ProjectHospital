@@ -121,17 +121,13 @@ namespace ModAdvancedGameChanges.Lopital
                     GameDBProcedure entry = Database.Instance.GetEntry<GameDBProcedure>(Procedures.Vanilla.Pharmacy);
 
                     Department administrativeDepartment = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.AdministrativeDepartment));
-                    ProcedureSceneAvailability availability =
-                        ViewSettingsPatch.m_enablePedestriansGoToPharmacy[SettingsManager.Instance.m_viewSettings].m_value
-                         ? __instance.GetComponent<ProcedureComponent>().GetProcedureAvailabilty(entry, __instance.m_entity, administrativeDepartment, AccessRights.PATIENT, EquipmentListRules.ONLY_FREE)
-                         : ProcedureSceneAvailability.STAFF_UNAVAILABLE;
                     float probabilityPercent = (DayTime.Instance.GetShift() == Shift.DAY)
                         ? Tweakable.Mod.PedestrianPharmacyProbabilityDayPercent()
                         : Tweakable.Mod.PedestrianPharmacyProbabilityDayNightPercent();
 
-                    if ((UnityEngine.Random.Range(0f, 100f) <= probabilityPercent)
-                        && ((availability == ProcedureSceneAvailability.AVAILABLE)
-                            || (availability == ProcedureSceneAvailability.STAFF_BUSY)))
+                    if (ViewSettingsPatch.m_enablePedestriansGoToPharmacy[SettingsManager.Instance.m_viewSettings].m_value
+                        && (UnityEngine.Random.Range(0f, 100f) <= probabilityPercent)
+                        && PharmacyHelper.IsPharmacyOpen(__instance.m_entity, administrativeDepartment, entry))
                     {
                         __instance.GetComponent<ProcedureComponent>().StartProcedure(entry, __instance.m_entity, administrativeDepartment, AccessRights.PATIENT, EquipmentListRules.ONLY_FREE);
                         __instance.SwitchState(BehaviorPedestrianState.Walking);

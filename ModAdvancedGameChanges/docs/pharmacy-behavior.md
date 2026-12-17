@@ -31,7 +31,7 @@ The visit of pharmacy is same for patients and pedestrians:
 The *Patients waiting for pharmacy* hospital statistic shows all customers in the pharmacy queue, including pedestrians.
 
 ## Patients
-The patient goes to pharmacy when leaving hospital after being treated and after paying for treatment, if the pharmacy is available (there is a pharmacy with a pharmacist on duty, the pharmacist can be busy).
+The patient goes to pharmacy when leaving hospital after being treated and after paying for treatment, if the pharmacy is available (there is a pharmacy with a pharmacist of the current shift in the hospital, the pharmacist can be busy; a pharmacist commuting, going home or in training does not count).
 Otherwise the patient goes home directly.
 
 - **Restricted drugs** are the drugs prescribed by doctor (planned treatments picked up in pharmacy). The patient pays their prices specified in game files.
@@ -42,7 +42,7 @@ The pedestrians going to pharmacy can be disabled by option *[AGC] Enable pedest
 
 The game simulates `AGC_TWEAKABLE_PEDESTRIAN_COUNT` pedestrians. At the start of each day, missing pedestrians are created and pedestrians over the count are removed (only pedestrians not walking at the moment).
 Each pedestrian appears again after a random time between 0.5 and 2 game hours. Then the pedestrian:
-- goes to pharmacy with probability `AGC_TWEAKABLE_PEDESTRIAN_PHARMACY_PROBABILITY_DAY_PERCENT` in day shift or `AGC_TWEAKABLE_PEDESTRIAN_PHARMACY_PROBABILITY_NIGHT_PERCENT` in night shift, if the pharmacy is available (there is a pharmacy with a pharmacist on duty, the pharmacist can be busy),
+- goes to pharmacy with probability `AGC_TWEAKABLE_PEDESTRIAN_PHARMACY_PROBABILITY_DAY_PERCENT` in day shift or `AGC_TWEAKABLE_PEDESTRIAN_PHARMACY_PROBABILITY_NIGHT_PERCENT` in night shift, if the pharmacy is available (there is a pharmacy with a pharmacist of the current shift in the hospital, the pharmacist can be busy; a pharmacist commuting, going home or in training does not count),
 - otherwise in day shift walks around hospital, stays for a while and walks away,
 - otherwise in night shift does not appear and tries again later.
 
