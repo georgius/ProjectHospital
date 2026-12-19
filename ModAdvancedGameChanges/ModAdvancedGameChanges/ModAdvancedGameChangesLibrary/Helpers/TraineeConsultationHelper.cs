@@ -63,6 +63,11 @@ namespace ModAdvancedGameChanges.Helpers
             List<TileObject> chairs = TraineeExamHelper.FindFreeExamRoomChairs(trainingDepartment, out examRoom, TraineeConsultationHelper.ChairsNeeded);
             if (chairs == null)
             {
+                if (TraineeExamHelper.HasExamRoom(trainingDepartment))
+                {
+                    TraineeExamHelper.SetNoExamRoomMarker(trainee.m_entity, SatisfationModifiers.Mod.TraineeConsultationNoExamRoom, true);
+                }
+
                 return false;
             }
 
@@ -84,6 +89,8 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             consultation.Reserve(examRoom, chairs, consultant);
+            TraineeExamHelper.SetNoExamRoomMarker(trainee.m_entity, SatisfationModifiers.Mod.TraineeConsultationNoExamRoom, false);
+
             return true;
         }
 

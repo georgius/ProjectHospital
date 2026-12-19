@@ -328,6 +328,40 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Marks the trainee who missed an exam or a consultation only because no exam room was free
+        /// (<see cref="SatisfationModifiers.Mod.TraineeExamNoExamRoom"/>, <see cref="SatisfationModifiers.Mod.TraineeConsultationNoExamRoom"/>).
+        /// </summary>
+        public static void SetNoExamRoomMarker(Entity trainee, string marker, bool set)
+        {
+            MoodComponent moodComponent = trainee.GetComponent<MoodComponent>();
+
+            if ((moodComponent == null) || (moodComponent.HasSatisfactionModifier(marker) == set))
+            {
+                return;
+            }
+
+            if (set)
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{trainee.Name}, no free exam room, {marker}");
+
+                moodComponent.AddSatisfactionModifier(marker);
+            }
+            else
+            {
+                moodComponent.RemoveSatisfactionModifier(marker);
+            }
+        }
+
+        /// <summary>
+        /// Gets count of employees marked by <see cref="SetNoExamRoomMarker"/>.
+        /// </summary>
+        public static int GetNoExamRoomCount(string marker)
+        {
+            return Hospital.Instance.m_characters.FindAll(c =>
+                (c.GetComponent<EmployeeComponent>() != null) && (c.GetComponent<MoodComponent>()?.HasSatisfactionModifier(marker) ?? false)).Count;
+        }
+
+        /// <summary>
         /// Checks if Training department has an exam room for the exam (valid room with exam workspace tag and enough office chairs),
         /// regardless of whether it is reserved by another exam or the chairs are used.
         /// </summary>

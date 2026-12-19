@@ -418,6 +418,18 @@
 				<LocID>AGC_SAT_MOD_TRAINEE_CONSULTATION</LocID>
 				<Text>had consultation with consultant</Text>
 			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_NO_EXAM_ROOM</LocID>
+				<Text>trainee exam postponed, no free exam room</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_TRAINEE_CONSULTATION_NO_EXAM_ROOM</LocID>
+				<Text>no consultation, no free exam room</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_ROOM_NO_FREE_EXAM_ROOM</LocID>
+				<Text>NO FREE EXAM ROOM: exams {1}, consultations {2}</Text>
+			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_GOING</LocID>

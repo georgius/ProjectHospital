@@ -9,6 +9,8 @@
             public const string AGC_LAB_SPECIALIST_DESCRIPTION = "AGC_LAB_SPECIALIST_DESCRIPTION";
             public const string AGC_JANITOR_DESCRIPTION = "AGC_JANITOR_DESCRIPTION";
 
+            public const string AGC_ROOM_NO_FREE_EXAM_ROOM = "AGC_ROOM_NO_FREE_EXAM_ROOM";
+
             public static class Scripts
             {
                 public static class JanitorCleaning

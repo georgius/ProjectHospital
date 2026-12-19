@@ -30,6 +30,18 @@
             /// </summary>
             public const string TraineeConsultation = "AGC_SAT_MOD_TRAINEE_CONSULTATION";
 
+            /// <summary>
+            /// Marker (value 0) of trainee whose exam was rescheduled, because all exam rooms were used by other exams.
+            /// Not kept by <see cref="Lopital.MoodComponentPatch"/>, so it is cleared with other satisfaction modifiers (start of day or of employee's next shift).
+            /// </summary>
+            public const string TraineeExamNoExamRoom = "AGC_SAT_MOD_TRAINEE_EXAM_NO_EXAM_ROOM";
+
+            /// <summary>
+            /// Marker (value 0) of trainee who had no consultation, because a consultant was free, but no exam room was free.
+            /// Removed when the consultation starts later, otherwise cleared as <see cref="TraineeExamNoExamRoom"/>.
+            /// </summary>
+            public const string TraineeConsultationNoExamRoom = "AGC_SAT_MOD_TRAINEE_CONSULTATION_NO_EXAM_ROOM";
+
             /// <summary>Marker of remaining days (1 - 7) until trainee exam can be taken again after failed exam, satisfaction -2 per remaining day.</summary>
             public static string TraineeExamRetakeDays(int days)
             {

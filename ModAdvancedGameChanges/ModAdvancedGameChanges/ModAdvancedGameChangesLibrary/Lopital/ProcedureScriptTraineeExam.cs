@@ -245,6 +245,7 @@ namespace ModAdvancedGameChanges.Lopital
                     Debug.Log(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, committee ready, no free exam room, trainee exam rescheduled to next shift");
 
                     TraineeExamHelper.RescheduleExam(mainCharacter);
+                    TraineeExamHelper.SetNoExamRoomMarker(mainCharacter, SatisfationModifiers.Mod.TraineeExamNoExamRoom, true);
                     this.SwitchState(ProcedureScriptTraineeExam.STATE_IDLE);
                 }
 

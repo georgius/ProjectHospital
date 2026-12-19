@@ -2,7 +2,9 @@
 using HarmonyLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
+using ModAdvancedGameChanges.Helpers;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace ModAdvancedGameChanges.Lopital
 {
@@ -161,6 +163,31 @@ namespace ModAdvancedGameChanges.Lopital
             // show it in room info (usage day / night) and in department statistics (workload of rooms)
             GameDBRoomType roomType = __instance.m_roomPersistentData.m_roomType.Entry;
             __result = (roomType != null) && roomType.HasTag(Tags.Mod.ExamWorkspace);
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(Room), nameof(Room.GetValidationText))]
+        public static void GetValidationTextPostfix(Room __instance, ref string __result)
+        {
+            if ((!ViewSettingsPatch.m_enabled)
+                || ((__instance.m_roomPersistentData.m_valid & RoomValidity.OUTDOORS) != 0)
+                || (!(__instance.m_roomPersistentData.m_roomType.Entry?.HasTag(Tags.Mod.ExamWorkspace) ?? false)))
+            {
+                return;
+            }
+
+            // exam room shows how many exams and consultations were missed, because no exam room was free
+            // (the same numbers in all exam rooms)
+            int exams = TraineeExamHelper.GetNoExamRoomCount(SatisfationModifiers.Mod.TraineeExamNoExamRoom);
+            int consultations = TraineeExamHelper.GetNoExamRoomCount(SatisfationModifiers.Mod.TraineeConsultationNoExamRoom);
+
+            if ((exams > 0) || (consultations > 0))
+            {
+                __result += StringTable.GetInstance().GetLocalizedText(
+                    Localizations.Mod.AGC_ROOM_NO_FREE_EXAM_ROOM,
+                    exams.ToString(CultureInfo.InvariantCulture),
+                    consultations.ToString(CultureInfo.InvariantCulture)) + "\n";
+            }
         }
     }
 }

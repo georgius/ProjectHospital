@@ -112,6 +112,13 @@ The exam room shows its **workload** like patient rooms: *Usage day* and *Usage 
 the room is counted in the workload of rooms in the department statistics of *Training department* and in the room usage notification at the end of shift.
 The room is used while it is reserved by an exam or a trainee consultation (from going to the room until the end); the vanilla statistic is the average of the last 12 game hours of the shift (day and night separately), kept with saved game.
 
+When an exam or a consultation was missed only because no exam room was free, all exam rooms show also **No free exam room** with the number of missed exams and consultations (another exam room would help):
+- **exam**: the committee was ready, but all exam rooms were used by other exams, the exam was rescheduled to the next shift (trainee is marked by `AGC_SAT_MOD_TRAINEE_EXAM_NO_EXAM_ROOM`),
+- **consultation**: a consultant was free, but no exam room was free (trainee is marked by `AGC_SAT_MOD_TRAINEE_CONSULTATION_NO_EXAM_ROOM`, until the consultation starts later in the shift).
+
+The numbers are counts of employees with these satisfaction modifiers (no effect on satisfaction, visible on the employee, kept with saved game).
+The game clears them at the start of the day for employees at home, otherwise at the start of employee's next shift.
+
 Seating:
 - the **committee chairman** (see [Committee](#committee), or the pedestrian replacing him/her) takes the chair at the table with a computer and a printer (the free chair closest to a computer and a printer in the room),
 - the **trainee** takes the free chair closest to a *table mess* decoration (`OBJECT_DLC_TABLE_MESS`); with more table messes one of them is chosen randomly, without any table mess the trainee takes a random free chair,
