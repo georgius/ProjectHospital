@@ -19,6 +19,12 @@ namespace ModAdvancedGameChanges.Lopital
                 return true;
             }
 
+            if (ProcedureScriptPatch.IsRadiologyProcedure(__instance, character))
+            {
+                // radiology examinations and treatments have fixed base time in vanilla
+                characterTimeConstant = Tweakable.Mod.RadiologyProcedureBaseTime();
+            }
+
             float skillRatio = (characterSkill - Skills.SkillLevelMinimum) / (Skills.SkillLevelMaximum - Skills.SkillLevelMinimum) + Tweakable.Mod.SkillRatioMinimum();
             float actionTimeMultiplier = character.GetComponent<EmployeeComponent>().GetEfficiencyTimeMultiplier();
 
@@ -48,6 +54,31 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// X-ray, CT, MRI and angiography are done only in Radiology department. USG, elastography, ECG, echo, urgent blood analysis
+        /// and shock wave lithotripsy share the scripts with procedures in other departments, so the department of the lab specialist decides.
+        /// </summary>
+        private static bool IsRadiologyProcedure(ProcedureScript script, Entity character)
+        {
+            if ((script is ProcedureScriptExaminationXray)
+                || (script is ProcedureScriptExaminationRadiology)
+                || (script is ProcedureScriptExaminationAngiography))
+            {
+                return true;
+            }
+
+            if (((!(script is ProcedureScriptExaminationGeneralEquipment)) && (!(script is ProcedureScriptTreatmentProcedure)))
+                || (character.GetComponent<BehaviorLabSpecialist>() == null))
+            {
+                return false;
+            }
+
+            Department department = character.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity();
+
+            return (department != null)
+                && (department.GetDepartmentType() == Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.Radiology));
         }
 
         public const string STATE_RESERVED = "STATE_RESERVED";

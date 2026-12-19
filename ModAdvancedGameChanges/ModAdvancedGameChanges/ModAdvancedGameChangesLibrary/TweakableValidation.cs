@@ -880,6 +880,19 @@ namespace ModAdvancedGameChanges
 
             new TweakableValidation(() =>
             {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME);
+                if (value.Value < 1)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME}' must be greater than 0.");
+                }
+                if (value.Value > 60)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME}' must be less than or equal to 60.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
                 var value = TweakableValidation.EnsureExists<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_SKILL_RATIO_MINIMUM);
                 if (value.Value < 0.001f)
                 {

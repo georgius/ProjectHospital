@@ -1,5 +1,9 @@
 # Lab specialists' tweakables
-The mod has no tweakables specific only to lab specialists. The lab specialists are affected by these tweakables described elsewhere:
+| Tweakable | Type | Default | Minimum | Maximum | Description |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME | int | 10 | 1 | 60 | The base action time in seconds of all examinations and treatments done by lab specialists of *Radiology* department: X-ray, CT, MRI, angiography, USG, elastography, ECG, echo, urgent blood analysis and shock wave lithotripsy (vanilla 20). Lower value means faster procedures. It does not affect the same procedures (e.g. USG, ECG) done in other departments. See [Radiology examination times](radiology-examination-times.md) and [Action time calculation](action-time-calculation.md). |
+
+The lab specialists are also affected by these tweakables described elsewhere:
 
 | Tweakables | Described in |
 | :-- | :-- |

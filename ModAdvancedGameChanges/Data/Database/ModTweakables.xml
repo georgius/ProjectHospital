@@ -435,6 +435,14 @@
 		<Value>3</Value>
 	</GameDBTweakableInt>
 	
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME">
+		<!--
+		The base action time (in seconds) of all examinations and treatments in Radiology department.
+		Vanilla uses 20, allowed values are 1 - 60.
+		-->
+		<Value>10</Value>
+	</GameDBTweakableInt>
+
 	<!-- vanilla -->
 	
 	<GameDBTweakableInt ID="TWEAKABLE_MAIN_SKILL_POINTS">

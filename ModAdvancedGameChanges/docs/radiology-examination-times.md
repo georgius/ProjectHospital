@@ -6,24 +6,26 @@ Estimated time needed to examine one patient on each radiology device. The numbe
 
 | Examination | Real time (seconds) | Novice | Average | Expert |
 | -- | -- | -- | -- | -- |
-| X-ray (including barium swallow) | 28 + 3T | 171 min | 57 min | 31 min |
-| CT | 25 + 3T | 170 min | 56 min | 30 min |
-| MRI | 26 + 3T | 170 min | 56 min | 30 min |
-| CT enterography | 36 + 3T | 174 min | 60 min | 34 min |
-| Angiography | 29 + 2T | 118 min | 42 min | 25 min |
-| USG, elastography, ECG, echo | 20 + T | 61 min | 23 min | 15 min |
+| X-ray (including barium swallow) | 28 + 3T | 91 min | 34 min | 21 min |
+| CT | 25 + 3T | 90 min | 33 min | 20 min |
+| MRI | 26 + 3T | 90 min | 33 min | 20 min |
+| CT enterography | 36 + 3T | 94 min | 37 min | 24 min |
+| Angiography | 29 + 2T | 65 min | 27 min | 18 min |
+| USG, elastography, ECG, echo | 20 + T | 35 min | 16 min | 11 min |
 
 Novice, average and expert times are in in-game minutes. At normal speed, 1 real second is 24 in-game seconds (0.4 minute).
 
-T is the action time with base time 20 seconds, see [Action time calculation](action-time-calculation.md). It is calculated once, when the examination starts:
+T is the action time with base time `AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME` (default 10 seconds), see [Action time calculation](action-time-calculation.md). The base time is used for lab specialists of *Radiology* department; USG, elastography, ECG and echo done in other departments have base time 20 seconds (61 / 23 / 15 minutes). The same applies to shock wave lithotripsy, the only treatment done in *Radiology* department (not in the table, it uses T once and *USG* skill). T is calculated once, when the examination starts:
 
-`T = 20 seconds / skill ratio / efficiency`, where `skill ratio = (skill level - 1) / 4 + AGC_TWEAKABLE_SKILL_RATIO_MINIMUM`
+`T = base time / skill ratio / efficiency`, where `skill ratio = (skill level - 1) / 4 + AGC_TWEAKABLE_SKILL_RATIO_MINIMUM`
 
-| Employee | Skill level | Skill ratio | Efficiency | T |
-| -- | -- | -- | -- | -- |
-| Novice | 1 | 0.2 | 75 % | 133 s |
-| Average | 3 | 0.7 | 75 % | 38 s |
-| Expert | 5 | 1.2 | 100 % | 17 s |
+| Employee | Skill level | Skill ratio | Efficiency | T (base time 10) | T (base time 20) |
+| -- | -- | -- | -- | -- | -- |
+| Novice | 1 | 0.2 | 75 % | 67 s | 133 s |
+| Average | 3 | 0.7 | 75 % | 19 s | 38 s |
+| Expert | 5 | 1.2 | 100 % | 8 s | 17 s |
+
+Skill level is the level of the used skill, not the employee's level. Novice is a lab specialist who just gained the specialization (exam level 2), the skill starts at level 1.0.
 
 ## Comparison with vanilla (mod changes disabled)
 
@@ -31,14 +33,14 @@ T is the action time with base time 20 seconds, see [Action time calculation](ac
 
 | Examination | Novice | Average | Expert |
 | -- | -- | -- | -- |
-| X-ray (including barium swallow) | 171 / 43 | 57 / 22 | 31 / 16 |
-| CT | 170 / 42 | 56 / 21 | 30 / 15 |
-| MRI | 170 / 42 | 56 / 21 | 30 / 15 |
-| CT enterography | 174 / 47 | 60 / 25 | 34 / 19 |
-| Angiography | 118 / 33 | 42 / 19 | 25 / 15 |
-| USG, elastography, ECG, echo | 61 / 19 | 23 / 12 | 15 / 10 |
+| X-ray (including barium swallow) | 91 / 43 | 34 / 22 | 21 / 16 |
+| CT | 90 / 42 | 33 / 21 | 20 / 15 |
+| MRI | 90 / 42 | 33 / 21 | 20 / 15 |
+| CT enterography | 94 / 47 | 37 / 25 | 24 / 19 |
+| Angiography | 65 / 33 | 27 / 19 | 18 / 15 |
+| USG, elastography, ECG, echo | 35 / 19 | 16 / 12 | 11 / 10 |
 
-Vanilla divides the base time by skill level (1 - 5), the mod by skill ratio (0.2 - 1.2 in default settings). With the same base time and efficiency, the mod is more than 4 times slower at every skill level:
+Vanilla divides the base time by skill level (1 - 5), the mod by skill ratio (0.2 - 1.2 in default settings). With the same base time and efficiency, the mod is more than 4 times slower at every skill level (table for base time 20 seconds):
 
 | Skill level | Skill ratio | T vanilla (75 % efficiency) | T mod (75 % efficiency) | Mod / vanilla |
 | -- | -- | -- | -- | -- |
@@ -48,12 +50,12 @@ Vanilla divides the base time by skill level (1 - 5), the mod by skill ratio (0.
 | 4 | 0.95 | 6.7 s | 28.1 s | 4.21 |
 | 5 | 1.20 | 5.3 s | 22.2 s | 4.17 |
 
-This affects every vanilla script that calls `GetActionTime` with a fixed vanilla base time and is not changed by the mod, not only radiology:
+This affects every vanilla script that calls `GetActionTime` with a fixed vanilla base time and is not changed by the mod. Examinations and treatments in *Radiology* department are no longer affected, they use `AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME`:
 
 | Scripts | Base time |
 | -- | -- |
-| Examinations: `General`, `GeneralEquipment`, `OptionalEquipment`, `SmallEquipment`, `SpecialEquipment`, `VisualTest`, `Xray`, `Radiology`, `Angiography` | 20 |
-| Treatments: `TreatmentProcedure`, `TreatmentStabilization`, `TreatmentStabilizationICU` | 20 |
+| Examinations: `General`, `GeneralEquipment` (outside *Radiology* department), `OptionalEquipment`, `SmallEquipment`, `SpecialEquipment`, `VisualTest` | 20 |
+| Treatments: `TreatmentProcedure` (outside *Radiology* department), `TreatmentStabilization`, `TreatmentStabilizationICU` | 20 |
 | Surgeries: `TreatmentSurgery*` | 10 for the first doctor, 8 for the other staff |
 | Autopsy: `DLCProcedureScriptAutopsy` | `TWEAKABLE_AUTOSPY_TIME_CONSTANT` |
 
@@ -62,7 +64,7 @@ Actions with base times from the mod's tweakables (reception, filing reports, ph
 ## Notes
 
 - Used skill: *Radiology* for X-ray, CT, MRI and angiography, *USG* for USG and elastography, *Cardiology* for ECG and echo.
-- With mod changes, an average radiologist examines about 1 patient per in-game hour in one X-ray, CT or MRI room (vanilla nearly 3), if patients come without gaps.
+- With mod changes, an average radiologist examines nearly 2 patients per in-game hour in one X-ray, CT or MRI room (vanilla nearly 3), if patients come without gaps.
 - Walking inside the room (7 - 11 seconds, included in the tables) and handling of the ECG device are guesses. Larger rooms are slower.
 - Not included: walking to radiology, stretcher transport and waiting. An aggressive patient adds about 5 seconds.
 

@@ -2,7 +2,7 @@
 Each action in game (e.g. doctors' examinations, doctors' treatments, nurses' actions, 
 lab specialists' actions, janitors' actions) has base time of execution - *base\_action\_time*.
 The base times of actions changed by mod are specified by tweakables, see [Doctors' tweakables](tweakables-doctors.md), [Nurses' tweakables](tweakables-nurses.md),
-[Janitors' tweakables](tweakables-janitors.md) and [Pharmacy tweakables](tweakables-pharmacy.md).
+[Lab specialists' tweakables](tweakables-lab-specialists.md), [Janitors' tweakables](tweakables-janitors.md) and [Pharmacy tweakables](tweakables-pharmacy.md).
 Also each action time is related to some *skill*, so *skill\_level* is part of calculation formulas.
 Let the $\mathit{skill\\_level} \in \langle 1.0, 5.0 \rangle$ and define *skill\_ratio* as
 
