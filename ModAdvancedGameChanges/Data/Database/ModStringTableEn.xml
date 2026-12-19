@@ -483,6 +483,10 @@
 				<Text>Restroom</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_PREFAB_ROOM_TYPE_COMMON_ROOM_ABBR</LocID>
+				<Text>Common room</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_PREFAB_ROOM_TYPE_EXAM_ROOM_ABBR</LocID>
 				<Text>Exam room</Text>  
 			</GameDBLocalizedString>

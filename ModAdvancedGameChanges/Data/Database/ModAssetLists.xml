@@ -69,6 +69,10 @@
 		<Type>PREFAB</Type>
 		<File>MOD_ROOT/Prefabs/agc_prefab_restroom_2_nw.xml</File>
 	</GameDBAsset>
+	<GameDBAsset ID="AGC_ASSET_PREFAB_ROOM_TYPE_COMMON_ROOM">
+		<Type>PREFAB</Type>
+		<File>MOD_ROOT/Prefabs/agc_prefab_common_room_nw.xml</File>
+	</GameDBAsset>
 	<GameDBAsset ID="AGC_ASSET_PREFAB_ROOM_TYPE_EXAM_ROOM">
 		<Type>PREFAB</Type>
 		<File>MOD_ROOT/Prefabs/agc_prefab_exam_room_nw.xml</File>
