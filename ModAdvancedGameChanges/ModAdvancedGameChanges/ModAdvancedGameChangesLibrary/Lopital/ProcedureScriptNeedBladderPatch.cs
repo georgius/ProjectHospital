@@ -74,64 +74,89 @@ namespace ModAdvancedGameChanges.Lopital
             return false;
         }
 
+        /// <summary>
+        /// Gets the department whose toilets are preferred: department of the exam room for exam participants,
+        /// radiology for patients in radiology (their own department can be far away), otherwise department of the character.
+        /// </summary>
+        private static Department GetPreferredDepartment(Entity character)
+        {
+            EmployeeComponent employee = character.GetComponent<EmployeeComponent>();
+            if (employee != null)
+            {
+                return TraineeExamHelper.GetExamNeedsDepartment(character) ?? employee.m_state.m_department.GetEntity();
+            }
+
+            BehaviorPatient patient = character.GetComponent<BehaviorPatient>();
+
+            return RadiologyHelper.IsInRadiology(patient)
+                ? MapScriptInterface.Instance.GetRoomAt(character.GetComponent<WalkComponent>()).m_roomPersistentData.m_department.GetEntity()
+                : patient.GetDepartment();
+        }
+
+        /// <summary>
+        /// Finds the closest free toilet: in preferred department on the same floor, then in any department on the same floor,
+        /// then in any department on any floor (closest floor first). Toilets of other closed departments are not used.
+        /// </summary>
+        private static TileObject FindToilet(Entity character, Department preferredDepartment, GameDBProcedure procedure)
+        {
+            WalkComponent walkComponent = character.GetComponent<WalkComponent>();
+            Vector2i position = walkComponent.GetCurrentTile();
+            int floorIndex = walkComponent.GetFloorIndex();
+
+            string[] tags = procedure?.RequiredEquipment?.Select(eq => eq.Tag).ToArray() ?? new string[] { };
+            string[] roomTags = procedure?.RequiredRoomTags ?? new string[] { };
+            AccessRights accessRights = (character.GetComponent<BehaviorPatient>() != null) ? AccessRights.PATIENT : AccessRights.STAFF_ONLY;
+
+            return Hospital.Instance.m_departments
+                .Where(d => (d == preferredDepartment) || (!d.IsClosed()))
+                .Select(d => new
+                {
+                    Department = d,
+                    Toilet = MapScriptInterface.Instance.FindClosestFreeObjectWithTagsAndRoomTags(position, floorIndex, d, tags, accessRights, roomTags)
+                })
+                .Where(t => t.Toilet != null)
+                .OrderBy(t => Math.Abs(t.Toilet.GetFloorIndex() - floorIndex))
+                .ThenBy(t => ((t.Department == preferredDepartment) && (t.Toilet.GetFloorIndex() == floorIndex)) ? 0 : 1)
+                .ThenBy(t => (t.Toilet.GetDefaultUseTile() - position).LengthSquared())
+                .Select(t => t.Toilet)
+                .FirstOrDefault();
+        }
+
+        /// <summary>
+        /// Vanilla availability checks only toilets on the same floor and toilets of character's department.
+        /// The need can be fulfilled also by a toilet of another department on another floor, see <see cref="FindToilet"/>.
+        /// </summary>
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(ProcedureComponent), nameof(ProcedureComponent.GetProcedureAvailabilty))]
+        [HarmonyPatch(new Type[] { typeof(GameDBProcedure), typeof(Entity), typeof(Department), typeof(AccessRights), typeof(EquipmentListRules) })]
+        public static void GetProcedureAvailabiltyPostfix(GameDBProcedure procedure, Entity patient, Department department, ref ProcedureSceneAvailability __result)
+        {
+            if ((!ViewSettingsPatch.m_enabled)
+                || (__result != ProcedureSceneAvailability.EQUIPMENT_UNAVAILABLE)
+                || (procedure.ProcedureScript != nameof(ProcedureScriptNeedBladder)))
+            {
+                return;
+            }
+
+            if (ProcedureScriptNeedBladderPatch.FindToilet(patient, department, procedure) != null)
+            {
+                __result = ProcedureSceneAvailability.AVAILABLE;
+            }
+        }
+
         public static void UpdateStateSearchingRoom(ProcedureScriptNeedBladder instance)
         {
             Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
 
-            EmployeeComponent employee = mainCharacter.GetComponent<EmployeeComponent>();
             BehaviorPatient patient = mainCharacter.GetComponent<BehaviorPatient>();
-
-            // exam participants prefer Training department with the exam room
-            Department department = (employee != null)
-                ? (TraineeExamHelper.GetExamNeedsDepartment(mainCharacter) ?? employee.m_state.m_department.GetEntity())
-                : patient.GetDepartment();
+            Department department = ProcedureScriptNeedBladderPatch.GetPreferredDepartment(mainCharacter);
 
             if (department != null)
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, department {department.m_departmentPersistentData.m_departmentType.Entry.DatabaseID}");
 
-                GameDBProcedure procedure = (mainCharacter.GetComponent<ProcedureComponent>().m_state.m_currentProcedureScript.GetEntity().m_stateData.m_procedure.Entry != null)
-                    ? mainCharacter.GetComponent<ProcedureComponent>().m_state.m_currentProcedureScript.GetEntity().m_stateData.m_procedure.Entry
-                    : null;
-
-                TileObject result = MapScriptInterface.Instance.FindClosestFreeObjectWithTagsAndRoomTags(
-                    mainCharacter.GetComponent<WalkComponent>().GetCurrentTile(),
-                    mainCharacter.GetComponent<WalkComponent>().GetFloorIndex(),
-                    department,
-                    procedure?.RequiredEquipment?.Select(eq => eq.Tag).ToArray() ?? new string[] { },
-                    (patient != null) ? AccessRights.PATIENT : AccessRights.STAFF_ONLY,
-                    procedure?.RequiredRoomTags ?? new string[] { });
-
-                if (result == null)
-                {
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, no free toilet in department");
-
-                    foreach (var dpt in Hospital.Instance.m_departments)
-                    {
-                        if (!dpt.IsClosed())
-                        {
-                            TileObject toilet = MapScriptInterface.Instance.FindClosestFreeObjectWithTagsAndRoomTags(
-                                mainCharacter.GetComponent<WalkComponent>().GetCurrentTile(),
-                                mainCharacter.GetComponent<WalkComponent>().GetFloorIndex(),
-                                dpt,
-                                procedure?.RequiredEquipment?.Select(eq => eq.Tag).ToArray() ?? new string[] { },
-                                (patient != null) ? AccessRights.PATIENT : AccessRights.STAFF_ONLY,
-                                procedure?.RequiredRoomTags ?? new string[] { });
-
-                            if (toilet != null)
-                            {
-                                Vector3i toiletPosition = new Vector3i(toilet.GetDefaultUseTile().m_x, toilet.GetDefaultUseTile().m_y, toilet.GetFloorIndex());
-                                Vector3i resultPosition = (result == null) ? toiletPosition : new Vector3i(result.GetDefaultUseTile().m_x, result.GetDefaultUseTile().m_y, result.GetFloorIndex());
-                                Vector3i currentPosition = new Vector3i(mainCharacter.GetComponent<WalkComponent>().GetCurrentTile().m_x, mainCharacter.GetComponent<WalkComponent>().GetCurrentTile().m_y, mainCharacter.GetComponent<WalkComponent>().GetFloorIndex());
-
-                                if ((currentPosition - toiletPosition).LengthSquaredWithPenalty() <= (currentPosition - resultPosition).LengthSquaredWithPenalty())
-                                {
-                                    result = toilet;
-                                }
-                            }
-                        }
-                    }
-                }
+                TileObject result = ProcedureScriptNeedBladderPatch.FindToilet(
+                    mainCharacter, department, mainCharacter.GetComponent<ProcedureComponent>().m_state.m_currentProcedureScript.GetEntity().m_stateData.m_procedure.Entry);
 
                 if (result == null)
                 {

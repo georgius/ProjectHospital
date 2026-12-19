@@ -19,7 +19,7 @@ The needs are checked from the most critical one. A character goes to fulfill a 
 - the need is above a random value between `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD` and 100, or
 - the need is above `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`,
 
-and the procedure fulfilling the need is available (e.g. there is a free toilet on the same floor, a room of character's department is preferred).
+and the procedure fulfilling the need is available (e.g. there is a free toilet).
 
 The procedure is planned (the objects are reserved) and it starts when the character has nothing else to do:
 - **patients** check their needs when they are idle or waiting standing in waiting room,
@@ -47,6 +47,13 @@ When the need is reduced:
 - below `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD`, the *satisfied* satisfaction modifier of the need is added (e.g. *Rested*).
 
 ## Bladder
+The character goes to the closest free toilet:
+1. in his/her department on the same floor,
+2. in any department on the same floor,
+3. in any department on any floor (closest floor first).
+
+Patients waiting in *Radiology* prefer toilets of *Radiology*, participants of trainee exam prefer toilets of *Training department*. Toilets of other closed departments are not used.
+
 The character uses toilet, the bladder need is reduced by `AGC_TWEAKABLE_NEED_BLADDER`.
 
 ## Boredom
