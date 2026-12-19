@@ -74,6 +74,7 @@
     <Compile Include="Lopital\BehaviorDoctorPatch.cs" />
     <Compile Include="Lopital\BehaviorJanitorPatch.cs" />
     <Compile Include="DepartmentManagementLogisticsHybridControllerPatch.cs" />
+    <Compile Include="DressCodePanelControllerPatch.cs" />
     <Compile Include="HospitalManagementInsuranceCompanyControllerPatch.cs" />
     <Compile Include="LogisticsUIControllerAssignWorkspacePatch.cs" />
     <Compile Include="LogisticsWorkspacePanelControllerPatch.cs" />
