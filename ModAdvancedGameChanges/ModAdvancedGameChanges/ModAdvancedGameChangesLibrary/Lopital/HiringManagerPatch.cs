@@ -188,6 +188,37 @@ namespace ModAdvancedGameChanges .Lopital
             }
         }
 
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(HiringManager), nameof(HiringManager.Hire))]
+        public static void HirePrefix(HiringManager __instance, out Entity __state)
+        {
+            // vanilla clears the hired character at the end of the method
+            __state = __instance.HiredCharacter;
+        }
+
+        // Vanilla validates rooms in Floor.AddCharacter, before EmployeeComponent.FindWorkplace sets the home room.
+        // Vanilla AddToHospital sets the home room earlier, the mod's AddToHospital patches don't (employee goes to common room or home),
+        // so the room of the hired employee would stay MISSING_STAFF until the next validation (e.g. building another room).
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(HiringManager), nameof(HiringManager.Hire))]
+        public static void HirePostfix(Entity __state)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            EmployeeComponent employeeComponent = __state?.GetComponent<EmployeeComponent>();
+            Room homeRoom = (employeeComponent?.m_state.m_homeRoom != null) ? employeeComponent.m_state.m_homeRoom.GetEntity() : null;
+
+            if (homeRoom != null)
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__state.Name}, hired to {homeRoom.m_roomPersistentData.m_roomType.Entry.DatabaseID}, validating rooms");
+
+                Hospital.Instance.m_floors[homeRoom.GetFloorIndex()].ValidateRooms();
+            }
+        }
+
         private static bool RequiresBiochemistry(GameDBDepartment gameDBDepartment)
         {
             return ViewSettingsPatch.m_enabled
