@@ -155,10 +155,10 @@
 	<!-- radiology on-call room: copy of vanilla ROOM_TYPE_ON_CALL_ROOM, but its workspaces are for lab specialists
 	     (tag lab_specialist_workspace instead of doctor_workspace and hospitalization_workspace);
 	     unlike other radiology rooms, more lab specialists work here in one shift (see RadiologyOnCallRoomHelper);
-	     icon: stat lab microscope (804, locked or invalid 805) instead of the doctor of vanilla on-call room -->
+	     icon: stat lab microscope (804, locked or invalid 805; floor icon TextureID 387) instead of the doctor of vanilla on-call room -->
 	<GameDBRoomType ID="AGC_ROOM_TYPE_RADIOLOGY_ON_CALL_ROOM">
 		<AbbreviationLocID>AGC_ROOM_TYPE_RADIOLOGY_ON_CALL_ROOM_DESCRIPTION</AbbreviationLocID>
-		<TextureID>395</TextureID>
+		<TextureID>387</TextureID>
 		<IconIndex>804</IconIndex>
 		<AccessRights>STAFF</AccessRights>
 
