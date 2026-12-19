@@ -1,0 +1,160 @@
+using GLib;
+using Lopital;
+using ModAdvancedGameChanges.Constants;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace ModAdvancedGameChanges.Helpers
+{
+    /// <summary>
+    /// Shows clinic patients of other departments in patient lists of the radiology department they visit.
+    /// The patients stay in their departments (payment, statistics, diagnosis), radiology only displays them: the list of patients
+    /// is replaced only while the UI code runs, so nothing is counted twice and nothing is saved.
+    /// </summary>
+    public static class RadiologyVisitorsHelper
+    {
+        /// <summary>
+        /// Original list of patients of the department, to be restored after the UI code.
+        /// </summary>
+        public class OriginalPatients
+        {
+            public Department Department;
+            public List<EntityIDPointer<Entity>> Patients;
+        }
+
+        /// <summary>
+        /// Adds visitors to the list of patients of the active department. Must be followed by <see cref="Restore"/>.
+        /// </summary>
+        /// <returns>Original list or <c>null</c> when nothing was changed.</returns>
+        public static OriginalPatients AddVisitors()
+        {
+            Department department = Hospital.Instance.GetActiveDepartment();
+
+            if ((!ViewSettingsPatch.m_enabled) || (department == null) || (!RadiologyHelper.IsRadiologyDepartment(department)))
+            {
+                return null;
+            }
+
+            OriginalPatients original = new OriginalPatients()
+            {
+                Department = department,
+                Patients = department.m_departmentPersistentData.m_patients
+            };
+
+            List<EntityIDPointer<Entity>> patients = new List<EntityIDPointer<Entity>>(original.Patients);
+
+            foreach (Entity character in Hospital.Instance.m_characters)
+            {
+                BehaviorPatient patient = character.GetComponent<BehaviorPatient>();
+
+                if ((patient != null)
+                    && (RadiologyVisitorsHelper.GetVisitedDepartment(patient) == department)
+                    && (!original.Patients.Contains(character)))
+                {
+                    patients.Add(character);
+                }
+            }
+
+            department.m_departmentPersistentData.m_patients = patients;
+
+            return original;
+        }
+
+        public static void Restore(OriginalPatients original)
+        {
+            if (original != null)
+            {
+                original.Department.m_departmentPersistentData.m_patients = original.Patients;
+            }
+        }
+
+        /// <summary>
+        /// Gets the radiology department where the clinic patient is examined, waits for examination or goes to.
+        /// </summary>
+        private static Department GetVisitedDepartment(BehaviorPatient patient)
+        {
+            PatientState state = patient.m_state.m_patientState;
+
+            if ((state == PatientState.Leaving) || (state == PatientState.Left)
+                || patient.GetComponent<HospitalizationComponent>().IsHospitalized())
+            {
+                return null;
+            }
+
+            if (!RadiologyExaminationHelper.IsExaminationRunning(patient)
+                && (patient.m_state.m_sentHome || (!RadiologyHelper.IsRadiologyNext(patient))))
+            {
+                return null;
+            }
+
+            Department department = RadiologyVisitorsHelper.GetRadiologyDepartment(MapScriptInterface.Instance.GetRoomAt(patient.GetComponent<WalkComponent>()))
+                ?? RadiologyVisitorsHelper.GetRadiologyDepartment(patient.m_state.m_waitingRoom.GetEntity());
+
+            if (department != null)
+            {
+                return department;
+            }
+
+            switch (state)
+            {
+                case PatientState.WaitingBeingCalled:
+                case PatientState.GoingToDoctor:
+                    // called by lab specialist, on the way to the examination room
+                    return RadiologyVisitorsHelper.GetRadiologyDepartment(RadiologyCallHelper.GetReservedRoom(patient.m_entity));
+                case PatientState.GoingToWaitingRoom:
+                case PatientState.FulfillingNeeds:
+                    // on the way to radiology or on a break
+                    return RadiologyVisitorsHelper.GetRadiologyDepartment(RadiologyHelper.FindClosestWaitingRoom(patient));
+                default:
+                    return null;
+            }
+        }
+
+        private static Department GetRadiologyDepartment(Room room)
+        {
+            Department department = room?.m_roomPersistentData.m_department.GetEntity();
+
+            return (department != null) && RadiologyHelper.IsRadiologyDepartment(department) ? department : null;
+        }
+
+        /// <summary>
+        /// Gets status text with the radiology examination the clinic patient waits for or is just undergoing.
+        /// </summary>
+        /// <returns><c>null</c> when the vanilla text should be used.</returns>
+        public static string GetStatusText(BehaviorPatient patient)
+        {
+            switch (patient.m_state.m_patientState)
+            {
+                case PatientState.BeingExamined:
+                    if (RadiologyHelper.IsInRadiology(patient)
+                        && RadiologyExaminationHelper.IsExaminationRunning(patient)
+                        && (!patient.GetComponent<HospitalizationComponent>().IsHospitalized()))
+                    {
+                        return StringTable.GetInstance().GetLocalizedText(
+                            Localizations.Mod.AGC_PATIENT_STATE_RADIOLOGY_EXAMINATION,
+                            StringTable.GetInstance().GetLocalizedText(
+                                patient.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_activeExamination.Entry));
+                    }
+
+                    return null;
+                case PatientState.WaitingGoingToChair:
+                case PatientState.WaitingSitting:
+                case PatientState.WaitingStandingIdle:
+                    if (RadiologyHelper.IsInRadiology(patient) && RadiologyHelper.IsRadiologyNext(patient))
+                    {
+                        string[] examinations = RadiologyHelper.GetPlannedExaminations(patient)
+                            .Where(RadiologyHelper.IsRadiologyExamination)
+                            .Select(e => StringTable.GetInstance().GetLocalizedText(e))
+                            .ToArray();
+
+                        return StringTable.GetInstance().GetLocalizedText(
+                            Localizations.Mod.AGC_PATIENT_STATE_WAITING_FOR_RADIOLOGY, string.Join(", ", examinations));
+                    }
+
+                    return null;
+                default:
+                    return null;
+            }
+        }
+    }
+}

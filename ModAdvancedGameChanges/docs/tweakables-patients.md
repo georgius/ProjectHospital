@@ -30,6 +30,11 @@ The visit of radiology:
 4. When no *Radiology* department can do a planned examination anymore (e.g. it was closed), the examination is cancelled.
 5. Without planned radiology examinations the patient returns to the waiting room of his/her department and is called by any free doctor (or by the doctor assigned by player).
 
+## Patients in the list of radiology
+Patients sent to radiology are shown also in the patient list of the *Radiology* department and in its number of waiting patients in hospital management. They are in the list from the moment they go to radiology until their last radiology examination is finished, also during breaks. The status shows the examination they wait for or are undergoing.
+
+The patients still belong to the department which sent them (see the column *Department*): payment, statistics and diagnosis are not changed.
+
 ## Calling the patient
 Every patient waiting in *Radiology* is checked when he/she starts waiting and then every game minute:
 - The lab specialist must be on shift, work in the *Radiology on-call room*, have the skill required by the examination and the role for clinic patients, and be free (sitting at the desk, or idle in the examination room).

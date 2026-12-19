@@ -75,7 +75,7 @@ namespace ModAdvancedGameChanges.Helpers
             return (doctor == null) || (skills == null) || doctor.GetComponent<EmployeeComponent>().HasAnySkill(skills);
         }
 
-        private static List<GameDBExamination> GetPlannedExaminations(BehaviorPatient patient)
+        public static List<GameDBExamination> GetPlannedExaminations(BehaviorPatient patient)
         {
             return patient.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_plannedExaminationStates
                 .Select(pes => pes.m_examination.Entry)

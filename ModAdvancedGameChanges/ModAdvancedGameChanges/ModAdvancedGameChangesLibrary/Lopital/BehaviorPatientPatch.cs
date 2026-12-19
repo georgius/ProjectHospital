@@ -598,7 +598,7 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             // patient called by lab specialist uses the state of patient going to doctor
-            __result = RadiologyCallHelper.GetStatusText(__instance) ?? __result;
+            __result = RadiologyCallHelper.GetStatusText(__instance) ?? RadiologyVisitorsHelper.GetStatusText(__instance) ?? __result;
         }
 
         [HarmonyPrefix]

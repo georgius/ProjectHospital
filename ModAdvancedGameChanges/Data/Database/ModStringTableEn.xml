@@ -435,6 +435,14 @@
 				<Text>Waiting in examination room: {1}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_PATIENT_STATE_WAITING_FOR_RADIOLOGY</LocID>
+				<Text>Waiting for examination: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_PATIENT_STATE_RADIOLOGY_EXAMINATION</LocID>
+				<Text>Examination: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_ROOM_NO_FREE_EXAM_ROOM</LocID>
 				<Text>NO FREE EXAM ROOM: exams {1}, consultations {2}</Text>
 			</GameDBLocalizedString>
