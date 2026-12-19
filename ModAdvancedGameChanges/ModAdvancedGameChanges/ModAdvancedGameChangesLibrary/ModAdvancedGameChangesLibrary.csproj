@@ -66,6 +66,7 @@
     <Compile Include="Helpers\PharmacyHelper.cs" />
     <Compile Include="Helpers\PrivateFieldAccessHelper.cs" />
     <Compile Include="Helpers\ProcedureScriptHelper.cs" />
+    <Compile Include="Helpers\RadiologyCallHelper.cs" />
     <Compile Include="Helpers\RadiologyHelper.cs" />
     <Compile Include="Helpers\RadiologyOnCallRoomHelper.cs" />
     <Compile Include="Helpers\TraineeConsultationHelper.cs" />

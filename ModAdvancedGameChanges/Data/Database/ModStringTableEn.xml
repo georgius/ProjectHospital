@@ -427,6 +427,14 @@
 				<Text>no consultation, no free exam room</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_PATIENT_STATE_GOING_TO_EXAMINATION</LocID>
+				<Text>Going to examination: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_PATIENT_STATE_WAITING_FOR_EXAMINATION</LocID>
+				<Text>Waiting in examination room: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_ROOM_NO_FREE_EXAM_ROOM</LocID>
 				<Text>NO FREE EXAM ROOM: exams {1}, consultations {2}</Text>
 			</GameDBLocalizedString>

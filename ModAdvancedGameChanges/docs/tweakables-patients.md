@@ -30,4 +30,17 @@ The visit of radiology:
 4. When no *Radiology* department can do a planned examination anymore (e.g. it was closed), the examination is cancelled.
 5. Without planned radiology examinations the patient returns to the waiting room of his/her department and is called by any free doctor (or by the doctor assigned by player).
 
+## Calling the patient
+Every patient waiting in *Radiology* is checked when he/she starts waiting and then every game minute:
+- The lab specialist must be on shift, work in the *Radiology on-call room*, have the skill required by the examination and the role for clinic patients, and be free (sitting at the desk, or idle in the examination room).
+- The examination room must be valid, not used or reserved (also by a janitor cleaning it), with free required equipment.
+- A lab specialist already in a free examination room is preferred, then the shortest distance between lab specialist and room.
+- Patients are called in order of the queue, but a patient who can not be examined now (e.g. CT is occupied) does not block the others.
+
+The lab specialist and the room are reserved and the waiting time of the patient is reset:
+- With a ticket machine and a monitor in the waiting room the monitor calls the patient and the lab specialist goes to the examination room at once.
+- Otherwise the lab specialist goes to the waiting room and calls the patient, then both go to the examination room.
+
+When the lab specialist or the room is not available anymore (e.g. fired, room removed), or the examination does not start in one hour, the patient returns to the waiting room and the lab specialist to the desk.
+
 Other examinations done by lab specialists (e.g. EEG in *Neurology*, USG and ECG in other department's own unit) are not planned for clinic patients.

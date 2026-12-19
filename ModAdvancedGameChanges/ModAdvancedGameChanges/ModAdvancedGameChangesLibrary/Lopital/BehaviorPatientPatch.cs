@@ -588,6 +588,19 @@ namespace ModAdvancedGameChanges.Lopital
             return false;
         }
 
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(BehaviorPatient), nameof(BehaviorPatient.GetStateDescription))]
+        public static void GetStateDescriptionPostfix(BehaviorPatient __instance, ref string __result)
+        {
+            if ((!ViewSettingsPatch.m_enabled) || __instance.m_state.m_sentHome)
+            {
+                return;
+            }
+
+            // patient called by lab specialist uses the state of patient going to doctor
+            __result = RadiologyCallHelper.GetStatusText(__instance) ?? __result;
+        }
+
         [HarmonyPrefix]
         [HarmonyPatch(typeof(BehaviorPatient), nameof(BehaviorPatient.SwitchState))]
         public static bool SwitchStatePrefix(PatientState state, BehaviorPatient __instance)
@@ -601,6 +614,12 @@ namespace ModAdvancedGameChanges.Lopital
             if (__instance.m_state.m_patientState != state)
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, switching state from {__instance.m_state.m_patientState} to {state}");
+
+                if (!RadiologyCallHelper.IsCalledState(state))
+                {
+                    // patient called to radiology examination changed plans
+                    RadiologyCallHelper.Release(__instance);
+                }
 
                 __instance.m_state.m_patientState = state;
                 __instance.m_state.m_timeInState = 0f;
@@ -1075,6 +1094,27 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorPatient), "UpdateStateBeingCalled")]
+        public static bool UpdateStateBeingCalledPrefix(BehaviorPatient __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            // patient called by doctor has running procedure of the call
+            if ((!__instance.GetComponent<ProcedureComponent>().IsBusy()) && RadiologyCallHelper.IsCalledByLabSpecialist(__instance))
+            {
+                RadiologyCallHelper.UpdateBeingCalled(__instance);
+                return false;
+            }
+
+            // allow original method to run
+            return true;
+        }
+
+        [HarmonyPrefix]
         [HarmonyPatch(typeof(BehaviorPatient), "UpdateStateBeingExamined")]
         public static bool UpdateStateBeingExamined(BehaviorPatient __instance)
         {
@@ -1538,6 +1578,12 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 // allow original method to run
                 return true;
+            }
+
+            if (RadiologyCallHelper.IsCalledByLabSpecialist(__instance))
+            {
+                RadiologyCallHelper.UpdateGoingToRoom(__instance);
+                return false;
             }
 
             if (!__instance.GetComponent<WalkComponent>().IsBusy())
@@ -2461,6 +2507,8 @@ namespace ModAdvancedGameChanges.Lopital
 
             if (labSpecialist)
             {
+                RadiologyCallHelper.Release(instance);
+
                 if (instance.m_state.m_labSpecialist.GetEntity()?.GetComponent<BehaviorLabSpecialist>().CurrentPatient == instance.m_entity)
                 {
                     Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, unreserved lab specialist {instance.m_state.m_labSpecialist.GetEntity().Name}");
@@ -2488,7 +2536,7 @@ namespace ModAdvancedGameChanges.Lopital
 
         /// <summary>
         /// Selects lab specialist and examination room for the patient in radiology waiting room,
-        /// when the patient starts waiting and then every game minute.
+        /// when the patient starts waiting and then every game minute. Selected lab specialist calls the patient.
         /// </summary>
         private static void SelectRadiologyLabSpecialist(BehaviorPatient instance)
         {
@@ -2508,10 +2556,10 @@ namespace ModAdvancedGameChanges.Lopital
             Entity labSpecialist;
             Room room;
 
-            // TODO: the selected lab specialist does not call the patient yet
             if (RadiologyHelper.SelectLabSpecialistAndRoom(instance, out examination, out labSpecialist, out room))
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, selected lab specialist {labSpecialist.Name}, examination {examination.DatabaseID}, room {room.m_roomPersistentData.m_roomType.Entry.DatabaseID} {room.GetEntityID()}");
+                RadiologyCallHelper.CallPatient(instance, examination, labSpecialist, room);
             }
             else
             {
