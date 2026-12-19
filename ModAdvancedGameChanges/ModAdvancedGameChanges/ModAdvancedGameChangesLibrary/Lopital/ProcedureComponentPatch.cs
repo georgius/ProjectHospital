@@ -2,6 +2,7 @@
 using HarmonyLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
+using ModAdvancedGameChanges.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,6 +12,103 @@ namespace ModAdvancedGameChanges.Lopital
     [HarmonyPatch(typeof(ProcedureComponent))]
     public static class ProcedureComponentPatch
     {
+        /// <summary>
+        /// Gets examinations which can be planned for the medical condition (available or with busy staff or equipment).
+        /// Availability has to be updated before (<see cref="ProcedureComponent.UpdateAllExaminationsForMedicalCondition"/>).
+        /// </summary>
+        public static List<GameDBExamination> GetSelectableExaminations(ProcedureComponent procedureComponent, MedicalCondition medicalCondition, Department department)
+        {
+            bool hospitalized = procedureComponent.m_entity.GetComponent<HospitalizationComponent>().IsHospitalized();
+            ProcedureQueue procedureQueue = procedureComponent.m_state.m_procedureQueue;
+
+            var possibleExaminations = medicalCondition.m_possibleDiagnoses
+                .Where(pd => pd.m_diagnosis.Entry.DepartmentRef.Entry == department.GetDepartmentType())
+                .SelectMany(pd => pd.m_diagnosis.Entry.Examinations.Select(ex => ex.Entry))
+                .ToList();
+
+            return procedureComponent.m_examinationAvailability.m_keys
+                // filter only possible examinations
+                .Where(e => (possibleExaminations.Count == 0) || possibleExaminations.Contains(e))
+                // clinic patients can have examinations done by lab specialists only in radiology
+                .Where(e => hospitalized || (!RadiologyHelper.IsLabSpecialistExamination(e)) || RadiologyHelper.IsRadiologyExamination(e))
+                // check alternative examinations
+                // like USG and FAST
+                .Where(e => ((e.AlternativeExaminationRef == null)
+                    || (!procedureQueue.HasPlannedExamination(e.AlternativeExaminationRef.Entry)
+                        && (!procedureQueue.HasFinishedExamination(e.AlternativeExaminationRef.Entry) || procedureQueue.HadSurgery()))))
+                // check availability
+                .Where(e => ((procedureComponent.m_examinationAvailability[e] == ProcedureSceneAvailability.AVAILABLE)
+                    || (procedureComponent.m_examinationAvailability[e] == ProcedureSceneAvailability.STAFF_BUSY)
+                    || (procedureComponent.m_examinationAvailability[e] == ProcedureSceneAvailability.EQUIPMENT_BUSY)))
+                .ToList();
+        }
+
+        /// <summary>
+        /// Vanilla looks for lab specialists working in the examination room, but they work in the radiology on-call room.
+        /// Availability of radiology examinations of clinic patients is replaced with <see cref="RadiologyHelper.CanPerformExamination(GameDBExamination)"/>.
+        /// </summary>
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(ProcedureComponent), nameof(ProcedureComponent.UpdateAllExaminationsForMedicalCondition))]
+        public static void UpdateAllExaminationsForMedicalConditionPostfix(ProcedureComponent __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            BehaviorPatient patient = __instance.m_entity.GetComponent<BehaviorPatient>();
+            HospitalizationComponent hospitalizationComponent = __instance.m_entity.GetComponent<HospitalizationComponent>();
+
+            if ((patient == null) || hospitalizationComponent.IsHospitalized() || hospitalizationComponent.m_state.m_dead)
+            {
+                return;
+            }
+
+            foreach (GameDBExamination examination in __instance.m_examinationAvailability.m_keys.Where(RadiologyHelper.IsRadiologyExamination).ToList())
+            {
+                // vanilla reasons not related to radiology are kept
+                if ((__instance.m_examinationAvailability[examination] != ProcedureSceneAvailability.NOT_AVAILABLE_DEPARTMENT)
+                    && (__instance.m_examinationAvailability[examination] != ProcedureSceneAvailability.PATIENT_CAN_NOT_TALK)
+                    && RadiologyHelper.CanDoctorPrescribe(patient, examination))
+                {
+                    __instance.m_examinationAvailability.Put(examination,
+                        RadiologyHelper.CanPerformExamination(examination) ? ProcedureSceneAvailability.AVAILABLE : ProcedureSceneAvailability.NO_ROOM);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Clinic patient waiting for radiology can be hospitalized (e.g. after collapse). Hospitalized patients use vanilla search of lab specialists,
+        /// planned examinations which can not be started would block their diagnosis.
+        /// </summary>
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(ProcedureComponent), nameof(ProcedureComponent.CancelImpossibleProcedures))]
+        public static void CancelImpossibleProceduresPostfix(HospitalizationLevel hospitalizationLevel, ProcedureComponent __instance)
+        {
+            if ((!ViewSettingsPatch.m_enabled)
+                || ((hospitalizationLevel == HospitalizationLevel.NONE) && (!__instance.m_entity.GetComponent<HospitalizationComponent>().IsHospitalized())))
+            {
+                return;
+            }
+
+            ProcedureQueue procedureQueue = __instance.m_state.m_procedureQueue;
+            Department radiology = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.Radiology));
+
+            foreach (GameDBExamination examination in procedureQueue.m_plannedExaminationStates
+                .Select(pes => pes.m_examination.Entry)
+                .Where(RadiologyHelper.IsRadiologyExamination)
+                .ToList())
+            {
+                if ((radiology == null) || (!ProcedureScene.IsProcedureAvailable(__instance.GetProcedureAvailabilty(
+                    examination.Procedure, __instance.m_entity, radiology, AccessRights.PATIENT_PROCEDURE, EquipmentListRules.IGNORE))))
+                {
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, hospitalized, cancelled examination {examination.DatabaseID}");
+
+                    procedureQueue.RemovePlannedExamination(examination);
+                }
+            }
+        }
+
         [HarmonyPrefix]
         [HarmonyPatch(typeof(ProcedureComponent), nameof(ProcedureComponent.SelectExaminationForMedicalCondition))]
         public static bool SelectExaminationForMedicalConditionPrefix(MedicalCondition medicalCondition, Department department, Room room, bool byPriority, ProcedureComponent __instance, ref GameDBExamination __result)
@@ -34,26 +132,9 @@ namespace ModAdvancedGameChanges.Lopital
                 return false;
             }
 
-            var possibleExaminations = medicalCondition.m_possibleDiagnoses
-                .Where(pd => pd.m_diagnosis.Entry.DepartmentRef.Entry == department.GetDepartmentType())
-                .SelectMany(pd => pd.m_diagnosis.Entry.Examinations.Select(ex => ex.Entry));
+            List<GameDBExamination> examinations = ProcedureComponentPatch.GetSelectableExaminations(__instance, medicalCondition, department);
 
-            possibleExaminations = possibleExaminations.Any() ? possibleExaminations : __instance.m_examinationAvailability.m_keys;
-
-            List<GameDBExamination> examinations = byPriority ? __instance.m_examinationAvailability.m_keys.OrderByDescending(e => e.Procedure.Priority).ToList() : __instance.m_examinationAvailability.m_keys;
-
-            __result = examinations
-                // filter only possible examinations
-                .Where(e => possibleExaminations.Contains(e))
-                // check alternative examinations
-                // like USG and FAST
-                .Where(e => ((e.AlternativeExaminationRef == null)
-                    || (!__instance.m_state.m_procedureQueue.HasPlannedExamination(e.AlternativeExaminationRef.Entry)
-                        && (!__instance.m_state.m_procedureQueue.HasFinishedExamination(e.AlternativeExaminationRef.Entry) || __instance.m_state.m_procedureQueue.HadSurgery()))))
-                // check availability
-                .Where(e => ((__instance.m_examinationAvailability[e] == ProcedureSceneAvailability.AVAILABLE)
-                    || (__instance.m_examinationAvailability[e] == ProcedureSceneAvailability.STAFF_BUSY)
-                    || (__instance.m_examinationAvailability[e] == ProcedureSceneAvailability.EQUIPMENT_BUSY)))
+            __result = (byPriority ? examinations.OrderByDescending(e => e.Procedure.Priority).ToList() : examinations)
                 // order by availability
                 .OrderBy(e => __instance.m_examinationAvailability[e])
                 // take first

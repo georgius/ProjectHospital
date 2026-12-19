@@ -75,7 +75,9 @@ namespace ModAdvancedGameChanges.Lopital
                 && (__instance.m_state.m_medicalCondition.m_diagnosedMedicalCondition == null)
                 && (procedureQueue.m_labProcedures.Count == 0)
                 && (procedureComponent.GetAvailableExaminationCount() > 1)
-                && (procedureQueue.m_plannedExaminationStates.Count == 0))
+                && (procedureQueue.m_plannedExaminationStates.Count == 0)
+                // pending radiology examinations were cancelled because the diagnosis is clear
+                && (!RadiologyHelper.IsDiagnosisFoundInRadiology(__instance)))
             {
                 __result = DiagnosisResult.COMPLICATED;
                 return false;
@@ -183,7 +185,23 @@ namespace ModAdvancedGameChanges.Lopital
             GameDBRoomType waitingRoomType = Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.WaitingRoom);
             Room room = MapScriptInterface.Instance.GetRoomAt(__instance.GetComponent<WalkComponent>());
 
-            if ((room == null) || (room.m_roomPersistentData.m_roomType.Entry != waitingRoomType))
+            if (RadiologyHelper.IsRadiologyNext(__instance))
+            {
+                // patient waits for radiology examination in radiology
+                // if no radiology is working, examinations are cancelled in waiting room of patient's department
+                Room radiologyWaitingRoom = RadiologyHelper.IsInSuitableWaitingRoom(__instance) ? room : RadiologyHelper.FindClosestWaitingRoom(__instance);
+
+                if (radiologyWaitingRoom != null)
+                {
+                    __instance.m_state.m_waitingRoom = radiologyWaitingRoom;
+
+                    __result = true;
+                    return false;
+                }
+            }
+
+            if ((room == null) || (room.m_roomPersistentData.m_roomType.Entry != waitingRoomType)
+                || RadiologyHelper.IsRadiologyDepartment(room.m_roomPersistentData.m_department.GetEntity()))
             {
                 room = MapScriptInterface.Instance.FindLeastFullRoomAroundOutpatientOffice(waitingRoomType, __instance.m_state.m_department.GetEntity());
             }
@@ -686,7 +704,11 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             ProcedureComponent procedureComponent = __instance.GetComponent<ProcedureComponent>();
-            GameDBExamination examination = procedureComponent?.m_state.m_procedureQueue.m_plannedExaminationStates.FirstOrDefault()?.m_examination.Entry;
+
+            // radiology examinations are done in radiology, not by doctor (see UpdateStateBeingExamined)
+            PlannedExaminationState plannedExamination = procedureComponent?.m_state.m_procedureQueue.m_plannedExaminationStates
+                .FirstOrDefault(pes => !RadiologyHelper.IsRadiologyExamination(pes.m_examination.Entry));
+            GameDBExamination examination = plannedExamination?.m_examination.Entry;
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, try to start scheduled examination {examination?.DatabaseID.ToString() ?? "NULL"}");
 
@@ -709,13 +731,13 @@ namespace ModAdvancedGameChanges.Lopital
                         __instance.GetComponent<AnimModelComponent>().PlayAnimation(Animations.Vanilla.StandIdle, true);
                     }
 
-                    procedureComponent.m_state.m_procedureQueue.m_plannedExaminationStates.RemoveAt(0);
+                    procedureComponent.m_state.m_procedureQueue.m_plannedExaminationStates.Remove(plannedExamination);
 
                     __instance.m_state.m_waitingForPlayer = false;
                 }
                 else if ((procedureAvailabilty & ProcedureSceneAvailability.DOCTOR_CAN_NOT_PRESCRIBE) > (ProcedureSceneAvailability)0)
                 {
-                    procedureComponent.m_state.m_procedureQueue.m_plannedExaminationStates.RemoveAt(0);
+                    procedureComponent.m_state.m_procedureQueue.m_plannedExaminationStates.Remove(plannedExamination);
                 }
             }
 
@@ -742,6 +764,15 @@ namespace ModAdvancedGameChanges.Lopital
 
             if (examination != null)
             {
+                if (RadiologyHelper.IsRadiologyExamination(examination) && (!__instance.GetComponent<HospitalizationComponent>().IsHospitalized()))
+                {
+                    // selected only when some radiology department can do it
+                    RadiologyHelper.PlanExaminations(__instance, examination);
+
+                    __result = true;
+                    return false;
+                }
+
                 if (examination.Procedure.RequiredDoctorQualifications != null)
                 {
                     Room examinationRoom = __instance.GetExaminationRoom(examination);
@@ -1054,6 +1085,22 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 if (!BehaviorPatientPatch.HandleDiedSentHome(__instance))
                 {
+                    RadiologyHelper.CancelUselessExaminations(__instance);
+
+                    if (__instance.m_state.m_doctor.GetEntity() == null)
+                    {
+                        // doctor is released when patient goes to radiology
+                        // patient waits for next radiology examination or returns to his/her department
+                        __instance.GoToWaitingRoom();
+                        return false;
+                    }
+
+                    if (RadiologyHelper.IsRadiologyNext(__instance))
+                    {
+                        RadiologyHelper.GoToWaitingRoom(__instance);
+                        return false;
+                    }
+
                     if (BehaviorPatientPatch.IsDoctorNeeded(__instance) && BehaviorPatientPatch.ReleaseDoctorWithCriticalNeed(__instance))
                     {
                         // doctor has to fulfill critical need, patient goes to waiting room
@@ -1998,6 +2045,26 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 if (!__instance.GetComponent<WalkComponent>().IsBusy())
                 {
+                    RadiologyHelper.CancelUselessExaminations(__instance);
+
+                    bool radiologyNext = RadiologyHelper.IsRadiologyNext(__instance);
+                    if (radiologyNext)
+                    {
+                        // if there is no free place in radiology, patient stays here and tries it again
+                        if ((!RadiologyHelper.IsInSuitableWaitingRoom(__instance)) && RadiologyHelper.GoToWaitingRoom(__instance))
+                        {
+                            return false;
+                        }
+                    }
+                    else if (RadiologyHelper.IsInRadiology(__instance))
+                    {
+                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, finished in radiology, returning to department");
+
+                        __instance.FreeWaitingRoom();
+                        __instance.GoToWaitingRoom();
+                        return false;
+                    }
+
                     if (!__instance.TryToSit(null, false))
                     {
                         __instance.GetComponent<MoodComponent>().AddSatisfactionModifier(SatisfationModifiers.Vanilla.CouldNotSit);
@@ -2064,7 +2131,8 @@ namespace ModAdvancedGameChanges.Lopital
                         return false;
                     }
 
-                    if (__instance.m_state.m_waitingRoom.GetEntity().IsCharactersTurn(__instance.m_entity))
+                    // patient waiting for radiology examination does not need doctor
+                    if ((!radiologyNext) && __instance.m_state.m_waitingRoom.GetEntity().IsCharactersTurn(__instance.m_entity))
                     {
                         // assigned doctor with critical need is cleared, another free doctor can be assigned
                         BehaviorPatientPatch.ClearDoctorWithCriticalNeed(__instance);
