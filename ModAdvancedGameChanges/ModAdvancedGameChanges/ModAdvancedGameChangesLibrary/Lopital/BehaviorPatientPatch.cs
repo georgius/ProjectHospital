@@ -262,6 +262,7 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 doctorsDepartment.m_departmentPersistentData.m_waitingTimesDoctors.RemoveAt(0);
             }
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, waited {DayTime.Instance.RealTimeSecondsToIngameTimeHours(__instance.m_state.m_continuousWaitingTime)} hours");
             doctorsDepartment.m_departmentPersistentData.m_waitingTimesDoctors.Add(__instance.m_state.m_continuousWaitingTime);
             __instance.m_state.m_continuousWaitingTime = 0f;
 
@@ -944,6 +945,18 @@ namespace ModAdvancedGameChanges.Lopital
                     break;
             }
 
+            // waiting time has to be counted here: with scattered update the state is updated only every second frame,
+            // but deltaTime is the time of one frame (vanilla counts only half of the waiting time)
+            if ((__instance.m_state.m_patientState == PatientState.WaitingSitting)
+                || (__instance.m_state.m_patientState == PatientState.WaitingStandingIdle))
+            {
+                BehaviorPatientPatch.UpdateWaitingTime(__instance, deltaTime);
+            }
+            else if (__instance.m_state.m_patientState == PatientState.BeingExamined)
+            {
+                BehaviorPatientPatch.UpdatePlayerControlWaitingTime(__instance, deltaTime);
+            }
+
             var oddFrameHelper = new PrivateFieldAccessHelper<BehaviorPatient, bool>("m_oddFrame", __instance);
 
             oddFrameHelper.Field = !oddFrameHelper.Field;
@@ -1027,10 +1040,7 @@ namespace ModAdvancedGameChanges.Lopital
                     __instance.UpdateStateGoingToDoctor(deltaTime);
                     break;
                 case PatientState.BeingExamined:
-                    {
-                        __instance.m_state.m_playerControlwaitingTime += deltaTime;
-                        __instance.UpdateStateBeingExamined();
-                    }
+                    __instance.UpdateStateBeingExamined();
                     break;
                 case PatientState.GoingToTreatment:
                     break;
@@ -2094,8 +2104,7 @@ namespace ModAdvancedGameChanges.Lopital
                 return true;
             }
 
-            BehaviorPatientPatch.UpdateWaitingTime(__instance, deltaTime);
-
+            // waiting time is updated in UpdatePrefix
             if (!BehaviorPatientPatch.HandleDiedSentHomeFulfillNeeds(__instance))
             {
                 if (!__instance.GetComponent<WalkComponent>().IsBusy())
@@ -2170,6 +2179,8 @@ namespace ModAdvancedGameChanges.Lopital
 
                     if (__instance.m_state.m_continuousWaitingTime > DayTime.Instance.IngameTimeHoursToRealTimeSeconds(maxWaitingTime))
                     {
+                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, leaving after long wait, waited {DayTime.Instance.RealTimeSecondsToIngameTimeHours(__instance.m_state.m_continuousWaitingTime)} hours, maximum {maxWaitingTime} hours");
+
                         NotificationManager.GetInstance().AddMessage(__instance.m_entity, Notifications.Vanilla.NOTIF_PATIENT_LEFT_AFTER_LONG_WAIT, string.Empty, string.Empty, string.Empty, 0, 0, 0, 0, null, null);
 
                         __instance.m_state.m_sentHome = true;
@@ -2565,6 +2576,34 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, no free lab specialist and examination room");
             }
+        }
+
+        /// <summary>
+        /// Counts the time when the patient controlled by player waits for player's decision (not the time of examinations).
+        /// After one hour the patient feels neglected, see <see cref="BehaviorPatient.CheckPlayerControlTimes"/>.
+        /// </summary>
+        private static void UpdatePlayerControlWaitingTime(BehaviorPatient instance, float deltaTime)
+        {
+            if ((!instance.m_state.m_waitingForPlayer)
+                || (instance.GetControlMode() != PatientControlMode.PlayerControl)
+                || instance.GetComponent<ProcedureComponent>().IsBusy()
+                || instance.GetComponent<WalkComponent>().IsBusy())
+            {
+                return;
+            }
+
+            float neglectedTime = DayTime.Instance.IngameTimeHoursToRealTimeSeconds(1f);
+
+            if (instance.m_state.m_playerControlwaitingTime == 0f)
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, started waiting for player");
+            }
+            else if ((instance.m_state.m_playerControlwaitingTime <= neglectedTime) && ((instance.m_state.m_playerControlwaitingTime + deltaTime) > neglectedTime))
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, waiting for player one hour, neglected");
+            }
+
+            instance.m_state.m_playerControlwaitingTime += deltaTime;
         }
 
         private static void UpdateWaitingTime(BehaviorPatient instance, float deltaTime)

@@ -14,6 +14,10 @@ he/she first takes a ticket from a free queue machine (if there is any), then si
 The patient who did not leave the waiting room (e.g. used phone) does not take a new ticket.
 The patient transferred to another department while waiting goes to the waiting room of the new department (after fulfilling current need).
 
+The waiting time is counted in game time while the patient waits in the waiting room or fulfills needs, and it is reset when the patient is called. Vanilla counts only half of the time spent in the waiting room (with default game settings), so patients wait there up to twice as long as the maximum waiting time.
+
+The patient controlled by player (or by controlled doctor) feels neglected after one hour of waiting for player's decision. Only the time when the patient waits for the player is counted, not the time of examinations. It is summed up for the whole visit of the doctor's office.
+
 # Radiology examinations of clinic patients
 Examinations done by lab specialists of the *Radiology* department (X-ray, CT, MRI, angiography, USG, ECG, ...) are planned only when some *Radiology* department can do them:
 - the department is not closed and has all required rooms,

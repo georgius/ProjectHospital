@@ -43,6 +43,7 @@ namespace ModAdvancedGameChanges.Helpers
             {
                 waitingTimes.RemoveAt(0);
             }
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, waited {DayTime.Instance.RealTimeSecondsToIngameTimeHours(patient.m_state.m_continuousWaitingTime)} hours");
             waitingTimes.Add(patient.m_state.m_continuousWaitingTime);
             patient.m_state.m_continuousWaitingTime = 0f;
             patient.UpdateWaitingTimeModifiers();
