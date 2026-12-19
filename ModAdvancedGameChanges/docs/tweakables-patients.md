@@ -8,6 +8,12 @@
 | AGC_TWEAKABLE_AMBIGUOUS_LEAVE_MINUTES | int | 10 | 1 | | The time in game minutes after which the patient blocked by ambiguous results (no planned examinations or treatments and no diagnosis) is sent home. |
 | AGC_TWEAKABLE_COMPLICATED_DECISION_MINUTES | int | 3 | 1 | | The time in game minutes after which the AI decides about the patient blocked by complicated diagnosis: schedules next examination, or sends the patient home if no examination is possible. |
 
+# Waiting rooms
+Every time the patient comes to the waiting room of any department (also when returning from another department or after fulfilling needs elsewhere),
+he/she first takes a ticket from a free queue machine (if there is any), then sits down or stands and waits.
+The patient who did not leave the waiting room (e.g. used phone) does not take a new ticket.
+The patient transferred to another department while waiting goes to the waiting room of the new department (after fulfilling current need).
+
 # Radiology examinations of clinic patients
 Examinations done by lab specialists of the *Radiology* department (X-ray, CT, MRI, angiography, USG, ECG, ...) are planned only when some *Radiology* department can do them:
 - the department is not closed and has all required rooms,

@@ -200,8 +200,10 @@ namespace ModAdvancedGameChanges.Lopital
                 }
             }
 
+            // patient stays in current waiting room only if it belongs to his/her department
+            // (it does not after radiology examination or when the patient was transferred while fulfilling needs in waiting room)
             if ((room == null) || (room.m_roomPersistentData.m_roomType.Entry != waitingRoomType)
-                || RadiologyHelper.IsRadiologyDepartment(room.m_roomPersistentData.m_department.GetEntity()))
+                || (room.m_roomPersistentData.m_department.GetEntity() != __instance.m_state.m_department.GetEntity()))
             {
                 room = MapScriptInterface.Instance.FindLeastFullRoomAroundOutpatientOffice(waitingRoomType, __instance.m_state.m_department.GetEntity());
             }
@@ -395,6 +397,8 @@ namespace ModAdvancedGameChanges.Lopital
             if ((room != null) && (room == __instance.m_state.m_waitingRoom.GetEntity()))
             {
                 // nothing to do, we are in waiting room
+                // patient did not leave waiting room (e.g. used phone) or just used queue machine
+                __instance.m_state.m_usedQueueMachine = true;
                 __instance.SwitchState(PatientState.GoingToWaitingRoom);
             }
             else
@@ -1642,6 +1646,9 @@ namespace ModAdvancedGameChanges.Lopital
                 {
                     if (__instance.m_state.m_usedQueueMachine)
                     {
+                        // patient goes to queue machine always when he/she comes to waiting room
+                        __instance.m_state.m_usedQueueMachine = false;
+
                         Room currentRoom = MapScriptInterface.Instance.GetRoomAt(__instance.GetComponent<WalkComponent>());
 
                         __instance.m_state.m_waitingRoom = currentRoom;
