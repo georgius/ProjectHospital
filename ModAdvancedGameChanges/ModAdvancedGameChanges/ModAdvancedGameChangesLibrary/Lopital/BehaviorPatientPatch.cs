@@ -605,6 +605,8 @@ namespace ModAdvancedGameChanges.Lopital
                 __instance.m_state.m_patientState = state;
                 __instance.m_state.m_timeInState = 0f;
                 __instance.m_state.m_playerControlwaitingTime = 0f;
+
+                BehaviorPatientPatch.m_radiologySelectionMinutes.Remove(__instance.m_entity.GetEntityID());
             }
 
             return false;
@@ -2138,6 +2140,11 @@ namespace ModAdvancedGameChanges.Lopital
                         return false;
                     }
 
+                    if (radiologyNext)
+                    {
+                        BehaviorPatientPatch.SelectRadiologyLabSpecialist(__instance);
+                    }
+
                     // patient waiting for radiology examination does not need doctor
                     if ((!radiologyNext) && __instance.m_state.m_waitingRoom.GetEntity().IsCharactersTurn(__instance.m_entity))
                     {
@@ -2473,6 +2480,43 @@ namespace ModAdvancedGameChanges.Lopital
             instance.m_state.m_doctor = (clearDoctor) ? null : instance.m_state.m_doctor;
             instance.m_state.m_nurse = (clearNurse) ? null : instance.m_state.m_nurse;
             instance.m_state.m_labSpecialist = (clearLabSpecialist) ? null : instance.m_state.m_labSpecialist;
+        }
+
+        // game minute of the last radiology selection by patient (entity ID), removed when the patient switches state
+        // can not be common for all patients: the game updates each patient only every second frame (m_scatteredUpdate)
+        private static readonly Dictionary<uint, int> m_radiologySelectionMinutes = new Dictionary<uint, int>();
+
+        /// <summary>
+        /// Selects lab specialist and examination room for the patient in radiology waiting room,
+        /// when the patient starts waiting and then every game minute.
+        /// </summary>
+        private static void SelectRadiologyLabSpecialist(BehaviorPatient instance)
+        {
+            uint patientID = instance.m_entity.GetEntityID();
+            int minute = (int)(DayTime.Instance.GetDayTimeHours() * 60f);
+            int lastMinute;
+
+            if ((BehaviorPatientPatch.m_radiologySelectionMinutes.TryGetValue(patientID, out lastMinute) && (lastMinute == minute))
+                || (!RadiologyHelper.IsInSuitableWaitingRoom(instance)))
+            {
+                return;
+            }
+
+            BehaviorPatientPatch.m_radiologySelectionMinutes[patientID] = minute;
+
+            GameDBExamination examination;
+            Entity labSpecialist;
+            Room room;
+
+            // TODO: the selected lab specialist does not call the patient yet
+            if (RadiologyHelper.SelectLabSpecialistAndRoom(instance, out examination, out labSpecialist, out room))
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, selected lab specialist {labSpecialist.Name}, examination {examination.DatabaseID}, room {room.m_roomPersistentData.m_roomType.Entry.DatabaseID} {room.GetEntityID()}");
+            }
+            else
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, no free lab specialist and examination room");
+            }
         }
 
         private static void UpdateWaitingTime(BehaviorPatient instance, float deltaTime)

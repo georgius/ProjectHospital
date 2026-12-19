@@ -255,5 +255,178 @@ namespace ModAdvancedGameChanges.Helpers
 
             return true;
         }
+
+        /// <summary>
+        /// Selects lab specialist and examination room for the patient in waiting room of radiology. Patients are served in order of the queue,
+        /// but a patient who can not be examined now does not block the others: each patient before this one gets his/her own pair first,
+        /// this patient selects from remaining lab specialists and rooms.
+        /// </summary>
+        /// <returns><c>false</c> when nothing is left for the patient now, the patient has to wait.</returns>
+        public static bool SelectLabSpecialistAndRoom(BehaviorPatient patient, out GameDBExamination examination, out Entity labSpecialist, out Room room)
+        {
+            Room waitingRoom = patient.m_state.m_waitingRoom.GetEntity();
+            Department department = waitingRoom.m_roomPersistentData.m_department.GetEntity();
+            List<Entity> usedLabSpecialists = new List<Entity>();
+            List<Room> usedRooms = new List<Room>();
+
+            foreach (EntityIDPointer<Entity> characterPointer in waitingRoom.m_roomPersistentData.m_characterQueue)
+            {
+                BehaviorPatient previousPatient = characterPointer.GetEntity()?.GetComponent<BehaviorPatient>();
+
+                if (previousPatient == patient)
+                {
+                    break;
+                }
+
+                if ((previousPatient != null)
+                    && (previousPatient.m_state.m_patientState == PatientState.WaitingStandingIdle)
+                    && RadiologyHelper.IsRadiologyNext(previousPatient)
+                    && RadiologyHelper.SelectLabSpecialistAndRoom(previousPatient, department, usedLabSpecialists, usedRooms, out examination, out labSpecialist, out room))
+                {
+                    usedLabSpecialists.Add(labSpecialist);
+                    usedRooms.Add(room);
+                }
+            }
+
+            return RadiologyHelper.SelectLabSpecialistAndRoom(patient, department, usedLabSpecialists, usedRooms, out examination, out labSpecialist, out room);
+        }
+
+        /// <summary>
+        /// Selects free lab specialist and free examination room of the radiology department for the first possible planned examination
+        /// of the patient (in order of planning).
+        /// </summary>
+        private static bool SelectLabSpecialistAndRoom(
+            BehaviorPatient patient, Department department, List<Entity> usedLabSpecialists, List<Room> usedRooms,
+            out GameDBExamination examination, out Entity labSpecialist, out Room room)
+        {
+            foreach (GameDBExamination plannedExamination in RadiologyHelper.GetPlannedExaminations(patient))
+            {
+                if (RadiologyHelper.CanPerformExamination(department, plannedExamination)
+                    && RadiologyHelper.SelectLabSpecialistAndRoom(patient, department, plannedExamination, usedLabSpecialists, usedRooms, out labSpecialist, out room))
+                {
+                    examination = plannedExamination;
+                    return true;
+                }
+            }
+
+            examination = null;
+            labSpecialist = null;
+            room = null;
+            return false;
+        }
+
+        /// <summary>
+        /// Selects free lab specialist and free room for the examination. Lab specialist must have the required skill and the role
+        /// for the patient (clinic or hospitalized patients). Lab specialist standing in a free examination room is preferred,
+        /// then the pair with the shortest distance between lab specialist and room.
+        /// </summary>
+        private static bool SelectLabSpecialistAndRoom(
+            BehaviorPatient patient, Department department, GameDBExamination examination, List<Entity> usedLabSpecialists, List<Room> usedRooms,
+            out Entity labSpecialist, out Room room)
+        {
+            labSpecialist = null;
+            room = null;
+
+            List<Room> freeRooms = department.m_departmentPersistentData.m_rooms
+                .Select(r => r.GetEntity())
+                .Where(r => (r != null) && (!usedRooms.Contains(r)) && RadiologyHelper.IsExaminationRoomFree(r, examination))
+                .ToList();
+
+            if (freeRooms.Count == 0)
+            {
+                return false;
+            }
+
+            GameDBEmployeeRole role = Database.Instance.GetEntry<GameDBEmployeeRole>(
+                patient.GetComponent<HospitalizationComponent>().IsHospitalized()
+                    ? EmployeeRoles.Vanilla.LabSpecialistHospitalizedPatients
+                    : EmployeeRoles.Vanilla.LabSpecialistClinicPatients);
+
+            bool bestInRoom = false;
+            int bestDistance = int.MaxValue;
+
+            // only lab specialists of current shift with workplace
+            foreach (Entity candidate in MapScriptInterfacePatch.FindLabSpecialistsAssignedToRoom(
+                null, false, department, role, examination.Procedure.RequiredStatLabQualificationRef.Entry))
+            {
+                if (usedLabSpecialists.Contains(candidate))
+                {
+                    continue;
+                }
+
+                WalkComponent walkComponent = candidate.GetComponent<WalkComponent>();
+                Vector2i tile = walkComponent.GetCurrentTile();
+                Vector3i position = new Vector3i(tile.m_x, tile.m_y, walkComponent.GetFloorIndex());
+                Room currentRoom = MapScriptInterface.Instance.GetRoomAt(walkComponent);
+
+                foreach (Room freeRoom in freeRooms)
+                {
+                    bool inRoom = (currentRoom == freeRoom);
+
+                    if (!RadiologyHelper.IsLabSpecialistFree(candidate, patient.m_entity, inRoom))
+                    {
+                        continue;
+                    }
+
+                    Vector2i center = freeRoom.GetCenter().ToVector2i(false);
+                    int distance = (new Vector3i(center.m_x, center.m_y, freeRoom.GetFloorIndex()) - position).LengthSquaredWithPenalty();
+
+                    if ((labSpecialist == null)
+                        || (inRoom && (!bestInRoom))
+                        || ((inRoom == bestInRoom) && (distance < bestDistance)))
+                    {
+                        labSpecialist = candidate;
+                        room = freeRoom;
+                        bestInRoom = inRoom;
+                        bestDistance = distance;
+                    }
+                }
+            }
+
+            return (labSpecialist != null);
+        }
+
+        /// <summary>
+        /// Checks whether the room can be used for the examination now: valid, not used by a procedure and not reserved,
+        /// and with free working required equipment.
+        /// </summary>
+        private static bool IsExaminationRoomFree(Room room, GameDBExamination examination)
+        {
+            return room.AllowsProcedure(examination.Procedure)
+                && ((room.m_roomPersistentData.m_valid == RoomValidity.OK) || (room.m_roomPersistentData.m_valid == RoomValidity.MISSING_STAFF))
+                && (room.m_roomPersistentData.m_currentProcedureOwner.GetEntity() == null)
+                && (room.m_roomPersistentData.m_reservedByCharacter.GetEntity() == null)
+                && ((examination.Procedure.RequiredEquipment == null)
+                    || examination.Procedure.RequiredEquipment
+                        .Where(re => !re.EquipmentOptional)
+                        .All(re => MapScriptInterface.Instance
+                            .FindAllObjectWithTags(room, new string[] { re.Tag }, AccessRights.STAFF_ONLY, true)
+                            .Any(o => o.User == null)));
+        }
+
+        /// <summary>
+        /// Checks whether the lab specialist is free for the patient: free at workplace (as for other patients),
+        /// or idle in the examination room (after the previous examination, not sitting at workplace).
+        /// </summary>
+        private static bool IsLabSpecialistFree(Entity labSpecialist, Entity patient, bool inExaminationRoom)
+        {
+            BehaviorLabSpecialist behavior = labSpecialist.GetComponent<BehaviorLabSpecialist>();
+
+            if (behavior.IsFree(patient))
+            {
+                return true;
+            }
+
+            EmployeeComponent employeeComponent = labSpecialist.GetComponent<EmployeeComponent>();
+
+            return inExaminationRoom
+                && (behavior.m_state.m_labSpecialistState == LabSpecialistState.Idle)
+                && (!labSpecialist.GetComponent<ProcedureComponent>().IsBusy())
+                && (!labSpecialist.GetComponent<WalkComponent>().IsBusy())
+                && (behavior.CurrentPatient == null)
+                && (employeeComponent.m_state.m_reservedByPatient == null)
+                && string.IsNullOrEmpty(employeeComponent.m_state.m_reservedForProcedureLocID)
+                && (!NeedsHelper.HasCriticalNeed(labSpecialist));
+        }
     }
 }
