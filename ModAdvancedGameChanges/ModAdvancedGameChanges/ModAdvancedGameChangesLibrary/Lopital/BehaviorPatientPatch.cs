@@ -1133,9 +1133,9 @@ namespace ModAdvancedGameChanges.Lopital
                 {
                     RadiologyHelper.CancelUselessExaminations(__instance);
 
-                    if (__instance.m_state.m_doctor.GetEntity() == null)
+                    if ((__instance.m_state.m_doctor.GetEntity() == null) || RadiologyHelper.IsInRadiology(__instance))
                     {
-                        // doctor is released when patient goes to radiology
+                        // doctor is released when patient goes to radiology (doctor assigned by player is kept, but is not there)
                         // patient waits for next radiology examination or returns to his/her department
                         __instance.GoToWaitingRoom();
                         return false;

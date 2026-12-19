@@ -43,4 +43,14 @@ The lab specialist and the room are reserved and the waiting time of the patient
 
 When the lab specialist or the room is not available anymore (e.g. fired, room removed), or the examination does not start in one hour, the patient returns to the waiting room and the lab specialist to the desk.
 
+## The examination
+X-ray, CT, MRI and angiography start when both the patient and the lab specialist are in the reserved room:
+- The lab specialist uses equipment and the desk with computer in the examination room, not the desk in the *Radiology on-call room*. Without an office chair he/she works at the desk standing.
+- When required equipment is missing or used, the patient returns to the waiting room and the lab specialist is released.
+- Sending the patient home, dismissing the lab specialist or the end of the shift are applied when the examination is finished.
+
+After the examination:
+- The patient returns to the waiting room in *Radiology* (and takes a new ticket) when there is another planned radiology examination, otherwise to his/her department.
+- The lab specialist goes home or fulfills needs when necessary. Otherwise he/she takes another waiting patient, or returns to the desk in the *Radiology on-call room* when there is nobody to examine.
+
 Other examinations done by lab specialists (e.g. EEG in *Neurology*, USG and ECG in other department's own unit) are not planned for clinic patients.

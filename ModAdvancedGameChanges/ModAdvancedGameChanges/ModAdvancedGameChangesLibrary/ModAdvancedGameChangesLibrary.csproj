@@ -67,6 +67,7 @@
     <Compile Include="Helpers\PrivateFieldAccessHelper.cs" />
     <Compile Include="Helpers\ProcedureScriptHelper.cs" />
     <Compile Include="Helpers\RadiologyCallHelper.cs" />
+    <Compile Include="Helpers\RadiologyExaminationHelper.cs" />
     <Compile Include="Helpers\RadiologyHelper.cs" />
     <Compile Include="Helpers\RadiologyOnCallRoomHelper.cs" />
     <Compile Include="Helpers\TraineeConsultationHelper.cs" />
@@ -102,7 +103,10 @@
     <Compile Include="Lopital\ProcedureScriptControlDoctorCallsPatientPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptControlNurseFreeTimePatch.cs" />
     <Compile Include="Lopital\ProcedureScriptDoctorFilingReportsPatch.cs" />
+    <Compile Include="Lopital\ProcedureScriptExaminationAngiographyPatch.cs" />
+    <Compile Include="Lopital\ProcedureScriptExaminationRadiologyPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptExaminationReceptionFastPatch.cs" />
+    <Compile Include="Lopital\ProcedureScriptExaminationXrayPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptJanitorCleaning.cs" />
     <Compile Include="Lopital\ProcedureScriptMod.cs" />
     <Compile Include="Lopital\ProcedureScriptNeedBladderPatch.cs" />

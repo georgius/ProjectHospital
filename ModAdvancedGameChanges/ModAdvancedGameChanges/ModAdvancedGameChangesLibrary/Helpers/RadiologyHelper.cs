@@ -421,6 +421,7 @@ namespace ModAdvancedGameChanges.Helpers
 
             return inExaminationRoom
                 && (behavior.m_state.m_labSpecialistState == LabSpecialistState.Idle)
+                && (!BehaviorLabSpecialistPatch.IsNeededHandleGoHome(behavior))
                 && (!labSpecialist.GetComponent<ProcedureComponent>().IsBusy())
                 && (!labSpecialist.GetComponent<WalkComponent>().IsBusy())
                 && (behavior.CurrentPatient == null)

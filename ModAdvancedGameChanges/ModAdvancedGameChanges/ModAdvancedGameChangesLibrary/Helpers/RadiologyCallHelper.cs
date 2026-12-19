@@ -196,9 +196,17 @@ namespace ModAdvancedGameChanges.Helpers
 
                     patient.CheckRoomSatisfactionBonuses();
                 }
-            }
 
-            // TODO: start of the examination
+                if (RadiologyExaminationHelper.StartExamination(patient, labSpecialist, RadiologyCallHelper.GetReservedRoom(patient.m_entity)))
+                {
+                    patient.SwitchState(PatientState.BeingExamined);
+                }
+                else
+                {
+                    RadiologyCallHelper.ReturnToWaitingRoom(patient);
+                }
+                return;
+            }
 
             if (patient.m_state.m_timeInState > DayTime.Instance.IngameTimeHoursToRealTimeSeconds(RadiologyCallHelper.MaximumRoomWaitingTimeHours))
             {
@@ -225,6 +233,12 @@ namespace ModAdvancedGameChanges.Helpers
             if (room != null)
             {
                 room.m_roomPersistentData.m_reservedByCharacter = null;
+            }
+
+            if (RadiologyExaminationHelper.IsExaminationRunning(patient))
+            {
+                // the examination started, lab specialist is controlled and released by its script
+                return;
             }
 
             // lab specialist of the patient can be already cleared (e.g. collapse)

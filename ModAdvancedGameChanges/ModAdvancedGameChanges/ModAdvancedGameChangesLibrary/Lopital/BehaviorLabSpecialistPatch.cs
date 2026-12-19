@@ -13,6 +13,9 @@ namespace ModAdvancedGameChanges.Lopital
     [HarmonyPatch(typeof(BehaviorLabSpecialist))]
     public static class BehaviorLabSpecialistPatch
     {
+        // seconds, a little more than one game minute
+        private const float NextPatientWaitingTime = 3f;
+
         [HarmonyPrefix]
         [HarmonyPatch(typeof(BehaviorLabSpecialist), nameof(BehaviorLabSpecialist.CancelBrowsing))]
         public static bool CancelBrowsingPrefix(BehaviorLabSpecialist __instance)
@@ -360,7 +363,12 @@ namespace ModAdvancedGameChanges.Lopital
                     __instance.UpdateStateFillingFreeTime(deltaTime);
                     break;
                 case LabSpecialistState.OverridenByProcedureScript:
-                    __instance.UpdeteSafetyReleaseCheck();
+                    // vanilla releases fired lab specialist outside of home room, but radiology examinations
+                    // are done in other room and have to be finished
+                    if (!RadiologyExaminationHelper.IsExaminationRunning(__instance))
+                    {
+                        __instance.UpdeteSafetyReleaseCheck();
+                    }
                     break;
                 case LabSpecialistState.GoingHome:
                     __instance.UpdateStateGoingHome();
@@ -725,6 +733,20 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 // lab specialist has nothing to do
                 EmployeeComponent employeeComponent = __instance.GetComponent<EmployeeComponent>();
+
+                if (RadiologyHelper.IsRadiologyDepartment(__instance.GetDepartment())
+                    && (!__instance.GetComponent<WalkComponent>().IsBusy())
+                    && (!__instance.IsAtWorkplace(employeeComponent)))
+                {
+                    // after examination in other room, waiting patients have time to select this lab specialist
+                    // (every patient does it once in a game minute)
+                    if (__instance.m_state.m_timeInState > BehaviorLabSpecialistPatch.NextPatientWaitingTime)
+                    {
+                        __instance.GoToWorkplace();
+                    }
+
+                    return false;
+                }
 
                 if ((__instance.m_state.m_timeInState > DayTime.Instance.IngameTimeHoursToRealTimeSeconds(5f / 60f)) && (!__instance.m_state.m_isBrowsing) && (employeeComponent.GetWorkChair() != null) && __instance.IsAtWorkplace(employeeComponent))
                 {
