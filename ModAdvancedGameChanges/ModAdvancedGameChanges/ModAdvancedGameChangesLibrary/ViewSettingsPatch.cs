@@ -96,6 +96,12 @@ namespace ModAdvancedGameChanges
             ViewSettingsPatch.m_enabled &= ViewSettingsPatch.m_enableModChanges.ContainsKey(__instance);
             ViewSettingsPatch.m_enabled &= (ViewSettingsPatch.m_enabled && ViewSettingsPatch.m_enableModChanges[__instance].m_value);
 
+            if (ViewSettingsPatch.m_enabled && (!DepartmentLaboratoriesHelper.CheckAndRemoveLaboratories()))
+            {
+                Debug.LogError(System.Reflection.MethodBase.GetCurrentMethod(), "Laboratories of other departments cannot be replaced by medical laboratories, mod is disabled", null);
+                ViewSettingsPatch.m_enabled = false;
+            }
+
             if (!ViewSettingsPatch.m_enabled)
             {
                 Debug.Log(System.Reflection.MethodBase.GetCurrentMethod(), $"Disabling training department");
@@ -131,7 +137,6 @@ namespace ModAdvancedGameChanges
                 ViewSettingsPatch.FixSchedules();
                 ViewSettingsPatch.FixVendingMachines();
                 ViewSettingsPatch.RemoveAudiometersFromClinicOffices();
-                ViewSettingsPatch.RemoveHematologyLabFromInfectiousDiseases();
 
                 if (ViewSettingsPatch.m_limitClinicEmployeesLevel[__instance].m_value)
                 {
@@ -273,43 +278,6 @@ namespace ModAdvancedGameChanges
             ViewSettingsPatch.RemoveRequiredEquipment(
                 room => room.HasTag(Tags.Vanilla.AnyOutpatientOffice) && (!room.HasTag(Tags.Vanilla.InternalMedicineOffice)),
                 Tags.Vanilla.Audiometer, Tags.Vanilla.AudiometerUI);
-        }
-
-        /// <summary>
-        /// All lab tests are done in medical laboratories. Hematology lab of infectious diseases department (DLC) does the same tests
-        /// as hematology lab in medical laboratories, so it cannot be built anymore, including its room templates.
-        /// </summary>
-        private static void RemoveHematologyLabFromInfectiousDiseases()
-        {
-            GameDBDepartment department = Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.InfectiousDiseases);
-            GameDBRoomType hematologyLab = Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.HematologyLabInfectiousDiseases);
-
-            if ((department == null) || (department.RequiredRoomsHospitalization == null) || (hematologyLab == null))
-            {
-                // DLC is not installed
-                return;
-            }
-
-            var requiredRoomsProperty = typeof(GameDBDepartment).GetProperty(nameof(GameDBDepartment.RequiredRoomsHospitalization), BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-
-            requiredRoomsProperty.GetSetMethod(true).Invoke(department, new object[] { department.RequiredRoomsHospitalization.Where(r => r.RoomDatabaseEntryRef.Entry != hematologyLab).ToArray() });
-
-            Debug.Log(System.Reflection.MethodBase.GetCurrentMethod(), $"Department {department.DatabaseID}, removed room type {hematologyLab.DatabaseID}");
-
-            // room templates are offered by their tags
-            var tagsProperty = typeof(GameDBPrefabObject).GetProperty(nameof(GameDBPrefabObject.Tags), BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-
-            foreach (string prefabId in new string[] { Prefabs.Vanilla.HematologyLabSmallInfectiousDiseases, Prefabs.Vanilla.HematologyLabLargeInfectiousDiseases })
-            {
-                GameDBPrefabObject prefab = Database.Instance.GetEntry<GameDBPrefabObject>(prefabId);
-
-                if (prefab != null)
-                {
-                    tagsProperty.GetSetMethod(true).Invoke(prefab, new object[] { new string[0] });
-
-                    Debug.Log(System.Reflection.MethodBase.GetCurrentMethod(), $"Room template {prefab.DatabaseID}, hidden");
-                }
-            }
         }
 
         /// <summary>

@@ -15,5 +15,9 @@ The lab specialists are also affected by these tweakables described elsewhere:
 The option **[AGC] Biochemistry lab employee** forces lab specialists in *Medical laboratories* department to have *Advanced biochemistry* skill. The hiring panel of *Medical laboratories* then offers no lab specialists without the specialization; biochemists are offered only for the *Advanced biochemist* position. With **[AGC] Force employee lowest hire level** no biochemists are offered at all (same as receptionists): hire lab specialists elsewhere and let them gain the *Biochemistry* specialization.
 
 # Medical laboratories
-All lab tests are done in *Medical laboratories*. The optional *Hematology lab* of *Infectious diseases* department (DLC) was removed, including its room templates, because the *Hematology lab* in *Medical laboratories* does the same tests (blood test, CBC, serology, PCR, RT-PCR, ELISA, fecal elastase).
-The lab already built in *Infectious diseases* stays in the hospital, it should be demolished and its lab specialist moved or fired.
+All lab tests are done in *Medical laboratories*. Laboratories of all other departments (including DLCs and other mods, except *Radiology* and *Training department*) are checked when the game starts:
+- A laboratory is a room type with tag `lab_specialist_workspace`, which has also tag `stat_lab` or is used by some lab test. Other workplaces of lab specialists (sonography, cardiology, neurology, pharmacy, ...) are not changed.
+- If all examinations done in the laboratory (by room tags) can be done in *Medical laboratories* (`FallbackLabDepartmentRef` is `DPT_LAB`), the room type is removed from the department, including its room templates. In the game it is the optional *Hematology lab* of *Infectious diseases* department (DLC).
+- If any examination cannot be done in *Medical laboratories*, an error is written to the game log and the mod is disabled.
+
+The laboratory already built in other department stays in the hospital, it should be demolished and its lab specialist moved or fired.
