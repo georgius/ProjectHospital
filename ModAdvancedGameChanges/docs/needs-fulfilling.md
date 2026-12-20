@@ -98,7 +98,14 @@ The lunch in common room is free.
 Drinking coffee takes `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COFFEE_TIME_MINUTES`, then the rest need is reduced by `AGC_TWEAKABLE_NEED_REST_OTHER` and the employee *Had coffee*.
 
 ## Rest
-The employee fulfills rest need by free time in common room. The free time is also used when the employee has nothing to do.
+The employee fulfills rest need by free time. The employee looks for a free place (a sofa or a fancy chair, for studying a bookcase) in this order:
+1. common room of employee's department,
+2. employee's own workroom (e.g. on-call room with a sofa), only when the employee takes the break because of rest need,
+3. common room of any department.
+
+While resting in own workroom, the employee is fulfilling needs and does not work, the same as in common room.
+
+The free time is also used when the employee has nothing to do, then only common rooms are used.
 
 The free time activity is one of:
 - **resting** - watching TV or resting on a sofa,
@@ -111,3 +118,5 @@ Otherwise the activity is random.
 The activity takes `AGC_TWEAKABLE_NEED_REST_MINUTES`, then the rest need is reduced by:
 - `AGC_TWEAKABLE_NEED_REST_PREFERRED` after the preferred activity,
 - `AGC_TWEAKABLE_NEED_REST_OTHER` after other activity.
+
+After resting in own workroom the rest need is reduced only by `AGC_TWEAKABLE_NEED_REST_WORKROOM_PERCENT` (default 70 %) of these values.

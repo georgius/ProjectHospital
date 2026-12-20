@@ -334,10 +334,7 @@ namespace ModAdvancedGameChanges.Lopital
             if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
             {
                 // find TV
-                Department department = mainCharacter.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity();
-                TileObject television = MapScriptInterface.Instance.FindClosestObjectWithTag(
-                    mainCharacter.GetComponent<WalkComponent>().GetCurrentTile(), mainCharacter.GetComponent<WalkComponent>().GetFloorIndex(),
-                    department, Tags.Vanilla.Television, AccessRights.STAFF, null, false, true, false, false);
+                TileObject television = ProcedureScriptControlNurseFreeTimePatch.FindTelevision(mainCharacter);
 
                 if ((television != null) && (!television.m_state.m_lightEnabled))
                 {
@@ -516,10 +513,7 @@ namespace ModAdvancedGameChanges.Lopital
                 else
                 {
                     // find TV
-                    Department department = mainCharacter.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity();
-                    TileObject television = MapScriptInterface.Instance.FindClosestObjectWithTag(
-                        mainCharacter.GetComponent<WalkComponent>().GetCurrentTile(), mainCharacter.GetComponent<WalkComponent>().GetFloorIndex(),
-                        department, Tags.Vanilla.Television, AccessRights.STAFF, null, false, true, false, false);
+                    TileObject television = ProcedureScriptControlNurseFreeTimePatch.FindTelevision(mainCharacter);
 
                     if ((television != null) && (!television.m_state.m_lightEnabled))
                     {
@@ -564,7 +558,16 @@ namespace ModAdvancedGameChanges.Lopital
 
             if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
             {
-                mainCharacter.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.REST_REDUCED, instance.GetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_NEED_REDUCTION)));
+                float needReduction = instance.GetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_NEED_REDUCTION);
+
+                if (ProcedureScriptControlNurseFreeTimePatch.IsInWorkroom(mainCharacter))
+                {
+                    needReduction *= Tweakable.Mod.NeedRestWorkroomPercent() / 100f;
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, rested in own workroom, need reduction {needReduction}");
+                }
+
+                mainCharacter.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.REST_REDUCED, needReduction));
 
                 if (mainCharacter.GetComponent<MoodComponent>().HasSatisfactionModifier(SatisfationModifiers.Vanilla.Bored))
                 {
@@ -586,7 +589,10 @@ namespace ModAdvancedGameChanges.Lopital
                 Room room = MapScriptInterface.Instance.GetRoomAt(mainCharacter.GetComponent<WalkComponent>().GetCurrentTile(), mainCharacter.GetComponent<WalkComponent>().GetFloorIndex());
                 Vector2i position = MapScriptInterface.Instance.GetRandomFreePosition(room, AccessRights.STAFF_ONLY);
 
-                instance.MoveCharacter(mainCharacter, position, room.GetFloorIndex());
+                if (position != Vector2i.ZERO_VECTOR)
+                {
+                    instance.MoveCharacter(mainCharacter, position, room.GetFloorIndex());
+                }
                 
                 instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_WANDERING);
             }
@@ -618,6 +624,10 @@ namespace ModAdvancedGameChanges.Lopital
             return ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObject(instance as ProcedureScriptControlNurseFreeTime, tag);
         }
 
+        /// <summary>
+        /// Finds the closest free object for free time: in common room of employee's department, then (only when fulfilling needs)
+        /// in employee's own workroom, then in common room of any department.
+        /// </summary>
         private static TileObject FindClosestFreeObject(ProcedureScriptControlNurseFreeTime instance, string tag)
         {
             if (instance == null)
@@ -628,106 +638,112 @@ namespace ModAdvancedGameChanges.Lopital
             Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
             Department department = mainCharacter.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity();
 
-            TileObject result = null;
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, searching in common room in department '{department.m_departmentPersistentData.m_departmentType.Entry.DatabaseID}' for '{tag}'");
 
-            // try to find appropriate place in current room
-            //Room currentRoom = MapScriptInterface.Instance.GetRoomAt(mainCharacter.GetComponent<WalkComponent>());
-            //if (currentRoom != null)
-            //{
-            //    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, searching in current room for '{tag}'");
+            TileObject result = ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObjectInCommonRoom(mainCharacter, department, tag);
 
-            //    TileObject temp = MapScriptInterface.Instance.FindClosestFreeObjectWithTags(
-            //        mainCharacter, mainCharacter,
-            //        mainCharacter.GetComponent<WalkComponent>().GetCurrentTile(),
-            //        currentRoom,
-            //        new string[] { tag }, AccessRights.STAFF_ONLY, false, null, false);
-
-            //    if (temp != null)
-            //    {
-            //        Vector3i tempPosition = new Vector3i(temp.GetDefaultUseTile().m_x, temp.GetDefaultUseTile().m_y, temp.GetFloorIndex());
-            //        Vector3i resultPosition = (result == null) ? tempPosition : new Vector3i(result.GetDefaultUseTile().m_x, result.GetDefaultUseTile().m_y, result.GetFloorIndex());
-            //        Vector3i currentPosition = new Vector3i(mainCharacter.GetComponent<WalkComponent>().GetCurrentTile().m_x, mainCharacter.GetComponent<WalkComponent>().GetCurrentTile().m_y, mainCharacter.GetComponent<WalkComponent>().GetFloorIndex());
-
-            //        if ((currentPosition - tempPosition).LengthSquared() <= (currentPosition - resultPosition).LengthSquared())
-            //        {
-            //            result = temp;
-            //        }
-            //    }
-            //}
-
-            // try to find appropriate place in home room
-            //if (mainCharacter.GetComponent<EmployeeComponent>().m_state.m_homeRoom != null)
-            //{
-            //    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, searching in home room for '{tag}'");
-
-            //    TileObject temp = MapScriptInterface.Instance.FindClosestFreeObjectWithTags(
-            //        mainCharacter, mainCharacter,
-            //        mainCharacter.GetComponent<WalkComponent>().GetCurrentTile(),
-            //        mainCharacter.GetComponent<EmployeeComponent>().m_state.m_homeRoom.GetEntity(),
-            //        new string[] { tag }, AccessRights.STAFF_ONLY, false, null, false);
-
-            //    if (temp != null)
-            //    {
-            //        Vector3i tempPosition = new Vector3i(temp.GetDefaultUseTile().m_x, temp.GetDefaultUseTile().m_y, temp.GetFloorIndex());
-            //        Vector3i resultPosition = (result == null) ? tempPosition : new Vector3i(result.GetDefaultUseTile().m_x, result.GetDefaultUseTile().m_y, result.GetFloorIndex());
-            //        Vector3i currentPosition = new Vector3i(mainCharacter.GetComponent<WalkComponent>().GetCurrentTile().m_x, mainCharacter.GetComponent<WalkComponent>().GetCurrentTile().m_y, mainCharacter.GetComponent<WalkComponent>().GetFloorIndex());
-
-            //        if ((currentPosition - tempPosition).LengthSquared() <= (currentPosition - resultPosition).LengthSquared())
-            //        {
-            //            result = temp;
-            //        }
-            //    }
-            //}
-
-            // try to find appropriate place in department in common room
+            if ((result == null) && ProcedureScriptControlNurseFreeTimePatch.IsFulfillingNeeds(mainCharacter))
             {
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, searching in common room in department '{department.m_departmentPersistentData.m_departmentType.Entry.DatabaseID}' for '{tag}'");
-
-                TileObject temp = MapScriptInterface.Instance.FindClosestFreeObjectWithTags(
-                    mainCharacter.GetComponent<WalkComponent>().GetCurrentTile(), mainCharacter.GetComponent<WalkComponent>().GetFloorIndex(),
-                    department, new string[] { tag }, AccessRights.STAFF_ONLY, Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.CommonRoom));
-
-                if (temp != null)
-                {
-                    Vector3i tempPosition = new Vector3i(temp.GetDefaultUseTile().m_x, temp.GetDefaultUseTile().m_y, temp.GetFloorIndex());
-                    Vector3i resultPosition = (result == null) ? tempPosition : new Vector3i(result.GetDefaultUseTile().m_x, result.GetDefaultUseTile().m_y, result.GetFloorIndex());
-                    Vector3i currentPosition = new Vector3i(mainCharacter.GetComponent<WalkComponent>().GetCurrentTile().m_x, mainCharacter.GetComponent<WalkComponent>().GetCurrentTile().m_y, mainCharacter.GetComponent<WalkComponent>().GetFloorIndex());
-
-                    if ((currentPosition - tempPosition).LengthSquaredWithPenalty() <= (currentPosition - resultPosition).LengthSquaredWithPenalty())
-                    {
-                        result = temp;
-                    }
-                }
+                result = ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObjectInWorkroom(mainCharacter, tag);
             }
 
-            // try to find appropriate place in any common room
             if (result == null)
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, searching in any common room for '{tag}'");
 
+                WalkComponent walkComponent = mainCharacter.GetComponent<WalkComponent>();
+                Vector3i currentPosition = new Vector3i(walkComponent.GetCurrentTile().m_x, walkComponent.GetCurrentTile().m_y, walkComponent.GetFloorIndex());
+                float resultDistance = float.MaxValue;
+
                 foreach (var dpt in Hospital.Instance.m_departments)
                 {
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, searching in common room in department '{dpt.m_departmentPersistentData.m_departmentType.Entry.DatabaseID}' for '{tag}'");
-
-                    TileObject temp = MapScriptInterface.Instance.FindClosestFreeObjectWithTags(
-                        mainCharacter.GetComponent<WalkComponent>().GetCurrentTile(), mainCharacter.GetComponent<WalkComponent>().GetFloorIndex(),
-                        dpt, new string[] { tag }, AccessRights.STAFF_ONLY, Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.CommonRoom));
+                    TileObject temp = ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObjectInCommonRoom(mainCharacter, dpt, tag);
 
                     if (temp != null)
                     {
                         Vector3i tempPosition = new Vector3i(temp.GetDefaultUseTile().m_x, temp.GetDefaultUseTile().m_y, temp.GetFloorIndex());
-                        Vector3i resultPosition = (result == null) ? tempPosition : new Vector3i(result.GetDefaultUseTile().m_x, result.GetDefaultUseTile().m_y, result.GetFloorIndex());
-                        Vector3i currentPosition = new Vector3i(mainCharacter.GetComponent<WalkComponent>().GetCurrentTile().m_x, mainCharacter.GetComponent<WalkComponent>().GetCurrentTile().m_y, mainCharacter.GetComponent<WalkComponent>().GetFloorIndex());
+                        float distance = (currentPosition - tempPosition).LengthSquaredWithPenalty();
 
-                        if ((currentPosition - tempPosition).LengthSquaredWithPenalty() <= (currentPosition - resultPosition).LengthSquaredWithPenalty())
+                        if (distance <= resultDistance)
                         {
                             result = temp;
+                            resultDistance = distance;
                         }
                     }
                 }
             }
 
             return result;
+        }
+
+        private static TileObject FindClosestFreeObjectInCommonRoom(Entity character, Department department, string tag)
+        {
+            return MapScriptInterface.Instance.FindClosestFreeObjectWithTags(
+                character.GetComponent<WalkComponent>().GetCurrentTile(), character.GetComponent<WalkComponent>().GetFloorIndex(),
+                department, new string[] { tag }, AccessRights.STAFF_ONLY, Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.CommonRoom));
+        }
+
+        private static TileObject FindClosestFreeObjectInWorkroom(Entity character, string tag)
+        {
+            Room workroom = character.GetComponent<EmployeeComponent>().m_state.m_homeRoom.GetEntity();
+
+            if (workroom == null)
+            {
+                return null;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{character.Name}, searching in own workroom for '{tag}'");
+
+            TileObject result = MapScriptInterface.Instance.FindClosestFreeObjectWithTags(
+                character, character, character.GetComponent<WalkComponent>().GetCurrentTile(), workroom,
+                new string[] { tag }, AccessRights.STAFF_ONLY, false, null, false);
+
+            // vanilla returns also an object already reserved by the character, the script accepts only free objects
+            return (result?.User == null) ? result : null;
+        }
+
+        /// <summary>
+        /// Checks if the employee takes a break because of a need (not only filling free time without work).
+        /// </summary>
+        private static bool IsFulfillingNeeds(Entity character)
+        {
+            return (character.GetComponent<BehaviorDoctor>()?.m_state.m_doctorState == DoctorState.FulfilingNeeds)
+                || (character.GetComponent<BehaviorNurse>()?.m_state.m_nurseState == NurseState.FulfillingNeeds)
+                || (character.GetComponent<BehaviorLabSpecialist>()?.m_state.m_labSpecialistState == LabSpecialistState.FulfillingNeeds)
+                || (character.GetComponent<BehaviorJanitor>()?.m_state.m_janitorState == BehaviorJanitorState.FulfillingNeeds);
+        }
+
+        /// <summary>
+        /// Checks if the employee is in own workroom, which is not a common room.
+        /// </summary>
+        private static bool IsInWorkroom(Entity character)
+        {
+            Room workroom = character.GetComponent<EmployeeComponent>().m_state.m_homeRoom.GetEntity();
+
+            return (workroom != null)
+                && (workroom.m_roomPersistentData.m_roomType.Entry != Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.CommonRoom))
+                && (MapScriptInterface.Instance.GetRoomAt(character.GetComponent<WalkComponent>()) == workroom);
+        }
+
+        /// <summary>
+        /// Finds TV for the resting employee. In own workroom only TV in the same room is used, not TV in the distant common room.
+        /// </summary>
+        private static TileObject FindTelevision(Entity character)
+        {
+            WalkComponent walkComponent = character.GetComponent<WalkComponent>();
+            TileObject television = MapScriptInterface.Instance.FindClosestObjectWithTag(
+                walkComponent.GetCurrentTile(), walkComponent.GetFloorIndex(),
+                character.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity(),
+                Tags.Vanilla.Television, AccessRights.STAFF, null, false, true, false, false);
+
+            if ((television != null)
+                && ProcedureScriptControlNurseFreeTimePatch.IsInWorkroom(character)
+                && (MapScriptInterface.Instance.GetRoomAt(television.m_state.m_position, television.GetFloorIndex()) != MapScriptInterface.Instance.GetRoomAt(walkComponent)))
+            {
+                return null;
+            }
+
+            return television;
         }
 
         public const string STATE_GAMER_GOING_TO_OBJECT = "STATE_GAMER_GOING_TO_OBJECT";

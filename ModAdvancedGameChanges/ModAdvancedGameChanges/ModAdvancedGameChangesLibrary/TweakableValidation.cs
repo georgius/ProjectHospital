@@ -373,6 +373,15 @@ namespace ModAdvancedGameChanges
 
             new TweakableValidation(() =>
             {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_NEED_REST_WORKROOM_PERCENT);
+                if ((value.Value < 0f) || (value.Value > 100f))
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_NEED_REST_WORKROOM_PERCENT}' must be between 0 and 100.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
                 // nurses
                 TweakableValidation.CheckEmployeeLevelPoints(5, Tweakables.Mod.AGC_TWEAKABLE_NURSE_LEVEL_POINTS_FORMAT);
             }),
