@@ -19,6 +19,7 @@
             public const string Audiometer = "audiometer";
             public const string AudiometerUI = "ui_audiometer";
             public const string BiohazardTrash = "biohazard_trash";
+            public const string MedicalFridge = "medical_fridge";
             public const string BeamerScreen = "ui_beamer_screen";
             public const string Cafeteria = "cafeteria";
             public const string CafeteriaBoard = "ui_cafeteria_board";

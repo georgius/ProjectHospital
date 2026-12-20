@@ -31,6 +31,15 @@ The waiting time is counted in game time while the patient waits in the waiting 
 
 The patient controlled by player (or by controlled doctor) feels neglected after one hour of waiting for player's decision. Only the time when the patient waits for the player is counted, not the time of examinations. It is summed up for the whole visit of the doctor's office.
 
+# Returning patients
+The patient who went home returns to the hospital on the next day (between 8:15 and 9:45), as in the vanilla game, when:
+- some lab tests of the patient are not finished, or
+- the patient was treated for a wrong diagnosis.
+
+Symptoms of the returning patient are already known, so the patient skips reception and goes directly to the waiting room of his/her department.
+The priority is set by the most dangerous known symptom, the waiting time starts from zero, and the patient can be called by any free doctor. All other rules of the waiting room apply.
+Patients who died, were transferred to another hospital or came because of an event do not return. Immobile patients are brought by ambulance as in the vanilla game.
+
 # Differential diagnosis
 When the option **[AGC] Limit clinic employees level** is turned on (default), differential diagnosis is not available for clinic patients, regardless of their doctor's skills. Hospitalized patients are not affected.
 The whiteboard, which makes it faster, is therefore removed from the recommended equipment of all clinic offices (rooms with tag `any_outpatient_office`, including DLCs and other mods).

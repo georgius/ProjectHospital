@@ -443,6 +443,11 @@
 		<Value>3</Value>
 	</GameDBTweakableInt>
 	
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_SPECIALIST_COLLECT_SAMPLE_SKILL_POINTS">
+		<!-- the biochemistry skill points (and experience points) of lab specialist for each collected sample stored in laboratory (1 - 50) -->
+		<Value>1</Value>
+	</GameDBTweakableInt>
+
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME">
 		<!--
 		The base action time (in seconds) of all examinations and treatments in Radiology department.

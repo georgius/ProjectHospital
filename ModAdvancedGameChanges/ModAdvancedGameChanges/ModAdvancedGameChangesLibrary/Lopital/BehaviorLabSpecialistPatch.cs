@@ -6,6 +6,7 @@ using ModAdvancedGameChanges.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using UnityEngine;
 
 namespace ModAdvancedGameChanges.Lopital
@@ -15,6 +16,9 @@ namespace ModAdvancedGameChanges.Lopital
     {
         // seconds, a little more than one game minute
         private const float NextPatientWaitingTime = 3f;
+
+        // seconds, lab specialist gives up storing of the sample (e.g. fridge is broken or still used)
+        private const float StoringSampleMaximumTime = 60f;
 
         [HarmonyPrefix]
         [HarmonyPatch(typeof(BehaviorLabSpecialist), nameof(BehaviorLabSpecialist.CancelBrowsing))]
@@ -755,6 +759,21 @@ namespace ModAdvancedGameChanges.Lopital
                     return false;
                 }
 
+                if (LaboratoryHelper.IsLaboratorySpecialist(__instance) && (!__instance.GetComponent<WalkComponent>().IsBusy()))
+                {
+                    if (BehaviorLabSpecialistPatch.TryGoForSample(__instance))
+                    {
+                        return false;
+                    }
+
+                    if (!__instance.IsAtWorkplace(employeeComponent))
+                    {
+                        // no other sample, return to on-call room
+                        __instance.GoToWorkplace();
+                        return false;
+                    }
+                }
+
                 if ((employeeComponent.GetWorkChair() != null) && __instance.IsAtWorkplace(employeeComponent))
                 {
                     __instance.m_state.m_isBrowsing = IdleAnimationHelper.Update(__instance.m_entity, __instance.m_state.m_timeInState, deltaTime, __instance.m_state.m_isBrowsing);
@@ -762,6 +781,257 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             return false;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorLabSpecialist), "UpdateStateGoingForSampleFromHospitalizedPatient")]
+        public static bool UpdateStateGoingForSampleFromHospitalizedPatientPrefix(BehaviorLabSpecialist __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            // used for samples of all patients
+
+            if (!__instance.GetComponent<WalkComponent>().IsBusy())
+            {
+                LabProcedure labProcedure = BehaviorLabSpecialistPatch.GetDeliveredSample(__instance);
+                TileObject cabinet = labProcedure?.m_state.m_usedEquipment.GetEntity();
+
+                if (cabinet == null)
+                {
+                    BehaviorLabSpecialistPatch.CancelDelivery(__instance, "sample or cabinet does not exist");
+                    return false;
+                }
+
+                if ((cabinet.User != null) || (cabinet.Owner != null))
+                {
+                    // the cabinet is not reserved while walking, wait until it is free
+                    return false;
+                }
+
+                UseComponent useComponent = __instance.GetComponent<UseComponent>();
+
+                useComponent.ReserveObject(cabinet);
+                useComponent.Activate(UseComponentMode.SINGLE_USE);
+
+                LaboratoryHelper.TakeSamplesInRoom(__instance, labProcedure);
+                __instance.SwitchState(LabSpecialistState.GoingToStoreSampleFromPatient);
+            }
+
+            return false;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorLabSpecialist), "UpdateStateGoingToStoreSampleFromPatient")]
+        public static bool UpdateStateGoingToStoreSampleFromPatientPrefix(BehaviorLabSpecialist __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            if (!__instance.GetComponent<UseComponent>().IsBusy())
+            {
+                BehaviorLabSpecialistPatch.AssignLaboratories(__instance);
+
+                LabProcedure labProcedure = BehaviorLabSpecialistPatch.GetDeliveredSample(__instance);
+
+                if (labProcedure == null)
+                {
+                    BehaviorLabSpecialistPatch.CancelDelivery(__instance, "no sample to deliver");
+                    return false;
+                }
+
+                __instance.m_state.m_currentLabProcedure = labProcedure;
+                Room laboratory = labProcedure.m_state.m_statLab.GetEntity();
+
+                TileObject fridge = MapScriptInterface.Instance.FindClosestFreeObjectWithTag(
+                    __instance.m_entity, null, __instance.GetComponent<WalkComponent>().GetCurrentTile(), laboratory, Tags.Vanilla.MedicalFridge, AccessRights.STAFF, false, null, false);
+
+                if (fridge != null)
+                {
+                    __instance.GetComponent<UseComponent>().ReserveObject(fridge);
+                    __instance.GetComponent<WalkComponent>().SetDestination(fridge.GetDefaultUsePosition(), fridge.GetFloorIndex(), MovementType.WALKING);
+                    __instance.SwitchState(LabSpecialistState.StoringSampleFromPatient);
+                }
+                else if (__instance.m_state.m_timeInState > BehaviorLabSpecialistPatch.StoringSampleMaximumTime)
+                {
+                    BehaviorLabSpecialistPatch.CancelDelivery(__instance, "no free fridge");
+                }
+            }
+
+            return false;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorLabSpecialist), "UpdateStateSampleFromPatientStored")]
+        public static bool UpdateStateSampleFromPatientStoredPrefix(BehaviorLabSpecialist __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            if (!__instance.GetComponent<UseComponent>().IsBusy())
+            {
+                // the sample can be already finished (the patient is gone), but other samples can be stored in the same laboratory
+                LabProcedure currentSample = __instance.m_state.m_currentLabProcedure.GetEntity();
+                Room laboratory = currentSample?.m_state.m_statLab.GetEntity();
+
+                if (laboratory != null)
+                {
+                    int storedSamples = 0;
+
+                    foreach (LabProcedure labProcedure in LaboratoryHelper.GetCarriedSamples(currentSample).Where(lp => lp.m_state.m_statLab.GetEntity() == laboratory))
+                    {
+                        labProcedure.SwitchState(LabProcedureState.DeliveredToStatLab);
+                        storedSamples++;
+
+                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, sample {labProcedure.m_state.m_examination.Entry.DatabaseID} of patient {labProcedure.m_state.m_patient.GetEntity()?.Name ?? "NULL"} stored in fridge");
+                    }
+
+                    if (storedSamples > 0)
+                    {
+                        __instance.GetComponent<EmployeeComponent>().AddSkillPoints(
+                            Skills.Vanilla.SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION, storedSamples * Tweakable.Mod.LabSpecialistCollectSampleSkillPoints(), true);
+                    }
+                }
+
+                LabProcedure nextSample = BehaviorLabSpecialistPatch.GetDeliveredSample(__instance);
+
+                if (nextSample != null)
+                {
+                    // samples for other laboratory
+                    __instance.m_state.m_currentLabProcedure = nextSample;
+                    __instance.SwitchState(LabSpecialistState.GoingToStoreSampleFromPatient);
+                    return false;
+                }
+
+                // other sample or return to on-call room is selected in idle state
+                __instance.m_state.m_currentLabProcedure = null;
+                __instance.SwitchState(LabSpecialistState.Idle);
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Sends the lab specialist for the oldest waiting sample, its laboratory is selected when the sample is taken from the cabinet.
+        /// </summary>
+        private static bool TryGoForSample(BehaviorLabSpecialist instance)
+        {
+            LabProcedure labProcedure = LaboratoryHelper.FindWaitingSample(instance);
+
+            if (labProcedure == null)
+            {
+                return false;
+            }
+
+            TileObject cabinet = labProcedure.m_state.m_usedEquipment.GetEntity();
+            GameDBExamination labTest = labProcedure.m_state.m_examination.Entry.LabTestingExaminationRef.Entry;
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, going for sample {labProcedure.m_state.m_examination.Entry.DatabaseID} of patient {labProcedure.m_state.m_patient.GetEntity().Name}");
+
+            labProcedure.m_state.m_statLab = null;
+            labProcedure.SwitchState(LabProcedureState.SampleBeingDelivered);
+
+            instance.m_state.m_currentLabProcedure = labProcedure;
+            instance.SwitchState(LabSpecialistState.GoingForSampleFromHospitalizedPatient);
+
+            if (labTest.CustomIconBigAssetRef != null)
+            {
+                instance.GetComponent<SpeechComponent>().SetBubble("BUBBLE_EMPTY", labTest.CustomIconBigAssetRef.XmlID, 4f);
+            }
+            else
+            {
+                instance.GetComponent<SpeechComponent>().SetBubble("BUBBLE_EMPTY", labTest.IconIndex, 4f);
+            }
+
+            instance.GetComponent<WalkComponent>().SetDestination(cabinet.GetDefaultUsePosition(), cabinet.GetFloorIndex(), MovementType.WALKING);
+
+            return true;
+        }
+
+        /// <summary>
+        /// Selects laboratories of carried samples: samples just taken from the cabinet and samples with laboratory which is not valid anymore.
+        /// Sample without any laboratory is returned to the cabinet.
+        /// </summary>
+        private static void AssignLaboratories(BehaviorLabSpecialist instance)
+        {
+            LabProcedure currentSample = instance.m_state.m_currentLabProcedure.GetEntity();
+
+            if (currentSample == null)
+            {
+                return;
+            }
+
+            foreach (LabProcedure labProcedure in LaboratoryHelper.GetCarriedSamples(currentSample))
+            {
+                GameDBProcedure labTest = LaboratoryHelper.GetLabTest(labProcedure.m_state.m_examination.Entry);
+
+                if (LaboratoryHelper.IsLaboratoryForTest(labProcedure.m_state.m_statLab.GetEntity(), labTest))
+                {
+                    continue;
+                }
+
+                labProcedure.m_state.m_statLab = null;
+
+                Room laboratory = LaboratoryHelper.SelectLaboratory(labTest, instance.GetDepartment(), labProcedure.m_state.m_usedEquipment.GetEntity());
+
+                if (laboratory == null)
+                {
+                    labProcedure.SwitchState(LabProcedureState.SamplingFinished);
+                    continue;
+                }
+
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, sample {labProcedure.m_state.m_examination.Entry.DatabaseID} of patient {labProcedure.m_state.m_patient.GetEntity()?.Name ?? "NULL"}, selected laboratory {laboratory.m_roomPersistentData.m_roomType.Entry.DatabaseID}, unfinished samples {LaboratoryHelper.GetUnfinishedSamplesCount(laboratory)}");
+
+                labProcedure.m_state.m_statLab = laboratory;
+            }
+        }
+
+        /// <summary>
+        /// Gets the sample which the lab specialist carries or goes for, <c>null</c> when there is none (e.g. the patient is gone).
+        /// </summary>
+        private static LabProcedure GetDeliveredSample(BehaviorLabSpecialist instance)
+        {
+            LabProcedure currentSample = instance.m_state.m_currentLabProcedure.GetEntity();
+
+            if (currentSample == null)
+            {
+                return null;
+            }
+
+            List<LabProcedure> carriedSamples = LaboratoryHelper.GetCarriedSamples(currentSample);
+
+            return carriedSamples.Contains(currentSample) ? currentSample : carriedSamples.FirstOrDefault();
+        }
+
+        /// <summary>
+        /// Cancels delivery, existing samples wait in the cabinet again.
+        /// </summary>
+        private static void CancelDelivery(BehaviorLabSpecialist instance, string reason)
+        {
+            LabProcedure currentSample = instance.m_state.m_currentLabProcedure.GetEntity();
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, delivery of samples cancelled, {reason}");
+
+            if (currentSample != null)
+            {
+                foreach (LabProcedure labProcedure in LaboratoryHelper.GetCarriedSamples(currentSample))
+                {
+                    labProcedure.m_state.m_statLab = null;
+                    labProcedure.SwitchState(LabProcedureState.SamplingFinished);
+                }
+            }
+
+            instance.m_state.m_currentLabProcedure = null;
+            instance.SwitchState(LabSpecialistState.Idle);
         }
 
         [HarmonyPrefix]

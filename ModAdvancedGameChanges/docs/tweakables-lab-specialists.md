@@ -1,6 +1,7 @@
 # Lab specialists' tweakables
 | Tweakable | Type | Default | Minimum | Maximum | Description |
 | :-- | :-- | :-- | :-- | :-- | :-- |
+| AGC_TWEAKABLE_LAB_SPECIALIST_COLLECT_SAMPLE_SKILL_POINTS | int | 1 | 1 | 50 | The skill points to be added to SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION (*Biochemistry*) skill (and experience points) for each sample the lab specialist collected and stored in a laboratory of *Medical laboratories*. See more [Non-linear skill leveling](non-linear-skill-leveling.md). |
 | AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME | int | 10 | 1 | 60 | The base action time in seconds of all examinations and treatments done by lab specialists of *Radiology* department: X-ray, CT, MRI, angiography, USG, elastography, ECG, echo, urgent blood analysis and shock wave lithotripsy (vanilla 20). Lower value means faster procedures. It does not affect the same procedures (e.g. USG, ECG) done in other departments. See [Radiology examination times](radiology-examination-times.md) and [Action time calculation](action-time-calculation.md). |
 
 The lab specialists are also affected by these tweakables described elsewhere:
@@ -24,6 +25,15 @@ A doctor can order a lab test (for clinic and hospitalized patients) when *Medic
 It does not matter whether any lab specialist is on shift. The doctor must be able to take the sample, same as in the vanilla game.
 
 Samples of all patients are taken by a doctor and stored in the cabinet in the room. When a clinic patient gives a urine or stool sample, the patient goes to the toilet and returns with the sample to the doctor. The doctor goes to the cabinet, uses the biohazard bin (if there is any in the room), and washes hands. In the vanilla game the patient does not return to the doctor and the sample is not handled by anybody.
+
+All samples wait in one common queue. The oldest sample is collected first, 10 minutes after sampling at the earliest, by a free lab specialist from the laboratory on-call room who:
+- has the skill required by the test,
+- has the role for the patient: *Clinic patients* or *Hospitalized patients*. The role covers all work with the sample, collecting and testing,
+- has the lowest *Advanced biochemistry* skill of all such free lab specialists (no skill is the lowest), or the lowest *Biochemistry* skill when *Advanced biochemistry* is equal, so experienced biochemists stay free for testing.
+
+The lab specialist takes all samples he or she can handle from the room at once. The laboratory of each sample is chosen at that moment: the one with the fewest unfinished samples from all valid laboratories for the test, or the closest one when there are more of them. The lab specialist stores the samples in the fridges of chosen laboratories, gets `AGC_TWEAKABLE_LAB_SPECIALIST_COLLECT_SAMPLE_SKILL_POINTS` skill points for each of them, and goes for other samples or returns to the on-call room.
+
+When the patient dies or is transferred to another hospital, all samples of the patient are discarded, wherever they are. Samples of a patient who went home are kept and collected.
 
 All lab tests are done in *Medical laboratories*. Laboratories of all other departments (including DLCs and other mods, except *Radiology* and *Training department*) are checked when the game starts:
 - A laboratory is a room type with tag `lab_specialist_workspace`, which has also tag `stat_lab` or is used by some lab test. Other workplaces of lab specialists (sonography, cardiology, neurology, pharmacy, ...) are not changed.

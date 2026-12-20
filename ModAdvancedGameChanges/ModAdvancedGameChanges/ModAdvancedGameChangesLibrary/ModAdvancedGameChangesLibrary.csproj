@@ -115,6 +115,7 @@
     <Compile Include="Lopital\ProcedureScriptExaminationRadiologyPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptExaminationDoctorsInterviewPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptExaminationReceptionFastPatch.cs" />
+    <Compile Include="Lopital\LabProcedureManagerPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptExaminationUrineAnalysisPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptExaminationXrayPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptJanitorCleaning.cs" />

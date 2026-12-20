@@ -1982,7 +1982,13 @@ namespace ModAdvancedGameChanges.Lopital
                 __instance.GetComponent<AnimModelComponent>().PlayAnimation(Animations.Vanilla.StandIdle, true);
                 __instance.GetComponent<SpeechComponent>().HideBubble();
                 __instance.m_state.m_hidden = true;
-                __instance.m_state.m_eventState = PatientEventState.HOSPITAL_FINISHED;
+
+                // only patients of events are finished, other patients can return (unfinished lab tests, wrong diagnosis)
+                if (__instance.m_state.m_eventState == PatientEventState.ACTIVE)
+                {
+                    __instance.m_state.m_eventState = PatientEventState.HOSPITAL_FINISHED;
+                }
+
                 __instance.SwitchState(PatientState.Left);
             }
 
@@ -2003,6 +2009,9 @@ namespace ModAdvancedGameChanges.Lopital
 
             if ((DayTime.Instance.GetDayTimeHours() > __instance.m_state.m_fVisitTime) && (DayTime.Instance.GetDayTimeHours() < (__instance.m_state.m_fVisitTime + 0.1f)))
             {
+                // returning patient was sent home on previous visit
+                __instance.m_state.m_sentHome = false;
+
                 if (!BehaviorPatientPatch.HandleDiedSentHome(__instance))
                 {
                     InsuranceCompany insuranceCompany = InsuranceManager.Instance.GetInsuranceCompany(__instance.GetComponent<CharacterPersonalInfoComponent>().m_personalInfo.m_insuranceCompany.Entry);
@@ -2013,7 +2022,6 @@ namespace ModAdvancedGameChanges.Lopital
                     }
 
                     __instance.m_state.m_hidden = false;
-                    __instance.m_state.m_sentHome = false;
                     __instance.m_state.m_fVisitDuration = 0f;
 
                     __instance.GetComponent<WalkComponent>().Floor = Hospital.Instance.GetGroundFloor();
@@ -2053,11 +2061,13 @@ namespace ModAdvancedGameChanges.Lopital
                     }
                     else
                     {
+                        bool returning = BehaviorPatientPatch.IsReturningPatient(__instance);
+
                         Department departmentOfType = MapScriptInterface.Instance.GetDepartmentOfType(__instance.m_entity.GetComponent<BehaviorPatient>().BelongsToDepartment());
 
                         Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, department {departmentOfType.m_departmentPersistentData.m_departmentType.m_id}, referal {__instance.m_state.m_fromReferral}");
 
-                        if (__instance.m_state.m_fromReferral && (departmentOfType != null) && (departmentOfType.GetDepartmentType() != Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.Emergency)))
+                        if ((!returning) && __instance.m_state.m_fromReferral && (departmentOfType != null) && (departmentOfType.GetDepartmentType() != Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.Emergency)))
                         {
                             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, changing to department {departmentOfType.m_departmentPersistentData.m_departmentType.m_id}");
 
@@ -2066,8 +2076,14 @@ namespace ModAdvancedGameChanges.Lopital
 
                         __instance.m_state.m_sentAway = false;
                         __instance.m_state.m_waitingRoom = null;
-                        __instance.m_state.m_finishedAtReception = false;
+                        __instance.m_state.m_finishedAtReception = returning;
                         __instance.m_state.m_usedQueueMachine = false;
+
+                        if (returning)
+                        {
+                            BehaviorPatientPatch.PrepareReturningPatient(__instance);
+                        }
+
                         __instance.GetComponent<AnimModelComponent>().FadeIn(1f);
                         insuranceCompany.OnPatientSpawned(__instance.m_entity);
                         __instance.SwitchState(PatientState.Idle);
@@ -2620,6 +2636,41 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             instance.m_state.m_playerControlwaitingTime += deltaTime;
+        }
+
+        /// <summary>
+        /// Checks whether the patient already visited the hospital and returns (unfinished lab tests, wrong diagnosis).
+        /// Symptoms of such patient are known, so reception is skipped.
+        /// </summary>
+        private static bool IsReturningPatient(BehaviorPatient instance)
+        {
+            MedicalCondition medicalCondition = instance.m_state.m_medicalCondition;
+            ProcedureQueue procedureQueue = instance.GetComponent<ProcedureComponent>().m_state.m_procedureQueue;
+
+            bool visited = instance.m_state.m_finishedAtReception
+                || ((medicalCondition.m_wrongDiagnoses != null) && (medicalCondition.m_wrongDiagnoses.Count > 0))
+                || (procedureQueue.m_labProcedures.Count > 0);
+
+            return visited && (medicalCondition.GetNumberOfHiddenSymptoms() < medicalCondition.GetSpawnedSymptomCount());
+        }
+
+        /// <summary>
+        /// Clears data of previous visit. Staff of previous visit can be off shift or fired, any free doctor can call the patient.
+        /// </summary>
+        private static void PrepareReturningPatient(BehaviorPatient instance)
+        {
+            instance.m_state.m_doctorAssignedByPlayer = false;
+            instance.SetDoctor(null);
+            instance.m_state.m_nurse = null;
+            instance.m_state.m_labSpecialist = null;
+            instance.m_state.m_waitingTime = 0f;
+            instance.m_state.m_continuousWaitingTime = 0f;
+            instance.m_state.m_medicalCondition.m_ambiguous = false;
+
+            instance.m_state.m_priority = instance.GetWorstKnownHazard();
+            BehaviorPatientPatch.SetPriorityWithoutReception(instance);
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, returning patient, skipping reception, priority {instance.m_state.m_priority}, unfinished lab tests {instance.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_labProcedures.Count}, wrong diagnoses {instance.m_state.m_medicalCondition.m_wrongDiagnoses?.Count ?? 0}");
         }
 
         /// <summary>
