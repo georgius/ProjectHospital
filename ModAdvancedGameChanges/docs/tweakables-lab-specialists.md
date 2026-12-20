@@ -13,3 +13,7 @@ The lab specialists are also affected by these tweakables described elsewhere:
 | AGC_TWEAKABLE_SKILL_RATIO_MINIMUM, AGC_TWEAKABLE_EFFICIENCY_\* | [Action time calculation](action-time-calculation.md) - action time of all employees. |
 
 The option **[AGC] Biochemistry lab employee** forces lab specialists in *Medical laboratories* department to have *Advanced biochemistry* skill. The hiring panel of *Medical laboratories* then offers no lab specialists without the specialization; biochemists are offered only for the *Advanced biochemist* position. With **[AGC] Force employee lowest hire level** no biochemists are offered at all (same as receptionists): hire lab specialists elsewhere and let them gain the *Biochemistry* specialization.
+
+# Medical laboratories
+All lab tests are done in *Medical laboratories*. The optional *Hematology lab* of *Infectious diseases* department (DLC) was removed, including its room templates, because the *Hematology lab* in *Medical laboratories* does the same tests (blood test, CBC, serology, PCR, RT-PCR, ELISA, fecal elastase).
+The lab already built in *Infectious diseases* stays in the hospital, it should be demolished and its lab specialist moved or fired.
