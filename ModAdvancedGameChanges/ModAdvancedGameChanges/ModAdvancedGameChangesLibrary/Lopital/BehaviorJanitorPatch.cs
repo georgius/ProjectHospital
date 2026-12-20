@@ -241,11 +241,7 @@ namespace ModAdvancedGameChanges .Lopital
             EmployeeComponent employeeComponent = __instance.GetComponent<EmployeeComponent>();
             WalkComponent walkComponent = __instance.GetComponent<WalkComponent>();
 
-            Vector3i dirtyTileFloor = MapScriptInterface.Instance.FindDirtiestTileInRoomWithMatchingAssignmentAnyFloor(__instance, __instance.GetDepartment(), BehaviorJanitorPatch.DirtinessThreshold);
-            if (dirtyTileFloor.m_x == 0 && dirtyTileFloor.m_y == 0)
-            {
-                dirtyTileFloor = MapScriptInterface.Instance.FindDirtiestTileInAnyUnreservedRoomAnyFloor(__instance.GetDepartment(), BehaviorJanitorPatch.DirtinessThreshold);
-            }
+            Vector3i dirtyTileFloor = BehaviorJanitorPatch.FindDirtyTileInDepartment(__instance);
             if (dirtyTileFloor.m_x == 0 && dirtyTileFloor.m_y == 0)
             {
                 __result = false;
@@ -1269,8 +1265,66 @@ namespace ModAdvancedGameChanges .Lopital
             }
         }
 
+        /// <summary>
+        /// Finds dirty tile in rooms of janitor's department, rooms on janitor's current floor are preferred.
+        /// Rooms assigned to the janitor by player are always first (on current floor, then on any floor).
+        /// </summary>
+        private static Vector3i FindDirtyTileInDepartment(BehaviorJanitor instance)
+        {
+            Department department = instance.GetDepartment();
+            int currentFloor = instance.GetComponent<WalkComponent>().GetFloorIndex();
+            int[] floors = new int[] { currentFloor, MapScriptInterfacePatch.AnyFloor };
+            bool hasAssignedRooms = instance.m_state.m_assignedRooms.Count > 0;
+
+            if (hasAssignedRooms)
+            {
+                foreach (int floorIndex in floors)
+                {
+                    Vector3i tile = MapScriptInterfacePatch.FindDirtiestTileInDepartmentRooms(
+                        department, floorIndex, BehaviorJanitorPatch.DirtinessThreshold, room => instance.m_state.m_assignedRooms.Contains(room));
+
+                    if (tile != Vector3i.ZERO_VECTOR)
+                    {
+                        return tile;
+                    }
+                }
+            }
+
+            foreach (int floorIndex in floors)
+            {
+                Vector3i tile = Vector3i.ZERO_VECTOR;
+
+                if (!hasAssignedRooms)
+                {
+                    // janitor without assigned rooms prefers rooms without assigned janitors
+                    tile = MapScriptInterfacePatch.FindDirtiestTileInDepartmentRooms(
+                        department, floorIndex, BehaviorJanitorPatch.DirtinessThreshold, room => room.m_roomPersistentData.m_assignedJanitors.Count == 0);
+                }
+
+                if (tile == Vector3i.ZERO_VECTOR)
+                {
+                    tile = MapScriptInterfacePatch.FindDirtiestTileInDepartmentRooms(
+                        department, floorIndex, BehaviorJanitorPatch.DirtinessThreshold, room => true);
+                }
+
+                if (tile != Vector3i.ZERO_VECTOR)
+                {
+                    return tile;
+                }
+            }
+
+            return Vector3i.ZERO_VECTOR;
+        }
+
         private static Vector3i FindAnyDirtyTile(BehaviorJanitor instance)
         {
+            Vector3i departmentTile = BehaviorJanitorPatch.FindDirtyTileInDepartment(instance);
+
+            if (departmentTile != Vector3i.ZERO_VECTOR)
+            {
+                return departmentTile;
+            }
+
             Vector2i position = instance.GetComponent<WalkComponent>().GetCurrentTile();
             int floorIndex = instance.GetComponent<WalkComponent>().GetFloorIndex();
 

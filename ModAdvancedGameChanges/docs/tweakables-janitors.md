@@ -18,8 +18,21 @@ The mod changes or uses these vanilla tweakables:
 | TWEAKABLE_MAIN_SKILL_POINTS | int | 5 (same as vanilla) | 1 | | The base skill points for janitor managers. When a janitor finds a dirty tile in any room, supervising janitor manager gets a random part of these points to DLC_SKILL_JANITOR_SPEC_MANAGER skill. The tweakable is also used by vanilla game. See more [Non-linear skill leveling](non-linear-skill-leveling.md). |
 | TWEAKABLE_JANITOR_MANAGER_CLEANING_BONUS_PERCENT | int | 10 | 1 | 100 | The maximum cleaning time bonus in percent for janitors supervised by janitor manager. Defined by *Hospital Services DLC*. See [Cleaning time](#cleaning-time). |
 
+## Searching for dirty tile
+After each cleaned tile the janitor searches for the next one in this order:
+1. the current room - depends on SKILL_JANITOR_QUALIF_EFFICIENCY skill, the janitor with low skill often skips this step,
+2. the dirtiest tile in rooms of janitor's department on the current floor,
+3. the dirtiest tile in rooms of janitor's department on any floor,
+4. the closest dirty indoor tile on the current floor (also corridors and rooms of other departments),
+5. the closest dirty tile outside, only when the janitor is on the ground floor, see [Cleaning outside](#cleaning-outside).
+
+In each step the tiles with blood are first. Reserved rooms (e.g. during surgery) are skipped in steps 2 and 3.
+
+If the janitor has assigned rooms, they are searched before steps 2 and 3 (on the current floor, then on any floor).
+The janitor without assigned rooms prefers rooms without assigned janitors in steps 2 and 3.
+
 ## Cleaning outside
-When a janitor on the ground floor does not find any dirty tile in rooms of his/her department or inside on the floor, he/she cleans the closest dirty tile outside (tiles with blood first).
+When a janitor on the ground floor does not find any dirty tile inside, he/she cleans the closest dirty tile outside (tiles with blood first).
 - Only floors which can get dirty are cleaned (e.g. pavement), not grass and roads.
 - Tiles in locked area and on ambulance parking are not cleaned.
 - A janitor resting in free time goes to clean outside only when his/her workplace is on the ground floor.

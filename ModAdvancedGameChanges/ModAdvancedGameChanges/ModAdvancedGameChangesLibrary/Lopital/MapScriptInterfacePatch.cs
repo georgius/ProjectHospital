@@ -298,6 +298,62 @@ namespace ModAdvancedGameChanges.Lopital
             return false;
         }
 
+        public const int AnyFloor = -1;
+
+        /// <summary>
+        /// Finds the dirtiest tile in not reserved department rooms accepted by filter, tiles with blood first.
+        /// </summary>
+        /// <param name="floorIndex">The floor to search or <see cref="AnyFloor"/>.</param>
+        public static Vector3i FindDirtiestTileInDepartmentRooms(Department department, int floorIndex, int threshold, Predicate<Room> filter)
+        {
+            Vector3i result = Vector3i.ZERO_VECTOR;
+            bool resultBlood = false;
+            float dirtLevel = 0f;
+
+            foreach (EntityIDPointer<Room> roomPointer in department.m_departmentPersistentData.m_rooms)
+            {
+                Room room = roomPointer.GetEntity();
+
+                if ((room == null)
+                    || ((floorIndex != MapScriptInterfacePatch.AnyFloor) && (room.GetFloorIndex() != floorIndex))
+                    || (room.m_roomPersistentData.m_reservedByCharacter != null)
+                    || (!filter(room)))
+                {
+                    continue;
+                }
+
+                Floor floor = Hospital.Instance.m_floors[room.GetFloorIndex()];
+
+                for (int i = room.m_roomPersistentData.m_positionBottom.m_x; i <= room.m_roomPersistentData.m_positionTop.m_x; i++)
+                {
+                    for (int j = room.m_roomPersistentData.m_positionBottom.m_y; j <= room.m_roomPersistentData.m_positionTop.m_y; j++)
+                    {
+                        Tile tile = floor.m_mapPersistentData.m_tiles[i, j];
+                        bool blood = (tile.m_dirtType == DirtType.BLOOD) && (tile.m_dirtLevel > 0f);
+
+                        if (((!blood) && (tile.m_dirtLevel <= (float)threshold))
+                            || (resultBlood && (!blood))
+                            || ((blood == resultBlood) && (tile.m_dirtLevel <= dirtLevel)))
+                        {
+                            continue;
+                        }
+
+                        if (room.IsPositionInRoom(new Vector2i(i, j))
+                            && (tile.m_user == null)
+                            && (floor.m_tileObjects[i, j].GetAllObjects().Count == 0)
+                            && (floor.m_accessibility[i, j] != 2))
+                        {
+                            result = new Vector3i(i, j, room.GetFloorIndex());
+                            resultBlood = blood;
+                            dirtLevel = tile.m_dirtLevel;
+                        }
+                    }
+                }
+            }
+
+            return result;
+        }
+
         /// <summary>
         /// Finds the closest dirty tile outside of buildings on the ground floor, tiles with blood first.
         /// Skips locked area, ambulance parking and floors which do not get dirty (grass, road).
