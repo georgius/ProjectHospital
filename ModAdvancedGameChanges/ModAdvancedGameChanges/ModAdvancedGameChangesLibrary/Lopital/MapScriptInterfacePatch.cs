@@ -31,6 +31,7 @@ namespace ModAdvancedGameChanges.Lopital
                 return true;
             }
 
+            // unlike vanilla, the distance decides, the dirt level only between tiles in the same distance
             float dirtLevel = 0f;
             float minDistance = float.MaxValue;
             __result = Vector2i.ZERO_VECTOR;
@@ -40,10 +41,10 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 for (int j = room.m_roomPersistentData.m_positionBottom.m_y; j <= room.m_roomPersistentData.m_positionTop.m_y; j++)
                 {
-                    if (room.IsPositionInRoom(new Vector2i(i, j)) && floor.m_mapPersistentData.m_tiles[i, j].m_dirtType == DirtType.BLOOD && floor.m_mapPersistentData.m_tiles[i, j].m_dirtLevel > dirtLevel && floor.m_roomTiles[i, j] != null && floor.m_mapPersistentData.m_tiles[i, j].m_user == null && floor.m_tileObjects[i, j].GetAllObjects().Count == 0 && floor.m_accessibility[i, j] != 2)
+                    if (room.IsPositionInRoom(new Vector2i(i, j)) && floor.m_mapPersistentData.m_tiles[i, j].m_dirtType == DirtType.BLOOD && floor.m_mapPersistentData.m_tiles[i, j].m_dirtLevel > 0f && floor.m_roomTiles[i, j] != null && floor.m_mapPersistentData.m_tiles[i, j].m_user == null && floor.m_tileObjects[i, j].GetAllObjects().Count == 0 && floor.m_accessibility[i, j] != 2)
                     {
                         float taxiDistanceCost = Pathfinder.getTaxiDistanceCost(characterPosition, new Vector2i(i, j));
-                        if (taxiDistanceCost < minDistance)
+                        if ((taxiDistanceCost < minDistance) || ((taxiDistanceCost == minDistance) && (floor.m_mapPersistentData.m_tiles[i, j].m_dirtLevel > dirtLevel)))
                         {
                             dirtLevel = floor.m_mapPersistentData.m_tiles[i, j].m_dirtLevel;
                             minDistance = taxiDistanceCost;
@@ -62,10 +63,10 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 for (int j = room.m_roomPersistentData.m_positionBottom.m_y; j <= room.m_roomPersistentData.m_positionTop.m_y; j++)
                 {
-                    if (room.IsPositionInRoom(new Vector2i(i, j)) && floor.m_mapPersistentData.m_tiles[i, j].m_dirtLevel > 10f && floor.m_mapPersistentData.m_tiles[i, j].m_dirtLevel > dirtLevel && floor.m_roomTiles[i, j] != null && floor.m_mapPersistentData.m_tiles[i, j].m_user == null && floor.m_tileObjects[i, j].GetAllObjects().Count == 0 && floor.m_accessibility[i, j] != 2)
+                    if (room.IsPositionInRoom(new Vector2i(i, j)) && floor.m_mapPersistentData.m_tiles[i, j].m_dirtLevel > 10f && floor.m_roomTiles[i, j] != null && floor.m_mapPersistentData.m_tiles[i, j].m_user == null && floor.m_tileObjects[i, j].GetAllObjects().Count == 0 && floor.m_accessibility[i, j] != 2)
                     {
                         float taxiDistanceCost2 = Pathfinder.getTaxiDistanceCost(characterPosition, new Vector2i(i, j));
-                        if (taxiDistanceCost2 < minDistance)
+                        if ((taxiDistanceCost2 < minDistance) || ((taxiDistanceCost2 == minDistance) && (floor.m_mapPersistentData.m_tiles[i, j].m_dirtLevel > dirtLevel)))
                         {
                             dirtLevel = floor.m_mapPersistentData.m_tiles[i, j].m_dirtLevel;
                             minDistance = taxiDistanceCost2;
