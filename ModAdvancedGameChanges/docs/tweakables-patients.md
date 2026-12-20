@@ -36,6 +36,11 @@ When the option **[AGC] Limit clinic employees level** is turned on (default), d
 The whiteboard, which makes it faster, is therefore removed from the recommended equipment of all clinic offices (rooms with tag `any_outpatient_office`, including DLCs and other mods).
 When the option is turned off, both work as in vanilla. The option requires restart of game after changing, see [Clinic employees level limit](non-linear-employee-leveling.md#clinic-employees-level-limit).
 
+# Audiometry
+Audiometry reveals only secondary symptoms (*Hearing problems*, *Diminished hearing*), it is never needed to find the diagnosis. Almost all diagnoses with these symptoms belong to *Internal medicine*.
+The audiometer is therefore removed from the required equipment of all clinic offices (rooms with tag `any_outpatient_office`, including DLCs and other mods), except internal medicine offices (tag `internal_medicine_office`).
+Rooms of hospitalization are not changed. Where the examination is allowed (emergency, general surgery, infectious diseases), it can still be done in a clinic office with an audiometer placed by the player.
+
 # Radiology examinations of clinic patients
 Examinations done by lab specialists of the *Radiology* department (X-ray, CT, MRI, angiography, USG, ECG, ...) are planned only when some *Radiology* department can do them:
 - the department is not closed and has all required rooms,

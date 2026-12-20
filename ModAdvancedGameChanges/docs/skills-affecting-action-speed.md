@@ -22,7 +22,7 @@ Most actions use the formula from [Action time calculation](action-time-calculat
 | Skill | Actions |
 | -- | -- |
 | *General medicine* | Physical examinations, visual test, blood pressure, temperature, blood and other basic sampling, oral and nasal cavity inspection, bandages, casts, orthoses, stabilization, filing reports |
-| *Acute medicine* | FAST, heart monitoring, critical care echo, laryngoscopy, ophthalmoscopy, ear examination, audiometry, incision and drainage, life support, desmopressin, emergency care, wound closure and foreign object removal (changed by mod, *General medicine* in vanilla) |
+| *Acute medicine* | FAST, heart monitoring, critical care echo, laryngoscopy, ophthalmoscopy, ear examination, audiometry (audiometer is not required in the doctor's office), incision and drainage, life support, desmopressin, emergency care, wound closure and foreign object removal (changed by mod, *General medicine* in vanilla) |
 | *Advanced diagnosis* | Differential diagnosis (only hospitalized patients, when the level of clinic employees is limited) |
 | *Receptionist* (nurse) | Questions at reception (mod) |
 | *Patient care* (nurse) | Decision at reception (mod) |

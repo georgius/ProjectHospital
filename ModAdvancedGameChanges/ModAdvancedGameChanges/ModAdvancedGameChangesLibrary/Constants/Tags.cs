@@ -16,6 +16,8 @@
         public static class Vanilla
         {
             public const string AnyOutpatientOffice = "any_outpatient_office";
+            public const string Audiometer = "audiometer";
+            public const string AudiometerUI = "ui_audiometer";
             public const string BeamerScreen = "ui_beamer_screen";
             public const string Cafeteria = "cafeteria";
             public const string CafeteriaBoard = "ui_cafeteria_board";
@@ -35,6 +37,7 @@
             public const string Elevator = "elevator";
             public const string Education = "education";
             public const string FruitSnack = "ui_fruit_snack";
+            public const string InternalMedicineOffice = "internal_medicine_office";
             public const string Inventory = "inventory";
             public const string Juice = "ui_juice";
             public const string LabSpecialistWorkspace = "lab_specialist_workspace";

@@ -130,10 +130,11 @@ namespace ModAdvancedGameChanges
             {
                 ViewSettingsPatch.FixSchedules();
                 ViewSettingsPatch.FixVendingMachines();
+                ViewSettingsPatch.RemoveAudiometersFromClinicOffices();
 
                 if (ViewSettingsPatch.m_limitClinicEmployeesLevel[__instance].m_value)
                 {
-                    ViewSettingsPatch.UpdateClinicOfficesEquipment();
+                    ViewSettingsPatch.RemoveWhiteboardsFromClinicOffices();
                 }
 
                 if (ViewSettingsPatch.m_labEmployeeBiochemistry[__instance].m_value)
@@ -254,9 +255,29 @@ namespace ModAdvancedGameChanges
         /// <summary>
         /// Differential diagnosis is not available for clinic patients when the level of clinic employees is limited (see <see cref="Lopital.ProcedureComponentPatch"/>).
         /// Whiteboard is used only for it, so it is removed from the equipment of clinic offices.
-        /// Clinic offices are recognized by tag, so offices from DLCs and other mods are included.
         /// </summary>
-        private static void UpdateClinicOfficesEquipment()
+        private static void RemoveWhiteboardsFromClinicOffices()
+        {
+            ViewSettingsPatch.RemoveRequiredEquipment(
+                room => room.HasTag(Tags.Vanilla.AnyOutpatientOffice),
+                Tags.Vanilla.Whiteboard, Tags.Vanilla.WhiteboardUI);
+        }
+
+        /// <summary>
+        /// Audiometry finds only secondary symptoms, almost all of them belong to diagnoses of internal medicine.
+        /// Audiometer is removed from the equipment of all other clinic offices.
+        /// </summary>
+        private static void RemoveAudiometersFromClinicOffices()
+        {
+            ViewSettingsPatch.RemoveRequiredEquipment(
+                room => room.HasTag(Tags.Vanilla.AnyOutpatientOffice) && (!room.HasTag(Tags.Vanilla.InternalMedicineOffice)),
+                Tags.Vanilla.Audiometer, Tags.Vanilla.AudiometerUI);
+        }
+
+        /// <summary>
+        /// Removes equipment from required equipment of rooms. Rooms are recognized by tags, so rooms from DLCs and other mods are included.
+        /// </summary>
+        private static void RemoveRequiredEquipment(Func<GameDBRoomType, bool> roomFilter, params string[] equipmentTags)
         {
             var roomType = typeof(GameDBRoomType);
 
@@ -264,25 +285,19 @@ namespace ModAdvancedGameChanges
             var requiredEquipmentPropertySetMethod = requiredEquipmentProperty.GetSetMethod(true);
             var onPostLoadMethod = roomType.GetMethod("OnPostLoad", BindingFlags.Instance | BindingFlags.NonPublic);
 
-            foreach (var room in Database.Instance.GetEntries<GameDBRoomType>())
+            foreach (var room in Database.Instance.GetEntries<GameDBRoomType>().Where(roomFilter))
             {
-                if (room.HasTag(Tags.Vanilla.AnyOutpatientOffice) && (room.RequiredEquipment != null)
-                    && room.RequiredEquipment.Any(ViewSettingsPatch.IsWhiteboard))
+                if ((room.RequiredEquipment != null) && room.RequiredEquipment.Any(re => equipmentTags.Contains(re.Tag)))
                 {
-                    requiredEquipmentPropertySetMethod.Invoke(room, new object[] { room.RequiredEquipment.Where(re => !ViewSettingsPatch.IsWhiteboard(re)).ToArray() });
+                    requiredEquipmentPropertySetMethod.Invoke(room, new object[] { room.RequiredEquipment.Where(re => !equipmentTags.Contains(re.Tag)).ToArray() });
 
                     // objects offered for the room are cached when database is loaded, create and sort them again
                     onPostLoadMethod.Invoke(room, null);
                     room.UpdateLocalizedData();
 
-                    Debug.Log(System.Reflection.MethodBase.GetCurrentMethod(), $"Room type {room.DatabaseID}, removed whiteboard from required equipment");
+                    Debug.Log(System.Reflection.MethodBase.GetCurrentMethod(), $"Room type {room.DatabaseID}, removed {string.Join(", ", equipmentTags)} from required equipment");
                 }
             }
-        }
-
-        private static bool IsWhiteboard(GameDBRoomEquipmentRequirement requirement)
-        {
-            return (requirement.Tag == Tags.Vanilla.Whiteboard) || (requirement.Tag == Tags.Vanilla.WhiteboardUI);
         }
     }
 }
