@@ -46,6 +46,7 @@ namespace ModAdvancedGameChanges.Lopital
         /// <summary>
         /// Vanilla looks for lab specialists working in the examination room, but they work in the radiology on-call room.
         /// Availability of radiology examinations of clinic patients is replaced with <see cref="RadiologyHelper.CanPerformExamination(GameDBExamination)"/>.
+        /// Availability of examinations with lab test (clinic and hospitalized patients) depends on medical laboratories, see <see cref="UpdateLabTestsAvailability"/>.
         /// Differential diagnosis is not available for clinic patients when the level of clinic employees is limited.
         /// </summary>
         [HarmonyPostfix]
@@ -60,7 +61,14 @@ namespace ModAdvancedGameChanges.Lopital
             BehaviorPatient patient = __instance.m_entity.GetComponent<BehaviorPatient>();
             HospitalizationComponent hospitalizationComponent = __instance.m_entity.GetComponent<HospitalizationComponent>();
 
-            if ((patient == null) || hospitalizationComponent.IsHospitalized() || hospitalizationComponent.m_state.m_dead)
+            if ((patient == null) || hospitalizationComponent.m_state.m_dead)
+            {
+                return;
+            }
+
+            ProcedureComponentPatch.UpdateLabTestsAvailability(__instance, patient);
+
+            if (hospitalizationComponent.IsHospitalized())
             {
                 return;
             }
@@ -83,6 +91,33 @@ namespace ModAdvancedGameChanges.Lopital
                     __instance.m_examinationAvailability.Put(examination,
                         RadiologyHelper.CanPerformExamination(examination) ? ProcedureSceneAvailability.AVAILABLE : ProcedureSceneAvailability.NO_ROOM);
                 }
+            }
+        }
+
+        /// <summary>
+        /// Vanilla refuses examinations with lab test when the department of the patient can not have its own laboratory.
+        /// All lab tests are done in medical laboratories: the examination is available when they can do the test and the sample can be taken.
+        /// </summary>
+        private static void UpdateLabTestsAvailability(ProcedureComponent procedureComponent, BehaviorPatient patient)
+        {
+            Department department = patient.m_state.m_department.GetEntity();
+
+            if (department == null)
+            {
+                return;
+            }
+
+            // other vanilla reasons (closed department, doctor can not prescribe, patient can not talk) are kept
+            foreach (GameDBExamination examination in procedureComponent.m_examinationAvailability.m_keys
+                .Where(e => (procedureComponent.m_examinationAvailability[e] == ProcedureSceneAvailability.NOT_AVAILABLE_DEPARTMENT)
+                    && (e.Procedure.DetachedDepartmentRef == null)
+                    && (LaboratoryHelper.GetLabTest(e) != null)
+                    && department.GetDepartmentType().CanHaveAnyRoom(e.Procedure.RequiredRoomTags))
+                .ToList())
+            {
+                procedureComponent.m_examinationAvailability.Put(examination, LaboratoryHelper.CanPerformLabTest(LaboratoryHelper.GetLabTest(examination))
+                    ? procedureComponent.GetProcedureAvailabilty(examination.Procedure, procedureComponent.m_entity, department, AccessRights.PATIENT_PROCEDURE, EquipmentListRules.ANY)
+                    : ProcedureSceneAvailability.NO_ROOM);
             }
         }
 

@@ -59,6 +59,7 @@
     <Compile Include="Constants\Departments.cs" />
     <Compile Include="Constants\Localizations.cs" />
     <Compile Include="Helpers\DepartmentLaboratoriesHelper.cs" />
+    <Compile Include="Helpers\LaboratoryHelper.cs" />
     <Compile Include="Helpers\ConsultantSkillHelper.cs" />
     <Compile Include="Helpers\ConsultantTrainingHelper.cs" />
     <Compile Include="Helpers\EmployeeSatisfactionHelper.cs" />
@@ -105,6 +106,7 @@
     <Compile Include="Lopital\NeedPatch.cs" />
     <Compile Include="Lopital\ProcedureComponentPatch.cs" />
     <Compile Include="Lopital\ProcedureManagerPatch.cs" />
+    <Compile Include="Lopital\ProcedureSceneFactoryPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptControlCallPatientPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptControlDoctorCallsPatientPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptControlNurseFreeTimePatch.cs" />
