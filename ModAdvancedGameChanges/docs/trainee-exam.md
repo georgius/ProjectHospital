@@ -279,7 +279,7 @@ Before the exam room and the committee are reserved, the exam is interrupted whe
 or goes to fulfill needs (only while waiting at workplace). The exam stays pending.
 
 From the moment the trainee and the committee go to the exam room, they do not go home at the end of shift, they stay until the exam ends
-(then the trainee, the chief and the consultant go home, if their shift is over). The exam is interrupted only by firing or closing *Training department*:
+(then the trainee, the chief and the consultant go home, if their shift is over). Employees of the next shift using the same desks do not wait for them, they start working at once. The exam is interrupted only by firing or closing *Training department*:
 - **fired trainee** or **closed Training department**: the committee is released (chief and consultant return to work, pedestrians walk back), the trainee goes home,
 - **fired committee chief or consultant**: the committee, the exam room and the chairs are released, the fired employee goes home,
   the trainee returns to his/her workplace and waits for a free exam room and the whole committee again (see [Waiting at workplace](#waiting-at-workplace)).

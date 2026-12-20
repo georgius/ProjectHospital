@@ -96,12 +96,16 @@ namespace ModAdvancedGameChanges.Lopital
                     return (patient1.m_state.m_codeBlue) ? -1 : 1;
                 }
 
-                if (patient1.m_state.m_priority > patient2.m_state.m_priority)
+                // unknown priority is the same as low priority
+                SymptomHazard priority1 = (patient1.m_state.m_priority == SymptomHazard.Unknown) ? SymptomHazard.Low : patient1.m_state.m_priority;
+                SymptomHazard priority2 = (patient2.m_state.m_priority == SymptomHazard.Unknown) ? SymptomHazard.Low : patient2.m_state.m_priority;
+
+                if (priority1 > priority2)
                 {
                     return -1;
                 }
 
-                if (patient1.m_state.m_priority < patient2.m_state.m_priority)
+                if (priority1 < priority2)
                 {
                     return 1;
                 }

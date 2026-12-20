@@ -1588,6 +1588,29 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Checks if the employee (trainee or committee member) is in running trainee exam after the end of his/her shift.
+        /// The trainee waiting at workplace for free exam room and committee is not in the exam yet.
+        /// </summary>
+        public static bool IsInExamAfterShift(Entity employee)
+        {
+            if (!TraineeExamHelper.IsShiftOver(employee))
+            {
+                return false;
+            }
+
+            if (TraineeExamHelper.GetCommitteeExam(employee) != null)
+            {
+                return true;
+            }
+
+            ProcedureScriptTraineeExam exam = TraineeExamHelper.GetActiveExam(employee);
+
+            return (exam != null)
+                && (exam.m_stateData.m_state != ProcedureScriptTraineeExam.STATE_GOING_TO_WORKPLACE)
+                && (exam.m_stateData.m_state != ProcedureScriptTraineeExam.STATE_AT_WORKPLACE);
+        }
+
+        /// <summary>
         /// Finds pedestrians, which are waiting off map or walking on the street,
         /// not doing any procedure (e.g. pharmacy) and not in another exam committee.
         /// </summary>

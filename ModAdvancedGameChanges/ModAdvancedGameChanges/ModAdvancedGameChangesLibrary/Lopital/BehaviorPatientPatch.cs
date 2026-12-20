@@ -1787,6 +1787,7 @@ namespace ModAdvancedGameChanges.Lopital
                                         // no reception examination, doctor has to start with interview
                                         __instance.ScheduleExamination(Database.Instance.GetEntry<GameDBExamination>(Examinations.Vanilla.Interview));
                                         __instance.m_state.m_finishedAtReception = true;
+                                        BehaviorPatientPatch.SetPriorityWithoutReception(__instance);
 
                                         __instance.GetComponent<WalkComponent>().SetDestination(position, room.GetFloorIndex(), MovementType.WALKING);
 
@@ -1914,6 +1915,7 @@ namespace ModAdvancedGameChanges.Lopital
                                         {
                                             __instance.GetComponent<BehaviorPatient>().ScheduleExamination(Database.Instance.GetEntry<GameDBExamination>(Examinations.Vanilla.Interview));
                                             __instance.GetComponent<BehaviorPatient>().m_state.m_finishedAtReception = true;
+                                            BehaviorPatientPatch.SetPriorityWithoutReception(__instance);
 
                                             __instance.GetComponent<WalkComponent>().SetDestination(position, room.GetFloorIndex(), MovementType.WALKING);
 
@@ -2604,6 +2606,18 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             instance.m_state.m_playerControlwaitingTime += deltaTime;
+        }
+
+        /// <summary>
+        /// Patient who skipped reception has low priority (as in vanilla), unknown priority would be always last in queue.
+        /// The priority is raised after interview (see <see cref="ProcedureScriptExaminationDoctorsInterviewPatch"/>).
+        /// </summary>
+        private static void SetPriorityWithoutReception(BehaviorPatient instance)
+        {
+            if (instance.m_state.m_priority == SymptomHazard.Unknown)
+            {
+                instance.m_state.m_priority = SymptomHazard.Low;
+            }
         }
 
         private static void UpdateWaitingTime(BehaviorPatient instance, float deltaTime)

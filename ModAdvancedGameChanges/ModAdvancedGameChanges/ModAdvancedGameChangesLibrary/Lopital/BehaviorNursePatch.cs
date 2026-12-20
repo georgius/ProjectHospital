@@ -668,12 +668,7 @@ namespace ModAdvancedGameChanges.Lopital
                 instance.GetComponent<WalkComponent>().SetDestination(MapScriptInterface.Instance.GetRandomSpawnPosition(), 0, MovementType.WALKING);
                 instance.SwitchState(NurseState.GoingHome);
 
-                TileObject entity = employeeComponent.m_state.m_workDesk.GetEntity();
-                if (entity != null)
-                {
-                    entity.SetLightEnabled(false);
-                    entity.GetComponent<AnimatedObjectComponent>().ForceFrame(0);
-                }
+                WorkplaceHelper.TurnOffWorkDesk(employeeComponent);
 
                 instance.m_state.m_hadLunch = false;
 

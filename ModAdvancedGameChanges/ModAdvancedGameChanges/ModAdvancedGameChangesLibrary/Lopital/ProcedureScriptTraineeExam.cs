@@ -1185,8 +1185,8 @@ namespace ModAdvancedGameChanges.Lopital
                     this.SendMessage(chief, new Message(Messages.CANCEL_OVERRIDE_BY_PROCEDURE_SCRIPT));
 
                     // committee employee would stay sitting in the exam room, he/she returns to workplace
-                    // (fired employee goes home by behavior)
-                    if (!TraineeExamHelper.IsFired(chief))
+                    // (fired employee or employee after his/her shift goes home by behavior, the desk can be already used by the opposite shift)
+                    if (!TraineeExamHelper.IsShiftOver(chief))
                     {
                         WorkplaceHelper.ReturnToWorkplace(chief);
                     }

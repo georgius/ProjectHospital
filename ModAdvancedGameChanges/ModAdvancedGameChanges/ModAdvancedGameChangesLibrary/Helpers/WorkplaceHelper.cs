@@ -90,13 +90,19 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Checks if the employee of the opposite shift using the same workplace is away (at home, going home or fired).
+        /// Checks if the employee of the opposite shift using the same workplace is away (at home, going home, fired
+        /// or in trainee exam after the end of his/her shift, he/she goes home right after the exam).
         /// The employee can be of any type (trainee room desks are shared by doctors, nurses, lab specialists and janitors).
         /// </summary>
         /// <returns><c>true</c> when there is no such employee or he/she is away.</returns>
         public static bool IsOppositeShiftEmployeeAway(Entity oppositeShiftEmployee)
         {
             if (oppositeShiftEmployee == null)
+            {
+                return true;
+            }
+
+            if (TraineeExamHelper.IsInExamAfterShift(oppositeShiftEmployee))
             {
                 return true;
             }
@@ -221,6 +227,24 @@ namespace ModAdvancedGameChanges.Helpers
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{character.Name}, no workplace");
             return WorkplaceWalkResult.NoWorkplace;
+        }
+
+        /// <summary>
+        /// Turns off the desk of the employee going home, not when the employee of the opposite shift already sits there.
+        /// </summary>
+        public static void TurnOffWorkDesk(EmployeeComponent employeeComponent)
+        {
+            TileObject workDesk = employeeComponent.m_state.m_workDesk.GetEntity();
+            TileObject workChair = employeeComponent.GetWorkChair();
+
+            if ((workDesk == null)
+                || ((workChair != null) && (workChair.User != null) && (workChair.User != employeeComponent.m_entity)))
+            {
+                return;
+            }
+
+            workDesk.SetLightEnabled(false);
+            workDesk.GetComponent<AnimatedObjectComponent>().ForceFrame(0);
         }
 
         /// <summary>

@@ -14,6 +14,15 @@ he/she first takes a ticket from a free queue machine (if there is any), then si
 The patient who did not leave the waiting room (e.g. used phone) does not take a new ticket.
 The patient transferred to another department while waiting goes to the waiting room of the new department (after fulfilling current need).
 
+Patients in the waiting room are called in this order:
+1. patients with code blue,
+2. patients with higher priority (unknown priority is the same as low priority),
+3. patients released by a doctor who took a break (see [needs fulfilling](needs-fulfilling.md)),
+4. patients waiting longer.
+
+The priority is set at reception by the most dangerous known symptom. The patient who skips reception (no reception or no receptionist, e.g. at night) has low priority,
+it is raised after the interview with doctor, if a more dangerous symptom is found.
+
 The waiting time is counted in game time while the patient waits in the waiting room or fulfills needs, and it is reset when the patient is called. Vanilla counts only half of the time spent in the waiting room (with default game settings), so patients wait there up to twice as long as the maximum waiting time.
 
 The patient controlled by player (or by controlled doctor) feels neglected after one hour of waiting for player's decision. Only the time when the patient waits for the player is counted, not the time of examinations. It is summed up for the whole visit of the doctor's office.

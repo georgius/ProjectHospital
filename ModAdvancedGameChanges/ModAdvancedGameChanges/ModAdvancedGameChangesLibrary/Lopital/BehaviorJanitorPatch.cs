@@ -1253,12 +1253,7 @@ namespace ModAdvancedGameChanges .Lopital
                 instance.m_state.m_finished = true;
                 instance.SwitchState(BehaviorJanitorState.GoingHome);
 
-                TileObject entity = employeeComponent.m_state.m_workDesk.GetEntity();
-                if (entity != null)
-                {
-                    entity.SetLightEnabled(false);
-                    entity.GetComponent<AnimatedObjectComponent>().ForceFrame(0);
-                }
+                WorkplaceHelper.TurnOffWorkDesk(employeeComponent);
 
                 instance.m_state.m_hadLunch = false;
 
