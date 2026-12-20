@@ -110,13 +110,12 @@ namespace ModAdvancedGameChanges.Lopital
                     return 1;
                 }
 
-                // patient released by doctor with critical need is first in his/her priority group
-                // (his/her waiting time was reset when he/she was called)
-                bool released1 = patient1.GetComponent<MoodComponent>()?.HasSatisfactionModifier(SatisfationModifiers.Mod.PatientDoctorReleased) ?? false;
-                bool released2 = patient2.GetComponent<MoodComponent>()?.HasSatisfactionModifier(SatisfationModifiers.Mod.PatientDoctorReleased) ?? false;
-                if (released1 != released2)
+                // patients closer to the end of their visit are first in their priority group
+                QueueProgress progress1 = RoomPatch.GetQueueProgress(patient1);
+                QueueProgress progress2 = RoomPatch.GetQueueProgress(patient2);
+                if (progress1 != progress2)
                 {
-                    return released1 ? -1 : 1;
+                    return (progress1 > progress2) ? -1 : 1;
                 }
 
                 if (patient1.m_state.m_continuousWaitingTime > patient2.m_state.m_continuousWaitingTime)
@@ -133,6 +132,39 @@ namespace ModAdvancedGameChanges.Lopital
             });
 
             return false;
+        }
+
+        /// <summary>
+        /// Gets how far the patient is with examinations and diagnosis, it is the order of patients with the same priority in queue.
+        /// </summary>
+        private static QueueProgress GetQueueProgress(BehaviorPatient patient)
+        {
+            if (patient.m_state.m_medicalCondition.m_diagnosedMedicalCondition != null)
+            {
+                return QueueProgress.Diagnosed;
+            }
+
+            if (patient.m_state.m_medicalCondition.m_possibleDiagnoses.Count == 1)
+            {
+                return QueueProgress.OnePossibleDiagnosis;
+            }
+
+            // patient released by doctor with critical need or patient after interview
+            if ((patient.GetComponent<MoodComponent>()?.HasSatisfactionModifier(SatisfationModifiers.Mod.PatientDoctorReleased) ?? false)
+                || patient.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.HasFinishedExamination(Database.Instance.GetEntry<GameDBExamination>(Examinations.Vanilla.Interview)))
+            {
+                return QueueProgress.InProgress;
+            }
+
+            return QueueProgress.New;
+        }
+
+        private enum QueueProgress
+        {
+            New,
+            InProgress,
+            OnePossibleDiagnosis,
+            Diagnosed
         }
 
         [HarmonyPrefix]

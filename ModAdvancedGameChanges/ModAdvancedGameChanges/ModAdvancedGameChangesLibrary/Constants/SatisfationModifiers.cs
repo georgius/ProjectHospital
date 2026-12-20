@@ -19,7 +19,7 @@
             public const string TraineeExamCommitteeScheduled = "AGC_SAT_MOD_TRAINEE_EXAM_COMMITTEE_SCHEDULED";
 
             /// <summary>
-            /// Marker (value 0) of patient released by doctor with critical need between procedures, the patient is first in his/her priority group
+            /// Marker (value 0) of patient released by doctor with critical need between procedures, the patient goes before new patients of the same priority
             /// in waiting room queue until called again, satisfaction modifiers are saved with the game.
             /// </summary>
             public const string PatientDoctorReleased = "AGC_SAT_MOD_PATIENT_DOCTOR_RELEASED";

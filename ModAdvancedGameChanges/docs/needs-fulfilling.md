@@ -26,9 +26,9 @@ The procedure is planned (the objects are reserved) and it starts when the chara
 - **employees** check their needs when they are free, before going to workplace or training. An employee with any need at or above `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL` is not free for work.
   - a **doctor** with such need does not continue with the current patient: between procedures in doctor's office (examinations, treatments)
     the patient's doctor is cleared (also a doctor assigned by player) and the patient goes to the waiting room, where another free doctor can take him/her.
-    The released patient is first in the waiting room queue among patients of the same priority (code blue and higher priority patients still go first),
+    The released patient goes before new patients of the same priority in the waiting room queue, together with patients after the interview (see [waiting rooms](tweakables-patients.md#waiting-rooms)),
     until a doctor calls him/her (satisfaction modifier `AGC_SAT_MOD_PATIENT_DOCTOR_RELEASED`, *doctor took a break*, no effect on satisfaction, kept with saved game).
-    A patient leaving the queue to fulfill own needs keeps his/her place: the queue is ordered by waiting time, which keeps counting while the patient fulfills needs.
+    A patient leaving the queue to fulfill own needs keeps his/her place: the waiting time, which orders patients of the same priority and progress, keeps counting while the patient fulfills needs.
     The doctor fulfills the need as soon as he/she is idle. A patient in the waiting room with an assigned doctor with such need is not called by the doctor,
     the doctor is cleared and another free doctor can take the patient. Hospitalized patients are not affected.
     Without this, a doctor with a long chain of procedures of one patient could not fulfill needs for hours, and procedures took longer and longer

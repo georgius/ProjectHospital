@@ -17,7 +17,11 @@ The patient transferred to another department while waiting goes to the waiting 
 Patients in the waiting room are called in this order:
 1. patients with code blue,
 2. patients with higher priority (unknown priority is the same as low priority),
-3. patients released by a doctor who took a break (see [needs fulfilling](needs-fulfilling.md)),
+3. patients with the same priority by progress of their visit:
+   1. diagnosed patients,
+   2. patients with only one possible diagnosis,
+   3. patients in progress: after the interview, or released by a doctor who took a break (see [needs fulfilling](needs-fulfilling.md)),
+   4. other (new) patients,
 4. patients waiting longer.
 
 The priority is set at reception by the most dangerous known symptom. The patient who skips reception (no reception or no receptionist, e.g. at night) has low priority,

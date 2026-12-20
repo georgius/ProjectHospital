@@ -266,7 +266,7 @@ namespace ModAdvancedGameChanges.Lopital
             doctorsDepartment.m_departmentPersistentData.m_waitingTimesDoctors.Add(__instance.m_state.m_continuousWaitingTime);
             __instance.m_state.m_continuousWaitingTime = 0f;
 
-            // patient released by doctor with critical need is called again, not first in queue anymore
+            // patient released by doctor with critical need is called again, the marker is not needed anymore
             MoodComponent moodComponent = __instance.GetComponent<MoodComponent>();
             if ((moodComponent != null) && moodComponent.HasSatisfactionModifier(SatisfationModifiers.Mod.PatientDoctorReleased))
             {
@@ -2213,7 +2213,8 @@ namespace ModAdvancedGameChanges.Lopital
                         // check if assigned doctor is free
                         if (__instance.m_state.m_doctor != null)
                         {
-                            if (__instance.m_state.m_doctor.GetEntity().GetComponent<BehaviorDoctor>().IsFree(__instance.m_entity))
+                            if (__instance.m_state.m_doctor.GetEntity().GetComponent<BehaviorDoctor>().IsFree(__instance.m_entity)
+                                && BehaviorPatientPatch.IsOnTurnAfterSorting(__instance))
                             {
                                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, assigned doctor {__instance.m_state.m_doctor.GetEntity().Name} is free");
 
@@ -2232,7 +2233,7 @@ namespace ModAdvancedGameChanges.Lopital
                                 __instance.GetComponent<WalkComponent>().GetCurrentTile(), __instance.GetComponent<WalkComponent>().GetFloorIndex(),
                                 null, __instance.m_entity, Database.Instance.GetEntry<GameDBEmployeeRole>(EmployeeRoles.Vanilla.Diagnostics));
 
-                            if (doctor != null)
+                            if ((doctor != null) && BehaviorPatientPatch.IsOnTurnAfterSorting(__instance))
                             {
                                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, found free doctor {doctor.Name}");
 
@@ -2249,6 +2250,19 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// Sorts the queue of waiting room again and checks if the patient is still on turn. The queue is sorted only when a patient comes
+        /// or the priority is changed, but the order can change also while waiting (e.g. diagnosis after results from laboratory).
+        /// </summary>
+        private static bool IsOnTurnAfterSorting(BehaviorPatient instance)
+        {
+            Room waitingRoom = instance.m_state.m_waitingRoom.GetEntity();
+
+            waitingRoom.SortQueue(waitingRoom.m_roomPersistentData.m_characterQueue);
+
+            return waitingRoom.IsCharactersTurn(instance.m_entity);
         }
 
         /// <summary>
@@ -2292,7 +2306,7 @@ namespace ModAdvancedGameChanges.Lopital
             instance.m_state.m_doctorAssignedByPlayer = false;
 
             // the waiting time was reset when the patient was called, the patient would be last in queue,
-            // the marker puts him/her first in his/her priority group (see RoomPatch.SortQueuePrefix)
+            // the marker puts him/her before new patients in his/her priority group (see RoomPatch.SortQueuePrefix)
             MoodComponent moodComponent = instance.GetComponent<MoodComponent>();
             if ((moodComponent != null) && (!moodComponent.HasSatisfactionModifier(SatisfationModifiers.Mod.PatientDoctorReleased)))
             {
