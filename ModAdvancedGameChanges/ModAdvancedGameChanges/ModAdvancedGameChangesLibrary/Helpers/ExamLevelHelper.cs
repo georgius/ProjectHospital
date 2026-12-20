@@ -189,7 +189,7 @@ namespace ModAdvancedGameChanges.Helpers
         /// <summary>
         /// Maximum points of employee by passed exam level: points needed for the next exam level (real or virtual level),
         /// points above it are lost, so the employee never gets over the next level before passing the exam; on maximum level
-        /// (also clinic doctor on allowed level) points needed for the next level of current level.
+        /// (also clinic employee on allowed level) points needed for the next level of current level.
         /// </summary>
         /// <returns>The maximum points, or <see cref="int.MaxValue"/> when there is no limit (e.g. real level does not match the next exam level).</returns>
         public static int GetMaximumPoints(EmployeeComponent instance)
@@ -342,16 +342,30 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Maximum exam level, doctors in clinic can be limited (see AGC_TWEAKABLE_ALLOWED_CLINIC_DOCTORS_LEVEL).
+        /// Checks if the clinic employee reached (or has above) the allowed level of clinic employees and cannot get to the next level.
+        /// </summary>
+        public static bool IsStoppedByClinicLimit(EmployeeComponent instance)
+        {
+            return ExamLevelHelper.IsLimitedByClinic(instance) && (ExamLevelHelper.GetNextExamLevel(instance) == 0);
+        }
+
+        /// <summary>
+        /// Checks if the level of employee is limited, because the employee works in clinic (option and <see cref="WorkplaceHelper.IsClinicLevelLimitWorkplace"/>).
+        /// </summary>
+        private static bool IsLimitedByClinic(EmployeeComponent instance)
+        {
+            return ViewSettingsPatch.m_limitClinicEmployeesLevel[SettingsManager.Instance.m_viewSettings].m_value
+                && WorkplaceHelper.IsClinicLevelLimitWorkplace(instance);
+        }
+
+        /// <summary>
+        /// Maximum exam level, employees in clinic can be limited (see AGC_TWEAKABLE_ALLOWED_CLINIC_EMPLOYEES_LEVEL).
         /// </summary>
         private static int GetMaximumExamLevel(EmployeeComponent instance)
         {
-            if (ExamLevelHelper.IsDoctor(instance)
-                && ExamLevelHelper.IsNonLinearLeveling()
-                && instance.IsClinicEmployee()
-                && ViewSettingsPatch.m_limitClinicDoctorsLevel[SettingsManager.Instance.m_viewSettings].m_value)
+            if (ExamLevelHelper.IsLimitedByClinic(instance))
             {
-                return Tweakable.Mod.AllowedClinicDoctorsLevel();
+                return Tweakable.Mod.AllowedClinicEmployeesLevel();
             }
 
             return ExamLevelHelper.MaximumExamLevel;

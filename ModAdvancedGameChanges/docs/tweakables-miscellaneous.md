@@ -3,6 +3,7 @@ The tweakable `AGC_TWEAKABLE_ENABLE_EXTRA_LEVELING_PERCENT` is described in [Non
 
 | Tweakable | Type | Default | Minimum | Maximum | Description |
 | :-- | :-- | :-- | :-- | :-- | :-- |
+| AGC_TWEAKABLE_ALLOWED_CLINIC_EMPLOYEES_LEVEL | int | 3 | 1 | 5 | The maximum level (virtual levels included), which employees (doctors, nurses, lab specialists, janitors) can reach while working in clinic rooms of any department (janitors in all departments, except janitor admin room). Employees above it are not demoted. It is applied if option **[AGC] Limit clinic employees level** is turned on. See [Clinic employees level limit](non-linear-employee-leveling.md#clinic-employees-level-limit). |
 | AGC_TWEAKABLE_TRAINEE_EXAM_COMMITTEE_CHIEF_SPEECH_MINUTES | int | 10 | 1 | 60 | The duration in game minutes of exam committee chairman's speech at the start of trainee exam. See [Trainee exam](trainee-exam.md#speeches). |
 | AGC_TWEAKABLE_TRAINEE_EXAM_CONSULTANT_SPEECH_MINUTES | int | 10 | 1 | 60 | The duration in game minutes of consultant's speech (a consultant of *Training department* of trainee's staff type or the pedestrian replacing him/her) after chairman's speech in trainee exam. See [Trainee exam](trainee-exam.md#speeches). |
 | AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_MINUTES | int | 10 | 1 | 60 | The duration in game minutes of one question of trainee exam. See [Trainee exam](trainee-exam.md). |

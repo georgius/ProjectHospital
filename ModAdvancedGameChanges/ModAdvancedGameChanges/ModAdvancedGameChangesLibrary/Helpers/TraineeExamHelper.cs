@@ -104,6 +104,13 @@ namespace ModAdvancedGameChanges.Helpers
                 return;
             }
 
+            if (ExamLevelHelper.IsStoppedByClinicLimit(employeeComponent))
+            {
+                // the exam was pending before the employee came to clinic (or before the limit), level up is not possible there
+                TraineeExamHelper.ClearExamPending(character);
+                return;
+            }
+
             moodComponent.RemoveSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamPending);
             if (!moodComponent.HasSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamScheduled))
             {

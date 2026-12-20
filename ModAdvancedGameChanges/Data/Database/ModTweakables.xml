@@ -129,13 +129,18 @@
 		<Value>0</Value>
 	</GameDBTweakableInt>
 	
-	<GameDBTweakableInt ID="AGC_TWEAKABLE_ALLOWED_CLINIC_DOCTORS_LEVEL">
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_ALLOWED_CLINIC_EMPLOYEES_LEVEL">
 		<!-- 
-		1 = Intern		(no specialization)
-		2 = Resident	(first specialization)
-		3 = Attending	(first specialization)
-		4 = Fellow		(second specialization)
-		5 = Specialist	(second specialization)			
+		The maximum level, which any employee (doctor, nurse, lab specialist, janitor) working in a clinic room can reach.
+		Janitors are limited in all departments, except janitor admin room.
+		Employees already above this level keep their level.
+
+		    Doctor		(specialization)		Nurse, lab specialist, janitor (virtual levels)
+		1 = Intern		(no specialization)		first level		(no specialization)
+		2 = Resident	(first specialization)	first level		(first specialization)
+		3 = Attending	(first specialization)	second level
+		4 = Fellow		(second specialization)	second level	(points at least LEVEL_POINTS_3)
+		5 = Specialist	(second specialization)	third level		(no limit)
 		-->
 		<Value>3</Value>
 	</GameDBTweakableInt>

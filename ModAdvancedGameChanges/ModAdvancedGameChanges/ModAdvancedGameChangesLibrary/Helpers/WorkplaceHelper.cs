@@ -66,6 +66,49 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Checks if the level of employees in the employee's home room is limited by AGC_TWEAKABLE_ALLOWED_CLINIC_EMPLOYEES_LEVEL:
+        /// the room is a clinic room of its department (see RequiredRoomsClinic of department), except trainee room, consultant room and janitor admin room.
+        /// Janitors are limited in all departments, also in departments without clinic (with the same excepted rooms).
+        /// Employee without home room (e.g. while changing workplace) is not limited.
+        /// </summary>
+        public static bool IsClinicLevelLimitWorkplace(EmployeeComponent employeeComponent)
+        {
+            Room homeRoom = employeeComponent?.m_state.m_homeRoom.GetEntity();
+            GameDBRoomType roomType = homeRoom?.m_roomPersistentData.m_roomType.Entry;
+            Department department = homeRoom?.m_roomPersistentData.m_department.GetEntity();
+
+            if ((roomType == null)
+                || (department == null)
+                || roomType.HasTag(Tags.Mod.TraineeWorkspace)
+                || roomType.HasTag(Tags.Mod.ConsultantWorkspace)
+                || roomType.HasTag(Tags.Vanilla.JanitorAdmin))
+            {
+                return false;
+            }
+
+            if (employeeComponent.m_entity.GetComponent<BehaviorJanitor>() != null)
+            {
+                return true;
+            }
+
+            GameDBDepartmentRoomRequirement[] clinicRooms = department.GetDepartmentType()?.RequiredRoomsClinic;
+            if (clinicRooms == null)
+            {
+                return false;
+            }
+
+            foreach (GameDBDepartmentRoomRequirement clinicRoom in clinicRooms)
+            {
+                if (clinicRoom.RoomDatabaseEntryRef?.Entry == roomType)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// Checks if the employee works in a trainee room or in the consultant room of Training department.
         /// Such employee's supervisor is always the chief doctor of Training department (never janitor manager nor Emergency chief doctor).
         /// </summary>

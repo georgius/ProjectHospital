@@ -34,7 +34,7 @@ Some options require restart of game after changing (in game they are marked as 
 | [AGC] Enable pedestrians go to pharmacy | no | on | Enables or disables pedestrians to go to pharmacy to buy medicine. See more at [Pedestrians going to pharmacy](docs/pharmacy-behavior.md#pedestrians). |
 | [AGC] Force employee lowest hire level | no | on | Forces hiring of all employees with lowest level. |
 | [AGC] Biochemistry lab employee | yes | on | Changes the lab qualification of *Medical laboratories* department and its rooms requiring *Science education* to *Biochemistry* specialization, so lab specialists in the department must have *Biochemistry* specialization. See more at [Lab specialists' tweakables](docs/tweakables-lab-specialists.md). |
-| [AGC] Limit clinic doctors level | no | on | Enables or disables clinic doctors from gaining more level than specified by `AGC_TWEAKABLE_ALLOWED_CLINIC_DOCTORS_LEVEL` tweakable, see [Doctors' tweakables](docs/tweakables-doctors.md). |
+| [AGC] Limit clinic employees level | no | on | Employees (doctors, nurses, lab specialists, janitors) working in clinic (janitors in all departments) do not get over the level specified by `AGC_TWEAKABLE_ALLOWED_CLINIC_EMPLOYEES_LEVEL` tweakable, see [Clinic employees level limit](docs/non-linear-employee-leveling.md#clinic-employees-level-limit). |
 | [AGC] Patients go through emergency | no | on | Enables or disables that all patients must go through emergency department. If turned off, some patients can go directly to specialized clinic offices. |
 | [AGC] Night shift staff lunch | no | on | Enables or disables lunch for night staff shift. |
 | [AGC] Same length for staff shifts | yes | on | Enables or disables same length for day and night shift. |

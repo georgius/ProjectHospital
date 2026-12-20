@@ -45,7 +45,7 @@
 			
 			<GameDBLocalizedString>
 				<LocID>AGC_OPTION_LIMIT_CLINIC_DOCTORS_LEVEL</LocID>
-				<Text>[AGC] Limit clinic doctors level</Text>
+				<Text>[AGC] Limit clinic employees level</Text>
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>

@@ -38,7 +38,7 @@ The values can be changed in `ModSatisfactionModifiers.xml`.
 - every employee has at least exam level 1, an employee without exam level (new employee, older saved game) gets the exam level of his/her current level
   (nurse, lab specialist or janitor with specialization or with points at least `LEVEL_POINTS_1` on first level has exam level 2,
   with points at least `LEVEL_POINTS_3` on second level has exam level 4),
-- the employee gains points as usual, but the level and specializations do not change; the points never exceed the points of the next exam level (points above it are lost), so no level is skipped before passing the exam; the same limit applies always, also without open *Training department* and on maximum level (e.g. clinic doctor on allowed level, who never takes an exam),
+- the employee gains points as usual, but the level and specializations do not change; the points never exceed the points of the next exam level (points above it are lost), so no level is skipped before passing the exam; the same limit applies always, also without open *Training department* and on maximum level (a clinic employee on allowed level does not gain points at all and never takes an exam),
 - when the points are enough for the next exam level, the exam is pending,
 - after a passed exam (any result except *failed*, see [Evaluation](#evaluation)) the employee gets the next exam level (one level per exam):
   - real level (doctors, exam level 3 and 5 of other employees): the level up is applied the same way as without exam (points are reset to 0, the level up notification is shown),
@@ -46,7 +46,8 @@ The values can be changed in `ModSatisfactionModifiers.xml`.
   - exam level 2 of nurse, lab specialist or janitor: random first specialization (when the employee has none yet), the notification is shown,
   - exam level 4 of nurse, lab specialist or janitor: only the exam level changes,
 - after a failed exam nothing changes, the employee keeps the points and waits 7 days before the next exam (see [Pending exam](#pending-exam)),
-- the clinic doctors level limit (`AGC_TWEAKABLE_ALLOWED_CLINIC_DOCTORS_LEVEL`) limits the exam level too.
+- the clinic employees level limit (`AGC_TWEAKABLE_ALLOWED_CLINIC_EMPLOYEES_LEVEL`) limits the exam level too, a pending exam of employee on the limit is cancelled,
+  see [Clinic employees level limit](non-linear-employee-leveling.md#clinic-employees-level-limit).
 
 Without open *Training department* (none built, or closed) the employees level up immediately, the same way as without trainee exam,
 and the exam level follows the employee's level.

@@ -1,6 +1,6 @@
 # Non-linear employee leveling
 The option **[AGC] Non-linear leveling** controls both non-linear employee leveling and [Non-linear skill leveling](non-linear-skill-leveling.md).
-When the option is turned off, the vanilla employee and skill leveling is used (the clinic doctors level limit still applies, if turned on).
+When the option is turned off, the vanilla employee and skill leveling is used (the [clinic employees level limit](#clinic-employees-level-limit) still applies, if turned on).
 
 There are several differences between doctors and other staff employee levels, because doctors have 5 levels, while other staff have only 3 levels.
 
@@ -28,7 +28,7 @@ In table you can see the points needed for each level, and the default values.
 Simply put, the points needed for each level is double the previous level.
 
 The doctor gains first specialization at `Resident` level and second specialization at `Fellow` level.
-The level of clinic doctors can be limited by `AGC_TWEAKABLE_ALLOWED_CLINIC_DOCTORS_LEVEL`, see [Doctors' tweakables](tweakables-doctors.md).
+The level of clinic doctors can be limited, see [Clinic employees level limit](#clinic-employees-level-limit).
 
 ## Nurses, lab specialists and janitors
 The nurses, lab specialists and janitors have only 3 employee levels instead of 5 as doctors.
@@ -84,7 +84,42 @@ Janitor gains specialization after `AGC_TWEAKABLE_JANITOR_LEVEL_POINTS_1` points
 | Senior janitor | AGC_TWEAKABLE_JANITOR_LEVEL_POINTS_4 | 240 000 |
 | Master janitor | maximum level | |
 
+## Clinic employees level limit
+When the option **[AGC] Limit clinic employees level** is turned on (default), employees working in clinic do not get over the level
+`AGC_TWEAKABLE_ALLOWED_CLINIC_EMPLOYEES_LEVEL` (default 3). To reach higher levels, the employee has to work in another room (e.g. on-call room or nurse station, janitor admin room for janitors).
+
+The limit applies to all employees (doctors, nurses, lab specialists, janitors) by their assigned room, virtual levels are counted too:
+
+| Limit | Doctors | Nurses, lab specialists, janitors |
+| :-- | :-- | :-- |
+| 1 | Intern | first level, without specialization |
+| 2 | Resident | first level, with specialization |
+| 3 | Attending | second level |
+| 4 | Fellow | second level, with at least `LEVEL_POINTS_3` points |
+| 5 | Specialist (no limit) | third level (no limit) |
+
+Affected are:
+- **janitors** of all departments (cleaning closets, gift shop), also of departments without clinic (*Intensive care unit*, *Pathology*),
+- **other employees** assigned to clinic rooms of any department:
+  - clinic departments: doctor's offices, reception,
+  - *Radiology*: on-call room,
+  - *Laboratories*: hematology, microbiology and histology lab,
+  - *Administrative department*: pharmacy.
+
+Not affected are:
+- employees in **janitor admin room**, **trainee room** and **consultant room** (including janitors),
+- doctors, nurses and lab specialists in rooms of hospitalization,
+- employees without assigned room.
+
+The employee on the allowed level:
+- keeps the level and the points gathered so far, but does not gain more experience points (skills are improved as usual),
+- does not take trainee exam, an exam pending from before (e.g. from previous workplace) is cancelled.
+
+The employee is never demoted: an employee above the limit (e.g. hired with higher level, or moved from hospitalization) keeps his/her level and specializations.
+After moving to a room without limit, the employee continues with the kept points.
+
 ## Employee leveling tweakables
+The tweakable `AGC_TWEAKABLE_ALLOWED_CLINIC_EMPLOYEES_LEVEL` is described in [Miscellaneous tweakables](tweakables-miscellaneous.md).
 All level points tweakables are `int` with minimum 1 and no maximum.
 
 | Tweakable | Type | Default | Minimum | Maximum | Description |

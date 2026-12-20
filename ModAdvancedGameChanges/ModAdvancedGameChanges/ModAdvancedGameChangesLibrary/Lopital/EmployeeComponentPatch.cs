@@ -23,6 +23,14 @@ namespace ModAdvancedGameChanges .Lopital
                 return true;
             }
 
+            if ((!EmployeeComponentPatch.m_applyingExamLevelUp) && ExamLevelHelper.IsStoppedByClinicLimit(__instance))
+            {
+                // clinic employee on (or above) allowed level gains no experience points, level and points stay as they are
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, level: {__instance.m_state.m_level.ToString(CultureInfo.InvariantCulture)}, allowed clinic employees level reached: {Tweakable.Mod.AllowedClinicEmployeesLevel().ToString(CultureInfo.InvariantCulture)}, no points added");
+
+                return false;
+            }
+
             if ((!EmployeeComponentPatch.m_applyingExamLevelUp) && EmployeeComponentPatch.IsLevelUpAfterExam())
             {
                 // level up (and new specialization) is applied after successful trainee exam (see ApplyExamLevelUp),
@@ -94,13 +102,6 @@ namespace ModAdvancedGameChanges .Lopital
                         __instance.m_state.m_points += (int)num;
 
                         int doctorMaxLevel = Levels.Doctors.Specialist;
-                        if (__instance.IsClinicEmployee())
-                        {
-                            if (ViewSettingsPatch.m_limitClinicDoctorsLevel[SettingsManager.Instance.m_viewSettings].m_value)
-                            {
-                                doctorMaxLevel = Tweakable.Mod.AllowedClinicDoctorsLevel();
-                            }
-                        }
 
                         if (__instance.m_state.m_level >= doctorMaxLevel)
                         {
@@ -410,28 +411,6 @@ namespace ModAdvancedGameChanges .Lopital
                         runOriginalCode = false;
                     }
                 }
-                else if (ViewSettingsPatch.m_limitClinicDoctorsLevel[SettingsManager.Instance.m_viewSettings].m_value)
-                {
-                    if (__instance.m_entity.GetComponent<BehaviorDoctor>() != null)
-                    {
-                        int doctorMaxLevel = Levels.Doctors.Specialist;
-                        if (__instance.IsClinicEmployee())
-                        {
-                            doctorMaxLevel = Tweakable.Mod.AllowedClinicDoctorsLevel();
-                        }
-
-                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, level: {__instance.m_state.m_level.ToString(CultureInfo.InvariantCulture)}, allowed level: {doctorMaxLevel.ToString(CultureInfo.InvariantCulture)}");
-
-                        if (__instance.m_state.m_level >= doctorMaxLevel)
-                        {
-                            __instance.m_state.m_level = doctorMaxLevel;
-                            __instance.m_state.m_points = 0;
-
-                        }
-
-                        runOriginalCode = false;
-                    }
-                }
             }
 
             if (runOriginalCode)
@@ -595,7 +574,7 @@ namespace ModAdvancedGameChanges .Lopital
             }
 
             // points never exceed the next level (by passed exam level), in every case: waiting for exam,
-            // employee on maximum level (e.g. clinic doctor on allowed level, who never takes exam), vanilla leveling
+            // employee on maximum level (also clinic employee on allowed level, who never takes exam), vanilla leveling
             int maximumPoints = ExamLevelHelper.GetMaximumPoints(__instance);
             if (__instance.m_state.m_points > maximumPoints)
             {
@@ -1805,6 +1784,13 @@ namespace ModAdvancedGameChanges .Lopital
         {
             if ((instance == null) || (procedureComponent == null) || (!TraineeExamHelper.IsExamScheduled(instance.m_entity)))
             {
+                return false;
+            }
+
+            if (ExamLevelHelper.IsStoppedByClinicLimit(instance))
+            {
+                // the exam was scheduled before the employee came to clinic (or before the limit), level up is not possible there
+                TraineeExamHelper.ClearExamPending(instance.m_entity);
                 return false;
             }
 
