@@ -46,7 +46,7 @@ Every desk (computer) can be used by any of them, by one employee in each shift.
 The room has no required staff, it does not show missing staff without a lab specialist.
 
 The department can also have a **Consultant room** (prefab *Consultant room*, one room in the department, required equipment: computer, printer, office desk, office chair).
-Doctors, nurses, lab specialists and janitors employed there work at their desks (doctors, nurses and lab specialists browse on the computer, janitors neither clean nor manage janitors; an idle janitor at the desk shows status *Idle*, not vanilla *Managing janitors*).
+Doctors, nurses, lab specialists and janitors employed there work at their desks (idle doctors, nurses and lab specialists relax at the computer, sit, hold a phone or type, janitors neither clean nor manage janitors; an idle janitor at the desk shows status *Idle*, not vanilla *Managing janitors*).
 When an employee in the consultant room is idle at the desk for `AGC_TWEAKABLE_CONSULTANT_IDLE_MINUTES_BEFORE_TRAINING` game minutes, he/she goes to one training session in the Trainee room (only on a free computer or chair, which is not a work desk of a trainee) and then returns to the desk.
 The trained skill is the Consultant specialization until it reaches maximum level, otherwise a random skill (qualification or specialization) which is not on maximum level; an employee with all skills on maximum level does not go.
 The session is free and it is evaluated the same way as training of trainees (see [Training](#training)), except that a pending trainee exam is taken at the desk.

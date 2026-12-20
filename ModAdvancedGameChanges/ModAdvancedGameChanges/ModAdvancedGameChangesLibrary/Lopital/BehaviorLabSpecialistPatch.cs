@@ -26,6 +26,11 @@ namespace ModAdvancedGameChanges.Lopital
                 return true;
             }
 
+            if (__instance.m_state.m_isBrowsing)
+            {
+                IdleAnimationHelper.RemovePhone(__instance.m_entity);
+            }
+
             if (WorkplaceHelper.IsInTrainingWorkspace(__instance.GetComponent<EmployeeComponent>()))
             {
                 // vanilla turns on the work desk computer (frame 1) on every state switch;
@@ -256,12 +261,14 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, switching state from {__instance.m_state.m_labSpecialistState} to {state}");
 
+                bool wasIdle = __instance.m_state.m_labSpecialistState == LabSpecialistState.Idle;
+
                 __instance.m_state.m_labSpecialistState = state;
                 __instance.m_state.m_timeInState = 0f;
 
-                if (__instance.m_state.m_isBrowsing && __instance.IsAtWorkplace(__instance.GetComponent<EmployeeComponent>()))
+                if ((wasIdle || __instance.m_state.m_isBrowsing) && __instance.IsAtWorkplace(__instance.GetComponent<EmployeeComponent>()))
                 {
-                    __instance.GetComponent<AnimModelComponent>().QueueAnimation(Animations.Vanilla.SitRelaxPcOut, false, true);
+                    IdleAnimationHelper.Finish(__instance.m_entity, __instance.m_state.m_isBrowsing);
                 }
                 __instance.CancelBrowsing();
             }
@@ -748,12 +755,9 @@ namespace ModAdvancedGameChanges.Lopital
                     return false;
                 }
 
-                if ((__instance.m_state.m_timeInState > DayTime.Instance.IngameTimeHoursToRealTimeSeconds(5f / 60f)) && (!__instance.m_state.m_isBrowsing) && (employeeComponent.GetWorkChair() != null) && __instance.IsAtWorkplace(employeeComponent))
+                if ((employeeComponent.GetWorkChair() != null) && __instance.IsAtWorkplace(employeeComponent))
                 {
-                    __instance.GetComponent<AnimModelComponent>().QueueAnimation(Animations.Vanilla.SitRelaxPcIn, false, true);
-                    __instance.GetComponent<AnimModelComponent>().QueueAnimation(Animations.Vanilla.SitRelaxPcIdle, true, false);
-                    employeeComponent.m_state.m_workDesk.GetEntity().GetComponent<AnimatedObjectComponent>().ForceFrame(UnityEngine.Random.Range(2, 5));
-                    __instance.m_state.m_isBrowsing = true;
+                    __instance.m_state.m_isBrowsing = IdleAnimationHelper.Update(__instance.m_entity, __instance.m_state.m_timeInState, deltaTime, __instance.m_state.m_isBrowsing);
                 }
             }
 
