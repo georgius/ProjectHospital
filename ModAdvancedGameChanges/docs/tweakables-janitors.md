@@ -6,7 +6,7 @@ The points needed for janitors' employee levels are described in [Non-linear emp
 | AGC_TWEAKABLE_JANITOR_CLEANING_TIME_DIRT_MINUTES | int | 1 | 1 | | The base time in game minutes for janitor to clean tile with dirt (whole tile, regardless of dirt level). See [Cleaning time](#cleaning-time). |
 | AGC_TWEAKABLE_JANITOR_CLEANING_TIME_BLOOD_MINUTES | int | 5 | 1 | | The base time in game minutes for janitor to clean tile with blood (whole tile, regardless of dirt level). See [Cleaning time](#cleaning-time). |
 | AGC_TWEAKABLE_JANITOR_CLOSE_TILE_SKILL_POINTS | int | 2 | 0 | 50 | The skill points to be added to SKILL_JANITOR_QUALIF_EFFICIENCY skill (and experience points) when a janitor selects a close dirty tile to clean. The tile is close, when it is on the same floor in 5x5 tiles with the janitor in the center (from -2 to +2 in both directions). See more [Non-linear skill leveling](non-linear-skill-leveling.md). |
-| AGC_TWEAKABLE_JANITOR_DISTANT_TILE_SKILL_POINTS | int | 1 | 0 | 50 | The skill points to be added to SKILL_JANITOR_QUALIF_EFFICIENCY skill (and experience points) when a janitor selects any other dirty tile in the current room or in other rooms. There are no points for a distant tile outside of these rooms (the closest dirty indoor tile on the floor or the closest dirty tile outside, when no room needs cleaning). See more [Non-linear skill leveling](non-linear-skill-leveling.md). |
+| AGC_TWEAKABLE_JANITOR_DISTANT_TILE_SKILL_POINTS | int | 1 | 0 | 50 | The skill points to be added to SKILL_JANITOR_QUALIF_EFFICIENCY skill (and experience points) when a janitor selects any other dirty tile in the current room or in other rooms. There are no points for a distant tile outside of these rooms (the closest dirty indoor tile on the floor or the closest dirty outdoor tile on the floor, when no room needs cleaning). See more [Non-linear skill leveling](non-linear-skill-leveling.md). |
 
 ## Vanilla tweakables
 The mod changes or uses these vanilla tweakables:
@@ -24,7 +24,7 @@ After each cleaned tile the janitor searches for the next one in this order:
 2. the dirtiest tile in rooms of janitor's department on the current floor,
 3. the dirtiest tile in rooms of janitor's department on any floor,
 4. the closest dirty indoor tile on the current floor (also corridors and rooms of other departments),
-5. the closest dirty tile outside, only when the janitor is on the ground floor, see [Cleaning outside](#cleaning-outside).
+5. the closest dirty outdoor tile on the current floor (e.g. pavement, bridge or balcony), see [Cleaning outside](#cleaning-outside).
 
 In each step the tiles with blood are first. Reserved rooms (e.g. during surgery) are skipped in steps 2 and 3.
 
@@ -32,10 +32,11 @@ If the janitor has assigned rooms, they are searched before steps 2 and 3 (on th
 The janitor without assigned rooms prefers rooms without assigned janitors in steps 2 and 3.
 
 ## Cleaning outside
-When a janitor on the ground floor does not find any dirty tile inside, he/she cleans the closest dirty tile outside (tiles with blood first).
+When a janitor does not find any dirty tile inside, he/she cleans the closest dirty outdoor tile on the current floor (tiles with blood first). On upper floors these are e.g. bridges and balconies.
 - Only floors which can get dirty are cleaned (e.g. pavement), not grass and roads.
 - Tiles in locked area and on ambulance parking are not cleaned.
-- A janitor resting in free time goes to clean outside only when his/her workplace is on the ground floor.
+- Tiles which the janitor cannot reach are not cleaned.
+- A janitor resting in free time returns to work because of tiles outside of department rooms (steps 4 and 5) only when they are on the floor with his/her workplace.
 
 ## Cleaning time
 The cleaning time of a tile is calculated as:

@@ -1326,40 +1326,32 @@ namespace ModAdvancedGameChanges .Lopital
             }
 
             Vector2i position = instance.GetComponent<WalkComponent>().GetCurrentTile();
-            int floorIndex = instance.GetComponent<WalkComponent>().GetFloorIndex();
+
+            // the janitor goes to his/her workplace (and cart) first and searches for tiles from there,
+            // so tiles outside of department rooms are checked on the floor with the workplace, not on the current floor
+            Room homeRoom = instance.GetComponent<EmployeeComponent>().m_state.m_homeRoom.GetEntity();
+            int floorIndex = (homeRoom != null) ? homeRoom.GetFloorIndex() : instance.GetComponent<WalkComponent>().GetFloorIndex();
 
             Vector2i tile = MapScriptInterface.Instance.FindClosestDirtyIndoorsTile(position, floorIndex, BehaviorJanitorPatch.DirtinessThreshold);
 
-            if (tile != Vector2i.ZERO_VECTOR)
+            if (tile == Vector2i.ZERO_VECTOR)
             {
-                return new Vector3i(tile.m_x, tile.m_y, floorIndex);
+                tile = MapScriptInterfacePatch.FindClosestDirtyOutdoorsTile(position, floorIndex, BehaviorJanitorPatch.DirtinessThreshold);
             }
 
-            // tiles outside are only for janitors with workplace on the ground floor
-            // others would go to their workplace (and cart) on another floor, where they would not find the tile outside
-            Room homeRoom = instance.GetComponent<EmployeeComponent>().m_state.m_homeRoom.GetEntity();
-
-            if ((homeRoom != null) && (homeRoom.GetFloorIndex() == 0))
-            {
-                tile = MapScriptInterfacePatch.FindClosestDirtyOutdoorsTile(position, BehaviorJanitorPatch.DirtinessThreshold);
-            }
-
-            return new Vector3i(tile.m_x, tile.m_y, 0);
+            return (tile == Vector2i.ZERO_VECTOR) ? Vector3i.ZERO_VECTOR : new Vector3i(tile.m_x, tile.m_y, floorIndex);
         }
 
         /// <summary>
-        /// Selects the closest dirty tile outside of buildings, only for janitor on the ground floor.
+        /// Selects the closest dirty outdoor tile on janitor's current floor (e.g. pavement, bridge or balcony).
         /// </summary>
         public static bool TryToSelectOutdoorTile(BehaviorJanitor instance, int threshold)
         {
             WalkComponent walkComponent = instance.GetComponent<WalkComponent>();
 
-            if (walkComponent.GetFloorIndex() != 0)
-            {
-                return false;
-            }
+            int floorIndex = walkComponent.GetFloorIndex();
 
-            Vector2i dirtyTile = MapScriptInterfacePatch.FindClosestDirtyOutdoorsTile(walkComponent.GetCurrentTile(), threshold);
+            Vector2i dirtyTile = MapScriptInterfacePatch.FindClosestDirtyOutdoorsTile(walkComponent.GetCurrentTile(), floorIndex, threshold);
             if (dirtyTile == Vector2i.ZERO_VECTOR)
             {
                 return false;
@@ -1368,9 +1360,9 @@ namespace ModAdvancedGameChanges .Lopital
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, dirty tile [{dirtyTile.m_x.ToString(CultureInfo.InvariantCulture)}, {dirtyTile.m_y.ToString(CultureInfo.InvariantCulture)}], current tile [{walkComponent.GetCurrentTile().m_x.ToString(CultureInfo.InvariantCulture)}, {walkComponent.GetCurrentTile().m_y.ToString(CultureInfo.InvariantCulture)}]");
 
             // same as indoor tile outside of department rooms, only close tile is rewarded
-            BehaviorJanitorPatch.AddSelectedTileSkillPoints(instance, dirtyTile, 0, 0);
+            BehaviorJanitorPatch.AddSelectedTileSkillPoints(instance, dirtyTile, floorIndex, 0);
 
-            walkComponent.SetDestination(dirtyTile, 0, MovementType.WALKING);
+            walkComponent.SetDestination(dirtyTile, floorIndex, MovementType.WALKING);
 
             return true;
         }

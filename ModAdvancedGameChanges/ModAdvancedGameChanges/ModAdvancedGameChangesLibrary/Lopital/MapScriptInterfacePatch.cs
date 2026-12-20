@@ -355,12 +355,12 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         /// <summary>
-        /// Finds the closest dirty tile outside of buildings on the ground floor, tiles with blood first.
-        /// Skips locked area, ambulance parking and floors which do not get dirty (grass, road).
+        /// Finds the closest dirty outdoor tile on the floor (e.g. pavement, bridge or balcony), tiles with blood first.
+        /// Skips locked area, ambulance parking and floors which do not get dirty (grass, road, no floor on upper floors).
         /// </summary>
-        public static Vector2i FindClosestDirtyOutdoorsTile(Vector2i position, int threshold)
+        public static Vector2i FindClosestDirtyOutdoorsTile(Vector2i position, int floorIndex, int threshold)
         {
-            Floor floor = Hospital.Instance.GetGroundFloor();
+            Floor floor = Hospital.Instance.m_floors[floorIndex];
             Vector2i result = Vector2i.ZERO_VECTOR;
             bool resultBlood = false;
             int minDistance = int.MaxValue;
