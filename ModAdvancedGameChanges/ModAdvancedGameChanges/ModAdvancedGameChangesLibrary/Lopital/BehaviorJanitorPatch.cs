@@ -197,6 +197,12 @@ namespace ModAdvancedGameChanges .Lopital
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, switching state from {__instance.m_state.m_janitorState} to {state}");
 
+                if (__instance.m_state.m_janitorState == BehaviorJanitorState.Cleaning)
+                {
+                    // interrupted cleaning must not leave the tile reserved, nobody would clean it
+                    __instance.FreeTile();
+                }
+
                 __instance.m_state.m_janitorState = state;
                 __instance.m_state.m_timeInState = 0f;
             }
@@ -224,6 +230,36 @@ namespace ModAdvancedGameChanges .Lopital
             }
 
             __instance.m_state.m_room = null;
+
+            return false;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorJanitor), "FreeTile")]
+        public static bool FreeTilePrefix(BehaviorJanitor __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            Vector2i reservedTile = __instance.m_state.m_reservedTile;
+
+            if (reservedTile != Vector2i.ZERO_VECTOR)
+            {
+                // floor of reserved tile is not stored and vanilla uses the current floor of janitor, which can be another one
+                // only own reservation is released
+                foreach (Floor floor in Hospital.Instance.m_floors)
+                {
+                    if (floor.m_mapPersistentData.m_tiles[reservedTile.m_x, reservedTile.m_y].m_user.GetEntity() == __instance.m_entity)
+                    {
+                        floor.m_mapPersistentData.m_tiles[reservedTile.m_x, reservedTile.m_y].m_user = null;
+                    }
+                }
+
+                __instance.m_state.m_reservedTile = Vector2i.ZERO_VECTOR;
+            }
 
             return false;
         }
@@ -266,8 +302,6 @@ namespace ModAdvancedGameChanges .Lopital
 
                     janitorManager.GetComponent<EmployeeComponent>().AddSkillPoints(Skills.Vanilla.DLC_SKILL_JANITOR_SPEC_MANAGER, (int)points, false);
                 }
-
-                BehaviorJanitorPatch.AddSelectedTileSkillPoints(__instance, dirtyTile, dirtyTileFloor.m_z, Tweakable.Mod.JanitorDistantTileSkillPoints());
 
                 // remember the room for searching in current room (see TryToSelectTileInCurrentRoomPrefix),
                 // the room is not reserved (unlike vanilla), more janitors can clean the same room
@@ -367,8 +401,6 @@ namespace ModAdvancedGameChanges .Lopital
 
                 if (dirtyTile != Vector2i.ZERO_VECTOR)
                 {
-                    BehaviorJanitorPatch.AddSelectedTileSkillPoints(__instance, dirtyTile, __instance.m_state.m_room.GetEntity().GetFloorIndex(), Tweakable.Mod.JanitorDistantTileSkillPoints());
-
                     __instance.GetComponent<WalkComponent>().SetDestination(dirtyTile, __instance.m_state.m_room.GetEntity().GetFloorIndex(), MovementType.WALKING);
 
                     Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, dirty tile [{dirtyTile.m_x.ToString(CultureInfo.InvariantCulture)}, {dirtyTile.m_y.ToString(CultureInfo.InvariantCulture)}], current tile [{walkComponent.GetCurrentTile().m_x.ToString(CultureInfo.InvariantCulture)}, {walkComponent.GetCurrentTile().m_y.ToString(CultureInfo.InvariantCulture)}]");
@@ -408,9 +440,6 @@ namespace ModAdvancedGameChanges .Lopital
             }
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, dirty tile [{dirtyTile.m_x.ToString(CultureInfo.InvariantCulture)}, {dirtyTile.m_y.ToString(CultureInfo.InvariantCulture)}], current tile [{walkComponent.GetCurrentTile().m_x.ToString(CultureInfo.InvariantCulture)}, {walkComponent.GetCurrentTile().m_y.ToString(CultureInfo.InvariantCulture)}]");
-
-            // only close tile is rewarded, the search outside of department rooms has no points for distant tiles
-            BehaviorJanitorPatch.AddSelectedTileSkillPoints(__instance, dirtyTile, walkComponent.GetFloorIndex(), 0);
 
             walkComponent.SetDestination(dirtyTile, walkComponent.GetFloorIndex(), MovementType.WALKING);
 
@@ -534,12 +563,14 @@ namespace ModAdvancedGameChanges .Lopital
             {
                 EmployeeComponent employeeComponent = __instance.GetComponent<EmployeeComponent>();
 
+                // no cleaning is running, release the tile if the cleaning was not finished properly
+                __instance.FreeTile();
+
                 if (BehaviorJanitorPatch.IsNeededHandleGoHome(__instance) || BehaviorJanitorPatch.IsNeededHandleFullfillNeeds(__instance) || BehaviorJanitorPatch.IsNeededHandleTraining(__instance))
                 {
                     Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, needed to go home, to fulfill needs or to go to training");
 
                     __instance.FreeObject();
-                    __instance.FreeTile();
                     __instance.FreeRoom();
                     __instance.GoReturnCart();
                 }
@@ -1244,9 +1275,10 @@ namespace ModAdvancedGameChanges .Lopital
         }
 
         /// <summary>
-        /// Adds efficiency skill points to janitor for selected dirty tile. Close tile is in 5x5 tiles around the janitor on the same floor.
+        /// Gets efficiency skill points for selected dirty tile, the janitor gets them when he/she starts cleaning the tile.
+        /// Close tile is in 5x5 tiles around the janitor on the same floor.
         /// </summary>
-        private static void AddSelectedTileSkillPoints(BehaviorJanitor instance, Vector2i dirtyTile, int floorIndex, int distantTilePoints)
+        public static int GetSelectedTileSkillPoints(BehaviorJanitor instance, Vector2i dirtyTile, int floorIndex, int distantTilePoints)
         {
             WalkComponent walkComponent = instance.GetComponent<WalkComponent>();
             Vector2i currentTile = walkComponent.GetCurrentTile();
@@ -1259,10 +1291,22 @@ namespace ModAdvancedGameChanges .Lopital
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, close tile: {closeTile}, points: {points.ToString(CultureInfo.InvariantCulture)}");
 
-            if (points > 0)
+            return points;
+        }
+
+        /// <summary>
+        /// Checks if tile is still worth cleaning by the janitor: it is dirty and not reserved by someone else (e.g. another janitor cleaning it).
+        /// </summary>
+        public static bool IsTileToClean(BehaviorJanitor instance, Vector2i position, int floorIndex)
+        {
+            Tile tile = Hospital.Instance.m_floors[floorIndex].m_mapPersistentData.m_tiles[position.m_x, position.m_y];
+
+            if ((tile.m_user != null) && (tile.m_user.GetEntity() != instance.m_entity))
             {
-                instance.GetComponent<EmployeeComponent>().AddSkillPoints(Skills.Vanilla.SKILL_JANITOR_QUALIF_EFFICIENCY, points, true);
+                return false;
             }
+
+            return (tile.m_dirtLevel > BehaviorJanitorPatch.CleanTileThreshold) || ((tile.m_dirtType == DirtType.BLOOD) && (tile.m_dirtLevel > 0f));
         }
 
         /// <summary>
@@ -1359,15 +1403,15 @@ namespace ModAdvancedGameChanges .Lopital
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, dirty tile [{dirtyTile.m_x.ToString(CultureInfo.InvariantCulture)}, {dirtyTile.m_y.ToString(CultureInfo.InvariantCulture)}], current tile [{walkComponent.GetCurrentTile().m_x.ToString(CultureInfo.InvariantCulture)}, {walkComponent.GetCurrentTile().m_y.ToString(CultureInfo.InvariantCulture)}]");
 
-            // same as indoor tile outside of department rooms, only close tile is rewarded
-            BehaviorJanitorPatch.AddSelectedTileSkillPoints(instance, dirtyTile, floorIndex, 0);
-
             walkComponent.SetDestination(dirtyTile, floorIndex, MovementType.WALKING);
 
             return true;
         }
 
         public const int DirtinessThreshold = 20;
+
+        // tile without blood is clean up to this dirt level (the lowest level used when selecting dirty tile)
+        public const float CleanTileThreshold = 10f;
 
         // close tile is at most 2 tiles from janitor in both directions (5x5 tiles)
         public const int CloseTileDistance = 2;
