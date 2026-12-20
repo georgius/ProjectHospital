@@ -118,6 +118,8 @@ The employee on the allowed level:
 The employee is never demoted: an employee above the limit (e.g. hired with higher level, or moved from hospitalization) keeps his/her level and specializations.
 After moving to a room without limit, the employee continues with the kept points.
 
+The same option makes differential diagnosis unavailable for clinic patients, see [Differential diagnosis](tweakables-patients.md#differential-diagnosis).
+
 ## Employee leveling tweakables
 The tweakable `AGC_TWEAKABLE_ALLOWED_CLINIC_EMPLOYEES_LEVEL` is described in [Miscellaneous tweakables](tweakables-miscellaneous.md).
 All level points tweakables are `int` with minimum 1 and no maximum.

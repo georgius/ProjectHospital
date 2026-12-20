@@ -131,6 +131,11 @@ namespace ModAdvancedGameChanges
                 ViewSettingsPatch.FixSchedules();
                 ViewSettingsPatch.FixVendingMachines();
 
+                if (ViewSettingsPatch.m_limitClinicEmployeesLevel[__instance].m_value)
+                {
+                    ViewSettingsPatch.UpdateClinicOfficesEquipment();
+                }
+
                 if (ViewSettingsPatch.m_labEmployeeBiochemistry[__instance].m_value)
                 {
                     var departmentType = typeof(GameDBDepartment);
@@ -244,6 +249,40 @@ namespace ModAdvancedGameChanges
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Differential diagnosis is not available for clinic patients when the level of clinic employees is limited (see <see cref="Lopital.ProcedureComponentPatch"/>).
+        /// Whiteboard is used only for it, so it is removed from the equipment of clinic offices.
+        /// Clinic offices are recognized by tag, so offices from DLCs and other mods are included.
+        /// </summary>
+        private static void UpdateClinicOfficesEquipment()
+        {
+            var roomType = typeof(GameDBRoomType);
+
+            var requiredEquipmentProperty = roomType.GetProperty(nameof(GameDBRoomType.RequiredEquipment), BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            var requiredEquipmentPropertySetMethod = requiredEquipmentProperty.GetSetMethod(true);
+            var onPostLoadMethod = roomType.GetMethod("OnPostLoad", BindingFlags.Instance | BindingFlags.NonPublic);
+
+            foreach (var room in Database.Instance.GetEntries<GameDBRoomType>())
+            {
+                if (room.HasTag(Tags.Vanilla.AnyOutpatientOffice) && (room.RequiredEquipment != null)
+                    && room.RequiredEquipment.Any(ViewSettingsPatch.IsWhiteboard))
+                {
+                    requiredEquipmentPropertySetMethod.Invoke(room, new object[] { room.RequiredEquipment.Where(re => !ViewSettingsPatch.IsWhiteboard(re)).ToArray() });
+
+                    // objects offered for the room are cached when database is loaded, create and sort them again
+                    onPostLoadMethod.Invoke(room, null);
+                    room.UpdateLocalizedData();
+
+                    Debug.Log(System.Reflection.MethodBase.GetCurrentMethod(), $"Room type {room.DatabaseID}, removed whiteboard from required equipment");
+                }
+            }
+        }
+
+        private static bool IsWhiteboard(GameDBRoomEquipmentRequirement requirement)
+        {
+            return (requirement.Tag == Tags.Vanilla.Whiteboard) || (requirement.Tag == Tags.Vanilla.WhiteboardUI);
         }
     }
 }

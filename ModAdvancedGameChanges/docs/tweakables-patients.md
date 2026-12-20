@@ -31,6 +31,11 @@ The waiting time is counted in game time while the patient waits in the waiting 
 
 The patient controlled by player (or by controlled doctor) feels neglected after one hour of waiting for player's decision. Only the time when the patient waits for the player is counted, not the time of examinations. It is summed up for the whole visit of the doctor's office.
 
+# Differential diagnosis
+When the option **[AGC] Limit clinic employees level** is turned on (default), differential diagnosis is not available for clinic patients, regardless of their doctor's skills. Hospitalized patients are not affected.
+The whiteboard, which makes it faster, is therefore removed from the recommended equipment of all clinic offices (rooms with tag `any_outpatient_office`, including DLCs and other mods).
+When the option is turned off, both work as in vanilla. The option requires restart of game after changing, see [Clinic employees level limit](non-linear-employee-leveling.md#clinic-employees-level-limit).
+
 # Radiology examinations of clinic patients
 Examinations done by lab specialists of the *Radiology* department (X-ray, CT, MRI, angiography, USG, ECG, ...) are planned only when some *Radiology* department can do them:
 - the department is not closed and has all required rooms,

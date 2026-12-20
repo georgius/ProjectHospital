@@ -46,6 +46,7 @@ namespace ModAdvancedGameChanges.Lopital
         /// <summary>
         /// Vanilla looks for lab specialists working in the examination room, but they work in the radiology on-call room.
         /// Availability of radiology examinations of clinic patients is replaced with <see cref="RadiologyHelper.CanPerformExamination(GameDBExamination)"/>.
+        /// Differential diagnosis is not available for clinic patients when the level of clinic employees is limited.
         /// </summary>
         [HarmonyPostfix]
         [HarmonyPatch(typeof(ProcedureComponent), nameof(ProcedureComponent.UpdateAllExaminationsForMedicalCondition))]
@@ -62,6 +63,14 @@ namespace ModAdvancedGameChanges.Lopital
             if ((patient == null) || hospitalizationComponent.IsHospitalized() || hospitalizationComponent.m_state.m_dead)
             {
                 return;
+            }
+
+            GameDBExamination differentialDiagnosis = Database.Instance.GetEntry<GameDBExamination>(Examinations.Vanilla.DifferentialDiagnosis);
+
+            if (ViewSettingsPatch.m_limitClinicEmployeesLevel[SettingsManager.Instance.m_viewSettings].m_value
+                && __instance.m_examinationAvailability.m_keys.Contains(differentialDiagnosis))
+            {
+                __instance.m_examinationAvailability.Put(differentialDiagnosis, ProcedureSceneAvailability.NOT_AVAILABLE_DEPARTMENT);
             }
 
             foreach (GameDBExamination examination in __instance.m_examinationAvailability.m_keys.Where(RadiologyHelper.IsRadiologyExamination).ToList())

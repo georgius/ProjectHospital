@@ -15,6 +15,7 @@
 
         public static class Vanilla
         {
+            public const string AnyOutpatientOffice = "any_outpatient_office";
             public const string BeamerScreen = "ui_beamer_screen";
             public const string Cafeteria = "cafeteria";
             public const string CafeteriaBoard = "ui_cafeteria_board";
@@ -50,6 +51,8 @@
             public const string Television = "tv_common";
             public const string Vending = "vending";
             public const string Washing = "washing";
+            public const string Whiteboard = "whiteboard";
+            public const string WhiteboardUI = "ui_whiteboard";
             public const string XrayViewer = "xray_viewer";
 
             public const string JanitorAdminWorkplace = "janitor_admin_workplace";
