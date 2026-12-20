@@ -163,4 +163,39 @@
 		<LayerObjects>true</LayerObjects>
 	</GameDBPrefabObject>
 
+	<!-- radiology on-call rooms: copies of vanilla emergency PREFAB_ROOM_ON_CALL_ROOM_SMALL and _LARGE with room type AGC_ROOM_TYPE_RADIOLOGY_ON_CALL_ROOM -->
+	<GameDBPrefabObject ID="AGC_PREFAB_ROOM_TYPE_RADIOLOGY_ON_CALL_ROOM_SMALL">
+		<AbbreviationLocID>PREFAB_ROOM_ON_CALL_ROOM_SMALL_ABBR</AbbreviationLocID>
+		<PrefabAssetRef>AGC_ASSET_PREFAB_ROOM_TYPE_RADIOLOGY_ON_CALL_ROOM_SMALL</PrefabAssetRef>
+		<DisplayedSizeX>8</DisplayedSizeX>
+		<DisplayedSizeY>6</DisplayedSizeY>
+		<Cost>4500</Cost>
+		<IconIndex>-1</IconIndex>
+		<CustomIconAssetRef>ASSET_PREFAB_ICON_ON_CALL_ROOM_SMALL</CustomIconAssetRef>
+		<Tags>
+			<Tag>ui_prefab_radiology</Tag>
+		</Tags>
+		<LayerFloors>true</LayerFloors>
+		<LayerWalls>true</LayerWalls>
+		<LayerDoors>true</LayerDoors>
+		<LayerObjects>true</LayerObjects>
+	</GameDBPrefabObject>
+
+	<GameDBPrefabObject ID="AGC_PREFAB_ROOM_TYPE_RADIOLOGY_ON_CALL_ROOM_LARGE">
+		<AbbreviationLocID>PREFAB_ROOM_ON_CALL_ROOM_LARGE_ABBR</AbbreviationLocID>
+		<PrefabAssetRef>AGC_ASSET_PREFAB_ROOM_TYPE_RADIOLOGY_ON_CALL_ROOM_LARGE</PrefabAssetRef>
+		<DisplayedSizeX>10</DisplayedSizeX>
+		<DisplayedSizeY>6</DisplayedSizeY>
+		<Cost>5500</Cost>
+		<IconIndex>-1</IconIndex>
+		<CustomIconAssetRef>ASSET_PREFAB_ICON_ON_CALL_ROOM_LARGE</CustomIconAssetRef>
+		<Tags>
+			<Tag>ui_prefab_radiology</Tag>
+		</Tags>
+		<LayerFloors>true</LayerFloors>
+		<LayerWalls>true</LayerWalls>
+		<LayerDoors>true</LayerDoors>
+		<LayerObjects>true</LayerObjects>
+	</GameDBPrefabObject>
+
 </Database>
