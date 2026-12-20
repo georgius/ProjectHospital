@@ -249,7 +249,9 @@ namespace ModAdvancedGameChanges.Lopital
             return false;
         }
 
-        public static bool FindDirtiestTileInARoom(Room room, bool bloodOnly, int threshold, MapScriptInterface __instance, ref Vector2i __result)
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(MapScriptInterface), nameof(MapScriptInterface.FindDirtiestTileInARoom))]
+        public static bool FindDirtiestTileInARoomPrefix(Room room, bool bloodOnly, int threshold, MapScriptInterface __instance, ref Vector2i __result)
         {
             if (!ViewSettingsPatch.m_enabled)
             {
