@@ -23,6 +23,8 @@ A doctor can order a lab test (for clinic and hospitalized patients) when *Medic
 
 It does not matter whether any lab specialist is on shift. The doctor must be able to take the sample, same as in the vanilla game.
 
+Samples of all patients are taken by a doctor and stored in the cabinet in the room. When a clinic patient gives a urine or stool sample, the patient goes to the toilet and returns with the sample to the doctor. The doctor goes to the cabinet, uses the biohazard bin (if there is any in the room), and washes hands. In the vanilla game the patient does not return to the doctor and the sample is not handled by anybody.
+
 All lab tests are done in *Medical laboratories*. Laboratories of all other departments (including DLCs and other mods, except *Radiology* and *Training department*) are checked when the game starts:
 - A laboratory is a room type with tag `lab_specialist_workspace`, which has also tag `stat_lab` or is used by some lab test. Other workplaces of lab specialists (sonography, cardiology, neurology, pharmacy, ...) are not changed.
 - If all examinations done in the laboratory (by room tags) can be done in *Medical laboratories* (`FallbackLabDepartmentRef` is `DPT_LAB`), the room type is removed from the department, including its room templates. In the game it is the optional *Hematology lab* of *Infectious diseases* department (DLC).
