@@ -22,6 +22,9 @@ namespace ModAdvancedGameChanges.Lopital
 
             // pending trainee exams are scheduled for the next shift, committee chiefs of scheduled exams are held from the start of the shift
             TraineeExamHelper.UpdateScheduledExams();
+
+            // boss and room environment can change any time, not only when the employee arrives
+            EmployeeSatisfactionHelper.UpdateModifiers();
         }
     }
 }
