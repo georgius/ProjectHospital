@@ -298,6 +298,56 @@ namespace ModAdvancedGameChanges.Lopital
             return false;
         }
 
+        /// <summary>
+        /// Finds the closest dirty tile outside of buildings on the ground floor, tiles with blood first.
+        /// Skips locked area, ambulance parking and floors which do not get dirty (grass, road).
+        /// </summary>
+        public static Vector2i FindClosestDirtyOutdoorsTile(Vector2i position, int threshold)
+        {
+            Floor floor = Hospital.Instance.GetGroundFloor();
+            Vector2i result = Vector2i.ZERO_VECTOR;
+            bool resultBlood = false;
+            int minDistance = int.MaxValue;
+
+            for (int i = 0; i < floor.Size.m_x; i++)
+            {
+                for (int j = 0; j < floor.Size.m_y; j++)
+                {
+                    Tile tile = floor.m_mapPersistentData.m_tiles[i, j];
+                    bool blood = (tile.m_dirtType == DirtType.BLOOD) && (tile.m_dirtLevel > 0f);
+
+                    if (((!blood) && (tile.m_dirtLevel <= (float)threshold)) || (resultBlood && (!blood)))
+                    {
+                        continue;
+                    }
+
+                    int distance = (i - position.m_x) * (i - position.m_x) + (j - position.m_y) * (j - position.m_y);
+                    if ((blood == resultBlood) && (distance >= minDistance))
+                    {
+                        continue;
+                    }
+
+                    Vector2i tilePosition = new Vector2i(i, j);
+
+                    if (floor.IsOutdoors(tilePosition)
+                        && (!floor.IsLocked(tilePosition))
+                        && (tile.FloorType != null)
+                        && (tile.FloorType.MaxDirtLevel > 0)
+                        && (tile.m_user == null)
+                        && (!floor.m_tileObjects[i, j].IsAnyObjectBlocking())
+                        && (floor.m_accessibility[i, j] != 2)
+                        && (!AmbulanceManager.Instance.IsParkingAt(tilePosition, floor)))
+                    {
+                        result = tilePosition;
+                        resultBlood = blood;
+                        minDistance = distance;
+                    }
+                }
+            }
+
+            return result;
+        }
+
         public static Vector3i GetRandomFreePlaceInRoomTypeInDepartment(WalkComponent walkComponent, string roomType, Department department, AccessRights accessRights)
         {
             GameDBRoomType gameRoomType = Database.Instance.GetEntry<GameDBRoomType>(roomType);

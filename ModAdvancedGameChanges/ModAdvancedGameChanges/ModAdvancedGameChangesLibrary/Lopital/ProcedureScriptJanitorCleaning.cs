@@ -62,7 +62,8 @@ namespace ModAdvancedGameChanges.Lopital
                 {
                     Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, dirty tile in room not found");
 
-                    if (!janitor.TryToSelectIndoorTile(BehaviorJanitorPatch.DirtinessThreshold))
+                    if ((!janitor.TryToSelectIndoorTile(BehaviorJanitorPatch.DirtinessThreshold))
+                        && (!BehaviorJanitorPatch.TryToSelectOutdoorTile(janitor, BehaviorJanitorPatch.DirtinessThreshold)))
                     {
                         Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, dirty tile not found");
 
