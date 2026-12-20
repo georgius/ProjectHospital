@@ -24,7 +24,8 @@ After each cleaned tile the janitor searches for the next one in this order:
 2. the dirtiest tile in rooms of janitor's department on the current floor,
 3. the dirtiest tile in rooms of janitor's department on any floor,
 4. the closest dirty indoor tile on the current floor (also corridors and rooms of other departments),
-5. the closest dirty outdoor tile on the current floor (e.g. pavement, bridge or balcony), see [Cleaning outside](#cleaning-outside).
+5. the closest dirty outdoor tile on the current floor (e.g. pavement, bridge or balcony), see [Cleaning outside](#cleaning-outside),
+6. the closest dirty outdoor tile in locked area (e.g. public pavement across the road), only on the ground floor.
 
 In each step the tiles with blood are first. Reserved rooms (e.g. during surgery) are skipped in steps 2 and 3.
 
@@ -39,9 +40,10 @@ The janitor without assigned rooms prefers rooms without assigned janitors in st
 ## Cleaning outside
 When a janitor does not find any dirty tile inside, he/she cleans the closest dirty outdoor tile on the current floor (tiles with blood first). On upper floors these are e.g. bridges and balconies.
 - Only floors which can get dirty are cleaned (e.g. pavement), not grass and roads.
-- Tiles in locked area and on ambulance parking are not cleaned.
+- Tiles in locked area are cleaned only when there is no other dirty tile.
+- Tiles on ambulance parking are not cleaned.
 - Tiles which the janitor cannot reach are not cleaned.
-- A janitor resting in free time returns to work because of tiles outside of department rooms (steps 4 and 5) only when they are on the floor with his/her workplace.
+- A janitor resting in free time returns to work because of tiles outside of department rooms (steps 4 - 6) only when they are on the floor with his/her workplace.
 
 ## Cleaning time
 The cleaning time of a tile is calculated as:

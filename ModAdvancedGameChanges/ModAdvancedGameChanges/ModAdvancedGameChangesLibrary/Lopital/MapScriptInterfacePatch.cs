@@ -359,9 +359,22 @@ namespace ModAdvancedGameChanges.Lopital
 
         /// <summary>
         /// Finds the closest dirty outdoor tile on the floor (e.g. pavement, bridge or balcony), tiles with blood first.
-        /// Skips locked area, ambulance parking and floors which do not get dirty (grass, road, no floor on upper floors).
+        /// Tiles in locked area (e.g. public pavement, only on the ground floor) are used only when there is no other dirty tile.
+        /// Skips ambulance parking and floors which do not get dirty (grass, road, no floor on upper floors).
         /// </summary>
         public static Vector2i FindClosestDirtyOutdoorsTile(Vector2i position, int floorIndex, int threshold)
+        {
+            Vector2i result = MapScriptInterfacePatch.FindClosestDirtyOutdoorsTile(position, floorIndex, threshold, false);
+
+            if ((result == Vector2i.ZERO_VECTOR) && (floorIndex == 0))
+            {
+                result = MapScriptInterfacePatch.FindClosestDirtyOutdoorsTile(position, floorIndex, threshold, true);
+            }
+
+            return result;
+        }
+
+        private static Vector2i FindClosestDirtyOutdoorsTile(Vector2i position, int floorIndex, int threshold, bool locked)
         {
             Floor floor = Hospital.Instance.m_floors[floorIndex];
             Vector2i result = Vector2i.ZERO_VECTOR;
@@ -388,8 +401,10 @@ namespace ModAdvancedGameChanges.Lopital
 
                     Vector2i tilePosition = new Vector2i(i, j);
 
-                    if (floor.IsOutdoors(tilePosition)
-                        && (!floor.IsLocked(tilePosition))
+                    // tile [0, 0] (in locked area) cannot be returned, it means that nothing was found
+                    if ((tilePosition != Vector2i.ZERO_VECTOR)
+                        && floor.IsOutdoors(tilePosition)
+                        && (floor.IsLocked(tilePosition) == locked)
                         && (tile.FloorType != null)
                         && (tile.FloorType.MaxDirtLevel > 0)
                         && (tile.m_user == null)
