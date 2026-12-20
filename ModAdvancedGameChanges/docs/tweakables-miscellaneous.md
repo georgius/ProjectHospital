@@ -60,8 +60,8 @@ Anyone can work in the consultant room, no specialization is required.
 Doctors of *Training department* (trainees, consultants, chief) have no patients, so the character panel shows *None* in *Last 20 patients* and *Previous day*, the same as for nurses, lab specialists and janitors.
 
 ### Insurance company
-Insurance company **TraineeCare** rewards building of *Training department*. It sends no patients and has no requirements, the contract can be signed at any time.
-The objectives are completed one after another, only with signed contract (rooms built before signing count too):
+Insurance company **TraineeCare** rewards building of *Training department* and passed trainee exams. It sends no patients and has no requirements, the contract can be signed at any time.
+The objectives are completed one after another, only with signed contract (rooms built and exams passed before signing count too):
 
 | Objective | Reward |
 | :-- | :-- |
@@ -69,8 +69,14 @@ The objectives are completed one after another, only with signed contract (rooms
 | 1 working Exam room | $15000 |
 | 1 working Consultant room | $10000 |
 | 2 working Exam rooms | $10000 |
+| First employee passed the exam for exam level 2 | $5000 |
+| First employee passed the exam for exam level 3 | $10000 |
+| First employee passed the exam for exam level 4 | $30000 |
+| First employee passed the exam for exam level 5 | $120000 |
 
 A room is working when it has all required equipment, is accessible and its department is not closed, no staff is needed.
+The exam can be passed by any employee (doctor, nurse, lab specialist, janitor) with any result except *failed*, see [Trainee exam](trainee-exam.md#evaluation). Levels gained without exam (hired with the level, or no open *Training department*) do not count.
+An exam passed while a previous objective is not completed yet is remembered, its reward is paid when the previous objectives are completed.
 The company is defined in `Database\ModInsuranceCompanies.xml`.
 
 ### Consultation

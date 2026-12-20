@@ -144,6 +144,11 @@
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
+				<LocID>AGC_TRAINEE_EXAM_PASSED</LocID>
+				<Text>First employee passed the exam for exam level {1}</Text>
+			</GameDBLocalizedString>
+			
+			<GameDBLocalizedString>
 				<LocID>AGC_DOCTOR_DESCRIPTION</LocID>
 				<Text>Doctors in training.</Text>
 			</GameDBLocalizedString>

@@ -1,6 +1,6 @@
 <Database>
 
-	<!-- TraineeCare: sends no patients, only rewards building rooms of Training department;
+	<!-- TraineeCare: sends no patients, only rewards building rooms of Training department and passed trainee exams;
 	     no requirements, the contract can be signed at any time;
 	     icon 2535 is the dark graduation cap, the panel shows it also without contract
 	     (see HospitalManagementInsuranceCompanyControllerPatch), list of objectives shows IconIndex + 3 (2538, icon of trainee room) -->
@@ -51,6 +51,52 @@
 				<Reward>
 					<RewardType>MONEY_GRANT</RewardType>
 					<RewardParam>10000</RewardParam>
+				</Reward>
+			</Objective>
+			<!-- first employee passed trainee exam for exam level ConditionValue; AGC_TRAINEE_EXAM_PASSED is evaluated by mod (see InsuranceCompanyPatch),
+			     new objectives have to be added at the end, saved game keeps only index of the active objective -->
+			<Objective>
+				<Requirement>
+					<ConditionType>REACHED_CERTAIN_LEVEL_WITH_CREATED_CHARACTER</ConditionType>
+					<ConditionDatabaseID>AGC_TRAINEE_EXAM_PASSED</ConditionDatabaseID>
+					<ConditionValue>2</ConditionValue>
+				</Requirement>
+				<Reward>
+					<RewardType>MONEY_GRANT</RewardType>
+					<RewardParam>5000</RewardParam>
+				</Reward>
+			</Objective>
+			<Objective>
+				<Requirement>
+					<ConditionType>REACHED_CERTAIN_LEVEL_WITH_CREATED_CHARACTER</ConditionType>
+					<ConditionDatabaseID>AGC_TRAINEE_EXAM_PASSED</ConditionDatabaseID>
+					<ConditionValue>3</ConditionValue>
+				</Requirement>
+				<Reward>
+					<RewardType>MONEY_GRANT</RewardType>
+					<RewardParam>10000</RewardParam>
+				</Reward>
+			</Objective>
+			<Objective>
+				<Requirement>
+					<ConditionType>REACHED_CERTAIN_LEVEL_WITH_CREATED_CHARACTER</ConditionType>
+					<ConditionDatabaseID>AGC_TRAINEE_EXAM_PASSED</ConditionDatabaseID>
+					<ConditionValue>4</ConditionValue>
+				</Requirement>
+				<Reward>
+					<RewardType>MONEY_GRANT</RewardType>
+					<RewardParam>30000</RewardParam>
+				</Reward>
+			</Objective>
+			<Objective>
+				<Requirement>
+					<ConditionType>REACHED_CERTAIN_LEVEL_WITH_CREATED_CHARACTER</ConditionType>
+					<ConditionDatabaseID>AGC_TRAINEE_EXAM_PASSED</ConditionDatabaseID>
+					<ConditionValue>5</ConditionValue>
+				</Requirement>
+				<Reward>
+					<RewardType>MONEY_GRANT</RewardType>
+					<RewardParam>120000</RewardParam>
 				</Reward>
 			</Objective>
 		</Objectives>

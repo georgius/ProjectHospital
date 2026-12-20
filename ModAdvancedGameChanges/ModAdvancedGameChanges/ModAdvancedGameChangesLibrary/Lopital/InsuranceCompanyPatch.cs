@@ -10,6 +10,36 @@ namespace ModAdvancedGameChanges.Lopital
     public static class InsuranceCompanyPatch
     {
         [HarmonyPrefix]
+        [HarmonyPatch(typeof(InsuranceCompany), "IsRequirementPassed")]
+        public static bool IsRequirementPassedPrefix(GameDBInsuranceCompanyRequirement requirement, ref bool __result)
+        {
+            if ((!ViewSettingsPatch.m_enabled) || (!TraineeExamRewardHelper.IsExamRequirement(requirement)))
+            {
+                // allow original method to run
+                return true;
+            }
+
+            __result = TraineeExamRewardHelper.IsExamPassed(requirement.ConditionValue);
+            return false;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(InsuranceCompany), nameof(InsuranceCompany.GetRequirementLocalizedText))]
+        public static bool GetRequirementLocalizedTextPrefix(GameDBInsuranceCompanyRequirement requirement, ref string __result)
+        {
+            if ((!ViewSettingsPatch.m_enabled) || (!TraineeExamRewardHelper.IsExamRequirement(requirement)))
+            {
+                // allow original method to run
+                return true;
+            }
+
+            __result = StringTable.GetInstance().GetLocalizedText(
+                InsuranceCompanies.Mod.TraineeExamPassed,
+                new string[] { requirement.ConditionValue.ToString(System.Globalization.CultureInfo.InvariantCulture) });
+            return false;
+        }
+
+        [HarmonyPrefix]
         [HarmonyPatch(typeof(InsuranceCompany), "AddGeneratedPatient")]
         public static bool AddGeneratedPatientPrefix(int index, int patientCounter, PatientMobility mobility, bool smoothDistribution, InsuranceCompany __instance)
         {

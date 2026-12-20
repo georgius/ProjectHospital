@@ -1772,6 +1772,8 @@ namespace ModAdvancedGameChanges .Lopital
             {
                 ExamLevelHelper.AddFirstSpecialization(instance);
             }
+
+            TraineeExamRewardHelper.OnExamPassed(nextLevel);
         }
 
         /// <summary>

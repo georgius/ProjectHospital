@@ -273,6 +273,7 @@ When the exam ends, the result is given by the gained points as percentage of th
 
 The result is written to the game log. The passed exam (*passed*, *magna cum laude* or *summa cum laude*) applies the level up,
 see [Level up after exam](#level-up-after-exam). The *cum laude* results give a satisfaction bonus with the exam level.
+The first employee who passes the exam for each exam level brings the hospital a reward from insurance company *TraineeCare*, see [Insurance company](tweakables-miscellaneous.md#insurance-company).
 When the exam is interrupted, the points are lost, the exam starts again from the first question.
 
 ## Interruption
