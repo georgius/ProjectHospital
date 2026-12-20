@@ -137,6 +137,7 @@ namespace ModAdvancedGameChanges
                 ViewSettingsPatch.FixSchedules();
                 ViewSettingsPatch.FixVendingMachines();
                 ViewSettingsPatch.RemoveAudiometersFromClinicOffices();
+                DepartmentLaboratoriesHelper.MoveLabSpecialistsToOnCallRoom();
 
                 if (ViewSettingsPatch.m_limitClinicEmployeesLevel[__instance].m_value)
                 {

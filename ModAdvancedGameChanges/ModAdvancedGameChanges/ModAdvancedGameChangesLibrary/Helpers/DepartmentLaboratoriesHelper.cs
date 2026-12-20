@@ -99,6 +99,48 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Lab specialists of medical laboratories are based in the laboratory on-call room. The room is added to the department
+        /// and laboratories are not workplaces anymore, their equipment stays the same.
+        /// </summary>
+        public static void MoveLabSpecialistsToOnCallRoom()
+        {
+            GameDBDepartment medicalLaboratories = Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.MedicalLaboratories);
+            GameDBRoomType onCallRoom = Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Mod.LaboratoryOnCallRoom);
+
+            if ((medicalLaboratories == null) || (onCallRoom == null))
+            {
+                Debug.LogError(MethodBase.GetCurrentMethod(), $"Department {Departments.Vanilla.MedicalLaboratories} or room type {RoomTypes.Mod.LaboratoryOnCallRoom} not found, medical laboratories not changed", null);
+                return;
+            }
+
+            if (!GetRoomTypes(medicalLaboratories).Contains(onCallRoom))
+            {
+                List<GameDBDepartmentRoomRequirement> rooms = medicalLaboratories.RequiredRoomsClinic.ToList();
+
+                // after the last mandatory room
+                rooms.Insert(rooms.FindLastIndex(r => r.MinCount > 0) + 1, new GameDBDepartmentRoomRequirement()
+                {
+                    RoomDatabaseEntryRef = new DatabaseEntryRef<GameDBRoomType>(onCallRoom),
+                    MinCount = 1,
+                    MaxCount = 1
+                });
+
+                GetRoomListProperty(nameof(GameDBDepartment.RequiredRoomsClinic)).GetSetMethod(true).Invoke(medicalLaboratories, new object[] { rooms.ToArray() });
+
+                Debug.Log(MethodBase.GetCurrentMethod(), $"Department {medicalLaboratories.DatabaseID}, added room type {onCallRoom.DatabaseID}");
+            }
+
+            PropertyInfo tagsProperty = typeof(GameDBRoomType).GetProperty(nameof(GameDBRoomType.Tags), BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+
+            foreach (GameDBRoomType laboratory in GetRoomTypes(medicalLaboratories).Where(r => r.HasTag(Tags.Vanilla.StatLab) && r.HasTag(Tags.Vanilla.LabSpecialistWorkspace)).Distinct().ToList())
+            {
+                tagsProperty.GetSetMethod(true).Invoke(laboratory, new object[] { laboratory.Tags.Where(t => t != Tags.Vanilla.LabSpecialistWorkspace).ToArray() });
+
+                Debug.Log(MethodBase.GetCurrentMethod(), $"Room type {laboratory.DatabaseID}, removed tag {Tags.Vanilla.LabSpecialistWorkspace}");
+            }
+        }
+
+        /// <summary>
         /// Hides templates with removed laboratories, they cannot be placed in any department.
         /// Templates are offered by their tags. They are loaded later than the database.
         /// </summary>

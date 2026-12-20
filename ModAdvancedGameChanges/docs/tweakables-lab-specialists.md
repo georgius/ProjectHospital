@@ -15,6 +15,8 @@ The lab specialists are also affected by these tweakables described elsewhere:
 The option **[AGC] Biochemistry lab employee** forces lab specialists in *Medical laboratories* department to have *Advanced biochemistry* skill. The hiring panel of *Medical laboratories* then offers no lab specialists without the specialization; biochemists are offered only for the *Advanced biochemist* position. With **[AGC] Force employee lowest hire level** no biochemists are offered at all (same as receptionists): hire lab specialists elsewhere and let them gain the *Biochemistry* specialization.
 
 # Medical laboratories
+Lab specialists of *Medical laboratories* are based in the *On-call room* (mandatory, more lab specialists in one shift, *Science education* or *Advanced biochemistry* skill is required). Nobody is assigned to the hematology, microbiology and histology labs, their required equipment is the same as in the vanilla game.
+
 All lab tests are done in *Medical laboratories*. Laboratories of all other departments (including DLCs and other mods, except *Radiology* and *Training department*) are checked when the game starts:
 - A laboratory is a room type with tag `lab_specialist_workspace`, which has also tag `stat_lab` or is used by some lab test. Other workplaces of lab specialists (sonography, cardiology, neurology, pharmacy, ...) are not changed.
 - If all examinations done in the laboratory (by room tags) can be done in *Medical laboratories* (`FallbackLabDepartmentRef` is `DPT_LAB`), the room type is removed from the department, including its room templates. In the game it is the optional *Hematology lab* of *Infectious diseases* department (DLC).

@@ -95,6 +95,15 @@
 				<Text>All lab specialists needed for running a department are based in here.\n\nMin. Staff requirements: \n1x Lab specialist</Text>
 			</GameDBLocalizedString>
 
+			<GameDBLocalizedString>
+				<LocID>AGC_ROOM_TYPE_LABORATORY_ON_CALL_ROOM</LocID>
+				<Text>On-call room</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_ROOM_TYPE_LABORATORY_ON_CALL_ROOM_DESCRIPTION</LocID>
+				<Text>All lab specialists needed for running a department are based in here.\n\nMin. Staff requirements: \n1x Lab specialist</Text>
+			</GameDBLocalizedString>
+
 			<!-- consultant skills -->
 			<GameDBLocalizedString>
 				<LocID>SKILL_DOC_SPEC_CONSULTANT</LocID>

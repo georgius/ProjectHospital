@@ -5852,9 +5852,9 @@
         </m_position>
         <m_orientation>NE</m_orientation>
         <m_materialColor>
-          <r>0.55859375</r>
-          <g>0.76171875</g>
-          <b>0.546875</b>
+          <r>0.43359375</r>
+          <g>0.5</g>
+          <b>0.7109375</b>
           <a>1</a>
         </m_materialColor>
       </m_centerObject>
@@ -5902,9 +5902,9 @@
         </m_position>
         <m_orientation>SW</m_orientation>
         <m_materialColor>
-          <r>0.57421875</r>
-          <g>0.734375</g>
-          <b>0.84375</b>
+          <r>0.43359375</r>
+          <g>0.5</g>
+          <b>0.7109375</b>
           <a>1</a>
         </m_materialColor>
       </m_centerObject>
@@ -6154,9 +6154,9 @@
         </m_position>
         <m_orientation>SE</m_orientation>
         <m_materialColor>
-          <r>0.99609375</r>
-          <g>0.99609375</g>
-          <b>0.99609375</b>
+          <r>0.43359375</r>
+          <g>0.5</g>
+          <b>0.7109375</b>
           <a>1</a>
         </m_materialColor>
       </m_centerObject>
@@ -6182,9 +6182,9 @@
         </m_position>
         <m_orientation>SE</m_orientation>
         <m_materialColor>
-          <r>0.55859375</r>
-          <g>0.76171875</g>
-          <b>0.546875</b>
+          <r>0.43359375</r>
+          <g>0.5</g>
+          <b>0.7109375</b>
           <a>1</a>
         </m_materialColor>
       </m_centerObject>
@@ -6476,9 +6476,9 @@
         </m_position>
         <m_orientation>NW</m_orientation>
         <m_materialColor>
-          <r>0.57421875</r>
-          <g>0.734375</g>
-          <b>0.84375</b>
+          <r>0.43359375</r>
+          <g>0.5</g>
+          <b>0.7109375</b>
           <a>1</a>
         </m_materialColor>
       </m_centerObject>
@@ -6504,9 +6504,9 @@
         </m_position>
         <m_orientation>NW</m_orientation>
         <m_materialColor>
-          <r>0.99609375</r>
-          <g>0.99609375</g>
-          <b>0.99609375</b>
+          <r>0.43359375</r>
+          <g>0.5</g>
+          <b>0.7109375</b>
           <a>1</a>
         </m_materialColor>
       </m_centerObject>
