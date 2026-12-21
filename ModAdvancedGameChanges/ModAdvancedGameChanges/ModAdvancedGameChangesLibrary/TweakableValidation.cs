@@ -24,6 +24,20 @@ namespace ModAdvancedGameChanges
             return entry;
         }
 
+        /// <summary>
+        /// Checks that the string tweakable contains ID of an existing lab specialist skill (qualification or specialization).
+        /// </summary>
+        public static void EnsureLabSpecialistSkill(string tweakable)
+        {
+            var value = TweakableValidation.EnsureExists<GameDBTweakableString>(tweakable);
+            var skill = string.IsNullOrEmpty(value.Value) ? null : Database.Instance.GetEntry<GameDBSkill>(value.Value);
+
+            if ((skill == null) || (!value.Value.Contains("_LAB_SPECIALIST_")))
+            {
+                throw new Exception($"The tweakable '{tweakable}' must be ID of lab specialist skill, e.g. '{Skills.Vanilla.SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION}' or '{Skills.Vanilla.SKILL_LAB_SPECIALIST_SPEC_BIOCHEMISTRY}'.");
+            }
+        }
+
         public static TweakableValidation[] Validations =
         {
             new TweakableValidation(() =>
@@ -1120,6 +1134,16 @@ namespace ModAdvancedGameChanges
                     throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_THERMAL_CYCLER_MINUTES}' must be less than or equal to 400.");
                 }
             }),
+
+            new TweakableValidation(() => TweakableValidation.EnsureLabSpecialistSkill(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_STAT_LAB_EXAM_SKILL)),
+
+            new TweakableValidation(() => TweakableValidation.EnsureLabSpecialistSkill(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_BIOHAZARD_TRASH_SKILL)),
+
+            new TweakableValidation(() => TweakableValidation.EnsureLabSpecialistSkill(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_CLEAN_HANDS_SKILL)),
+
+            new TweakableValidation(() => TweakableValidation.EnsureLabSpecialistSkill(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_FUME_HOOD_SKILL)),
+
+            new TweakableValidation(() => TweakableValidation.EnsureLabSpecialistSkill(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_MICROSCOPE_SKILL)),
 
             new TweakableValidation(() =>
             {

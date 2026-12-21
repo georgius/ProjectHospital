@@ -572,6 +572,31 @@
 		<Value>120</Value>
 	</GameDBTweakableInt>
 
+	<GameDBTweakableString ID="AGC_TWEAKABLE_LAB_TEST_STAT_LAB_EXAM_SKILL">
+		<!-- the skill of lab specialist used in lab test steps on lab equipment (tags stat_lab_exam and lab_eq), used with realistic laboratory tests (any lab specialist skill) -->
+		<Value>SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION</Value>
+	</GameDBTweakableString>
+
+	<GameDBTweakableString ID="AGC_TWEAKABLE_LAB_TEST_BIOHAZARD_TRASH_SKILL">
+		<!-- the skill of lab specialist used in lab test steps on biohazard trash (tag biohazard_trash), used with realistic laboratory tests (any lab specialist skill) -->
+		<Value>SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION</Value>
+	</GameDBTweakableString>
+
+	<GameDBTweakableString ID="AGC_TWEAKABLE_LAB_TEST_CLEAN_HANDS_SKILL">
+		<!-- the skill of lab specialist used in lab test steps of washing hands (tag clean_hands), used with realistic laboratory tests (any lab specialist skill) -->
+		<Value>SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION</Value>
+	</GameDBTweakableString>
+
+	<GameDBTweakableString ID="AGC_TWEAKABLE_LAB_TEST_FUME_HOOD_SKILL">
+		<!-- the skill of lab specialist used in lab test steps in fume hood (tag fume_hood), used with realistic laboratory tests (any lab specialist skill) -->
+		<Value>SKILL_LAB_SPECIALIST_SPEC_BIOCHEMISTRY</Value>
+	</GameDBTweakableString>
+
+	<GameDBTweakableString ID="AGC_TWEAKABLE_LAB_TEST_MICROSCOPE_SKILL">
+		<!-- the skill of lab specialist used in lab test steps on microscope (tag microscope), used with realistic laboratory tests (any lab specialist skill) -->
+		<Value>SKILL_LAB_SPECIALIST_SPEC_BIOCHEMISTRY</Value>
+	</GameDBTweakableString>
+
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME">
 		<!--
 		The base action time (in seconds) of all examinations and treatments in Radiology department.

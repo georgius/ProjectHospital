@@ -228,6 +228,46 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_THERMAL_CYCLER_MINUTES).Value;
             }
 
+            /// <summary>
+            /// Skill of lab specialist used in lab test steps on lab equipment (tags <c>stat_lab_exam</c> and <c>lab_eq</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static string LabTestStatLabExamSkill()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableString>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_STAT_LAB_EXAM_SKILL).Value;
+            }
+
+            /// <summary>
+            /// Skill of lab specialist used in lab test steps on biohazard trash (tag <c>biohazard_trash</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static string LabTestBiohazardTrashSkill()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableString>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_BIOHAZARD_TRASH_SKILL).Value;
+            }
+
+            /// <summary>
+            /// Skill of lab specialist used in lab test steps of washing hands (tag <c>clean_hands</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static string LabTestCleanHandsSkill()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableString>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_CLEAN_HANDS_SKILL).Value;
+            }
+
+            /// <summary>
+            /// Skill of lab specialist used in lab test steps in fume hood (tag <c>fume_hood</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static string LabTestFumeHoodSkill()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableString>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_FUME_HOOD_SKILL).Value;
+            }
+
+            /// <summary>
+            /// Skill of lab specialist used in lab test steps on microscope (tag <c>microscope</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static string LabTestMicroscopeSkill()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableString>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_MICROSCOPE_SKILL).Value;
+            }
+
             public static int JanitorCloseTileSkillPoints()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_JANITOR_CLOSE_TILE_SKILL_POINTS).Value;
