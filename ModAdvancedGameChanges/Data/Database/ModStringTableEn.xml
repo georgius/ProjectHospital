@@ -54,6 +54,11 @@
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
+				<LocID>AGC_OPTION_REALISTIC_LAB_TESTS</LocID>
+				<Text>[AGC] Realistic laboratory tests (requires restart)</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
 				<LocID>AGC_OPTION_STAFF_LUNCH_NIGHT</LocID>
 				<Text>[AGC] Night shift staff lunch</Text>
 			</GameDBLocalizedString>
