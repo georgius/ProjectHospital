@@ -600,7 +600,7 @@ namespace ModAdvancedGameChanges.Lopital
                 if (pay)
                 {
                     // served customer leaves, pharmacist is released after writing report
-                    PharmacyHelper.PlanReport(pharmacist);
+                    ReportHelper.PlanReport(pharmacist, Procedures.Mod.PharmacyReport, mainCharacter);
                 }
                 else
                 {

@@ -14,21 +14,15 @@ namespace ModAdvancedGameChanges.Lopital
     {
         public override string GetStatusText()
         {
-            return StringTable.GetInstance().GetLocalizedText(
-                this.IsFulfillingNeeds()
-                    ? Localizations.Mod.Scripts.RadiologyReport.AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_NEEDS
-                    : Localizations.Mod.Scripts.RadiologyReport.AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT,
-                StringTable.GetInstance().GetLocalizedText(this.m_stateData.m_examination.Entry));
-        }
-
-        /// <summary>
-        /// Gets the examined patient, <c>null</c> when the patient does not exist anymore.
-        /// </summary>
-        public Entity GetPatient()
-        {
-            return (this.m_stateData.m_procedureScene.m_indistinctEmployees.Count > 0)
-                ? this.m_stateData.m_procedureScene.m_indistinctEmployees[0].GetEntity()
-                : null;
+            return this.IsFulfillingNeeds()
+                ? this.GetStatusText(
+                    Localizations.Mod.Scripts.RadiologyReport.AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_NEEDS,
+                    Localizations.Mod.Scripts.RadiologyReport.AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_NEEDS_PATIENT,
+                    StringTable.GetInstance().GetLocalizedText(this.m_stateData.m_examination.Entry))
+                : this.GetStatusText(
+                    Localizations.Mod.Scripts.RadiologyReport.AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT,
+                    Localizations.Mod.Scripts.RadiologyReport.AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_PATIENT,
+                    StringTable.GetInstance().GetLocalizedText(this.m_stateData.m_examination.Entry));
         }
 
         /// <summary>
@@ -45,12 +39,7 @@ namespace ModAdvancedGameChanges.Lopital
         /// <param name="resultsPending"><c>true</c> when the results are not known until the report is finished.</param>
         public void Reserve(Entity patient, GameDBExamination examination, bool resultsPending)
         {
-            ProcedureScene scene = this.m_stateData.m_procedureScene;
-
-            // the scene has no other place for the patient, main character is the lab specialist
-            scene.m_indistinctEmployees.Clear();
-            scene.m_indistinctEmployees.Add(new EntityIDPointer<Entity>(patient));
-
+            this.SetPatient(patient);
             this.m_stateData.m_examination = examination;
             this.m_stateData.m_params[ProcedureScriptReport.PARAM_RESULTS_PENDING] = resultsPending ? 1f : 0f;
 

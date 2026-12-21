@@ -239,7 +239,7 @@ The exam tests one skill of the trainee, by the exam level the trainee takes the
 | Exam level | Tested skill | Fallback |
 | :-- | :-- | :-- |
 | 2 | first base skill (doctor: general medicine, nurse: patient care, lab specialist: science education, janitor: efficiency) | |
-| 3 | second base skill (doctor: diagnosis, lab specialist: documentation, janitor: dexterity) | first base skill |
+| 3 | second base skill (doctor: diagnosis, nurse and lab specialist: documentation, janitor: dexterity) | first base skill |
 | 4 | first specialization | first base skill |
 | 5 | second specialization | first specialization, first base skill |
 

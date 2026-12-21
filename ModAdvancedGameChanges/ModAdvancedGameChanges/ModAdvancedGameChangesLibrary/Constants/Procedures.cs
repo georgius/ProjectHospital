@@ -10,6 +10,8 @@
 
             public const string RadiologyReport = "AGC_RADIOLOGY_REPORT";
 
+            public const string ReceptionRegistration = "AGC_RECEPTION_REGISTRATION";
+
             public const string TraineeExam = "AGC_TRAINEE_EXAM";
 
             public const string TraineeConsultation = "AGC_TRAINEE_CONSULTATION";

@@ -28,6 +28,7 @@ Most actions use the formula from [Action time calculation](action-time-calculat
 | *Advanced diagnosis* | Differential diagnosis (only hospitalized patients, when the level of clinic employees is limited) |
 | *Receptionist* (nurse) | Questions at reception (mod) |
 | *Patient care* (nurse) | Decision at reception (mod) |
+| *Documentation* (nurse) | Registration of the patient after reception (mod) |
 
 Most procedures list only *General medicine*, so it has the biggest effect on how many patients emergency can handle.
 

@@ -2,6 +2,7 @@
 using HarmonyLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
+using ModAdvancedGameChanges.Helpers;
 using System.Globalization;
 using System.Linq;
 
@@ -147,8 +148,10 @@ namespace ModAdvancedGameChanges.Lopital
                     patient.GetComponent<SpeechComponent>().HideBubble();
                     nurse.GetComponent<SpeechComponent>().HideBubble();
 
-                    nurse.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.CANCEL_OVERRIDE_BY_PROCEDURE_SCRIPT));
                     instance.CheckPerkModifiers(patient, nurse);
+
+                    // receptionist is released after registration, the patient waits for it in reception
+                    ReportHelper.PlanReport(nurse, Procedures.Mod.ReceptionRegistration, patient);
 
                     instance.SwitchState(ProcedureScriptExaminationReceptionFast.STATE_IDLE);
                 }

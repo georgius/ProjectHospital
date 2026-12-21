@@ -559,21 +559,24 @@ namespace ModAdvancedGameChanges .Lopital
         }
 
         /// <summary>
-        /// Called for each employee after loading saved game: lab specialists from older saved games get documentation qualification,
+        /// Called for each employee after loading saved game: lab specialists and nurses from older saved games get documentation qualification,
         /// on the same level as new employee of their employee level.
         /// </summary>
         [HarmonyPostfix]
         [HarmonyPatch(typeof(EmployeeComponent), nameof(EmployeeComponent.FixCompatibility))]
         public static void FixCompatibilityPostfix(EmployeeComponent __instance)
         {
-            if ((!ViewSettingsPatch.m_enabled) || (__instance.m_entity.GetComponent<BehaviorLabSpecialist>() == null))
+            if (!ViewSettingsPatch.m_enabled)
             {
                 return;
             }
 
-            if (SkillSetPatch.AddDocumentationQualification(__instance.m_state.m_skillSet, __instance.m_state.m_level))
+            string documentationSkill = EmployeeComponentPatch.GetDocumentationSkill(__instance);
+
+            if ((documentationSkill != null)
+                && SkillSetPatch.AddDocumentationQualification(__instance.m_state.m_skillSet, documentationSkill, __instance.m_state.m_level))
             {
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, employee level {__instance.m_state.m_level.ToString(CultureInfo.InvariantCulture)}, added documentation qualification, level {__instance.GetSkillLevel(Skills.Mod.SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION).ToString(CultureInfo.InvariantCulture)}");
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, employee level {__instance.m_state.m_level.ToString(CultureInfo.InvariantCulture)}, added documentation qualification, level {__instance.GetSkillLevel(documentationSkill).ToString(CultureInfo.InvariantCulture)}");
             }
         }
 
@@ -600,13 +603,26 @@ namespace ModAdvancedGameChanges .Lopital
         }
 
         /// <summary>
-        /// Adds documentation skill points to lab specialist, without experience points.
+        /// Gets the documentation skill of lab specialist or nurse, <c>null</c> for other employees.
+        /// </summary>
+        public static string GetDocumentationSkill(EmployeeComponent instance)
+        {
+            if (instance.m_entity.GetComponent<BehaviorLabSpecialist>() != null)
+            {
+                return Skills.Mod.SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION;
+            }
+
+            return (instance.m_entity.GetComponent<BehaviorNurse>() != null) ? Skills.Mod.SKILL_NURSE_QUALIF_DOCUMENTATION : null;
+        }
+
+        /// <summary>
+        /// Adds documentation skill points to lab specialist or nurse, without experience points.
         /// </summary>
         public static void AddDocumentationSkillPoints(EmployeeComponent instance, int points)
         {
             if (points > 0)
             {
-                instance.AddSkillPoints(Skills.Mod.SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION, points, false);
+                instance.AddSkillPoints(EmployeeComponentPatch.GetDocumentationSkill(instance), points, false);
             }
         }
 

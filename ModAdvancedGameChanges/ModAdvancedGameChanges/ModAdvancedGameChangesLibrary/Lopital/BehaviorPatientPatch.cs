@@ -598,8 +598,10 @@ namespace ModAdvancedGameChanges.Lopital
                 return;
             }
 
-            // patient called by lab specialist uses the state of patient going to doctor
-            __result = RadiologyCallHelper.GetStatusText(__instance) ?? RadiologyVisitorsHelper.GetStatusText(__instance) ?? __result;
+            // patient called by lab specialist uses the state of patient going to doctor,
+            // patient waiting for registration uses the state of patient examined at reception
+            __result = RadiologyCallHelper.GetStatusText(__instance) ?? RadiologyVisitorsHelper.GetStatusText(__instance)
+                ?? ReceptionRegistrationHelper.GetStatusText(__instance) ?? __result;
         }
 
         [HarmonyPrefix]
@@ -1460,8 +1462,34 @@ namespace ModAdvancedGameChanges.Lopital
 
             if (!__instance.GetComponent<ProcedureComponent>().IsBusy())
             {
+                if (ReceptionRegistrationHelper.IsWaitingForRegistration(__instance))
+                {
+                    if (__instance.m_state.m_nurse != null)
+                    {
+                        // receptionist is held only by the registration
+                        __instance.UnreserveEmployees(false, true, false, false, true, false);
+                        __instance.m_state.m_nurse = null;
+                    }
+
+                    if (BehaviorPatientPatch.HandleDiedSentHome(__instance))
+                    {
+                        __instance.FreeWaitingRoom();
+                    }
+                    else
+                    {
+                        ReceptionRegistrationHelper.UpdateWaiting(__instance);
+                    }
+
+                    return false;
+                }
+
+                __instance.FreeWaitingRoom();
                 __instance.EnsureDepartment();
-                __instance.UnreserveEmployees(false, true, false, false, true, false);
+
+                if (__instance.m_state.m_nurse != null)
+                {
+                    __instance.UnreserveEmployees(false, true, false, false, true, false);
+                }
 
                 __instance.m_state.m_nurse = null;
                 __instance.m_state.m_finishedAtReception = true;
@@ -1954,6 +1982,9 @@ namespace ModAdvancedGameChanges.Lopital
                         // send patient to waiting room
 
                         Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, done on reception, search for waiting room");
+
+                        // tile reserved while waiting for registration (e.g. patient sent to other department meanwhile)
+                        __instance.FreeWaitingRoom();
 
                         Room room = MapScriptInterface.Instance.FindValidRoomWithType(Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.WaitingRoom), __instance.GetDepartment());
 

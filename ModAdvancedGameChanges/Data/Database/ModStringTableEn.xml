@@ -114,6 +114,16 @@
 				<Text>Writing reports and keeping records of examination results.</Text>
 			</GameDBLocalizedString>
 
+			<!-- second qualification of nurses -->
+			<GameDBLocalizedString>
+				<LocID>SKILL_NURSE_QUALIF_DOCUMENTATION</LocID>
+				<Text>Documentation</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>SKILL_NURSE_QUALIF_DOCUMENTATION_DESCRIPTION</LocID>
+				<Text>Registering patients and keeping records of nursing care.</Text>
+			</GameDBLocalizedString>
+
 			<!-- consultant skills -->
 			<GameDBLocalizedString>
 				<LocID>SKILL_DOC_SPEC_CONSULTANT</LocID>
@@ -471,12 +481,40 @@
 				<Text>Waiting for results: {1}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_PATIENT</LocID>
+				<Text>Writing report: {1}, {2}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_NEEDS_PATIENT</LocID>
+				<Text>Fulfilling needs before report: {1}, {2}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_PHARMACY_REPORT_PATIENT</LocID>
+				<Text>Writing report of dispensed drugs: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_PHARMACY_REPORT_NEEDS_PATIENT</LocID>
+				<Text>Fulfilling needs before report of dispensed drugs: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_RECEPTION_REGISTRATION_PATIENT</LocID>
+				<Text>Registering patient: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT</LocID>
 				<Text>Writing report: {1}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_NEEDS</LocID>
 				<Text>Fulfilling needs before report: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_RECEPTION_REGISTRATION</LocID>
+				<Text>Registering patient</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_PATIENT_STATE_WAITING_FOR_REGISTRATION</LocID>
+				<Text>Waiting for registration</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_PHARMACY_REPORT</LocID>

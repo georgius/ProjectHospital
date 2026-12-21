@@ -31,7 +31,7 @@ The visit of pharmacy is same for patients and pedestrians:
 The *Patients waiting for pharmacy* hospital statistic shows all customers in the pharmacy queue, including pedestrians.
 
 ## Report of dispensed drugs
-After each customer who paid, the pharmacist writes a report at his/her own workplace in the pharmacy. The customer does not wait for it. The status of the pharmacist shows *Writing report of dispensed drugs*.
+After each customer who paid, the pharmacist writes a report at his/her own workplace in the pharmacy. The customer does not wait for it. The status of the pharmacist shows *Writing report of dispensed drugs* with the name of the customer. When the customer already left the map (pedestrians are removed after leaving), the name is not shown.
 
 - The time is `AGC_TWEAKABLE_PHARMACY_REPORT_MINUTES` / skill ratio of *Documentation* / efficiency, see [Action time calculation](action-time-calculation.md):
 

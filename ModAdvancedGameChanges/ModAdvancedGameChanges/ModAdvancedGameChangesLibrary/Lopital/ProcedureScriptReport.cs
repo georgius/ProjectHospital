@@ -9,15 +9,15 @@ using System.Linq;
 namespace ModAdvancedGameChanges.Lopital
 {
     /// <summary>
-    /// Lab specialist (main character) writes a report at own desk after the patient or customer left.
-    /// Critical needs are fulfilled before the report: the need procedure temporarily takes the procedure slot of the lab specialist,
-    /// this script keeps running in procedure manager and the lab specialist stays overridden by script (can not go home nor take other work).
+    /// Lab specialist or nurse (main character) writes a report at own desk after the patient or customer left.
+    /// Critical needs are fulfilled before the report: the need procedure temporarily takes the procedure slot of the employee,
+    /// this script keeps running in procedure manager and the employee stays overridden by script (can not go home nor take other work).
     /// </summary>
     public abstract class ProcedureScriptReport : ProcedureScriptMod
     {
         public override void Activate()
         {
-            // lab specialist is taken by Reserve() right after the start
+            // employee is taken by Reserve() right after the start
             this.SwitchState(ProcedureScriptReport.STATE_FULFILLING_NEEDS);
         }
 
@@ -48,13 +48,71 @@ namespace ModAdvancedGameChanges.Lopital
         {
         }
 
+        /// <summary>
+        /// Gets the patient of the report, <c>null</c> when the report has no patient or the patient does not exist anymore.
+        /// </summary>
+        public Entity GetPatient()
+        {
+            return (this.m_stateData.m_procedureScene.m_indistinctEmployees.Count > 0)
+                ? this.m_stateData.m_procedureScene.m_indistinctEmployees[0].GetEntity()
+                : null;
+        }
+
+        /// <summary>
+        /// Gets the full name of the patient or customer for the status, <c>null</c> when he/she does not exist anymore
+        /// (e.g. pedestrian who left the map) or the report has no patient.
+        /// </summary>
+        protected string GetPatientName()
+        {
+            return this.GetPatient()?.GetComponent<CharacterPersonalInfoComponent>()?.m_personalInfo.GetFullName();
+        }
+
+        /// <summary>
+        /// Gets the status text: with patient name when it is known, otherwise without it.
+        /// </summary>
+        protected string GetStatusText(string locID, string locIDWithPatient, params string[] parameters)
+        {
+            string patientName = this.GetPatientName();
+
+            if (string.IsNullOrEmpty(patientName))
+            {
+                return StringTable.GetInstance().GetLocalizedText(locID, parameters);
+            }
+
+            List<string> parametersWithPatient = new List<string>(parameters);
+            parametersWithPatient.Add(patientName);
+
+            return StringTable.GetInstance().GetLocalizedText(locIDWithPatient, parametersWithPatient.ToArray());
+        }
+
+        public void SetPatient(Entity patient)
+        {
+            ProcedureScene scene = this.m_stateData.m_procedureScene;
+
+            // the scene has no other place for the patient, main character is the employee
+            scene.m_indistinctEmployees.Clear();
+
+            if (patient != null)
+            {
+                scene.m_indistinctEmployees.Add(new EntityIDPointer<Entity>(patient));
+            }
+        }
+
+        /// <summary>
+        /// Checks whether critical needs are fulfilled before the report.
+        /// </summary>
+        protected virtual bool AreNeedsFirst()
+        {
+            return true;
+        }
+
         protected bool IsFulfillingNeeds()
         {
             return this.m_stateData.m_state == ProcedureScriptReport.STATE_FULFILLING_NEEDS;
         }
 
         /// <summary>
-        /// Takes control of the lab specialist until the report is finished.
+        /// Takes control of the employee until the report is finished.
         /// </summary>
         public void Reserve()
         {
@@ -70,13 +128,12 @@ namespace ModAdvancedGameChanges.Lopital
                 return;
             }
 
-            Entity labSpecialist = this.m_stateData.m_procedureScene.MainCharacter;
-            LabSpecialistState labSpecialistState = labSpecialist.GetComponent<BehaviorLabSpecialist>().m_state.m_labSpecialistState;
+            Entity employee = this.m_stateData.m_procedureScene.MainCharacter;
 
-            if (labSpecialistState != LabSpecialistState.OverridenByProcedureScript)
+            if (!ProcedureScriptReport.IsOverriden(employee))
             {
                 // released by the game
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{labSpecialist.Name}, interrupted, state {labSpecialistState}");
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, interrupted, state {WorkplaceHelper.GetEmployeeStateText(employee)}");
 
                 this.Finish(false);
                 return;
@@ -100,12 +157,12 @@ namespace ModAdvancedGameChanges.Lopital
 
         /// <summary>
         /// Fulfills critical needs one after another, each of them only once. No other need is started when the shift is over:
-        /// the lab specialist goes home after the report and the next shift waits for the desk.
+        /// the employee goes home after the report and the next shift waits for the desk.
         /// </summary>
         private void UpdateStateFulfillingNeeds()
         {
-            Entity labSpecialist = this.m_stateData.m_procedureScene.MainCharacter;
-            ProcedureComponent procedureComponent = labSpecialist.GetComponent<ProcedureComponent>();
+            Entity employee = this.m_stateData.m_procedureScene.MainCharacter;
+            ProcedureComponent procedureComponent = employee.GetComponent<ProcedureComponent>();
             ProcedureScript currentScript = procedureComponent.m_state.m_currentProcedureScript.GetEntity();
 
             if ((currentScript != null) && (currentScript != this))
@@ -117,18 +174,23 @@ namespace ModAdvancedGameChanges.Lopital
             // the slot is empty after need procedure
             procedureComponent.m_state.m_currentProcedureScript = this;
 
-            List<Need> needs = labSpecialist.GetComponent<MoodComponent>().m_state.m_needs;
+            List<Need> needs = employee.GetComponent<MoodComponent>().m_state.m_needs;
             int finishedNeeds = (int)this.m_stateData.m_params[ProcedureScriptReport.PARAM_FINISHED_NEEDS];
 
-            bool shiftOver = BehaviorLabSpecialistPatch.IsShiftOver(labSpecialist.GetComponent<EmployeeComponent>());
+            bool shiftOver = BehaviorLabSpecialistPatch.IsShiftOver(employee.GetComponent<EmployeeComponent>());
 
             foreach (Need need in needs.OrderByDescending(n => n.m_currentValue))
             {
+                if (!this.AreNeedsFirst())
+                {
+                    break;
+                }
+
                 if (shiftOver)
                 {
                     if ((need.m_currentValue >= Tweakable.Mod.FulfillNeedsThresholdCritical()) && ((finishedNeeds & (1 << needs.IndexOf(need))) == 0))
                     {
-                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{labSpecialist.Name}, shift is over, skipping critical need {need.m_gameDBNeed.Entry.DatabaseID}, need value {need.m_currentValue.ToString(CultureInfo.InvariantCulture)}");
+                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, shift is over, skipping critical need {need.m_gameDBNeed.Entry.DatabaseID}, need value {need.m_currentValue.ToString(CultureInfo.InvariantCulture)}");
                     }
 
                     continue;
@@ -138,7 +200,7 @@ namespace ModAdvancedGameChanges.Lopital
 
                 if ((need.m_currentValue < Tweakable.Mod.FulfillNeedsThresholdCritical())
                     || ((finishedNeeds & needFlag) != 0)
-                    || (!ReportHelper.PlanNeedProcedure(labSpecialist, need)))
+                    || (!ReportHelper.PlanNeedProcedure(employee, need)))
                 {
                     continue;
                 }
@@ -148,7 +210,7 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             // own desk, it can be changed by player while fulfilling needs
-            EmployeeComponent employeeComponent = labSpecialist.GetComponent<EmployeeComponent>();
+            EmployeeComponent employeeComponent = employee.GetComponent<EmployeeComponent>();
             TileObject desk = employeeComponent.m_state.m_workDesk.GetEntity();
             ProcedureScene scene = this.m_stateData.m_procedureScene;
             scene.m_equipment[ProcedureScriptReport.EQUIPMENT_DESK] = new EntityIDPointer<TileObject>(desk);
@@ -159,15 +221,16 @@ namespace ModAdvancedGameChanges.Lopital
 
         private void UpdateStateGoingToDesk()
         {
-            Entity labSpecialist = this.m_stateData.m_procedureScene.MainCharacter;
-            WalkComponent walkComponent = labSpecialist.GetComponent<WalkComponent>();
+            Entity employee = this.m_stateData.m_procedureScene.MainCharacter;
+            EmployeeComponent employeeComponent = employee.GetComponent<EmployeeComponent>();
+            WalkComponent walkComponent = employee.GetComponent<WalkComponent>();
             TileObject desk = this.m_stateData.m_procedureScene.m_equipment[ProcedureScriptReport.EQUIPMENT_DESK].GetEntity();
-            TileObject chair = this.GetUsableChair(labSpecialist);
+            TileObject chair = this.GetUsableChair(employee);
             bool timeout = this.m_stateData.m_timeInState > ProcedureScriptReport.MAXIMUM_WALKING_TIME;
 
             if (chair != null)
             {
-                if ((!ProcedureScriptHelper.GoSitOrStay(labSpecialist, chair)) && (!timeout))
+                if ((!ProcedureScriptHelper.GoSitOrStay(employee, chair)) && (!timeout))
                 {
                     return;
                 }
@@ -189,12 +252,12 @@ namespace ModAdvancedGameChanges.Lopital
 
             float baseTime = DayTime.Instance.IngameTimeHoursToRealTimeSeconds(this.GetBaseMinutes() / 60f);
             float time = ProcedureScriptPatch.CalculateActionTime(
-                labSpecialist, baseTime,
-                labSpecialist.GetComponent<EmployeeComponent>().GetSkillLevel(Skills.Mod.SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION));
+                employee, baseTime,
+                employeeComponent.GetSkillLevel(EmployeeComponentPatch.GetDocumentationSkill(employeeComponent)));
 
             this.m_stateData.m_params[ProcedureScriptReport.PARAM_WRITING_TIME] = time;
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{labSpecialist.Name}, writing report of {this.GetSubject()}, {(DayTime.Instance.RealTimeSecondsToIngameTimeHours(time) * 60f).ToString(CultureInfo.InvariantCulture)} minutes");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, writing report of {this.GetSubject()}, {(DayTime.Instance.RealTimeSecondsToIngameTimeHours(time) * 60f).ToString(CultureInfo.InvariantCulture)} minutes");
 
             this.StartWriting(false);
             this.SwitchState(ProcedureScriptReport.STATE_WRITING_REPORT);
@@ -220,8 +283,8 @@ namespace ModAdvancedGameChanges.Lopital
 
         private void StartWriting(bool afterLoad)
         {
-            Entity labSpecialist = this.m_stateData.m_procedureScene.MainCharacter;
-            AnimModelComponent animModelComponent = labSpecialist.GetComponent<AnimModelComponent>();
+            Entity employee = this.m_stateData.m_procedureScene.MainCharacter;
+            AnimModelComponent animModelComponent = employee.GetComponent<AnimModelComponent>();
             TileObject desk = this.m_stateData.m_procedureScene.m_equipment[ProcedureScriptReport.EQUIPMENT_DESK].GetEntity();
 
             this.m_writingStarted = true;
@@ -229,7 +292,7 @@ namespace ModAdvancedGameChanges.Lopital
             // screen of the computer in use, frame 1 is the default one (computer not in use)
             desk?.GetComponent<AnimatedObjectComponent>()?.ForceFrame(UnityEngine.Random.Range(2, 5));
 
-            if (this.IsSeated(labSpecialist))
+            if (this.IsSeated(employee))
             {
                 if (afterLoad)
                 {
@@ -241,7 +304,7 @@ namespace ModAdvancedGameChanges.Lopital
                     animModelComponent.QueueAnimation(Animations.Vanilla.SitTypeIdle, true, false);
                 }
             }
-            else if (!labSpecialist.GetComponent<WalkComponent>().IsBusy())
+            else if (!employee.GetComponent<WalkComponent>().IsBusy())
             {
                 // no office chair at the desk
                 if (desk != null)
@@ -252,28 +315,31 @@ namespace ModAdvancedGameChanges.Lopital
                 animModelComponent.PlayAnimation(Animations.Vanilla.StandIdle, true);
             }
 
-            labSpecialist.GetComponent<SoundSourceComponent>()?.PlaySoundEvent(Sounds.Vanilla.ComputerTyping, SoundEventCategory.SFX, 1f, 0f, true, false);
+            employee.GetComponent<SoundSourceComponent>()?.PlaySoundEvent(Sounds.Vanilla.ComputerTyping, SoundEventCategory.SFX, 1f, 0f, true, false);
         }
 
-        private void Finish(bool releaseLabSpecialist)
+        private void Finish(bool releaseEmployee)
         {
             ProcedureScene scene = this.m_stateData.m_procedureScene;
-            Entity labSpecialist = scene.MainCharacter;
+            Entity employee = scene.MainCharacter;
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{labSpecialist.Name}, finished report of {this.GetSubject()}");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, finished report of {this.GetSubject()}");
 
             scene.m_equipment[ProcedureScriptReport.EQUIPMENT_DESK].GetEntity()?.GetComponent<AnimatedObjectComponent>()?.ForceFrame(1);
 
-            if (releaseLabSpecialist)
+            if (releaseEmployee)
             {
-                if (this.IsSeated(labSpecialist))
+                if (this.IsSeated(employee))
                 {
-                    AnimModelComponent animModelComponent = labSpecialist.GetComponent<AnimModelComponent>();
+                    AnimModelComponent animModelComponent = employee.GetComponent<AnimModelComponent>();
                     animModelComponent.QueueAnimation(Animations.Vanilla.SitTypeOut, false, true);
                     animModelComponent.QueueAnimation(Animations.Vanilla.SitIdle, false, false);
                 }
 
-                this.SendMessage(labSpecialist, new Message(Messages.TECHNOLOGIST_FINISHED_PROCEDURE));
+                this.SendMessage(employee, new Message(
+                    (employee.GetComponent<BehaviorNurse>() != null)
+                        ? Messages.CANCEL_OVERRIDE_BY_PROCEDURE_SCRIPT
+                        : Messages.TECHNOLOGIST_FINISHED_PROCEDURE));
             }
 
             this.SwitchState(ProcedureScriptReport.STATE_IDLE);
@@ -281,16 +347,25 @@ namespace ModAdvancedGameChanges.Lopital
             this.OnFinished();
         }
 
-        private TileObject GetUsableChair(Entity labSpecialist)
+        /// <summary>
+        /// Checks whether the employee is still controlled by script.
+        /// </summary>
+        private static bool IsOverriden(Entity employee)
+        {
+            return (employee.GetComponent<BehaviorLabSpecialist>()?.m_state.m_labSpecialistState == LabSpecialistState.OverridenByProcedureScript)
+                || (employee.GetComponent<BehaviorNurse>()?.m_state.m_nurseState == NurseState.OverridenByProcedureScript);
+        }
+
+        private TileObject GetUsableChair(Entity employee)
         {
             TileObject chair = this.m_stateData.m_procedureScene.m_equipment[ProcedureScriptReport.EQUIPMENT_CHAIR].GetEntity();
 
-            return ((chair != null) && ((chair.User == null) || (chair.User == labSpecialist))) ? chair : null;
+            return ((chair != null) && ((chair.User == null) || (chair.User == employee))) ? chair : null;
         }
 
-        private bool IsSeated(Entity labSpecialist)
+        private bool IsSeated(Entity employee)
         {
-            WalkComponent walkComponent = labSpecialist.GetComponent<WalkComponent>();
+            WalkComponent walkComponent = employee.GetComponent<WalkComponent>();
 
             return walkComponent.IsSitting() && (!walkComponent.IsBusy());
         }

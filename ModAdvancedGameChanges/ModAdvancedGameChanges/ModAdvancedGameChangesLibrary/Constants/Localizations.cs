@@ -14,6 +14,7 @@
             public const string AGC_PATIENT_STATE_WAITING_FOR_RADIOLOGY = "AGC_PATIENT_STATE_WAITING_FOR_RADIOLOGY";
             public const string AGC_PATIENT_STATE_RADIOLOGY_EXAMINATION = "AGC_PATIENT_STATE_RADIOLOGY_EXAMINATION";
             public const string AGC_PATIENT_STATE_WAITING_FOR_RADIOLOGY_REPORT = "AGC_PATIENT_STATE_WAITING_FOR_RADIOLOGY_REPORT";
+            public const string AGC_PATIENT_STATE_WAITING_FOR_REGISTRATION = "AGC_PATIENT_STATE_WAITING_FOR_REGISTRATION";
 
             public const string AGC_ROOM_NO_FREE_EXAM_ROOM = "AGC_ROOM_NO_FREE_EXAM_ROOM";
 
@@ -30,13 +31,23 @@
                 public static class PharmacyReport
                 {
                     public const string AGC_EMPLOYEE_STATE_PHARMACY_REPORT = "AGC_EMPLOYEE_STATE_PHARMACY_REPORT";
+                    public const string AGC_EMPLOYEE_STATE_PHARMACY_REPORT_PATIENT = "AGC_EMPLOYEE_STATE_PHARMACY_REPORT_PATIENT";
                     public const string AGC_EMPLOYEE_STATE_PHARMACY_REPORT_NEEDS = "AGC_EMPLOYEE_STATE_PHARMACY_REPORT_NEEDS";
+                    public const string AGC_EMPLOYEE_STATE_PHARMACY_REPORT_NEEDS_PATIENT = "AGC_EMPLOYEE_STATE_PHARMACY_REPORT_NEEDS_PATIENT";
+                }
+
+                public static class ReceptionRegistration
+                {
+                    public const string AGC_EMPLOYEE_STATE_RECEPTION_REGISTRATION = "AGC_EMPLOYEE_STATE_RECEPTION_REGISTRATION";
+                    public const string AGC_EMPLOYEE_STATE_RECEPTION_REGISTRATION_PATIENT = "AGC_EMPLOYEE_STATE_RECEPTION_REGISTRATION_PATIENT";
                 }
 
                 public static class RadiologyReport
                 {
                     public const string AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT = "AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT";
+                    public const string AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_PATIENT = "AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_PATIENT";
                     public const string AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_NEEDS = "AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_NEEDS";
+                    public const string AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_NEEDS_PATIENT = "AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_NEEDS_PATIENT";
                 }
 
                 public static class TraineeExam

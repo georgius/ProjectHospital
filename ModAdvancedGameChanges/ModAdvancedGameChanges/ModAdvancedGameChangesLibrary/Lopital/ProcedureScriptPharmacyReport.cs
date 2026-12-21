@@ -5,18 +5,21 @@ using ModAdvancedGameChanges.Helpers;
 namespace ModAdvancedGameChanges.Lopital
 {
     /// <summary>
-    /// Report of dispensed drugs, written by the pharmacist at own desk in pharmacy after the customer paid and left.
-    /// Started by <see cref="PharmacyHelper.StartPlannedReports"/>.
+    /// Report of dispensed drugs, written by the pharmacist at own desk in pharmacy after the customer paid and left (the customer is kept as patient of the report only for the status).
+    /// Started by <see cref="ReportHelper.StartPlannedReports"/>.
     /// </summary>
     public class ProcedureScriptPharmacyReport : ProcedureScriptReport
     {
         public override string GetStatusText()
         {
-            return StringTable.GetInstance().GetLocalizedText(
-                this.IsFulfillingNeeds()
-                    ? Localizations.Mod.Scripts.PharmacyReport.AGC_EMPLOYEE_STATE_PHARMACY_REPORT_NEEDS
-                    : Localizations.Mod.Scripts.PharmacyReport.AGC_EMPLOYEE_STATE_PHARMACY_REPORT,
-                new string[0]);
+            // customer (patient or pedestrian) can leave the map before the report is finished, the status is then without name
+            return this.IsFulfillingNeeds()
+                ? this.GetStatusText(
+                    Localizations.Mod.Scripts.PharmacyReport.AGC_EMPLOYEE_STATE_PHARMACY_REPORT_NEEDS,
+                    Localizations.Mod.Scripts.PharmacyReport.AGC_EMPLOYEE_STATE_PHARMACY_REPORT_NEEDS_PATIENT)
+                : this.GetStatusText(
+                    Localizations.Mod.Scripts.PharmacyReport.AGC_EMPLOYEE_STATE_PHARMACY_REPORT,
+                    Localizations.Mod.Scripts.PharmacyReport.AGC_EMPLOYEE_STATE_PHARMACY_REPORT_PATIENT);
         }
 
         protected override int GetBaseMinutes()
@@ -31,7 +34,7 @@ namespace ModAdvancedGameChanges.Lopital
 
         protected override string GetSubject()
         {
-            return "dispensed drugs";
+            return $"dispensed drugs, customer {this.GetPatient()?.Name ?? "NULL"}";
         }
     }
 }

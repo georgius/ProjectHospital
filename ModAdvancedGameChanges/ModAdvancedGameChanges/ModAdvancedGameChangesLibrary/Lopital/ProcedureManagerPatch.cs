@@ -20,9 +20,9 @@ namespace ModAdvancedGameChanges.Lopital
             // (starting a procedure adds a script to the list of scripts enumerated in Update)
             TraineeExamHelper.StartPendingNeedProcedures();
 
-            // critical needs of lab specialists before writing report and reports of pharmacists, for the same reason
+            // critical needs before writing report and reports of pharmacists and receptionists, for the same reason
             ReportHelper.StartPlannedNeedProcedures();
-            PharmacyHelper.StartPlannedReports();
+            ReportHelper.StartPlannedReports();
 
             // pending trainee exams are scheduled for the next shift, committee chiefs of scheduled exams are held from the start of the shift
             TraineeExamHelper.UpdateScheduledExams();

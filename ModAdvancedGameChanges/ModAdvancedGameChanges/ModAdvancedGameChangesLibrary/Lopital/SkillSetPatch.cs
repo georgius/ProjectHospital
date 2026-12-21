@@ -71,6 +71,21 @@ namespace ModAdvancedGameChanges.Lopital
             return false;
         }
 
+        /// <summary>
+        /// Second qualification of nurses (documentation), added to the skill set created by vanilla or by the prefix.
+        /// </summary>
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(SkillSet), nameof(SkillSet.DEBUG_CreateNurseSkillSet))]
+        public static void DEBUG_CreateNurseSkillSetPostfix(int level, SkillSet __result)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            SkillSetPatch.AddDocumentationQualification(__result, Skills.Mod.SKILL_NURSE_QUALIF_DOCUMENTATION, level);
+        }
+
         [HarmonyPrefix]
         [HarmonyPatch(typeof(SkillSet), nameof(SkillSet.DEBUG_CreateLabSpecialistSkillSet))]
         public static bool DEBUG_CreateLabSpecialistSkillSetPrefix(GameDBDepartment department, int level, GameDBSkill requiredSkill, ref SkillSet __result)
@@ -103,21 +118,22 @@ namespace ModAdvancedGameChanges.Lopital
                 return;
             }
 
-            SkillSetPatch.AddDocumentationQualification(__result, level);
+            SkillSetPatch.AddDocumentationQualification(__result, Skills.Mod.SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION, level);
         }
 
         /// <summary>
-        /// Adds documentation qualification to lab specialist without it, the level is the same as of new employee.
+        /// Adds documentation qualification to lab specialist or nurse without it, the level is the same as of new employee.
         /// </summary>
+        /// <param name="skillID">Documentation skill of the employee type.</param>
         /// <returns><c>true</c> when the qualification was added.</returns>
-        public static bool AddDocumentationQualification(SkillSet skillSet, int level)
+        public static bool AddDocumentationQualification(SkillSet skillSet, string skillID, int level)
         {
-            if (skillSet.HasSkill(Skills.Mod.SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION))
+            if (skillSet.HasSkill(skillID))
             {
                 return false;
             }
 
-            skillSet.m_qualifications.Add(SkillSetPatch.CreateQualification(Skills.Mod.SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION, level));
+            skillSet.m_qualifications.Add(SkillSetPatch.CreateQualification(skillID, level));
             return true;
         }
 
