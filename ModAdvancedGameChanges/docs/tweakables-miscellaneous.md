@@ -24,6 +24,7 @@ The tweakable `AGC_TWEAKABLE_ENABLE_EXTRA_LEVELING_PERCENT` is described in [Non
 | AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_1_RATIO | float | 0.33 | 0 | 1 | The ratio of `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS` the consultant with exam level 1 gets (exam levels 4 and 5 get full points). See [Consultation](#consultation). |
 | AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_2_RATIO | float | 0.5 | 0 | 1 | The ratio of `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS` the consultant with exam level 2 gets. |
 | AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_3_RATIO | float | 0.66 | 0 | 1 | The ratio of `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS` the consultant with exam level 3 gets. |
+| AGC_TWEAKABLE_TRAINING_EXAM_SKILL_PERCENT | int | 70 | 0 | 100 | The percentage of training points, which are added to the skill tested in the next trainee exam, when no trained skill is selected. The rest is divided equally among other skills. See [Training](#training). |
 | AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS | int | 10 | 1 | | The base value of skill points for trainees in *Training department*, added after each training session. See [Training](#training). |
 
 ## Vanilla tweakables
@@ -48,7 +49,7 @@ The room has no required staff, it does not show missing staff without a lab spe
 The department can also have a **Consultant room** (prefab *Consultant room*, one room in the department, required equipment: computer, printer, office desk, office chair).
 Doctors, nurses, lab specialists and janitors employed there work at their desks (idle doctors, nurses and lab specialists relax at the computer, sit, hold a phone or type, janitors neither clean nor manage janitors; an idle janitor at the desk shows status *Idle*, not vanilla *Managing janitors*).
 When an employee in the consultant room is idle at the desk for `AGC_TWEAKABLE_CONSULTANT_IDLE_MINUTES_BEFORE_TRAINING` game minutes, he/she goes to one training session in the Trainee room (only on a free computer or chair, which is not a work desk of a trainee) and then returns to the desk.
-The trained skill is the Consultant specialization until it reaches maximum level, otherwise a random skill (qualification or specialization) which is not on maximum level; an employee with all skills on maximum level does not go.
+No trained skill is selected for this session, so the points are divided among skills (see [Training](#training)), mostly to the skill tested in the next trainee exam (the Consultant specialization, when the employee has it); an employee with all skills on maximum level does not go.
 The session is free and it is evaluated the same way as training of trainees (see [Training](#training)), except that a pending trainee exam is taken at the desk.
 The player can also send the employee to one such session by the training icon of a skill in the character panel: it is free, the balance of the hospital does not matter, only a free place in the Trainee room is needed (no classroom of *Administrative department*); when more skills are selected, one of them is chosen randomly and the selection is cleared after the session.
 When there is no free place in the Trainee room, the employee stays at the desk and tries again after the next idle time (no notification).
@@ -110,7 +111,7 @@ Once per shift (so once per day) a trainee in a training workspace has a **consu
 
 - after the consultation the trainee gets the consultant's points (above, after the level ratio) multiplied by (1 + consultant's Consultant specialization in percent / 100),
   the percent as shown in the skill panel (skill level 1.0 = 0 %, 5.0 = 100 %, a consultant without the specialization counts as 0 %), so the trainee gets 1× to 2× the consultant's points, rounded;
-  the points are added to one randomly chosen trained skill (like after a training session, *Fast learner* / *Slow learner* apply, a skill on maximum level is removed from training)
+  the points are added to skills the same way as after a training session (see below, *Fast learner* / *Slow learner* apply, a skill on maximum level is removed from training)
   and the same experience points to employee level (limited by the next exam level); a trainee without a trained skill gets only the experience points,
   e.g. consultant with exam level 4 (50 points) and Consultant specialization 60 % gives the trainee 80 points,
 - the consultation is interrupted (without bonus) when the trainee or the consultant is fired or *Training department* is closed; the end of shift does not interrupt it,
@@ -127,15 +128,19 @@ As with vanilla specializations, the level of the previous specialization is rem
 A doctor with Consultant specialization gets a random second specialization of *Emergency* department when leveling up (Consultant has no second specializations).
 
 The training icons of skills in the character panel of an employee in training workspace only select which skills are trained: it is free, the balance of the hospital and free places in the Trainee room do not matter.
-More skills can be selected, a click on a selected skill removes it. The selection is kept for next sessions; when no skill is selected, one is chosen randomly before the next session.
+More skills can be selected, a click on a selected skill removes it. The selection is kept for next sessions. No skill has to be selected, then the points are divided among skills (see below).
 
 When a training session of an employee in training workspace or Consultant room of *Training department* finishes:
-1. one of trained skills is chosen randomly,
-2. the skill points are `AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS` multiplied by random value between 0 and 3,
-3. if the employee has a supervisor (other than the employee itself), the points are multiplied by random value between 0 and supervisor's skill level
+1. the skill points are `AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS` multiplied by random value between 0 and 3,
+2. if the employee has a supervisor (other than the employee itself), the points are multiplied by random value between 0 and supervisor's skill level
    (SKILL_DOC_QUALIF_GENERAL_MEDICINE for chief doctor, DLC_SKILL_JANITOR_SPEC_MANAGER for janitor manager),
-4. the points are added to the chosen skill (see [Non-linear skill leveling](non-linear-skill-leveling.md)) and as experience points to employee's level (see [Non-linear employee leveling](non-linear-employee-leveling.md)),
-5. if the chosen skill reaches maximum level (5.0), it is removed from training and the player is notified,
+3. the points are added to skills (see [Non-linear skill leveling](non-linear-skill-leveling.md)):
+   - when the player selected a trained skill, it gets all points (with more selected skills one of them chosen randomly),
+   - when no skill is selected, the skill tested in the next trainee exam (see [Evaluation](trainee-exam.md#evaluation)) gets `AGC_TWEAKABLE_TRAINING_EXAM_SKILL_PERCENT` percent of points
+     and the rest is divided equally among other qualifications and specializations; a skill on maximum level gets nothing, its part goes to the remaining skills.
+     An employee without next exam level (maximum level) has the points divided equally among all skills,
+4. all points are also added as experience points to employee's level (see [Non-linear employee leveling](non-linear-employee-leveling.md)),
+5. if a trained skill reaches maximum level (5.0), it is removed from training and the player is notified,
 6. if the employee has enough points for the next exam level (real or virtual level), the employee takes a trainee exam before the next training session,
    the level or the specialization is applied after passing the exam, see [Trainee exam](trainee-exam.md#level-up-after-exam).
 

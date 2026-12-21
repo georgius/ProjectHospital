@@ -460,6 +460,11 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_RATIO(examLevel)).Value;
             }
 
+            public static int TrainingExamSkillPercent()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINING_EXAM_SKILL_PERCENT).Value;
+            }
+
             public static int TrainingHourSkillPoints()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS).Value;

@@ -665,6 +665,19 @@ namespace ModAdvancedGameChanges
 
             new TweakableValidation(() =>
             {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINING_EXAM_SKILL_PERCENT);
+                if (value.Value < 0)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINING_EXAM_SKILL_PERCENT}' must be greater than or equal to 0.");
+                }
+                if (value.Value > 100)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINING_EXAM_SKILL_PERCENT}' must be less than or equal to 100.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
                 var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS);
                 if (value.Value < 1)
                 {

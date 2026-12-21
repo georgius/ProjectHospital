@@ -170,6 +170,12 @@
 		<Value>0.66</Value>
 	</GameDBTweakableFloat>
 
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINING_EXAM_SKILL_PERCENT">
+		<!-- the percentage of training points added to the skill tested in the next trainee exam, the rest is divided equally among other skills,
+		     used only when no trained skill is selected (0 - 100) -->
+		<Value>70</Value>
+	</GameDBTweakableInt>
+
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS">
 		<Value>10</Value>
 	</GameDBTweakableInt>

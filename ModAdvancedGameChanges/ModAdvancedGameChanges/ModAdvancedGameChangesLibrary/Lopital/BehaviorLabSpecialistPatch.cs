@@ -1343,15 +1343,9 @@ namespace ModAdvancedGameChanges.Lopital
                 if ((homeRoomType != null) && homeRoomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace))
                 {
                     // it is lab specialist in training
-                    // set him/her training flags
-
-                    if (!employeeComponent.ShouldGoToTraining())
-                    {
-                        BehaviorPatch.ChooseSkillToTrainAndToggleTraining(instance);
-                    }
-
-                    // if possible, go to training
-                    if (employeeComponent.ShouldGoToTraining() && employeeComponent.GoToTraining(instance.GetComponent<ProcedureComponent>()))
+                    // if possible, go to training, no trained skill has to be selected
+                    // (points are divided when the session finishes, see EmployeeComponentPatch.AddTrainingPoints)
+                    if ((employeeComponent.ShouldGoToTraining() || (BehaviorPatch.GetSkillsToTrain(employeeComponent).Count > 0)) && employeeComponent.GoToTraining(instance.GetComponent<ProcedureComponent>()))
                     {
                         instance.SwitchState(LabSpecialistState.Training);
 

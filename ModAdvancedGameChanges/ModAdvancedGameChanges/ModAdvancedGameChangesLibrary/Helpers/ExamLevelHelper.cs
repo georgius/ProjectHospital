@@ -111,6 +111,7 @@ namespace ModAdvancedGameChanges.Helpers
         /// Gets the skill tested in trainee exam for the exam level:
         /// 2 - first base skill, 3 - second base skill (first base skill),
         /// 4 - first specialization (first base skill), 5 - second specialization (first specialization, first base skill).
+        /// Employee in consultant room with Consultant specialization is tested in it for all exam levels.
         /// </summary>
         /// <returns>The skill, or <c>null</c> when the employee has no skill.</returns>
         public static Skill GetExamSkill(EmployeeComponent instance, int examLevel)
@@ -118,6 +119,14 @@ namespace ModAdvancedGameChanges.Helpers
             SkillSet skillSet = instance.m_state.m_skillSet;
             Skill firstBaseSkill = ((skillSet.m_qualifications != null) && (skillSet.m_qualifications.Count > 0)) ? skillSet.m_qualifications[0] : null;
             Skill secondBaseSkill = ((skillSet.m_qualifications != null) && (skillSet.m_qualifications.Count > 1)) ? skillSet.m_qualifications[1] : null;
+
+            if ((skillSet.m_specialization1 != null)
+                && ConsultantTrainingHelper.IsConsultant(instance)
+                && (skillSet.m_specialization1.m_gameDBSkill.Entry == ConsultantSkillHelper.GetConsultantSkill(instance.m_entity)))
+            {
+                return skillSet.m_specialization1;
+            }
+
             switch (examLevel)
             {
                 case 3:

@@ -243,6 +243,9 @@ The exam tests one skill of the trainee, by the exam level the trainee takes the
 | 4 | first specialization | first base skill |
 | 5 | second specialization | first specialization, first base skill |
 
+An employee of the Consultant room with the Consultant specialization is tested in this specialization at all exam levels.
+Training without a selected skill prefers the tested skill (see [Training](tweakables-miscellaneous.md#training)).
+
 The target skill level is the exam level (e.g. 2.0 for exam level 2). The **skill ratio** is (skill level − 1) / (exam level − 1),
 from 0 (skill level 1.0) to 1 (skill level at the target or above).
 

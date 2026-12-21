@@ -8,21 +8,6 @@ namespace ModAdvancedGameChanges.Lopital
     [HarmonyPatch(typeof(Behavior))]
     public static class BehaviorPatch
     {
-        public static void ChooseSkillToTrainAndToggleTraining(Behavior instance)
-        {
-            EmployeeComponent employeeComponent = instance.GetComponent<EmployeeComponent>();
-
-            List<Skill> skills = BehaviorPatch.GetSkillsToTrain(employeeComponent);
-
-            if (skills.Count != 0)
-            {
-                Skill skillToTrain = skills[UnityEngine.Random.Range(0, skills.Count)];
-
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, training skill {skillToTrain.m_gameDBSkill.Entry.DatabaseID}");
-                employeeComponent.ToggleTraining(skillToTrain);
-            }
-        }
-
         /// <summary>
         /// Skills of employee (qualifications and specializations), which are not on maximum level.
         /// </summary>
