@@ -484,6 +484,22 @@
 		<Value>15</Value>
 	</GameDBTweakableInt>
 
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_BIOHAZARD_TRASH_MINUTES">
+		<!--
+		The duration (in in-game minutes) of lab test steps on biohazard trash (tag biohazard_trash), used with realistic laboratory tests.
+		The step always blocks the lab specialist. Vanilla uses 6, allowed values are 1 - 120.
+		-->
+		<Value>2</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_CLEAN_HANDS_MINUTES">
+		<!--
+		The duration (in in-game minutes) of lab test steps of washing hands (tag clean_hands), used with realistic laboratory tests.
+		The step always blocks the lab specialist. Vanilla uses 6, allowed values are 1 - 120.
+		-->
+		<Value>2</Value>
+	</GameDBTweakableInt>
+
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME">
 		<!--
 		The base action time (in seconds) of all examinations and treatments in Radiology department.

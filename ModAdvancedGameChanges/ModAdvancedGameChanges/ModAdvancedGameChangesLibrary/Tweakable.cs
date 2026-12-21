@@ -140,6 +140,22 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_STAT_LAB_EXAM_MINUTES).Value;
             }
 
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps on biohazard trash (tag <c>biohazard_trash</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestBiohazardTrashMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_BIOHAZARD_TRASH_MINUTES).Value;
+            }
+
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps of washing hands (tag <c>clean_hands</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestCleanHandsMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_CLEAN_HANDS_MINUTES).Value;
+            }
+
             public static int JanitorCloseTileSkillPoints()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_JANITOR_CLOSE_TILE_SKILL_POINTS).Value;

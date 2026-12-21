@@ -16,6 +16,8 @@ namespace ModAdvancedGameChanges.Helpers
         public static void ChangeLabTests()
         {
             float statLabExamHours = Tweakable.Mod.LabTestStatLabExamMinutes() / 60f;
+            float biohazardTrashHours = Tweakable.Mod.LabTestBiohazardTrashMinutes() / 60f;
+            float cleanHandsHours = Tweakable.Mod.LabTestCleanHandsMinutes() / 60f;
 
             PropertyInfo durationHoursProperty = typeof(RequiredEquipment).GetProperty(nameof(RequiredEquipment.DurationHours), BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             MethodInfo durationHoursSetMethod = durationHoursProperty.GetSetMethod(true);
@@ -38,18 +40,26 @@ namespace ModAdvancedGameChanges.Helpers
 
                 foreach (RequiredEquipment step in labTest.Procedure.RequiredEquipment)
                 {
-                    if ((step.Tag != Tags.Vanilla.StatLabExam) && (step.Tag != Tags.Vanilla.LabEquipment))
+                    if ((step.Tag == Tags.Vanilla.StatLabExam) || (step.Tag == Tags.Vanilla.LabEquipment))
                     {
-                        continue;
+                        durationHoursSetMethod.Invoke(step, new object[] { statLabExamHours });
+
+                        if (firstStatLabExam)
+                        {
+                            // the sample is prepared by the lab specialist
+                            blocksSpecialistSetMethod.Invoke(step, new object[] { true });
+                            firstStatLabExam = false;
+                        }
                     }
-
-                    durationHoursSetMethod.Invoke(step, new object[] { statLabExamHours });
-
-                    if (firstStatLabExam)
+                    else if (step.Tag == Tags.Vanilla.BiohazardTrash)
                     {
-                        // the sample is prepared by the lab specialist
+                        durationHoursSetMethod.Invoke(step, new object[] { biohazardTrashHours });
                         blocksSpecialistSetMethod.Invoke(step, new object[] { true });
-                        firstStatLabExam = false;
+                    }
+                    else if (step.Tag == Tags.Vanilla.CleanHands)
+                    {
+                        durationHoursSetMethod.Invoke(step, new object[] { cleanHandsHours });
+                        blocksSpecialistSetMethod.Invoke(step, new object[] { true });
                     }
                 }
 
