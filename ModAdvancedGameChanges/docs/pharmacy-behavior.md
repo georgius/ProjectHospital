@@ -26,9 +26,28 @@ The visit of pharmacy is same for patients and pedestrians:
    4. the pharmacist gets `AGC_TWEAKABLE_PHARMACY_PHARMACIST_SEARCH_DRUG_SKILL_POINTS` skill points to `DLC_SKILL_LAB_SPECIALIST_SPEC_PHARMACOLOGY` skill and to employee level, see [Non-linear skill leveling](non-linear-skill-leveling.md),
    5. the pharmacist returns to workplace and asks the customer again (`AGC_TWEAKABLE_PHARMACY_PHARMACIST_QUESTION_MINUTES`).
 7. The customer pays for all drugs, it takes `AGC_TWEAKABLE_PHARMACY_PHARMACIST_QUESTION_MINUTES`. The payment goes to the *Administrative* department.
-8. The patient goes home, the pedestrian walks away from hospital.
+8. The patient goes home, the pedestrian walks away from hospital. The pharmacist writes a [report](#report-of-dispensed-drugs).
 
 The *Patients waiting for pharmacy* hospital statistic shows all customers in the pharmacy queue, including pedestrians.
+
+## Report of dispensed drugs
+After each customer who paid, the pharmacist writes a report at his/her own workplace in the pharmacy. The customer does not wait for it. The status of the pharmacist shows *Writing report of dispensed drugs*.
+
+- The time is `AGC_TWEAKABLE_PHARMACY_REPORT_MINUTES` / skill ratio of *Documentation* / efficiency, see [Action time calculation](action-time-calculation.md):
+
+| *Documentation* level | 75 % efficiency | 100 % efficiency |
+| -- | -- | -- |
+| 1 | 13.3 min | 10.0 min |
+| 2 | 5.9 min | 4.4 min |
+| 3 | 3.8 min | 2.9 min |
+| 4 | 2.8 min | 2.1 min |
+| 5 | 2.2 min | 1.7 min |
+
+- The pharmacist serves the next customer when the report is finished, the other customers wait in the queue (or go to another free pharmacist).
+- When the pharmacist has a critical need (at least `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`), he/she fulfills all critical needs first, each of them once. The status shows *Fulfilling needs before report of dispensed drugs*. When the shift is already over, the needs are skipped and the pharmacist writes the report right away, because the pharmacist of the next shift waits for the workplace.
+- The pharmacist does not go home until the report is finished, also after the end of the shift or when dismissed.
+- When the report is finished, the pharmacist gets `AGC_TWEAKABLE_PHARMACY_PHARMACIST_DOCUMENTATION_SKILL_POINTS` *Documentation* skill points.
+- There is no report after a customer who left without payment.
 
 ## Patients
 The patient goes to pharmacy when leaving hospital after being treated and after paying for treatment, if the pharmacy is available (there is a pharmacy with a pharmacist of the current shift in the hospital, the pharmacist can be busy; a pharmacist commuting, going home or in training does not count).

@@ -27,6 +27,12 @@
                     public const string AGC_EMPLOYEE_STATE_JANITOR_IDLE = "AGC_EMPLOYEE_STATE_JANITOR_IDLE";
                 }
 
+                public static class PharmacyReport
+                {
+                    public const string AGC_EMPLOYEE_STATE_PHARMACY_REPORT = "AGC_EMPLOYEE_STATE_PHARMACY_REPORT";
+                    public const string AGC_EMPLOYEE_STATE_PHARMACY_REPORT_NEEDS = "AGC_EMPLOYEE_STATE_PHARMACY_REPORT_NEEDS";
+                }
+
                 public static class RadiologyReport
                 {
                     public const string AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT = "AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT";

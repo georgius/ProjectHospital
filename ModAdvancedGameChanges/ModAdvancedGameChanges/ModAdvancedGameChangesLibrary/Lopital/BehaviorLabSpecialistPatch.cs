@@ -376,7 +376,7 @@ namespace ModAdvancedGameChanges.Lopital
                 case LabSpecialistState.OverridenByProcedureScript:
                     // vanilla releases fired lab specialist outside of home room, but radiology examinations
                     // and their reports are done in other room and have to be finished
-                    if ((!RadiologyExaminationHelper.IsExaminationRunning(__instance)) && (RadiologyReportHelper.GetReport(__instance.m_entity) == null))
+                    if ((!RadiologyExaminationHelper.IsExaminationRunning(__instance)) && (ReportHelper.GetReport(__instance.m_entity) == null))
                     {
                         __instance.UpdeteSafetyReleaseCheck();
                     }
@@ -1113,12 +1113,7 @@ namespace ModAdvancedGameChanges.Lopital
         {
             EmployeeComponent employeeComponent = instance.GetComponent<EmployeeComponent>();
 
-            GameDBSchedule shift = (employeeComponent.m_state.m_shift == Shift.DAY) ?
-                Database.Instance.GetEntry<GameDBSchedule>(Schedules.Vanilla.SCHEDULE_OPENING_HOURS_STAFF) :
-                Database.Instance.GetEntry<GameDBSchedule>(Schedules.Vanilla.SCHEDULE_OPENING_HOURS_STAFF_NIGHT);
-
-            if (employeeComponent.IsFired() || instance.GetDepartment().IsClosed()
-                || ((DayTime.Instance.GetShift() != employeeComponent.m_state.m_shift) && (Mathf.Abs(DayTime.Instance.GetDayTimeHours() - shift.StartTime) > 1)))
+            if (employeeComponent.IsFired() || instance.GetDepartment().IsClosed() || BehaviorLabSpecialistPatch.IsShiftOver(employeeComponent))
             {
                 instance.GetComponent<WalkComponent>().SetDestination(MapScriptInterface.Instance.GetRandomSpawnPosition(), 0, MovementType.WALKING);
                 instance.SwitchState(LabSpecialistState.GoingHome);
@@ -1148,12 +1143,19 @@ namespace ModAdvancedGameChanges.Lopital
 
             EmployeeComponent employeeComponent = instance.GetComponent<EmployeeComponent>();
 
+            return (employeeComponent.IsFired() || instance.GetDepartment().IsClosed() || BehaviorLabSpecialistPatch.IsShiftOver(employeeComponent));
+        }
+
+        /// <summary>
+        /// Checks whether the shift of the employee is over. The employee who came earlier (at most an hour before own shift) is not after the shift.
+        /// </summary>
+        public static bool IsShiftOver(EmployeeComponent employeeComponent)
+        {
             GameDBSchedule shift = (employeeComponent.m_state.m_shift == Shift.DAY) ?
                 Database.Instance.GetEntry<GameDBSchedule>(Schedules.Vanilla.SCHEDULE_OPENING_HOURS_STAFF) :
                 Database.Instance.GetEntry<GameDBSchedule>(Schedules.Vanilla.SCHEDULE_OPENING_HOURS_STAFF_NIGHT);
 
-            return (employeeComponent.IsFired() || instance.GetDepartment().IsClosed()
-                || ((DayTime.Instance.GetShift() != employeeComponent.m_state.m_shift) && (Mathf.Abs(DayTime.Instance.GetDayTimeHours() - shift.StartTime) > 1)));
+            return ((DayTime.Instance.GetShift() != employeeComponent.m_state.m_shift) && (Mathf.Abs(DayTime.Instance.GetDayTimeHours() - shift.StartTime) > 1));
         }
 
         private static bool IsNeededHandleFullfillNeeds(BehaviorLabSpecialist instance)

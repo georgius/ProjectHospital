@@ -479,6 +479,14 @@
 				<Text>Fulfilling needs before report: {1}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_PHARMACY_REPORT</LocID>
+				<Text>Writing report of dispensed drugs</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_PHARMACY_REPORT_NEEDS</LocID>
+				<Text>Fulfilling needs before report of dispensed drugs</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_ROOM_NO_FREE_EXAM_ROOM</LocID>
 				<Text>NO FREE EXAM ROOM: exams {1}, consultations {2}</Text>
 			</GameDBLocalizedString>

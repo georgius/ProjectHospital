@@ -1,11 +1,53 @@
 using GLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
+using ModAdvancedGameChanges.Lopital;
+using System.Collections.Generic;
 
 namespace ModAdvancedGameChanges.Helpers
 {
     public static class PharmacyHelper
     {
+        // pharmacists who start the report after the update of procedure scripts in the same frame (not saved)
+        private static readonly List<Entity> m_plannedReports = new List<Entity>();
+
+        /// <summary>
+        /// Plans the report of dispensed drugs. The pharmacist must be already released from the customer, but still overridden by script.
+        /// Starting a procedure adds a script to the enumerated list of scripts, so it is started by <see cref="StartPlannedReports"/>.
+        /// </summary>
+        public static void PlanReport(Entity pharmacist)
+        {
+            PharmacyHelper.m_plannedReports.Add(pharmacist);
+        }
+
+        /// <summary>
+        /// Starts planned reports, called after procedure manager updated all procedure scripts.
+        /// </summary>
+        public static void StartPlannedReports()
+        {
+            foreach (Entity pharmacist in PharmacyHelper.m_plannedReports)
+            {
+                ProcedureComponent procedureComponent = pharmacist.GetComponent<ProcedureComponent>();
+                GameDBProcedure procedure = Database.Instance.GetEntry<GameDBProcedure>(Procedures.Mod.PharmacyReport);
+
+                if ((procedure == null) || procedureComponent.IsBusy())
+                {
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{pharmacist.Name}, report not started");
+
+                    pharmacist.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.CANCEL_OVERRIDE_BY_PROCEDURE_SCRIPT));
+                    continue;
+                }
+
+                procedureComponent.StartProcedure(
+                    procedure, pharmacist, pharmacist.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity(),
+                    AccessRights.STAFF, EquipmentListRules.ONLY_FREE);
+
+                (procedureComponent.m_state.m_currentProcedureScript.GetEntity() as ProcedureScriptPharmacyReport).Reserve();
+            }
+
+            PharmacyHelper.m_plannedReports.Clear();
+        }
+
         /// <summary>
         /// Checks whether a customer can go to the pharmacy now.
         /// Vanilla procedure availability returns STAFF_BUSY also when the only pharmacists work in another shift

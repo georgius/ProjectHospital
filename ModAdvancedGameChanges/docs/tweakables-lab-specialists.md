@@ -11,7 +11,7 @@ The lab specialists are also affected by these tweakables described elsewhere:
 | Tweakables | Described in |
 | :-- | :-- |
 | AGC_TWEAKABLE_LAB_SPECIALIST_LEVEL_POINTS_1 - AGC_TWEAKABLE_LAB_SPECIALIST_LEVEL_POINTS_4 | [Non-linear employee leveling](non-linear-employee-leveling.md) - points needed for lab specialists' employee levels. |
-| AGC_TWEAKABLE_PHARMACY_PHARMACIST_QUESTION_MINUTES, AGC_TWEAKABLE_PHARMACY_PHARMACIST_SEARCH_DRUG_MINUTES, AGC_TWEAKABLE_PHARMACY_PHARMACIST_SEARCH_DRUG_SKILL_POINTS | [Pharmacy tweakables](tweakables-pharmacy.md) - pharmacists (lab specialists in pharmacy) serving customers, see also [Pharmacy behavior](pharmacy-behavior.md). |
+| AGC_TWEAKABLE_PHARMACY_PHARMACIST_QUESTION_MINUTES, AGC_TWEAKABLE_PHARMACY_PHARMACIST_SEARCH_DRUG_MINUTES, AGC_TWEAKABLE_PHARMACY_PHARMACIST_SEARCH_DRUG_SKILL_POINTS, AGC_TWEAKABLE_PHARMACY_REPORT_MINUTES | [Pharmacy tweakables](tweakables-pharmacy.md) - pharmacists (lab specialists in pharmacy) serving customers, see also [Pharmacy behavior](pharmacy-behavior.md). |
 | AGC_TWEAKABLE_FULFILL_NEEDS_\*, AGC_TWEAKABLE_NEED_\* | [Needs tweakables](tweakables-needs.md) - needs, free time and lunch of all employees, see also [Needs fulfilling](needs-fulfilling.md). Studying in free time adds skill points to SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION skill. |
 | AGC_TWEAKABLE_SKILL_RATIO_MINIMUM, AGC_TWEAKABLE_EFFICIENCY_\* | [Action time calculation](action-time-calculation.md) - action time of all employees. |
 
@@ -25,15 +25,15 @@ Lab specialists from a saved game made without this qualification get it when th
 
 The skill is improved by:
 - examinations and treatments of patients done by the lab specialist in any department, e.g. X-ray, USG, ECG (`AGC_TWEAKABLE_LAB_SPECIALIST_EXAMINATION_DOCUMENTATION_SKILL_POINTS`), not by lab tests,
-- served customers in the pharmacy (`AGC_TWEAKABLE_PHARMACY_PHARMACIST_DOCUMENTATION_SKILL_POINTS`),
+- reports of served customers in the pharmacy (`AGC_TWEAKABLE_PHARMACY_PHARMACIST_DOCUMENTATION_SKILL_POINTS`),
 - training in *Training department* (see [Training](tweakables-miscellaneous.md#training)).
 
-The skill makes writing of radiology reports faster.
+The skill makes writing of [radiology reports](#radiology-reports) and [reports of dispensed drugs](pharmacy-behavior.md#report-of-dispensed-drugs) in the pharmacy faster.
 
 # Radiology reports
 After each examination done by a lab specialist of *Radiology* department (X-ray, CT, MRI, angiography, USG, elastography, ECG, echo, ...) the patient leaves and the lab specialist writes a report at his/her own desk in the *Radiology on-call room*. The examination room is free right after the examination, another lab specialist can examine the next patient there. The status of the lab specialist shows *Writing report* with the name of the examination.
 
-- When the lab specialist has a critical need (at least `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`, see [Needs tweakables](tweakables-needs.md)), he/she fulfills all critical needs first, each of them once, and then goes to the desk and writes the report. The status shows *Fulfilling needs before report*. The lab specialist does not go home and takes no other work until the report is finished. A need which can not be fulfilled (e.g. no free toilet) is skipped.
+- When the lab specialist has a critical need (at least `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`, see [Needs tweakables](tweakables-needs.md)), he/she fulfills all critical needs first, each of them once, and then goes to the desk and writes the report. The status shows *Fulfilling needs before report*. The lab specialist does not go home and takes no other work until the report is finished. A need which can not be fulfilled (e.g. no free toilet) is skipped. When the shift is already over, the needs are skipped and the report is written right away, because the lab specialist of the next shift waits for the desk.
 - The time is `AGC_TWEAKABLE_RADIOLOGY_REPORT_MINUTES` / skill ratio of *Documentation* / efficiency, see [Radiology examination times](radiology-examination-times.md#report).
 - The lab specialist is occupied until the report is finished. A dismissed lab specialist finishes the report first (also when he/she just fulfills needs), the same applies to the end of the shift (the lab specialist of the next shift with the same desk waits).
 - When the lab specialist has no desk anymore (e.g. removed by player), he/she writes the report where he/she stands.

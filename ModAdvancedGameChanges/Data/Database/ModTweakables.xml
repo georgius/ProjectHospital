@@ -449,8 +449,12 @@
 		<Value>3</Value>
 	</GameDBTweakableInt>
 	
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_PHARMACY_REPORT_MINUTES">
+		<!-- the base time (in in-game minutes) of writing report after each served customer (1 - 60) -->
+		<Value>2</Value>
+	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_PHARMACY_PHARMACIST_DOCUMENTATION_SKILL_POINTS">
-		<!-- the documentation skill points of pharmacist for each served customer (0 - 50, 0 - no points) -->
+		<!-- the documentation skill points of pharmacist for each report of served customer (0 - 50, 0 - no points) -->
 		<Value>2</Value>
 	</GameDBTweakableInt>
 

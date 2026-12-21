@@ -17,6 +17,7 @@ Most actions use the formula from [Action time calculation](action-time-calculat
 | USG, elastography | *USG* |
 | ECG, echo | *Cardiology* |
 | Report after each examination (mod) | *Documentation* |
+| Report after each pharmacy customer (mod) | *Documentation* |
 
 ## Emergency
 
