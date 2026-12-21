@@ -22,6 +22,20 @@
             public const string CleanHands = "clean_hands";
             public const string FumeHood = "fume_hood";
             public const string Microscope = "microscope";
+            public const string Incubator = "mic_incubator";
+            public const string HematologyAnalyzer = "hematoanalyzer";
+            public const string LabAnalyzer = "lab_analyzer";
+            public const string StoolAnalyzer = "stool_analyzer";
+            public const string Ultracentrifuge = "ultracentrifuge";
+            /// <summary>
+            /// RIA analyzer in lab test steps, used also in lower case <see cref="RiaLowerCase"/>.
+            /// </summary>
+            public const string Ria = "RIA";
+            public const string RiaLowerCase = "ria";
+            /// <summary>
+            /// Thermal cycler in lab test steps.
+            /// </summary>
+            public const string ThermalCycler = "pcr";
             public const string MedicalFridge = "medical_fridge";
             public const string BeamerScreen = "ui_beamer_screen";
             public const string Cafeteria = "cafeteria";

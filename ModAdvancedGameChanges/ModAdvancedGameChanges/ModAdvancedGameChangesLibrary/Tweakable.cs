@@ -172,6 +172,62 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_MICROSCOPE_MINUTES).Value;
             }
 
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps in incubator (tag <c>mic_incubator</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestIncubatorMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_INCUBATOR_MINUTES).Value;
+            }
+
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps on hematology analyzer (tag <c>hematoanalyzer</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestHematologyAnalyzerMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_HEMATOLOGY_ANALYZER_MINUTES).Value;
+            }
+
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps on lab analyzer (tag <c>lab_analyzer</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestLabAnalyzerMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_LAB_ANALYZER_MINUTES).Value;
+            }
+
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps on stool analyzer (tag <c>stool_analyzer</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestStoolAnalyzerMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_STOOL_ANALYZER_MINUTES).Value;
+            }
+
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps in ultracentrifuge (tag <c>ultracentrifuge</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestUltracentrifugeMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_ULTRACENTRIFUGE_MINUTES).Value;
+            }
+
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps on RIA analyzer (tags <c>RIA</c> and <c>ria</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestRiaMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_RIA_MINUTES).Value;
+            }
+
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps in thermal cycler (tag <c>pcr</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestThermalCyclerMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_THERMAL_CYCLER_MINUTES).Value;
+            }
+
             public static int JanitorCloseTileSkillPoints()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_JANITOR_CLOSE_TILE_SKILL_POINTS).Value;

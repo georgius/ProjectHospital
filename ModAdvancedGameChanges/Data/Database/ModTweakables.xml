@@ -516,6 +516,62 @@
 		<Value>30</Value>
 	</GameDBTweakableInt>
 
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_INCUBATOR_MINUTES">
+		<!--
+		The duration (in in-game minutes) of lab test steps in incubator (tag mic_incubator), used with realistic laboratory tests.
+		The step does not block the lab specialist. Vanilla uses 6, allowed values are 1 - 720.
+		-->
+		<Value>180</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_HEMATOLOGY_ANALYZER_MINUTES">
+		<!--
+		The duration (in in-game minutes) of lab test steps on hematology analyzer (tag hematoanalyzer), used with realistic laboratory tests.
+		The step does not block the lab specialist. Vanilla uses 6, allowed values are 1 - 40.
+		-->
+		<Value>10</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_LAB_ANALYZER_MINUTES">
+		<!--
+		The duration (in in-game minutes) of lab test steps on lab analyzer (tag lab_analyzer), used with realistic laboratory tests.
+		The step does not block the lab specialist. Vanilla uses 6, allowed values are 1 - 40.
+		-->
+		<Value>10</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_STOOL_ANALYZER_MINUTES">
+		<!--
+		The duration (in in-game minutes) of lab test steps on stool analyzer (tag stool_analyzer), used with realistic laboratory tests.
+		The step does not block the lab specialist. Vanilla uses 6, allowed values are 1 - 100.
+		-->
+		<Value>25</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_ULTRACENTRIFUGE_MINUTES">
+		<!--
+		The duration (in in-game minutes) of lab test steps in ultracentrifuge (tag ultracentrifuge), used with realistic laboratory tests.
+		The step does not block the lab specialist. Vanilla uses 6, allowed values are 1 - 60.
+		-->
+		<Value>15</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_RIA_MINUTES">
+		<!--
+		The duration (in in-game minutes) of lab test steps on RIA analyzer (tags RIA and ria), used with realistic laboratory tests.
+		The step does not block the lab specialist. Vanilla uses 6, allowed values are 1 - 180.
+		-->
+		<Value>45</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_THERMAL_CYCLER_MINUTES">
+		<!--
+		The duration (in in-game minutes) of lab test steps in thermal cycler (tag pcr), used with realistic laboratory tests.
+		The step does not block the lab specialist. Vanilla uses 6, allowed values are 1 - 400.
+		-->
+		<Value>100</Value>
+	</GameDBTweakableInt>
+
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME">
 		<!--
 		The base action time (in seconds) of all examinations and treatments in Radiology department.

@@ -8,6 +8,13 @@
 | AGC_TWEAKABLE_LAB_TEST_CLEAN_HANDS_MINUTES | int | 2 | 1 | 120 | The duration in in-game minutes of each lab test step of washing hands (tag `clean_hands`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
 | AGC_TWEAKABLE_LAB_TEST_FUME_HOOD_MINUTES | int | 30 | 1 | 120 | The duration in in-game minutes of each lab test step in fume hood (tag `fume_hood`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
 | AGC_TWEAKABLE_LAB_TEST_MICROSCOPE_MINUTES | int | 30 | 1 | 120 | The duration in in-game minutes of each lab test step on microscope (tag `microscope`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
+| AGC_TWEAKABLE_LAB_TEST_INCUBATOR_MINUTES | int | 180 | 1 | 720 | The duration in in-game minutes of each lab test step in incubator (tag `mic_incubator`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
+| AGC_TWEAKABLE_LAB_TEST_HEMATOLOGY_ANALYZER_MINUTES | int | 10 | 1 | 40 | The duration in in-game minutes of each lab test step on hematology analyzer (tag `hematoanalyzer`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
+| AGC_TWEAKABLE_LAB_TEST_LAB_ANALYZER_MINUTES | int | 10 | 1 | 40 | The duration in in-game minutes of each lab test step on lab analyzer (tag `lab_analyzer`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
+| AGC_TWEAKABLE_LAB_TEST_STOOL_ANALYZER_MINUTES | int | 25 | 1 | 100 | The duration in in-game minutes of each lab test step on stool analyzer (tag `stool_analyzer`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
+| AGC_TWEAKABLE_LAB_TEST_ULTRACENTRIFUGE_MINUTES | int | 15 | 1 | 60 | The duration in in-game minutes of each lab test step in ultracentrifuge (tag `ultracentrifuge`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
+| AGC_TWEAKABLE_LAB_TEST_RIA_MINUTES | int | 45 | 1 | 180 | The duration in in-game minutes of each lab test step on RIA analyzer (tags `RIA` and `ria`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
+| AGC_TWEAKABLE_LAB_TEST_THERMAL_CYCLER_MINUTES | int | 100 | 1 | 400 | The duration in in-game minutes of each lab test step in thermal cycler (tag `pcr`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
 | AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME | int | 10 | 1 | 60 | The base action time in seconds of all examinations and treatments done by lab specialists of *Radiology* department: X-ray, CT, MRI, angiography, USG, elastography, ECG, echo, urgent blood analysis and shock wave lithotripsy (vanilla 20). Lower value means faster procedures. It does not affect the same procedures (e.g. USG, ECG) done in other departments. See [Radiology examination times](radiology-examination-times.md) and [Action time calculation](action-time-calculation.md). |
 | AGC_TWEAKABLE_RADIOLOGY_REPORT_MINUTES | int | 5 | 1 | 60 | The base time in in-game minutes of writing the report after each examination done by lab specialists of *Radiology* department, changed by *Documentation* skill and efficiency. See [Radiology reports](#radiology-reports) and [Action time calculation](action-time-calculation.md). |
 
@@ -84,5 +91,21 @@ Changes:
 - The first such step of each lab test always blocks the lab specialist (sample preparation), in the vanilla game it does not block in microbial and fungal cultivation. Other steps on lab equipment (second step of ELISA, serologic testing, biopsy, genital screening and swab analysis) keep their blocking.
 - Steps on biohazard trash (tag `biohazard_trash`) take `AGC_TWEAKABLE_LAB_TEST_BIOHAZARD_TRASH_MINUTES` minutes and steps of washing hands (tag `clean_hands`) take `AGC_TWEAKABLE_LAB_TEST_CLEAN_HANDS_MINUTES` minutes. Both always block the lab specialist (same as in the vanilla game).
 - Steps in fume hood (tag `fume_hood`) take `AGC_TWEAKABLE_LAB_TEST_FUME_HOOD_MINUTES` minutes and steps on microscope (tag `microscope`) take `AGC_TWEAKABLE_LAB_TEST_MICROSCOPE_MINUTES` minutes. Both always block the lab specialist; in the vanilla game the microscope does not block in biopsy, microbial cultivation, genital screening and swab analysis.
+- Steps on other equipment take minutes by their tweakables and never block the lab specialist (the equipment works alone, same as in the vanilla game): incubator (`AGC_TWEAKABLE_LAB_TEST_INCUBATOR_MINUTES`), hematology analyzer (`AGC_TWEAKABLE_LAB_TEST_HEMATOLOGY_ANALYZER_MINUTES`), lab analyzer (`AGC_TWEAKABLE_LAB_TEST_LAB_ANALYZER_MINUTES`), stool analyzer (`AGC_TWEAKABLE_LAB_TEST_STOOL_ANALYZER_MINUTES`), ultracentrifuge (`AGC_TWEAKABLE_LAB_TEST_ULTRACENTRIFUGE_MINUTES`), RIA analyzer (`AGC_TWEAKABLE_LAB_TEST_RIA_MINUTES`) and thermal cycler (`AGC_TWEAKABLE_LAB_TEST_THERMAL_CYCLER_MINUTES`).
+- Steps on equipment not listed here (e.g. from other mods) are not changed, they are written to the game log.
+
+Total times of vanilla lab tests at skill level 1 with default tweakables (the time of blocking steps is shorter with higher skills):
+
+| Lab test | Total |
+| :-- | :-- |
+| CBC, blood test | 29 min |
+| Urine analysis | 29 min |
+| Stool analysis | 44 min |
+| Spinal and peritoneal fluid analysis | 44 min |
+| Elastase test | 64 min |
+| ELISA, serologic testing | 1 h 19 min |
+| Biopsy | 1 h 4 min |
+| PCR, RT-PCR | 1 h 59 min |
+| Microbial and fungal cultivation | 4 h 19 min |
 
 The changed steps are written to the game log when the game starts.

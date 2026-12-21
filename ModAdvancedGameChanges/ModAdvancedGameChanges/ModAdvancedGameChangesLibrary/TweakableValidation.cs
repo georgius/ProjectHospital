@@ -1032,6 +1032,97 @@ namespace ModAdvancedGameChanges
 
             new TweakableValidation(() =>
             {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_INCUBATOR_MINUTES);
+                if (value.Value < 1)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_INCUBATOR_MINUTES}' must be greater than 0.");
+                }
+                if (value.Value > 720)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_INCUBATOR_MINUTES}' must be less than or equal to 720.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_HEMATOLOGY_ANALYZER_MINUTES);
+                if (value.Value < 1)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_HEMATOLOGY_ANALYZER_MINUTES}' must be greater than 0.");
+                }
+                if (value.Value > 40)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_HEMATOLOGY_ANALYZER_MINUTES}' must be less than or equal to 40.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_LAB_ANALYZER_MINUTES);
+                if (value.Value < 1)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_LAB_ANALYZER_MINUTES}' must be greater than 0.");
+                }
+                if (value.Value > 40)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_LAB_ANALYZER_MINUTES}' must be less than or equal to 40.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_STOOL_ANALYZER_MINUTES);
+                if (value.Value < 1)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_STOOL_ANALYZER_MINUTES}' must be greater than 0.");
+                }
+                if (value.Value > 100)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_STOOL_ANALYZER_MINUTES}' must be less than or equal to 100.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_ULTRACENTRIFUGE_MINUTES);
+                if (value.Value < 1)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_ULTRACENTRIFUGE_MINUTES}' must be greater than 0.");
+                }
+                if (value.Value > 60)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_ULTRACENTRIFUGE_MINUTES}' must be less than or equal to 60.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_RIA_MINUTES);
+                if (value.Value < 1)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_RIA_MINUTES}' must be greater than 0.");
+                }
+                if (value.Value > 180)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_RIA_MINUTES}' must be less than or equal to 180.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_THERMAL_CYCLER_MINUTES);
+                if (value.Value < 1)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_THERMAL_CYCLER_MINUTES}' must be greater than 0.");
+                }
+                if (value.Value > 400)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_THERMAL_CYCLER_MINUTES}' must be less than or equal to 400.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
                 var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME);
                 if (value.Value < 1)
                 {

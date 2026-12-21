@@ -16,10 +16,23 @@ namespace ModAdvancedGameChanges.Helpers
         public static void ChangeLabTests()
         {
             float statLabExamHours = Tweakable.Mod.LabTestStatLabExamMinutes() / 60f;
-            float biohazardTrashHours = Tweakable.Mod.LabTestBiohazardTrashMinutes() / 60f;
-            float cleanHandsHours = Tweakable.Mod.LabTestCleanHandsMinutes() / 60f;
-            float fumeHoodHours = Tweakable.Mod.LabTestFumeHoodMinutes() / 60f;
-            float microscopeHours = Tweakable.Mod.LabTestMicroscopeMinutes() / 60f;
+
+            // other steps: tag, duration (minutes), blocks lab specialist
+            Dictionary<string, KeyValuePair<int, bool>> steps = new Dictionary<string, KeyValuePair<int, bool>>
+            {
+                { Tags.Vanilla.BiohazardTrash, new KeyValuePair<int, bool>(Tweakable.Mod.LabTestBiohazardTrashMinutes(), true) },
+                { Tags.Vanilla.CleanHands, new KeyValuePair<int, bool>(Tweakable.Mod.LabTestCleanHandsMinutes(), true) },
+                { Tags.Vanilla.FumeHood, new KeyValuePair<int, bool>(Tweakable.Mod.LabTestFumeHoodMinutes(), true) },
+                { Tags.Vanilla.Microscope, new KeyValuePair<int, bool>(Tweakable.Mod.LabTestMicroscopeMinutes(), true) },
+                { Tags.Vanilla.Incubator, new KeyValuePair<int, bool>(Tweakable.Mod.LabTestIncubatorMinutes(), false) },
+                { Tags.Vanilla.HematologyAnalyzer, new KeyValuePair<int, bool>(Tweakable.Mod.LabTestHematologyAnalyzerMinutes(), false) },
+                { Tags.Vanilla.LabAnalyzer, new KeyValuePair<int, bool>(Tweakable.Mod.LabTestLabAnalyzerMinutes(), false) },
+                { Tags.Vanilla.StoolAnalyzer, new KeyValuePair<int, bool>(Tweakable.Mod.LabTestStoolAnalyzerMinutes(), false) },
+                { Tags.Vanilla.Ultracentrifuge, new KeyValuePair<int, bool>(Tweakable.Mod.LabTestUltracentrifugeMinutes(), false) },
+                { Tags.Vanilla.Ria, new KeyValuePair<int, bool>(Tweakable.Mod.LabTestRiaMinutes(), false) },
+                { Tags.Vanilla.RiaLowerCase, new KeyValuePair<int, bool>(Tweakable.Mod.LabTestRiaMinutes(), false) },
+                { Tags.Vanilla.ThermalCycler, new KeyValuePair<int, bool>(Tweakable.Mod.LabTestThermalCyclerMinutes(), false) },
+            };
 
             PropertyInfo durationHoursProperty = typeof(RequiredEquipment).GetProperty(nameof(RequiredEquipment.DurationHours), BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             MethodInfo durationHoursSetMethod = durationHoursProperty.GetSetMethod(true);
@@ -53,25 +66,14 @@ namespace ModAdvancedGameChanges.Helpers
                             firstStatLabExam = false;
                         }
                     }
-                    else if (step.Tag == Tags.Vanilla.BiohazardTrash)
+                    else if (steps.ContainsKey(step.Tag))
                     {
-                        durationHoursSetMethod.Invoke(step, new object[] { biohazardTrashHours });
-                        blocksSpecialistSetMethod.Invoke(step, new object[] { true });
+                        durationHoursSetMethod.Invoke(step, new object[] { steps[step.Tag].Key / 60f });
+                        blocksSpecialistSetMethod.Invoke(step, new object[] { steps[step.Tag].Value });
                     }
-                    else if (step.Tag == Tags.Vanilla.CleanHands)
+                    else
                     {
-                        durationHoursSetMethod.Invoke(step, new object[] { cleanHandsHours });
-                        blocksSpecialistSetMethod.Invoke(step, new object[] { true });
-                    }
-                    else if (step.Tag == Tags.Vanilla.FumeHood)
-                    {
-                        durationHoursSetMethod.Invoke(step, new object[] { fumeHoodHours });
-                        blocksSpecialistSetMethod.Invoke(step, new object[] { true });
-                    }
-                    else if (step.Tag == Tags.Vanilla.Microscope)
-                    {
-                        durationHoursSetMethod.Invoke(step, new object[] { microscopeHours });
-                        blocksSpecialistSetMethod.Invoke(step, new object[] { true });
+                        Debug.Log(MethodBase.GetCurrentMethod(), $"Lab test {labTest.DatabaseID}, step {step.Tag} is not changed");
                     }
                 }
 
