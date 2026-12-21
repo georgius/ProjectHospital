@@ -558,6 +558,52 @@ namespace ModAdvancedGameChanges .Lopital
             return false;
         }
 
+        /// <summary>
+        /// Called for each employee after loading saved game: lab specialists from older saved games get documentation qualification,
+        /// on the same level as new employee of their employee level.
+        /// </summary>
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(EmployeeComponent), nameof(EmployeeComponent.FixCompatibility))]
+        public static void FixCompatibilityPostfix(EmployeeComponent __instance)
+        {
+            if ((!ViewSettingsPatch.m_enabled) || (__instance.m_entity.GetComponent<BehaviorLabSpecialist>() == null))
+            {
+                return;
+            }
+
+            if (SkillSetPatch.AddDocumentationQualification(__instance.m_state.m_skillSet, __instance.m_state.m_level))
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, employee level {__instance.m_state.m_level.ToString(CultureInfo.InvariantCulture)}, added documentation qualification, level {__instance.GetSkillLevel(Skills.Mod.SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION).ToString(CultureInfo.InvariantCulture)}");
+            }
+        }
+
+        /// <summary>
+        /// Called when an examination or a treatment of a patient is finished (not for lab tests): lab specialist gets documentation skill points,
+        /// experience points are added only for the examination itself.
+        /// </summary>
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(EmployeeComponent), nameof(EmployeeComponent.AddPointsToAnyApplicableSkillLevel))]
+        public static void AddPointsToAnyApplicableSkillLevelPostfix(EmployeeComponent __instance)
+        {
+            if ((!ViewSettingsPatch.m_enabled) || (__instance.m_entity.GetComponent<BehaviorLabSpecialist>() == null))
+            {
+                return;
+            }
+
+            EmployeeComponentPatch.AddDocumentationSkillPoints(__instance, Tweakable.Mod.LabSpecialistExaminationDocumentationSkillPoints());
+        }
+
+        /// <summary>
+        /// Adds documentation skill points to lab specialist, without experience points.
+        /// </summary>
+        public static void AddDocumentationSkillPoints(EmployeeComponent instance, int points)
+        {
+            if (points > 0)
+            {
+                instance.AddSkillPoints(Skills.Mod.SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION, points, false);
+            }
+        }
+
         [HarmonyPostfix]
         [HarmonyPatch(typeof(EmployeeComponent), nameof(EmployeeComponent.AddExperiencePoints))]
         public static void AddExperiencePointsPostfix(EmployeeComponent __instance)

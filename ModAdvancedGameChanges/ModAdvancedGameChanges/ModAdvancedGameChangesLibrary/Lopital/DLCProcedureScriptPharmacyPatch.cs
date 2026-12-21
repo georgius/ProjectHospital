@@ -520,6 +520,12 @@ namespace ModAdvancedGameChanges.Lopital
 
             if (instance.m_stateData.m_timeInState > instance.GetParam(DLCProcedureScriptPharmacyPatch.PARAM_ACTION_TIME))
             {
+                if (pharmacist != null)
+                {
+                    // record of dispensed drugs
+                    EmployeeComponentPatch.AddDocumentationSkillPoints(pharmacist.GetComponent<EmployeeComponent>(), Tweakable.Mod.PharmacyPharmacistDocumentationSkillPoints());
+                }
+
                 instance.Leave(true);
             }
         }

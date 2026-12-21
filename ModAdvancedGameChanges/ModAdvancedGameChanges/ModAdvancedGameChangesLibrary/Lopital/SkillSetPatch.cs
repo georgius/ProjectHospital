@@ -91,6 +91,36 @@ namespace ModAdvancedGameChanges.Lopital
             return false;
         }
 
+        /// <summary>
+        /// Second qualification of lab specialists (documentation), added to the skill set created by vanilla or by the prefix.
+        /// </summary>
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(SkillSet), nameof(SkillSet.DEBUG_CreateLabSpecialistSkillSet))]
+        public static void DEBUG_CreateLabSpecialistSkillSetPostfix(int level, SkillSet __result)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            SkillSetPatch.AddDocumentationQualification(__result, level);
+        }
+
+        /// <summary>
+        /// Adds documentation qualification to lab specialist without it, the level is the same as of new employee.
+        /// </summary>
+        /// <returns><c>true</c> when the qualification was added.</returns>
+        public static bool AddDocumentationQualification(SkillSet skillSet, int level)
+        {
+            if (skillSet.HasSkill(Skills.Mod.SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION))
+            {
+                return false;
+            }
+
+            skillSet.m_qualifications.Add(SkillSetPatch.CreateQualification(Skills.Mod.SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION, level));
+            return true;
+        }
+
         [HarmonyPrefix]
         [HarmonyPatch(typeof(SkillSet), nameof(SkillSet.DEBUG_CreateJanitorSkillSet))]
         public static bool DEBUG_CreateJanitorSkillSetPrefix(int level, GameDBSkill requiredSkill, ref SkillSet __result)

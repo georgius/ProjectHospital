@@ -449,6 +449,16 @@
 		<Value>3</Value>
 	</GameDBTweakableInt>
 	
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_PHARMACY_PHARMACIST_DOCUMENTATION_SKILL_POINTS">
+		<!-- the documentation skill points of pharmacist for each served customer (0 - 50, 0 - no points) -->
+		<Value>2</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_SPECIALIST_EXAMINATION_DOCUMENTATION_SKILL_POINTS">
+		<!-- the documentation skill points of lab specialist for each examination or treatment done with a patient, e.g. in radiology (0 - 50, 0 - no points) -->
+		<Value>3</Value>
+	</GameDBTweakableInt>
+
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_SPECIALIST_COLLECT_SAMPLE_SKILL_POINTS">
 		<!-- the biochemistry skill points (and experience points) of lab specialist for each collected sample stored in laboratory (1 - 50) -->
 		<Value>1</Value>

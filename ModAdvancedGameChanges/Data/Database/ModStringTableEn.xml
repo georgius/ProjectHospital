@@ -104,6 +104,16 @@
 				<Text>All lab specialists needed for running a department are based in here.\n\nMin. Staff requirements: \n1x Lab specialist</Text>
 			</GameDBLocalizedString>
 
+			<!-- second qualification of lab specialists -->
+			<GameDBLocalizedString>
+				<LocID>SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION</LocID>
+				<Text>Documentation</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION_DESCRIPTION</LocID>
+				<Text>Writing reports and keeping records of examination results.</Text>
+			</GameDBLocalizedString>
+
 			<!-- consultant skills -->
 			<GameDBLocalizedString>
 				<LocID>SKILL_DOC_SPEC_CONSULTANT</LocID>
