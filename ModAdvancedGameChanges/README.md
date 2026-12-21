@@ -36,7 +36,7 @@ Some options require restart of game after changing (in game they are marked as 
 | [AGC] Biochemistry lab employee | yes | on | Changes the lab qualification of *Medical laboratories* department and its rooms requiring *Science education* to *Biochemistry* specialization, so lab specialists in the department must have *Biochemistry* specialization. See more at [Lab specialists' tweakables](docs/tweakables-lab-specialists.md). |
 | [AGC] Limit clinic employees level | yes | on | Employees (doctors, nurses, lab specialists, janitors) working in clinic (janitors in all departments) do not get over the level specified by `AGC_TWEAKABLE_ALLOWED_CLINIC_EMPLOYEES_LEVEL` tweakable, and differential diagnosis is not available for clinic patients, see [Clinic employees level limit](docs/non-linear-employee-leveling.md#clinic-employees-level-limit). |
 | [AGC] Patients go through emergency | no | on | Enables or disables that all patients must go through emergency department. If turned off, some patients can go directly to specialized clinic offices. |
-| [AGC] Realistic laboratory tests | yes | on | Enables or disables realistic laboratory tests in *Medical laboratories* department. Not implemented yet, the option has no effect. |
+| [AGC] Realistic laboratory tests | yes | on | Enables or disables realistic laboratory tests in *Medical laboratories* department: changed durations and blocking of lab test steps. See [Realistic laboratory tests](docs/tweakables-lab-specialists.md#realistic-laboratory-tests). |
 | [AGC] Night shift staff lunch | no | on | Enables or disables lunch for night staff shift. |
 | [AGC] Same length for staff shifts | yes | on | Enables or disables same length for day and night shift. |
 

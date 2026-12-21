@@ -3,6 +3,7 @@
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | AGC_TWEAKABLE_LAB_SPECIALIST_EXAMINATION_DOCUMENTATION_SKILL_POINTS | int | 3 | 0 | 50 | The skill points to be added to SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION (*Documentation*) skill for each examination or treatment the lab specialist did with a patient, without experience points, 0 = no points. See [Documentation](#documentation). |
 | AGC_TWEAKABLE_LAB_SPECIALIST_COLLECT_SAMPLE_SKILL_POINTS | int | 1 | 1 | 50 | The skill points to be added to SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION (*Biochemistry*) skill (and experience points) for each sample the lab specialist collected and stored in a laboratory of *Medical laboratories*. See more [Non-linear skill leveling](non-linear-skill-leveling.md). |
+| AGC_TWEAKABLE_LAB_TEST_STAT_LAB_EXAM_MINUTES | int | 15 | 1 | 120 | The duration in in-game minutes of each lab test step on lab equipment (tags `stat_lab_exam` and `lab_eq`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
 | AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME | int | 10 | 1 | 60 | The base action time in seconds of all examinations and treatments done by lab specialists of *Radiology* department: X-ray, CT, MRI, angiography, USG, elastography, ECG, echo, urgent blood analysis and shock wave lithotripsy (vanilla 20). Lower value means faster procedures. It does not affect the same procedures (e.g. USG, ECG) done in other departments. See [Radiology examination times](radiology-examination-times.md) and [Action time calculation](action-time-calculation.md). |
 | AGC_TWEAKABLE_RADIOLOGY_REPORT_MINUTES | int | 5 | 1 | 60 | The base time in in-game minutes of writing the report after each examination done by lab specialists of *Radiology* department, changed by *Documentation* skill and efficiency. See [Radiology reports](#radiology-reports) and [Action time calculation](action-time-calculation.md). |
 
@@ -68,3 +69,14 @@ All lab tests are done in *Medical laboratories*. Laboratories of all other depa
 - If any examination cannot be done in *Medical laboratories*, an error is written to the game log and the mod is disabled.
 
 The laboratory already built in other department stays in the hospital, it should be demolished and its lab specialist moved or fired.
+
+## Realistic laboratory tests
+With the option **[AGC] Realistic laboratory tests** (on by default, requires restart) the steps of all lab tests done in *Medical laboratories* (including DLCs and other mods) are changed when the game starts. Database files are not changed.
+
+In the vanilla game each lab test is a sequence of steps, each on equipment with some tag and with a duration of 6 minutes. A step either blocks the lab specialist (he or she stays at the equipment, the time is divided by *Science education* level, plus *Advanced biochemistry* level when the lab specialist has it) or not (the equipment works alone, the time is not changed by skills).
+
+Changes:
+- Steps on lab equipment (tags `stat_lab_exam` and `lab_eq`, the same kind of equipment) take `AGC_TWEAKABLE_LAB_TEST_STAT_LAB_EXAM_MINUTES` minutes.
+- The first such step of each lab test always blocks the lab specialist (sample preparation), in the vanilla game it does not block in microbial and fungal cultivation. Other steps on lab equipment (second step of ELISA, serologic testing, biopsy, genital screening and swab analysis) keep their blocking.
+
+The changed steps are written to the game log when the game starts.

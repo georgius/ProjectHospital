@@ -142,6 +142,11 @@ namespace ModAdvancedGameChanges
                 ViewSettingsPatch.RemoveAudiometersFromClinicOffices();
                 DepartmentLaboratoriesHelper.MoveLabSpecialistsToOnCallRoom();
 
+                if (ViewSettingsPatch.m_realisticLabTests[__instance].m_value)
+                {
+                    RealisticLabTestsHelper.ChangeLabTests();
+                }
+
                 if (ViewSettingsPatch.m_limitClinicEmployeesLevel[__instance].m_value)
                 {
                     ViewSettingsPatch.RemoveWhiteboardsFromClinicOffices();

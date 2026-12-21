@@ -476,6 +476,14 @@
 		<Value>1</Value>
 	</GameDBTweakableInt>
 
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_STAT_LAB_EXAM_MINUTES">
+		<!--
+		The duration (in in-game minutes) of lab test steps on lab equipment (tags stat_lab_exam and lab_eq), used with realistic laboratory tests.
+		The first such step of each lab test always blocks the lab specialist. Vanilla uses 6, allowed values are 1 - 120.
+		-->
+		<Value>15</Value>
+	</GameDBTweakableInt>
+
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME">
 		<!--
 		The base action time (in seconds) of all examinations and treatments in Radiology department.
