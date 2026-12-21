@@ -20,6 +20,8 @@
             public const string AudiometerUI = "ui_audiometer";
             public const string BiohazardTrash = "biohazard_trash";
             public const string CleanHands = "clean_hands";
+            public const string FumeHood = "fume_hood";
+            public const string Microscope = "microscope";
             public const string MedicalFridge = "medical_fridge";
             public const string BeamerScreen = "ui_beamer_screen";
             public const string Cafeteria = "cafeteria";

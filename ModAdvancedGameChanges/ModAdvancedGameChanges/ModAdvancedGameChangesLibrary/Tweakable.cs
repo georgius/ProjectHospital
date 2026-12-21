@@ -156,6 +156,22 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_CLEAN_HANDS_MINUTES).Value;
             }
 
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps in fume hood (tag <c>fume_hood</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestFumeHoodMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_FUME_HOOD_MINUTES).Value;
+            }
+
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps on microscope (tag <c>microscope</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestMicroscopeMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_MICROSCOPE_MINUTES).Value;
+            }
+
             public static int JanitorCloseTileSkillPoints()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_JANITOR_CLOSE_TILE_SKILL_POINTS).Value;

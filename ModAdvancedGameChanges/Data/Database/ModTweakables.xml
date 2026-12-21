@@ -500,6 +500,22 @@
 		<Value>2</Value>
 	</GameDBTweakableInt>
 
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_FUME_HOOD_MINUTES">
+		<!--
+		The duration (in in-game minutes) of lab test steps in fume hood (tag fume_hood), used with realistic laboratory tests.
+		The step always blocks the lab specialist. Vanilla uses 6, allowed values are 1 - 120.
+		-->
+		<Value>30</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_MICROSCOPE_MINUTES">
+		<!--
+		The duration (in in-game minutes) of lab test steps on microscope (tag microscope), used with realistic laboratory tests.
+		The step always blocks the lab specialist. Vanilla uses 6, allowed values are 1 - 120.
+		-->
+		<Value>30</Value>
+	</GameDBTweakableInt>
+
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME">
 		<!--
 		The base action time (in seconds) of all examinations and treatments in Radiology department.

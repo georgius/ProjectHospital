@@ -18,6 +18,8 @@ namespace ModAdvancedGameChanges.Helpers
             float statLabExamHours = Tweakable.Mod.LabTestStatLabExamMinutes() / 60f;
             float biohazardTrashHours = Tweakable.Mod.LabTestBiohazardTrashMinutes() / 60f;
             float cleanHandsHours = Tweakable.Mod.LabTestCleanHandsMinutes() / 60f;
+            float fumeHoodHours = Tweakable.Mod.LabTestFumeHoodMinutes() / 60f;
+            float microscopeHours = Tweakable.Mod.LabTestMicroscopeMinutes() / 60f;
 
             PropertyInfo durationHoursProperty = typeof(RequiredEquipment).GetProperty(nameof(RequiredEquipment.DurationHours), BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             MethodInfo durationHoursSetMethod = durationHoursProperty.GetSetMethod(true);
@@ -59,6 +61,16 @@ namespace ModAdvancedGameChanges.Helpers
                     else if (step.Tag == Tags.Vanilla.CleanHands)
                     {
                         durationHoursSetMethod.Invoke(step, new object[] { cleanHandsHours });
+                        blocksSpecialistSetMethod.Invoke(step, new object[] { true });
+                    }
+                    else if (step.Tag == Tags.Vanilla.FumeHood)
+                    {
+                        durationHoursSetMethod.Invoke(step, new object[] { fumeHoodHours });
+                        blocksSpecialistSetMethod.Invoke(step, new object[] { true });
+                    }
+                    else if (step.Tag == Tags.Vanilla.Microscope)
+                    {
+                        durationHoursSetMethod.Invoke(step, new object[] { microscopeHours });
                         blocksSpecialistSetMethod.Invoke(step, new object[] { true });
                     }
                 }
