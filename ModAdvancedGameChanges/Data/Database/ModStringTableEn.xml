@@ -467,6 +467,18 @@
 				<Text>Examination: {1}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_PATIENT_STATE_WAITING_FOR_RADIOLOGY_REPORT</LocID>
+				<Text>Waiting for results: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT</LocID>
+				<Text>Writing report: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_NEEDS</LocID>
+				<Text>Fulfilling needs before report: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_ROOM_NO_FREE_EXAM_ROOM</LocID>
 				<Text>NO FREE EXAM ROOM: exams {1}, consultations {2}</Text>
 			</GameDBLocalizedString>

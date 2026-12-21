@@ -375,8 +375,8 @@ namespace ModAdvancedGameChanges.Lopital
                     break;
                 case LabSpecialistState.OverridenByProcedureScript:
                     // vanilla releases fired lab specialist outside of home room, but radiology examinations
-                    // are done in other room and have to be finished
-                    if (!RadiologyExaminationHelper.IsExaminationRunning(__instance))
+                    // and their reports are done in other room and have to be finished
+                    if ((!RadiologyExaminationHelper.IsExaminationRunning(__instance)) && (RadiologyReportHelper.GetReport(__instance.m_entity) == null))
                     {
                         __instance.UpdeteSafetyReleaseCheck();
                     }

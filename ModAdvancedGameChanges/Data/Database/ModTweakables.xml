@@ -472,6 +472,11 @@
 		<Value>10</Value>
 	</GameDBTweakableInt>
 
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_RADIOLOGY_REPORT_MINUTES">
+		<!-- the base time (in in-game minutes) of writing report after each examination in Radiology department (1 - 60) -->
+		<Value>5</Value>
+	</GameDBTweakableInt>
+
 	<!-- vanilla -->
 	
 	<GameDBTweakableInt ID="TWEAKABLE_MAIN_SKILL_POINTS">

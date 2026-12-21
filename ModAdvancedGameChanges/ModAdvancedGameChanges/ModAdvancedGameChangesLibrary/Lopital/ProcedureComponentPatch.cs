@@ -154,6 +154,26 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         [HarmonyPrefix]
+        [HarmonyPatch(typeof(ProcedureComponent), nameof(ProcedureComponent.Update))]
+        public static bool UpdatePrefix(ProcedureComponent __instance, out RadiologyReportHelper.FinishedExamination __state)
+        {
+            // finished examination is removed in Update
+            __state = ViewSettingsPatch.m_enabled ? RadiologyReportHelper.GetFinishedExamination(__instance) : null;
+
+            return true;
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(ProcedureComponent), nameof(ProcedureComponent.Update))]
+        public static void UpdatePostfix(ProcedureComponent __instance, RadiologyReportHelper.FinishedExamination __state)
+        {
+            if (__state != null)
+            {
+                RadiologyReportHelper.StartReport(__instance.m_entity, __state);
+            }
+        }
+
+        [HarmonyPrefix]
         [HarmonyPatch(typeof(ProcedureComponent), nameof(ProcedureComponent.SelectExaminationForMedicalCondition))]
         public static bool SelectExaminationForMedicalConditionPrefix(MedicalCondition medicalCondition, Department department, Room room, bool byPriority, ProcedureComponent __instance, ref GameDBExamination __result)
         {

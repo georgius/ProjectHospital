@@ -71,6 +71,8 @@ namespace ModAdvancedGameChanges.Lopital
                 return true;
             }
 
+            HashSet<Entity> patientsWaitingForReport = RadiologyReportHelper.GetWaitingPatients();
+
             characterQueue.Sort(delegate (EntityIDPointer<Entity> character1, EntityIDPointer<Entity> character2)
             {
                 BehaviorPatient patient1 = character1.GetEntity().GetComponent<BehaviorPatient>();
@@ -94,6 +96,15 @@ namespace ModAdvancedGameChanges.Lopital
                 if (patient1.m_state.m_codeBlue != patient2.m_state.m_codeBlue)
                 {
                     return (patient1.m_state.m_codeBlue) ? -1 : 1;
+                }
+
+                // patients waiting for radiology report can not be called by doctor (they would block the others),
+                // lab specialists take them for the next examination only after the others
+                bool waiting1 = patientsWaitingForReport.Contains(patient1.m_entity);
+                bool waiting2 = patientsWaitingForReport.Contains(patient2.m_entity);
+                if (waiting1 != waiting2)
+                {
+                    return waiting1 ? 1 : -1;
                 }
 
                 // unknown priority is the same as low priority

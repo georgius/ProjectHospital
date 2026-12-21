@@ -13,6 +13,7 @@
             public const string AGC_PATIENT_STATE_WAITING_FOR_EXAMINATION = "AGC_PATIENT_STATE_WAITING_FOR_EXAMINATION";
             public const string AGC_PATIENT_STATE_WAITING_FOR_RADIOLOGY = "AGC_PATIENT_STATE_WAITING_FOR_RADIOLOGY";
             public const string AGC_PATIENT_STATE_RADIOLOGY_EXAMINATION = "AGC_PATIENT_STATE_RADIOLOGY_EXAMINATION";
+            public const string AGC_PATIENT_STATE_WAITING_FOR_RADIOLOGY_REPORT = "AGC_PATIENT_STATE_WAITING_FOR_RADIOLOGY_REPORT";
 
             public const string AGC_ROOM_NO_FREE_EXAM_ROOM = "AGC_ROOM_NO_FREE_EXAM_ROOM";
 
@@ -24,6 +25,12 @@
                     public const string AGC_EMPLOYEE_STATE_JANITOR_GOING = "AGC_EMPLOYEE_STATE_JANITOR_GOING";
                     public const string AGC_EMPLOYEE_STATE_JANITOR_CLEANING = "AGC_EMPLOYEE_STATE_JANITOR_CLEANING";
                     public const string AGC_EMPLOYEE_STATE_JANITOR_IDLE = "AGC_EMPLOYEE_STATE_JANITOR_IDLE";
+                }
+
+                public static class RadiologyReport
+                {
+                    public const string AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT = "AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT";
+                    public const string AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_NEEDS = "AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_NEEDS";
                 }
 
                 public static class TraineeExam

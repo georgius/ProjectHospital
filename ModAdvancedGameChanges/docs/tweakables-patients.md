@@ -62,7 +62,7 @@ If no *Radiology* department can do the examination, the doctor does not plan it
 The visit of radiology:
 1. The doctor plans all radiology examinations useful for possible diagnoses at once, examinations of more probable diagnoses go first. Examinations and treatments done by the doctor go before radiology.
 2. The doctor is released and the patient goes to the closest waiting room (same floor first) of any *Radiology* department which can do any of planned examinations.
-3. When an examination finds the diagnosis, the remaining radiology examinations are cancelled (not for patients controlled by player).
+3. Results of each examination are known when the lab specialist finishes the report, see [Radiology reports](tweakables-lab-specialists.md#radiology-reports). Another lab specialist can do the next planned examination in the meantime. When the results find the diagnosis, the remaining radiology examinations are cancelled (not for patients controlled by player), except the one for which the patient was already called.
 4. When no *Radiology* department can do a planned examination anymore (e.g. it was closed), the examination is cancelled.
 5. Without planned radiology examinations the patient returns to the waiting room of his/her department and is called by any free doctor (or by the doctor assigned by player).
 
@@ -92,6 +92,7 @@ X-ray, CT, MRI and angiography start when both the patient and the lab specialis
 
 After the examination:
 - The patient returns to the waiting room in *Radiology* (and takes a new ticket) when there is another planned radiology examination, otherwise to his/her department.
-- The lab specialist goes home or fulfills needs when necessary. Otherwise he/she takes another waiting patient, or returns to the desk in the *Radiology on-call room* when there is nobody to examine.
+- The lab specialist fulfills his/her critical needs, if there are any, and writes the [report](tweakables-lab-specialists.md#radiology-reports) at his/her own desk, the examination room is free for the next patient. Until the report is finished, the results are not known and the patient (status *Waiting for results*) is not called by a doctor. Another free lab specialist can call him/her for the next planned radiology examination, but patients who do not wait for results go first. The patient can fulfill needs.
+- After the report the lab specialist goes home or fulfills needs when necessary. Otherwise he/she takes another waiting patient, or stays at the desk in the *Radiology on-call room* when there is nobody to examine.
 
 Other examinations done by lab specialists (e.g. EEG in *Neurology*, USG and ECG in other department's own unit) are not planned for clinic patients.

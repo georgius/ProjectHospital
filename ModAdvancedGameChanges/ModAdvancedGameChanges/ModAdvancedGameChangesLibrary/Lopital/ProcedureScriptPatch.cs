@@ -25,14 +25,26 @@ namespace ModAdvancedGameChanges.Lopital
                 characterTimeConstant = Tweakable.Mod.RadiologyProcedureBaseTime();
             }
 
+            __result = ProcedureScriptPatch.CalculateActionTime(character, characterTimeConstant, characterSkill);
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{character?.Name ?? "NULL"}, script {__instance.m_stateData.m_scriptName}, action time {__result.ToString(CultureInfo.InvariantCulture)}");
+
+            return false;
+        }
+
+        /// <summary>
+        /// Calculates the time (in seconds) of the action done by the employee.
+        /// </summary>
+        public static float CalculateActionTime(Entity character, float baseTime, float characterSkill)
+        {
             float skillRatio = (characterSkill - Skills.SkillLevelMinimum) / (Skills.SkillLevelMaximum - Skills.SkillLevelMinimum) + Tweakable.Mod.SkillRatioMinimum();
             float actionTimeMultiplier = character.GetComponent<EmployeeComponent>().GetEfficiencyTimeMultiplier();
 
-            __result = ((float)characterTimeConstant) * actionTimeMultiplier / skillRatio;
+            float result = baseTime * actionTimeMultiplier / skillRatio;
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{character?.Name ?? "NULL"}, script {__instance.m_stateData.m_scriptName}, base {characterTimeConstant.ToString(CultureInfo.InvariantCulture)}, action time multiplier {actionTimeMultiplier.ToString(CultureInfo.InvariantCulture)}, skill ratio {skillRatio.ToString(CultureInfo.InvariantCulture)}, result {__result.ToString(CultureInfo.InvariantCulture)}");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{character?.Name ?? "NULL"}, base {baseTime.ToString(CultureInfo.InvariantCulture)}, action time multiplier {actionTimeMultiplier.ToString(CultureInfo.InvariantCulture)}, skill ratio {skillRatio.ToString(CultureInfo.InvariantCulture)}, result {result.ToString(CultureInfo.InvariantCulture)}");
 
-            return false;
+            return result;
         }
 
         [HarmonyPrefix]

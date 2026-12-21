@@ -4,6 +4,7 @@
 | AGC_TWEAKABLE_LAB_SPECIALIST_EXAMINATION_DOCUMENTATION_SKILL_POINTS | int | 3 | 0 | 50 | The skill points to be added to SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION (*Documentation*) skill for each examination or treatment the lab specialist did with a patient, without experience points, 0 = no points. See [Documentation](#documentation). |
 | AGC_TWEAKABLE_LAB_SPECIALIST_COLLECT_SAMPLE_SKILL_POINTS | int | 1 | 1 | 50 | The skill points to be added to SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION (*Biochemistry*) skill (and experience points) for each sample the lab specialist collected and stored in a laboratory of *Medical laboratories*. See more [Non-linear skill leveling](non-linear-skill-leveling.md). |
 | AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME | int | 10 | 1 | 60 | The base action time in seconds of all examinations and treatments done by lab specialists of *Radiology* department: X-ray, CT, MRI, angiography, USG, elastography, ECG, echo, urgent blood analysis and shock wave lithotripsy (vanilla 20). Lower value means faster procedures. It does not affect the same procedures (e.g. USG, ECG) done in other departments. See [Radiology examination times](radiology-examination-times.md) and [Action time calculation](action-time-calculation.md). |
+| AGC_TWEAKABLE_RADIOLOGY_REPORT_MINUTES | int | 5 | 1 | 60 | The base time in in-game minutes of writing the report after each examination done by lab specialists of *Radiology* department, changed by *Documentation* skill and efficiency. See [Radiology reports](#radiology-reports) and [Action time calculation](action-time-calculation.md). |
 
 The lab specialists are also affected by these tweakables described elsewhere:
 
@@ -27,7 +28,19 @@ The skill is improved by:
 - served customers in the pharmacy (`AGC_TWEAKABLE_PHARMACY_PHARMACIST_DOCUMENTATION_SKILL_POINTS`),
 - training in *Training department* (see [Training](tweakables-miscellaneous.md#training)).
 
-The skill does not affect the speed of any action yet.
+The skill makes writing of radiology reports faster.
+
+# Radiology reports
+After each examination done by a lab specialist of *Radiology* department (X-ray, CT, MRI, angiography, USG, elastography, ECG, echo, ...) the patient leaves and the lab specialist writes a report at his/her own desk in the *Radiology on-call room*. The examination room is free right after the examination, another lab specialist can examine the next patient there. The status of the lab specialist shows *Writing report* with the name of the examination.
+
+- When the lab specialist has a critical need (at least `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`, see [Needs tweakables](tweakables-needs.md)), he/she fulfills all critical needs first, each of them once, and then goes to the desk and writes the report. The status shows *Fulfilling needs before report*. The lab specialist does not go home and takes no other work until the report is finished. A need which can not be fulfilled (e.g. no free toilet) is skipped.
+- The time is `AGC_TWEAKABLE_RADIOLOGY_REPORT_MINUTES` / skill ratio of *Documentation* / efficiency, see [Radiology examination times](radiology-examination-times.md#report).
+- The lab specialist is occupied until the report is finished. A dismissed lab specialist finishes the report first (also when he/she just fulfills needs), the same applies to the end of the shift (the lab specialist of the next shift with the same desk waits).
+- When the lab specialist has no desk anymore (e.g. removed by player), he/she writes the report where he/she stands.
+- Results of a clinic patient are known when the report is finished. Until then no doctor calls the patient, but another lab specialist can do the next planned radiology examination, see [The examination](tweakables-patients.md#the-examination).
+- Results of a hospitalized patient are known right after the examination.
+- *Documentation* skill points for the examination are added when the report is finished.
+- Shock wave lithotripsy is a treatment, it has no report.
 
 # Medical laboratories
 Lab specialists of *Medical laboratories* are based in the *On-call room* (mandatory, more lab specialists in one shift, *Science education* or *Advanced biochemistry* skill is required). Nobody is assigned to the hematology, microbiology and histology labs, their required equipment is the same as in the vanilla game.

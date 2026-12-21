@@ -16,6 +16,7 @@ Most actions use the formula from [Action time calculation](action-time-calculat
 | X-ray, CT, MRI, angiography | *Radiology* |
 | USG, elastography | *USG* |
 | ECG, echo | *Cardiology* |
+| Report after each examination (mod) | *Documentation* |
 
 ## Emergency
 

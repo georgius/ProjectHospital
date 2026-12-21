@@ -1125,6 +1125,21 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorPatient), nameof(BehaviorPatient.UncoverSymptomsFromLastExamination))]
+        public static bool UncoverSymptomsFromLastExaminationPrefix(ProcedureScript procedureScript, BehaviorPatient __instance, ref int __result)
+        {
+            if ((!ViewSettingsPatch.m_enabled) || (!RadiologyReportHelper.AreResultsDelayed(procedureScript, __instance.m_entity)))
+            {
+                // allow original method to run
+                return true;
+            }
+
+            // results are known when the lab specialist finishes the report, see RadiologyReportHelper.ApplyResults
+            __result = 0;
+            return false;
+        }
+
+        [HarmonyPrefix]
         [HarmonyPatch(typeof(BehaviorPatient), "UpdateStateBeingExamined")]
         public static bool UpdateStateBeingExamined(BehaviorPatient __instance)
         {
@@ -2212,6 +2227,13 @@ namespace ModAdvancedGameChanges.Lopital
 
                         __instance.SendHome();
                         __instance.Leave(false, false, false);
+                        return false;
+                    }
+
+                    if ((!radiologyNext) && RadiologyReportHelper.IsWaitingForReport(__instance))
+                    {
+                        // no doctor calls the patient until the results are known,
+                        // next radiology examination can be done by another lab specialist
                         return false;
                     }
 

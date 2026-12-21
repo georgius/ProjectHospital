@@ -74,6 +74,7 @@
     <Compile Include="Helpers\RadiologyExaminationHelper.cs" />
     <Compile Include="Helpers\RadiologyHelper.cs" />
     <Compile Include="Helpers\RadiologyOnCallRoomHelper.cs" />
+    <Compile Include="Helpers\RadiologyReportHelper.cs" />
     <Compile Include="Helpers\RadiologyVisitorsHelper.cs" />
     <Compile Include="Helpers\TraineeConsultationHelper.cs" />
     <Compile Include="Helpers\TraineeExamHelper.cs" />
@@ -125,6 +126,7 @@
     <Compile Include="Lopital\ProcedureScriptNeedHungerPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptStaffLunchPatch.cs" />
+    <Compile Include="Lopital\ProcedureScriptRadiologyReport.cs" />
     <Compile Include="Lopital\ProcedureScriptTraineeConsultation.cs" />
     <Compile Include="Lopital\ProcedureScriptTraineeExam.cs" />
     <Compile Include="Lopital\RoomPatch.cs" />

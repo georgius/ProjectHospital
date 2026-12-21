@@ -590,6 +590,12 @@ namespace ModAdvancedGameChanges .Lopital
                 return;
             }
 
+            if (RadiologyReportHelper.IsReportNeeded(__instance.m_entity))
+            {
+                // points are added when the report is finished
+                return;
+            }
+
             EmployeeComponentPatch.AddDocumentationSkillPoints(__instance, Tweakable.Mod.LabSpecialistExaminationDocumentationSkillPoints());
         }
 
