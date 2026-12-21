@@ -527,33 +527,33 @@
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_HEMATOLOGY_ANALYZER_MINUTES">
 		<!--
 		The duration (in in-game minutes) of lab test steps on hematology analyzer (tag hematoanalyzer), used with realistic laboratory tests.
-		The step does not block the lab specialist. Vanilla uses 6, allowed values are 1 - 40.
+		The step does not block the lab specialist. Vanilla uses 6, allowed values are 1 - 120.
 		-->
-		<Value>10</Value>
+		<Value>20</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_LAB_ANALYZER_MINUTES">
 		<!--
 		The duration (in in-game minutes) of lab test steps on lab analyzer (tag lab_analyzer), used with realistic laboratory tests.
-		The step does not block the lab specialist. Vanilla uses 6, allowed values are 1 - 40.
+		The step does not block the lab specialist. Vanilla uses 6, allowed values are 1 - 160.
 		-->
-		<Value>10</Value>
+		<Value>40</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_STOOL_ANALYZER_MINUTES">
 		<!--
 		The duration (in in-game minutes) of lab test steps on stool analyzer (tag stool_analyzer), used with realistic laboratory tests.
-		The step does not block the lab specialist. Vanilla uses 6, allowed values are 1 - 100.
+		The step does not block the lab specialist. Vanilla uses 6, allowed values are 1 - 160.
 		-->
-		<Value>25</Value>
+		<Value>40</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_ULTRACENTRIFUGE_MINUTES">
 		<!--
 		The duration (in in-game minutes) of lab test steps in ultracentrifuge (tag ultracentrifuge), used with realistic laboratory tests.
-		The step does not block the lab specialist. Vanilla uses 6, allowed values are 1 - 60.
+		The step does not block the lab specialist. Vanilla uses 6, allowed values are 1 - 120.
 		-->
-		<Value>15</Value>
+		<Value>20</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_RIA_MINUTES">
@@ -569,7 +569,7 @@
 		The duration (in in-game minutes) of lab test steps in thermal cycler (tag pcr), used with realistic laboratory tests.
 		The step does not block the lab specialist. Vanilla uses 6, allowed values are 1 - 400.
 		-->
-		<Value>100</Value>
+		<Value>120</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME">

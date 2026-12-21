@@ -9,12 +9,12 @@
 | AGC_TWEAKABLE_LAB_TEST_FUME_HOOD_MINUTES | int | 30 | 1 | 120 | The duration in in-game minutes of each lab test step in fume hood (tag `fume_hood`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
 | AGC_TWEAKABLE_LAB_TEST_MICROSCOPE_MINUTES | int | 30 | 1 | 120 | The duration in in-game minutes of each lab test step on microscope (tag `microscope`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
 | AGC_TWEAKABLE_LAB_TEST_INCUBATOR_MINUTES | int | 180 | 1 | 720 | The duration in in-game minutes of each lab test step in incubator (tag `mic_incubator`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
-| AGC_TWEAKABLE_LAB_TEST_HEMATOLOGY_ANALYZER_MINUTES | int | 10 | 1 | 40 | The duration in in-game minutes of each lab test step on hematology analyzer (tag `hematoanalyzer`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
-| AGC_TWEAKABLE_LAB_TEST_LAB_ANALYZER_MINUTES | int | 10 | 1 | 40 | The duration in in-game minutes of each lab test step on lab analyzer (tag `lab_analyzer`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
-| AGC_TWEAKABLE_LAB_TEST_STOOL_ANALYZER_MINUTES | int | 25 | 1 | 100 | The duration in in-game minutes of each lab test step on stool analyzer (tag `stool_analyzer`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
-| AGC_TWEAKABLE_LAB_TEST_ULTRACENTRIFUGE_MINUTES | int | 15 | 1 | 60 | The duration in in-game minutes of each lab test step in ultracentrifuge (tag `ultracentrifuge`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
+| AGC_TWEAKABLE_LAB_TEST_HEMATOLOGY_ANALYZER_MINUTES | int | 20 | 1 | 120 | The duration in in-game minutes of each lab test step on hematology analyzer (tag `hematoanalyzer`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
+| AGC_TWEAKABLE_LAB_TEST_LAB_ANALYZER_MINUTES | int | 40 | 1 | 160 | The duration in in-game minutes of each lab test step on lab analyzer (tag `lab_analyzer`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
+| AGC_TWEAKABLE_LAB_TEST_STOOL_ANALYZER_MINUTES | int | 40 | 1 | 160 | The duration in in-game minutes of each lab test step on stool analyzer (tag `stool_analyzer`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
+| AGC_TWEAKABLE_LAB_TEST_ULTRACENTRIFUGE_MINUTES | int | 20 | 1 | 120 | The duration in in-game minutes of each lab test step in ultracentrifuge (tag `ultracentrifuge`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
 | AGC_TWEAKABLE_LAB_TEST_RIA_MINUTES | int | 45 | 1 | 180 | The duration in in-game minutes of each lab test step on RIA analyzer (tags `RIA` and `ria`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
-| AGC_TWEAKABLE_LAB_TEST_THERMAL_CYCLER_MINUTES | int | 100 | 1 | 400 | The duration in in-game minutes of each lab test step in thermal cycler (tag `pcr`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
+| AGC_TWEAKABLE_LAB_TEST_THERMAL_CYCLER_MINUTES | int | 120 | 1 | 400 | The duration in in-game minutes of each lab test step in thermal cycler (tag `pcr`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
 | AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME | int | 10 | 1 | 60 | The base action time in seconds of all examinations and treatments done by lab specialists of *Radiology* department: X-ray, CT, MRI, angiography, USG, elastography, ECG, echo, urgent blood analysis and shock wave lithotripsy (vanilla 20). Lower value means faster procedures. It does not affect the same procedures (e.g. USG, ECG) done in other departments. See [Radiology examination times](radiology-examination-times.md) and [Action time calculation](action-time-calculation.md). |
 | AGC_TWEAKABLE_RADIOLOGY_REPORT_MINUTES | int | 5 | 1 | 60 | The base time in in-game minutes of writing the report after each examination done by lab specialists of *Radiology* department, changed by *Documentation* skill and efficiency. See [Radiology reports](#radiology-reports) and [Action time calculation](action-time-calculation.md). |
 
@@ -98,14 +98,14 @@ Total times of vanilla lab tests at skill level 1 with default tweakables (the t
 
 | Lab test | Total |
 | :-- | :-- |
-| CBC, blood test | 29 min |
-| Urine analysis | 29 min |
-| Stool analysis | 44 min |
-| Spinal and peritoneal fluid analysis | 44 min |
+| CBC, blood test | 39 min |
+| Urine analysis | 59 min |
+| Stool analysis | 59 min |
+| Spinal and peritoneal fluid analysis | 1 h 19 min |
 | Elastase test | 64 min |
 | ELISA, serologic testing | 1 h 19 min |
 | Biopsy | 1 h 4 min |
-| PCR, RT-PCR | 1 h 59 min |
+| PCR, RT-PCR | 2 h 19 min |
 | Microbial and fungal cultivation | 4 h 19 min |
 
 The changed steps are written to the game log when the game starts.
