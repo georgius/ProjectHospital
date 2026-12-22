@@ -603,7 +603,7 @@ namespace ModAdvancedGameChanges.Lopital
             // progress of lab tests is shown only in the patient list of medical laboratories
             __result = LaboratoryVisitorsHelper.GetStatusText(__instance)
                 ?? RadiologyCallHelper.GetStatusText(__instance) ?? RadiologyVisitorsHelper.GetStatusText(__instance)
-                ?? ReceptionRegistrationHelper.GetStatusText(__instance) ?? __result;
+                ?? ReceptionRegistrationHelper.GetStatusText(__instance) ?? LabResultsHelper.GetStatusText(__instance) ?? __result;
         }
 
         [HarmonyPrefix]
@@ -631,6 +631,13 @@ namespace ModAdvancedGameChanges.Lopital
                 __instance.m_state.m_playerControlwaitingTime = 0f;
 
                 BehaviorPatientPatch.m_radiologySelectionMinutes.Remove(__instance.m_entity.GetEntityID());
+
+                if ((state != PatientState.WaitingStandingIdle) && (state != PatientState.WaitingGoingToChair)
+                    && (state != PatientState.GoingToWaitingRoom) && (state != PatientState.FulfillingNeeds))
+                {
+                    // patient does not wait for results of lab tests anymore
+                    LabResultsHelper.Forget(__instance);
+                }
             }
 
             return false;
@@ -788,13 +795,14 @@ namespace ModAdvancedGameChanges.Lopital
 
             __result = false;
 
+            bool hospitalized = __instance.GetComponent<HospitalizationComponent>().IsHospitalized();
             Entity doctor = __instance.m_state.m_doctor.GetEntity();
             ProcedureComponent procedureComponent = __instance.GetComponent<ProcedureComponent>();
             GameDBExamination examination = procedureComponent.SelectExaminationForMedicalCondition(__instance.m_state.m_medicalCondition, __instance.m_state.m_department.GetEntity(), null, true);
 
             if (examination != null)
             {
-                if (RadiologyHelper.IsRadiologyExamination(examination) && (!__instance.GetComponent<HospitalizationComponent>().IsHospitalized()))
+                if (RadiologyHelper.IsRadiologyExamination(examination) && (!hospitalized))
                 {
                     // selected only when some radiology department can do it
                     RadiologyHelper.PlanExaminations(__instance, examination);
@@ -820,10 +828,30 @@ namespace ModAdvancedGameChanges.Lopital
                 
                 // not implemented yet
             }
-            else
+            else if (!hospitalized)
             {
+                // hospitalized patient stays in bed (as in vanilla)
+
                 if (__instance.m_state.m_medicalCondition.m_diagnosedMedicalCondition == null)
                 {
+                    if (LabResultsHelper.HasUnfinishedTest(__instance))
+                    {
+                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, nothing else to examine, going to wait for results of lab tests");
+
+                        __instance.GoToWaitingRoom();
+                        __instance.UnreserveEmployees(true, false, false, true, false, false);
+
+                        __result = true;
+                        return false;
+                    }
+
+                    if (NextDepartmentHelper.TryToChangeDepartment(__instance)
+                        || NextDepartmentHelper.TryToHospitalizeInObservationRoom(__instance))
+                    {
+                        __result = true;
+                        return false;
+                    }
+
                     __instance.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Unhappy, 5f);
                     __instance.m_state.m_medicalCondition.m_ambiguous = true;
 
@@ -1168,6 +1196,7 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 if (!BehaviorPatientPatch.HandleDiedSentHome(__instance))
                 {
+                    LabResultsHelper.GiveResults(__instance);
                     RadiologyHelper.CancelUselessExaminations(__instance);
 
                     if ((__instance.m_state.m_doctor.GetEntity() == null) || RadiologyHelper.IsInRadiology(__instance))
@@ -1443,7 +1472,15 @@ namespace ModAdvancedGameChanges.Lopital
                     {
                         if (__instance.m_state.m_timeInState > DayTime.Instance.IngameTimeHoursToRealTimeSeconds((float)Tweakable.Mod.ComplicatedDecisionMinutes() / 60f))
                         {
-                            if (__instance.TryToScheduleExamination(false))
+                            bool scheduled = __instance.TryToScheduleExamination(false);
+
+                            if (__instance.m_state.m_patientState != PatientState.BlockedByComplicatedDiagnosis)
+                            {
+                                // patient waits for results of lab tests, was sent to other department or observation room, or has ambiguous results
+                                return false;
+                            }
+
+                            if (scheduled)
                             {
                                 __instance.SwitchState(PatientState.BeingExamined);
                             }
@@ -2200,6 +2237,7 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 if (!__instance.GetComponent<WalkComponent>().IsBusy())
                 {
+                    LabResultsHelper.GiveResults(__instance);
                     RadiologyHelper.CancelUselessExaminations(__instance);
 
                     bool radiologyNext = RadiologyHelper.IsRadiologyNext(__instance);
@@ -2292,6 +2330,12 @@ namespace ModAdvancedGameChanges.Lopital
                     {
                         // no doctor calls the patient until the results are known,
                         // next radiology examination can be done by another lab specialist
+                        return false;
+                    }
+
+                    if ((!radiologyNext) && LabResultsHelper.UpdateWaiting(__instance))
+                    {
+                        // nothing else to examine, no doctor calls the patient until results of some lab test are ready
                         return false;
                     }
 

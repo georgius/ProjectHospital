@@ -98,10 +98,10 @@ namespace ModAdvancedGameChanges.Lopital
                     return (patient1.m_state.m_codeBlue) ? -1 : 1;
                 }
 
-                // patients waiting for radiology report can not be called by doctor (they would block the others),
+                // patients waiting for radiology report or results of lab tests can not be called by doctor (they would block the others),
                 // lab specialists take them for the next examination only after the others
-                bool waiting1 = patientsWaitingForReport.Contains(patient1.m_entity);
-                bool waiting2 = patientsWaitingForReport.Contains(patient2.m_entity);
+                bool waiting1 = patientsWaitingForReport.Contains(patient1.m_entity) || LabResultsHelper.IsWaiting(patient1);
+                bool waiting2 = patientsWaitingForReport.Contains(patient2.m_entity) || LabResultsHelper.IsWaiting(patient2);
                 if (waiting1 != waiting2)
                 {
                     return waiting1 ? 1 : -1;

@@ -15,6 +15,8 @@ namespace ModAdvancedGameChanges.Lopital
         /// <summary>
         /// Gets examinations which can be planned for the medical condition (available or with busy staff or equipment).
         /// Availability has to be updated before (<see cref="ProcedureComponent.UpdateAllExaminationsForMedicalCondition"/>).
+        /// Only examinations of possible diagnoses of the department are used, clinic patient is sent to other department
+        /// when there are none (<see cref="NextDepartmentHelper"/>). Hospitalized patient stays, so all possible diagnoses are used then.
         /// </summary>
         public static List<GameDBExamination> GetSelectableExaminations(ProcedureComponent procedureComponent, MedicalCondition medicalCondition, Department department)
         {
@@ -26,9 +28,7 @@ namespace ModAdvancedGameChanges.Lopital
                 .SelectMany(pd => pd.m_diagnosis.Entry.Examinations.Select(ex => ex.Entry))
                 .ToList();
 
-            return procedureComponent.m_examinationAvailability.m_keys
-                // filter only possible examinations
-                .Where(e => (possibleExaminations.Count == 0) || possibleExaminations.Contains(e))
+            List<GameDBExamination> selectableExaminations = procedureComponent.m_examinationAvailability.m_keys
                 // clinic patients can have examinations done by lab specialists only in radiology
                 .Where(e => hospitalized || (!RadiologyHelper.IsLabSpecialistExamination(e)) || RadiologyHelper.IsRadiologyExamination(e))
                 // check alternative examinations
@@ -41,6 +41,10 @@ namespace ModAdvancedGameChanges.Lopital
                     || (procedureComponent.m_examinationAvailability[e] == ProcedureSceneAvailability.STAFF_BUSY)
                     || (procedureComponent.m_examinationAvailability[e] == ProcedureSceneAvailability.EQUIPMENT_BUSY)))
                 .ToList();
+
+            List<GameDBExamination> departmentExaminations = selectableExaminations.Where(e => possibleExaminations.Contains(e)).ToList();
+
+            return (hospitalized && (departmentExaminations.Count == 0)) ? selectableExaminations : departmentExaminations;
         }
 
         /// <summary>
@@ -185,7 +189,8 @@ namespace ModAdvancedGameChanges.Lopital
 
             __result = null;
 
-            __instance.UpdateAllExaminationsForMedicalCondition(medicalCondition, -1, false);
+            // vanilla updates only a few examinations at once, the others could have availability from other department
+            __instance.UpdateAllExaminationsForMedicalCondition(medicalCondition, int.MaxValue, false);
             if (medicalCondition.m_possibleDiagnoses.Count == 0)
             {
                 if (medicalCondition.GetNumberOfUncoveredSymptoms() > 0)

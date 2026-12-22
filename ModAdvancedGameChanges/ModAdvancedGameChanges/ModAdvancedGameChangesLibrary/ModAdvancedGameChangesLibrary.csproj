@@ -55,6 +55,7 @@
     <Compile Include="Constants\Speeches.cs" />
     <Compile Include="Constants\Statistics.cs" />
     <Compile Include="Constants\Tooltips.cs" />
+    <Compile Include="Constants\Treatments.cs" />
     <Compile Include="Debug.cs" />
     <Compile Include="Constants\Departments.cs" />
     <Compile Include="Constants\Localizations.cs" />
@@ -65,6 +66,8 @@
     <Compile Include="Helpers\RealisticLabTestsHelper.cs" />
     <Compile Include="Helpers\CabinetHelper.cs" />
     <Compile Include="Helpers\CollapseHelper.cs" />
+    <Compile Include="Helpers\LabResultsHelper.cs" />
+    <Compile Include="Helpers\NextDepartmentHelper.cs" />
     <Compile Include="Helpers\ConsultantSkillHelper.cs" />
     <Compile Include="Helpers\ConsultantTrainingHelper.cs" />
     <Compile Include="Helpers\EmployeeSatisfactionHelper.cs" />

@@ -51,6 +51,19 @@ Symptoms of the returning patient are already known, so the patient skips recept
 The priority is set by the most dangerous known symptom, the waiting time starts from zero, and the patient can be called by any free doctor. All other rules of the waiting room apply.
 Patients who died, were transferred to another hospital or came because of an event do not return. Immobile patients are brought by ambulance as in the vanilla game.
 
+# Clinic patients without diagnosis
+The doctor does examinations of possible diagnoses which belong to the current department. When there is no such examination left and the diagnosis is not known:
+1. When a lab test of the patient is not finished, the patient waits for results in the waiting room. Such patient is at the end of the queue and no doctor calls him/her. The status is *Waiting for results*.
+2. Otherwise the patient goes to the department of the most probable diagnosis (when more departments are equal, to the one with more possible diagnoses). The department must be open, its clinic must be working in the current shift and it must have some examination for the patient (otherwise the department of the next most probable diagnosis is checked).
+3. When there is no such department, the patient is hospitalized in the observation room of *Emergency*, if there is a free bed and staff. This happens only once, not after the patient was already hospitalized in *Emergency*.
+4. When it is not possible, the results are ambiguous (see AGC_TWEAKABLE_AMBIGUOUS_LEAVE_MINUTES).
+
+The patient gets results of each lab test as soon as they are ready, if he/she is in the waiting room or between examinations. The waiting time then starts from zero and any free doctor can call the patient, also when other tests are not finished yet.
+The patient who waits too long (see the maximum waiting time above) goes home, returns on the next day and gets the results after coming to the waiting room.
+
+Patients controlled by player get the results too, but they are called as usual and the player decides about the next step.
+When a hospitalized patient has no examination left for diagnoses of the current department, examinations of all other possible diagnoses are used.
+
 # Differential diagnosis
 When the option **[AGC] Limit clinic employees level** is turned on (default), differential diagnosis is not available for clinic patients, regardless of their doctor's skills. Hospitalized patients are not affected.
 The whiteboard, which makes it faster, is therefore removed from the recommended equipment of all clinic offices (rooms with tag `any_outpatient_office`, including DLCs and other mods).
@@ -68,7 +81,7 @@ Examinations done by lab specialists of the *Radiology* department (X-ray, CT, M
 
 Lab specialists are not checked: the patient is sent to radiology also when no lab specialist is on shift.
 
-If no *Radiology* department can do the examination, the doctor does not plan it. If there is nothing else to examine, the results are ambiguous (see AGC_TWEAKABLE_AMBIGUOUS_LEAVE_MINUTES).
+If no *Radiology* department can do the examination, the doctor does not plan it. If there is nothing else to examine, see [Clinic patients without diagnosis](#clinic-patients-without-diagnosis).
 
 The visit of radiology:
 1. The doctor plans all radiology examinations useful for possible diagnoses at once, examinations of more probable diagnoses go first. Examinations and treatments done by the doctor go before radiology.
