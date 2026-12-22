@@ -600,7 +600,9 @@ namespace ModAdvancedGameChanges.Lopital
 
             // patient called by lab specialist uses the state of patient going to doctor,
             // patient waiting for registration uses the state of patient examined at reception
-            __result = RadiologyCallHelper.GetStatusText(__instance) ?? RadiologyVisitorsHelper.GetStatusText(__instance)
+            // progress of lab tests is shown only in the patient list of medical laboratories
+            __result = LaboratoryVisitorsHelper.GetStatusText(__instance)
+                ?? RadiologyCallHelper.GetStatusText(__instance) ?? RadiologyVisitorsHelper.GetStatusText(__instance)
                 ?? ReceptionRegistrationHelper.GetStatusText(__instance) ?? __result;
         }
 

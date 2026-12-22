@@ -307,7 +307,7 @@ After a failed exam, *Ready for exam* is shown again when the exam is pending ag
 | Character | Status |
 | :-- | :-- |
 | trainee | *Exam: going to workplace*, *Exam: waiting for exam*, *Exam: going to exam room*, *Exam: waiting for committee*, *Exam: listening to chairman's speech*, *Exam: listening to consultant's speech*, *Exam: question \<question\>/\<questions\>, rating \<rating\>* (exam question), *Exam: break after question \<question\>/\<questions\>, rating \<rating\>* and the same with *, fulfilling needs* (break) |
-| chief, consultant | *Reserved for trainee exam: \<trainee name\>* (held or waiting chief, marked consultant idle at desk), *Exam committee: going to exam room*, *Exam committee: giving speech* (speaker), *Exam committee: listening to chairman's speech*, *Exam committee: listening to consultant's speech*, *Exam committee: examining trainee* (exam question), *Exam committee: break*, *Exam committee: break, fulfilling needs* (break) |
+| chief, consultant | *Reserved for trainee exam - \<trainee name\>* (held or waiting chief, marked consultant idle at desk), *Exam committee: going to exam room*, *Exam committee: giving speech* (speaker), *Exam committee: listening to chairman's speech*, *Exam committee: listening to consultant's speech*, *Exam committee: examining trainee* (exam question), *Exam committee: break*, *Exam committee: break, fulfilling needs* (break) |
 
 The trainee's rating is the gained exam points in percent of the maximum points of finished exam questions (see [Evaluation](#evaluation)), *-* before the first question is finished.
 

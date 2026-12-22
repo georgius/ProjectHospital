@@ -116,7 +116,7 @@ Once per shift (so once per day) a trainee in a training workspace has a **consu
   e.g. consultant with exam level 4 (50 points) and Consultant specialization 60 % gives the trainee 80 points,
 - the consultation is interrupted (without bonus) when the trainee or the consultant is fired or *Training department* is closed; the end of shift does not interrupt it,
 - equipment in the room is turned off at the end, the same way as after the exam,
-- status: trainee *Consultation: going to exam room*, *Consultation: waiting for \<consultant\>*, *Consultation with \<consultant\>*; consultant *Consultation: going to exam room*, *Consulting trainee \<trainee\>*,
+- status: trainee *Consultation: going to exam room*, *Consultation: waiting for consultant - \<consultant\>*, *Consultation - \<consultant\>*; consultant *Consultation: going to exam room*, *Consulting trainee - \<trainee\>*,
 - the consultation is kept with saved game.
 
 When a trainee exam has its committee ready but all exam rooms are used and one of them by a consultation, the exam is not rescheduled, it waits for the room (at most one training session).

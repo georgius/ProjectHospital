@@ -71,6 +71,11 @@ Patients sent to radiology are shown also in the patient list of the *Radiology*
 
 The patients still belong to the department which sent them (see the column *Department*): payment, statistics and diagnosis are not changed.
 
+## Patients in the list of medical laboratories
+Patients with a lab test are shown also in the patient list of the *Medical laboratories* department, both clinic and hospitalized ones. They are in the list from the moment the sample is taken until the results are ready. The status in this list shows the progress of each test: *Sample waiting for collection*, *Sample waiting for test* (on the way to the laboratory or in the fridge) or *Test in progress*. Other lists and panels show the usual status of the patient.
+
+Same as in radiology, the patients still belong to the department which sent them and they are removed from the list when they die, are transferred to another hospital, are sent home or leave. A patient who went home with an unfinished test appears again when he/she returns and the results are still not ready. The number of waiting patients in hospital management does not include them, because they do not wait in *Medical laboratories*.
+
 ## Calling the patient
 Every patient waiting in *Radiology* is checked when he/she starts waiting and then every game minute:
 - The lab specialist must be on shift, work in the *Radiology on-call room*, have the skill required by the examination and the role for clinic patients, and be free (sitting at the desk, or idle in the examination room).

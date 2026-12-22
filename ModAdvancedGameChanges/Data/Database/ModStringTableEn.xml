@@ -434,7 +434,7 @@
 
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_RESERVED</LocID>
-				<Text>Reserved for trainee exam: {1}</Text>
+				<Text>Reserved for trainee exam - {1}</Text>
 			</GameDBLocalizedString>
 
 			<GameDBLocalizedString>
@@ -443,15 +443,15 @@
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_CONSULTATION_WAITING</LocID>
-				<Text>Consultation: waiting for {1}</Text>
+				<Text>Consultation: waiting for consultant - {1}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_CONSULTATION_TRAINEE</LocID>
-				<Text>Consultation with {1}</Text>
+				<Text>Consultation - {1}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_CONSULTATION_CONSULTANT</LocID>
-				<Text>Consulting trainee {1}</Text>
+				<Text>Consulting trainee - {1}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
 				<LocID>AGC_SAT_MOD_TRAINEE_CONSULTATION</LocID>
@@ -486,24 +486,36 @@
 				<Text>Waiting for results: {1}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_PATIENT_STATE_LAB_SAMPLE_WAITING_FOR_COLLECTION</LocID>
+				<Text>Sample waiting for collection: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_PATIENT_STATE_LAB_SAMPLE_WAITING_FOR_TEST</LocID>
+				<Text>Sample waiting for test: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_PATIENT_STATE_LAB_SAMPLE_BEING_TESTED</LocID>
+				<Text>Test in progress: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_PATIENT</LocID>
-				<Text>Writing report: {1}, {2}</Text>
+				<Text>Writing report: {1} - {2}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_NEEDS_PATIENT</LocID>
-				<Text>Fulfilling needs before report: {1}, {2}</Text>
+				<Text>Fulfilling needs before report: {1} - {2}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_PHARMACY_REPORT_PATIENT</LocID>
-				<Text>Writing report of dispensed drugs: {1}</Text>
+				<Text>Writing report of dispensed drugs - {1}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_PHARMACY_REPORT_NEEDS_PATIENT</LocID>
-				<Text>Fulfilling needs before report of dispensed drugs: {1}</Text>
+				<Text>Fulfilling needs before report of dispensed drugs - {1}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_RECEPTION_REGISTRATION_PATIENT</LocID>
-				<Text>Registering patient: {1}</Text>
+				<Text>Registering patient - {1}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT</LocID>

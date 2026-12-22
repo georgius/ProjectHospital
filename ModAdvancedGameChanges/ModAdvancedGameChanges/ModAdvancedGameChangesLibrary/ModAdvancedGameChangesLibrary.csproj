@@ -60,6 +60,7 @@
     <Compile Include="Constants\Localizations.cs" />
     <Compile Include="Helpers\DepartmentLaboratoriesHelper.cs" />
     <Compile Include="Helpers\LaboratoryHelper.cs" />
+    <Compile Include="Helpers\LaboratoryVisitorsHelper.cs" />
     <Compile Include="Helpers\LabTestingHelper.cs" />
     <Compile Include="Helpers\RealisticLabTestsHelper.cs" />
     <Compile Include="Helpers\ConsultantSkillHelper.cs" />
