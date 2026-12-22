@@ -11,10 +11,46 @@ namespace ModAdvancedGameChanges.Helpers
     public static class RealisticLabTestsHelper
     {
         /// <summary>
+        /// <c>true</c> when lab tests were changed in this run of the game (the option requires restart).
+        /// </summary>
+        public static bool IsApplied { get; private set; }
+
+        /// <summary>
+        /// Gets skill of the lab specialist used in the blocking step, <c>null</c> when the step has no own skill
+        /// (lab tests are not changed, or unknown equipment e.g. from other mods).
+        /// </summary>
+        public static string GetStepSkill(RequiredEquipment step)
+        {
+            if ((!RealisticLabTestsHelper.IsApplied) || (!step.BlocksSpecialist))
+            {
+                return null;
+            }
+
+            switch (step.Tag)
+            {
+                case Tags.Vanilla.StatLabExam:
+                case Tags.Vanilla.LabEquipment:
+                    return Tweakable.Mod.LabTestStatLabExamSkill();
+                case Tags.Vanilla.BiohazardTrash:
+                    return Tweakable.Mod.LabTestBiohazardTrashSkill();
+                case Tags.Vanilla.CleanHands:
+                    return Tweakable.Mod.LabTestCleanHandsSkill();
+                case Tags.Vanilla.FumeHood:
+                    return Tweakable.Mod.LabTestFumeHoodSkill();
+                case Tags.Vanilla.Microscope:
+                    return Tweakable.Mod.LabTestMicroscopeSkill();
+                default:
+                    return null;
+            }
+        }
+
+        /// <summary>
         /// Changes steps of all lab tests done in medical laboratories (including DLCs and other mods).
         /// </summary>
         public static void ChangeLabTests()
         {
+            RealisticLabTestsHelper.IsApplied = true;
+
             float statLabExamHours = Tweakable.Mod.LabTestStatLabExamMinutes() / 60f;
 
             // other steps: tag, duration (minutes), blocks lab specialist

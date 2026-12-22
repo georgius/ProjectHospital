@@ -268,6 +268,14 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableString>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_MICROSCOPE_SKILL).Value;
             }
 
+            /// <summary>
+            /// Skill points added to the skill of each finished blocking lab test step, used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestStepSkillPoints()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_STEP_SKILL_POINTS).Value;
+            }
+
             public static int JanitorCloseTileSkillPoints()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_JANITOR_CLOSE_TILE_SKILL_POINTS).Value;

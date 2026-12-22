@@ -597,6 +597,11 @@
 		<Value>SKILL_LAB_SPECIALIST_SPEC_BIOCHEMISTRY</Value>
 	</GameDBTweakableString>
 
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_STEP_SKILL_POINTS">
+		<!-- the skill points to be added to the skill of each finished lab test step which blocks the lab specialist, used with realistic laboratory tests (0 - 50) -->
+		<Value>5</Value>
+	</GameDBTweakableInt>
+
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME">
 		<!--
 		The base action time (in seconds) of all examinations and treatments in Radiology department.

@@ -3,6 +3,7 @@ using Lopital;
 using ModAdvancedGameChanges.Constants;
 using ModAdvancedGameChanges.Lopital;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using UnityEngine;
 
@@ -213,6 +214,8 @@ namespace ModAdvancedGameChanges.Helpers
                 return;
             }
 
+            LabTestingHelper.AddStepSkillPoints(labSpecialist, sample);
+
             if (LabTestingHelper.IsLastStepFinished(sample))
             {
                 LabTestingHelper.FinishTest(labSpecialist, sample);
@@ -273,13 +276,10 @@ namespace ModAdvancedGameChanges.Helpers
                 return;
             }
 
-            float skillLevel = LaboratoryHelper.GetSkillLevel(labSpecialist, Skills.Vanilla.SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION)
-                + LaboratoryHelper.GetSkillLevel(labSpecialist, Skills.Vanilla.SKILL_LAB_SPECIALIST_SPEC_BIOCHEMISTRY);
-
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{labSpecialist.m_entity.Name}, sample {LabTestingHelper.GetDescription(sample)}, step {sample.m_state.m_equipmentIndex}, going to {tag}");
 
             // also shows bubble and sets whether the equipment blocks the lab specialist
-            labSpecialist.SetProcedureTime(Mathf.Max(1f, skillLevel), sample);
+            labSpecialist.SetProcedureTime(LabTestingHelper.GetStepSkillLevel(labSpecialist, LabTestingHelper.GetNextStep(sample)), sample);
             sample.m_state.m_usedEquipment = equipment;
             sample.SwitchState(LabProcedureState.ReservedForTesting);
 
@@ -288,19 +288,69 @@ namespace ModAdvancedGameChanges.Helpers
             labSpecialist.SwitchState(LabSpecialistState.GoingToEquipment);
         }
 
+        /// <summary>
+        /// Gets skill level which divides time of the blocking step. A lab specialist without the skill of the step counts as the lowest level.
+        /// Steps without own skill use both biochemistry skills together (same as vanilla).
+        /// </summary>
+        private static float GetStepSkillLevel(BehaviorLabSpecialist labSpecialist, RequiredEquipment step)
+        {
+            string skill = RealisticLabTestsHelper.GetStepSkill(step);
+
+            float skillLevel = (skill != null)
+                ? LaboratoryHelper.GetSkillLevel(labSpecialist, skill)
+                : LaboratoryHelper.GetSkillLevel(labSpecialist, Skills.Vanilla.SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION)
+                    + LaboratoryHelper.GetSkillLevel(labSpecialist, Skills.Vanilla.SKILL_LAB_SPECIALIST_SPEC_BIOCHEMISTRY);
+
+            skillLevel = Mathf.Max(Skills.SkillLevelMinimum, skillLevel);
+
+            if (step.BlocksSpecialist)
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{labSpecialist.m_entity.Name}, step {step.Tag}, skill {skill ?? "both biochemistry skills"}, level {skillLevel.ToString("0.00", CultureInfo.InvariantCulture)}, minutes {(step.DurationHours * 60f / skillLevel).ToString("0.0", CultureInfo.InvariantCulture)}");
+            }
+
+            return skillLevel;
+        }
+
+        /// <summary>
+        /// Adds points to the skill of the blocking step which the lab specialist just finished.
+        /// </summary>
+        private static void AddStepSkillPoints(BehaviorLabSpecialist labSpecialist, LabProcedure sample)
+        {
+            RequiredEquipment[] steps = LaboratoryHelper.GetLabTest(sample.m_state.m_examination.Entry).RequiredEquipment;
+            int finishedStep = sample.m_state.m_equipmentIndex - 1;
+
+            if ((finishedStep < 0) || (finishedStep >= steps.Length))
+            {
+                return;
+            }
+
+            string skill = RealisticLabTestsHelper.GetStepSkill(steps[finishedStep]);
+            int skillPoints = Tweakable.Mod.LabTestStepSkillPoints();
+
+            if ((skill != null) && (skillPoints > 0))
+            {
+                // nothing is added when the lab specialist does not have the skill
+                labSpecialist.GetComponent<EmployeeComponent>().AddSkillPoints(skill, skillPoints, true);
+            }
+        }
+
         private static void FinishTest(BehaviorLabSpecialist labSpecialist, LabProcedure sample)
         {
             Entity patient = sample.m_state.m_patient.GetEntity();
-            int skillPoints = Tweakable.Vanilla.ExaminationLabSkillPoints();
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{labSpecialist.m_entity.Name}, results ready, sample {LabTestingHelper.GetDescription(sample)}");
 
             sample.SwitchState(LabProcedureState.ResultsReady);
 
-            // nothing is added when the lab specialist does not have the skill
-            EmployeeComponent employeeComponent = labSpecialist.GetComponent<EmployeeComponent>();
-            employeeComponent.AddSkillPoints(Skills.Vanilla.SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION, skillPoints, true);
-            employeeComponent.AddSkillPoints(Skills.Vanilla.SKILL_LAB_SPECIALIST_SPEC_BIOCHEMISTRY, skillPoints, true);
+            if (!RealisticLabTestsHelper.IsApplied)
+            {
+                // with realistic laboratory tests the points are added after each step,
+                // nothing is added when the lab specialist does not have the skill
+                int skillPoints = Tweakable.Vanilla.ExaminationLabSkillPoints();
+                EmployeeComponent employeeComponent = labSpecialist.GetComponent<EmployeeComponent>();
+                employeeComponent.AddSkillPoints(Skills.Vanilla.SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION, skillPoints, true);
+                employeeComponent.AddSkillPoints(Skills.Vanilla.SKILL_LAB_SPECIALIST_SPEC_BIOCHEMISTRY, skillPoints, true);
+            }
 
             if (patient.GetComponent<HospitalizationComponent>().IsHospitalized())
             {
