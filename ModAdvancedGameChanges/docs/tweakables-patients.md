@@ -31,6 +31,17 @@ The waiting time is counted in game time while the patient waits in the waiting 
 
 The patient controlled by player (or by controlled doctor) feels neglected after one hour of waiting for player's decision. Only the time when the patient waits for the player is counted, not the time of examinations. It is summed up for the whole visit of the doctor's office.
 
+# Collapse of clinic patients
+A patient with a dangerous symptom can collapse while waiting in reception or in the waiting room. The time to collapse is random and depends on the symptom (from 0.5 to 24 hours).
+It starts when the patient comes to reception or to the waiting room, whatever is first, not when he/she appears on the map as in vanilla.
+For a returning patient it starts again in the same way, the time spent at home is not counted and the patient cannot collapse there.
+
+The rest is the same as in vanilla: the patient collapses when there is enough free space nearby and free staff, otherwise he/she keeps waiting and it is tried again.
+Nobody collapses during shift change. When the time runs out during an examination, the patient collapses after returning to the waiting room.
+The collapsed patient leaves the queue and is hospitalized, or taken to another hospital when there is no bed.
+
+The time of patients brought by ambulance is the same as in vanilla.
+
 # Returning patients
 The patient who went home returns to the hospital on the next day (between 8:15 and 9:45), as in the vanilla game, when:
 - some lab tests of the patient are not finished, or

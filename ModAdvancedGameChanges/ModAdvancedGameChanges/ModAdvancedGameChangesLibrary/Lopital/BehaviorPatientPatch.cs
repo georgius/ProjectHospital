@@ -888,6 +888,12 @@ namespace ModAdvancedGameChanges.Lopital
                 }
             }
 
+            if (__instance.m_state.m_patientState == PatientState.OverriddenByHospitalization)
+            {
+                // patient hospitalized before coming to reception or waiting room
+                CollapseHelper.StartTimers(__instance);
+            }
+
             __instance.m_state.m_timeInState += deltaTime;
 
             // check patient waiting time
@@ -1089,8 +1095,10 @@ namespace ModAdvancedGameChanges.Lopital
                 case PatientState.DeliveredByAmbulance:
                     break;
                 case PatientState.GoingToCollapse:
+                    __instance.UpdateStateGoingToCollapse();
                     break;
                 case PatientState.Collapsing:
+                    __instance.UpdateStateCollapsing();
                     break;
                 case PatientState.Dead:
                     break;
@@ -1747,6 +1755,8 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 if (MapScriptInterfacePatch.IsInDestinationRoom(__instance.m_entity))
                 {
+                    CollapseHelper.StartTimers(__instance);
+
                     if (__instance.m_state.m_usedQueueMachine)
                     {
                         // patient goes to queue machine always when he/she comes to waiting room
@@ -1852,6 +1862,12 @@ namespace ModAdvancedGameChanges.Lopital
                         }
                         else
                         {
+                            // patient is waiting in reception
+                            if (CollapseHelper.TryToCollapse(__instance))
+                            {
+                                return false;
+                            }
+
                             if ((!BehaviorPatientPatch.HandleDiedSentHomeFulfillNeeds(__instance))
                                 && (!__instance.GetComponent<WalkComponent>().IsBusy()))
                             {
@@ -2127,6 +2143,9 @@ namespace ModAdvancedGameChanges.Lopital
                         __instance.m_state.m_finishedAtReception = returning;
                         __instance.m_state.m_usedQueueMachine = false;
 
+                        // time to collapse starts in reception or waiting room
+                        CollapseHelper.StopTimers(__instance);
+
                         if (returning)
                         {
                             BehaviorPatientPatch.PrepareReturningPatient(__instance);
@@ -2168,6 +2187,12 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 // allow original method to run
                 return true;
+            }
+
+            // before sending home after closing hours and fulfilling needs, as in vanilla
+            if (CollapseHelper.TryToCollapse(__instance))
+            {
+                return false;
             }
 
             // waiting time is updated in UpdatePrefix
@@ -2895,6 +2920,16 @@ namespace ModAdvancedGameChanges.Lopital
         public static void UpdateStateGoingToWaitingRoom(this BehaviorPatient instance)
         {
             MethodAccessHelper.CallMethod(instance, "UpdateStateGoingToWaitingRoom");
+        }
+
+        public static void UpdateStateCollapsing(this BehaviorPatient instance)
+        {
+            MethodAccessHelper.CallMethod(instance, "UpdateStateCollapsing");
+        }
+
+        public static void UpdateStateGoingToCollapse(this BehaviorPatient instance)
+        {
+            MethodAccessHelper.CallMethod(instance, "UpdateStateGoingToCollapse");
         }
 
         public static void UpdateStateIdle(this BehaviorPatient instance)
