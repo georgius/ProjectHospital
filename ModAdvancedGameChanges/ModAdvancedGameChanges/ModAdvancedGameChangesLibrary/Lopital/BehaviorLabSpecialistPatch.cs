@@ -855,27 +855,19 @@ namespace ModAdvancedGameChanges.Lopital
 
             // used for samples of all patients
 
-            if (!__instance.GetComponent<WalkComponent>().IsBusy())
+            LabProcedure labProcedure = BehaviorLabSpecialistPatch.GetDeliveredSample(__instance);
+            TileObject cabinet = labProcedure?.m_state.m_usedEquipment.GetEntity();
+
+            if (cabinet == null)
             {
-                LabProcedure labProcedure = BehaviorLabSpecialistPatch.GetDeliveredSample(__instance);
-                TileObject cabinet = labProcedure?.m_state.m_usedEquipment.GetEntity();
+                BehaviorLabSpecialistPatch.CancelDelivery(__instance, "sample or cabinet does not exist");
+                return false;
+            }
 
-                if (cabinet == null)
-                {
-                    BehaviorLabSpecialistPatch.CancelDelivery(__instance, "sample or cabinet does not exist");
-                    return false;
-                }
-
-                if ((cabinet.User != null) || (cabinet.Owner != null))
-                {
-                    // the cabinet is not reserved while walking, wait until it is free
-                    return false;
-                }
-
-                UseComponent useComponent = __instance.GetComponent<UseComponent>();
-
-                useComponent.ReserveObject(cabinet);
-                useComponent.Activate(UseComponentMode.SINGLE_USE);
+            // the cabinet is reserved only while the lab specialist goes to it in the room and uses it
+            if (CabinetHelper.UpdateGoingToCabinet(__instance, cabinet))
+            {
+                __instance.GetComponent<UseComponent>().Activate(UseComponentMode.SINGLE_USE);
 
                 LaboratoryHelper.TakeSamplesInRoom(__instance, labProcedure);
                 __instance.SwitchState(LabSpecialistState.GoingToStoreSampleFromPatient);
@@ -1091,6 +1083,12 @@ namespace ModAdvancedGameChanges.Lopital
             LabProcedure currentSample = instance.m_state.m_currentLabProcedure.GetEntity();
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, delivery of samples cancelled, {reason}");
+
+            if (instance.GetComponent<UseComponent>().m_state.m_reservedObject != null)
+            {
+                // release reserved cabinet
+                instance.GetComponent<UseComponent>().Interrupt();
+            }
 
             if (currentSample != null)
             {

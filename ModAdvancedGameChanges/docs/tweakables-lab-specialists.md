@@ -95,6 +95,9 @@ Lab specialists test the samples stored in fridges of laboratories. An idle lab 
 
 Started tests, samples in fridges and samples in cabinets are each ordered by priority of the patient, then by time of sampling.
 
+A cabinet is reserved only for the time necessary. The lab specialist reserves it after coming to the room and releases it after taking the samples, also during an examination, when the doctor is not using the cabinet.
+When the doctor is just using it, the lab specialist waits in the room, and when the lab specialist is using it, the doctor waits.
+
 The test is done by a free lab specialist who has the skill required by the test and the role for the patient (same as for collecting), with the highest *Advanced biochemistry* skill, then the highest *Biochemistry* skill. When there are more of them, one is chosen randomly.
 
 The lab specialist goes to the fridge, takes one sample and goes directly to the equipment for the first step in the same laboratory. When the equipment works alone, the sample stays in it and the lab specialist is free: he or she can start a test of another sample, or collect samples.

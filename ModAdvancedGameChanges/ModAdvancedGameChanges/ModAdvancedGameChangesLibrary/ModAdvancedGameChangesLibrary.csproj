@@ -63,6 +63,7 @@
     <Compile Include="Helpers\LaboratoryVisitorsHelper.cs" />
     <Compile Include="Helpers\LabTestingHelper.cs" />
     <Compile Include="Helpers\RealisticLabTestsHelper.cs" />
+    <Compile Include="Helpers\CabinetHelper.cs" />
     <Compile Include="Helpers\CollapseHelper.cs" />
     <Compile Include="Helpers\ConsultantSkillHelper.cs" />
     <Compile Include="Helpers\ConsultantTrainingHelper.cs" />
@@ -124,6 +125,8 @@
     <Compile Include="Lopital\ProcedureScriptExaminationReceptionFastPatch.cs" />
     <Compile Include="Lopital\LabProcedureManagerPatch.cs" />
     <Compile Include="Lopital\LabProcedurePatch.cs" />
+    <Compile Include="Lopital\ProcedureScriptExaminationGeneralEquipmentPatch.cs" />
+    <Compile Include="Lopital\ProcedureScriptTreatmentProcedurePatch.cs" />
     <Compile Include="Lopital\ProcedureScriptExaminationUrineAnalysisPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptExaminationXrayPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptJanitorCleaning.cs" />

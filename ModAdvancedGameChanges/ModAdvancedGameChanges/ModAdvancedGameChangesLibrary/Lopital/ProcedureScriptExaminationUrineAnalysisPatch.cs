@@ -191,5 +191,33 @@ namespace ModAdvancedGameChanges.Lopital
         {
             return instance.m_stateData.m_procedureScene.m_patient.GetEntity().GetComponent<HospitalizationComponent>().IsHospitalized();
         }
+
+        /// <summary>
+        /// The cabinet can be used by lab specialist collecting samples, see <see cref="CabinetHelper"/>.
+        /// </summary>
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(ProcedureScriptExaminationUrineAnalysis), "ReserveCabinet")]
+        public static bool ReserveCabinetPrefix(ProcedureScriptExaminationUrineAnalysis __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            return CabinetHelper.CanReserveCabinet(__instance);
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(ProcedureScriptExaminationUrineAnalysis), nameof(ProcedureScriptExaminationUrineAnalysis.ScriptUpdate))]
+        public static void ScriptUpdatePostfix(ProcedureScriptExaminationUrineAnalysis __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            CabinetHelper.UpdateWaitingForCabinet(__instance);
+        }
     }
 }
