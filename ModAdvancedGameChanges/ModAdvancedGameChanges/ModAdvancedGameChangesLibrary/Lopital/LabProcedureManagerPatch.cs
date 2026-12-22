@@ -42,8 +42,7 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 case LabProcedureState.ReservedForTesting:
                 case LabProcedureState.BeingTested:
-                case LabProcedureState.ProcessingResults:
-                    // equipment of laboratory; the cabinet in previous states is not reserved by the sample
+                    // fridge or equipment of laboratory; in other states the storage is not reserved by the sample and can be used by somebody else
                     labProcedure.FreeEquipment();
                     break;
                 default:

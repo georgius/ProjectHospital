@@ -70,7 +70,7 @@ It does not matter whether any lab specialist is on shift. The doctor must be ab
 
 Samples of all patients are taken by a doctor and stored in the cabinet in the room. When a clinic patient gives a urine or stool sample, the patient goes to the toilet and returns with the sample to the doctor. The doctor goes to the cabinet, uses the biohazard bin (if there is any in the room), and washes hands. In the vanilla game the patient does not return to the doctor and the sample is not handled by anybody.
 
-All samples wait in one common queue. The oldest sample is collected first, 10 minutes after sampling at the earliest, by a free lab specialist from the laboratory on-call room who:
+All samples wait in one common queue, ordered by priority of the patient (same as in the waiting room: collapsed patients first, then by the highest priority), then by time of sampling. The first sample is collected, 10 minutes after sampling at the earliest, by a free lab specialist from the laboratory on-call room who:
 - has the skill required by the test,
 - has the role for the patient: *Clinic patients* or *Hospitalized patients*. The role covers all work with the sample, collecting and testing,
 - has the lowest *Advanced biochemistry* skill of all such free lab specialists (no skill is the lowest), or the lowest *Biochemistry* skill when *Advanced biochemistry* is equal, so experienced biochemists stay free for testing.
@@ -85,6 +85,24 @@ All lab tests are done in *Medical laboratories*. Laboratories of all other depa
 - If any examination cannot be done in *Medical laboratories*, an error is written to the game log and the mod is disabled.
 
 The laboratory already built in other department stays in the hospital, it should be demolished and its lab specialist moved or fired.
+
+## Testing of samples
+Lab specialists test the samples stored in fridges of laboratories. An idle lab specialist from the laboratory on-call room selects work in this order:
+1. started test, when nobody works on it and equipment for its next step is free,
+2. sample waiting in a fridge, when equipment for the first step of its test is free,
+3. collecting of samples from cabinets, when no test can be started or continued now.
+
+Started tests, samples in fridges and samples in cabinets are each ordered by priority of the patient, then by time of sampling.
+
+The test is done by a free lab specialist who has the skill required by the test and the role for the patient (same as for collecting), with the highest *Advanced biochemistry* skill, then the highest *Biochemistry* skill. When there are more of them, one is chosen randomly.
+
+The lab specialist goes to the fridge, takes one sample and goes directly to the equipment for the first step in the same laboratory. When the equipment works alone, the sample stays in it and the lab specialist is free: he or she can start a test of another sample, or collect samples.
+
+Each step is isolated. After a step which blocks the lab specialist he or she continues with the started test with the highest priority of the patient, then the oldest one, if equipment for its next step is free. When it is the same test, he or she goes directly to the next equipment (without returning to the desk). The lab specialist does not continue when he or she goes to fulfill needs, goes home (end of shift, closed department), is dismissed or goes to training.
+
+When the lab specialist leaves or continues with other test, the original test is unassigned, the sample stays in the equipment and the test is continued by any free lab specialist, selected by the same rules. A started step is always finished first. A sample waits (in the fridge or in the equipment of its last step) when there is no free equipment for the next step.
+
+In the vanilla game the test of a player-controlled patient who is going to the doctor is finished when it stays in one step (or waits) longer than 1 hour. With the mod there is no such limit.
 
 ## Realistic laboratory tests
 With the option **[AGC] Realistic laboratory tests** (on by default, requires restart) the steps of all lab tests done in *Medical laboratories* (including DLCs and other mods) are changed when the game starts. Database files are not changed.

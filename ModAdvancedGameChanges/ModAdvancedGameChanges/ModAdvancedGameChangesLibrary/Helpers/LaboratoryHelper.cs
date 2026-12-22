@@ -63,12 +63,12 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Finds the oldest sample waiting in a cabinet which the lab specialist should collect now. All samples of the hospital are in one
-        /// queue (<see cref="LabProcedureManager.m_labProcedures"/>, ordered by time of sampling), without assigned laboratory.
+        /// Finds the first sample waiting in a cabinet which the lab specialist should collect now. All samples of the hospital are in one
+        /// queue without assigned laboratory, ordered by priority of the patient and then by time of sampling.
         /// </summary>
         public static LabProcedure FindWaitingSample(BehaviorLabSpecialist labSpecialist)
         {
-            foreach (LabProcedure labProcedure in LabProcedureManager.Instance.m_labProcedures)
+            foreach (LabProcedure labProcedure in LaboratoryHelper.OrderByPriority(LabProcedureManager.Instance.m_labProcedures))
             {
                 if (LaboratoryHelper.CanCollectSample(labSpecialist, labProcedure)
                     && labProcedure.IsIdle()
@@ -80,6 +80,51 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// Orders samples by priority of the patient, then by time of sampling.
+        /// </summary>
+        public static IEnumerable<LabProcedure> OrderByPriority(IEnumerable<LabProcedure> samples)
+        {
+            // the original order is by time of sampling, OrderByDescending keeps it for the same priority
+            return samples.OrderByDescending(lp => LaboratoryHelper.GetPriority(lp));
+        }
+
+        /// <summary>
+        /// Gets priority of the patient, same as in the queue of waiting room (see RoomPatch.SortQueuePrefix).
+        /// </summary>
+        private static int GetPriority(LabProcedure sample)
+        {
+            BehaviorPatient patient = sample.m_state.m_patient.GetEntity()?.GetComponent<BehaviorPatient>();
+
+            if (patient == null)
+            {
+                return int.MinValue;
+            }
+
+            if (patient.m_state.m_codeBlue)
+            {
+                return int.MaxValue;
+            }
+
+            // unknown priority is the same as low priority
+            return (int)((patient.m_state.m_priority == SymptomHazard.Unknown) ? SymptomHazard.Low : patient.m_state.m_priority);
+        }
+
+        public static string GetPriorityText(LabProcedure sample)
+        {
+            int priority = LaboratoryHelper.GetPriority(sample);
+
+            switch (priority)
+            {
+                case int.MinValue:
+                    return "NULL";
+                case int.MaxValue:
+                    return "collapsed";
+                default:
+                    return ((SymptomHazard)priority).ToString();
+            }
         }
 
         /// <summary>
@@ -130,7 +175,7 @@ namespace ModAdvancedGameChanges.Helpers
                 && (LaboratoryHelper.SelectLaboratory(labTest, labSpecialist.GetDepartment(), labProcedure.m_state.m_usedEquipment.GetEntity()) != null);
         }
 
-        private static bool IsQualified(BehaviorLabSpecialist labSpecialist, LabProcedure labProcedure)
+        public static bool IsQualified(BehaviorLabSpecialist labSpecialist, LabProcedure labProcedure)
         {
             EmployeeComponent employeeComponent = labSpecialist.GetComponent<EmployeeComponent>();
 
@@ -151,6 +196,46 @@ namespace ModAdvancedGameChanges.Helpers
                     && LaboratoryHelper.IsFreeForSamples(ls)
                     && LaboratoryHelper.IsQualified(ls, labProcedure)
                     && (LaboratoryHelper.CompareBiochemistry(ls, labSpecialist) < 0));
+        }
+
+        /// <summary>
+        /// Selects free lab specialist of the department for testing of the sample: with the highest advanced biochemistry skill,
+        /// then the highest biochemistry skill, random one when there are more of them. The first lab specialist is always free and qualified.
+        /// </summary>
+        public static BehaviorLabSpecialist SelectTester(BehaviorLabSpecialist labSpecialist, LabProcedure labProcedure)
+        {
+            List<BehaviorLabSpecialist> testers = new List<BehaviorLabSpecialist> { labSpecialist };
+
+            testers.AddRange(labSpecialist.GetDepartment().m_departmentPersistentData.m_labSpecialists
+                .Select(ls => ls.GetEntity()?.GetComponent<BehaviorLabSpecialist>())
+                .Where(ls => (ls != null)
+                    && (ls != labSpecialist)
+                    && LaboratoryHelper.IsFreeForSamples(ls)
+                    && (!NeedsHelper.HasCriticalNeed(ls.m_entity))
+                    && LaboratoryHelper.IsQualified(ls, labProcedure)));
+
+            List<BehaviorLabSpecialist> bestTesters = testers
+                .Where(ls => testers.All(other => LaboratoryHelper.CompareBiochemistry(ls, other) >= 0))
+                .ToList();
+
+            return bestTesters[UnityEngine.Random.Range(0, bestTesters.Count)];
+        }
+
+        /// <summary>
+        /// Shows icon of the lab test above the lab specialist.
+        /// </summary>
+        public static void ShowTestBubble(BehaviorLabSpecialist labSpecialist, LabProcedure labProcedure)
+        {
+            GameDBExamination labTest = labProcedure.m_state.m_examination.Entry.LabTestingExaminationRef.Entry;
+
+            if (labTest.CustomIconBigAssetRef != null)
+            {
+                labSpecialist.GetComponent<SpeechComponent>().SetBubble("BUBBLE_EMPTY", labTest.CustomIconBigAssetRef.XmlID, 4f);
+            }
+            else
+            {
+                labSpecialist.GetComponent<SpeechComponent>().SetBubble("BUBBLE_EMPTY", labTest.IconIndex, 4f);
+            }
         }
 
         private static bool IsFreeForSamples(BehaviorLabSpecialist labSpecialist)
@@ -177,7 +262,7 @@ namespace ModAdvancedGameChanges.Helpers
                     .CompareTo(LaboratoryHelper.GetSkillLevel(second, Skills.Vanilla.SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION));
         }
 
-        private static float GetSkillLevel(BehaviorLabSpecialist labSpecialist, string skill)
+        public static float GetSkillLevel(BehaviorLabSpecialist labSpecialist, string skill)
         {
             EmployeeComponent employeeComponent = labSpecialist.GetComponent<EmployeeComponent>();
 

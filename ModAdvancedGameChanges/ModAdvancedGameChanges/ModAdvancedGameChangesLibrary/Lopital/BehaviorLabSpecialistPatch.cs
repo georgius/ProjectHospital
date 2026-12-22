@@ -20,6 +20,9 @@ namespace ModAdvancedGameChanges.Lopital
         // seconds, lab specialist gives up storing of the sample (e.g. fridge is broken or still used)
         private const float StoringSampleMaximumTime = 60f;
 
+        // seconds, how often idle lab specialist looks for samples
+        private const float SelectSampleInterval = 0.5f;
+
         [HarmonyPrefix]
         [HarmonyPatch(typeof(BehaviorLabSpecialist), nameof(BehaviorLabSpecialist.CancelBrowsing))]
         public static bool CancelBrowsingPrefix(BehaviorLabSpecialist __instance)
@@ -759,9 +762,11 @@ namespace ModAdvancedGameChanges.Lopital
                     return false;
                 }
 
-                if (LaboratoryHelper.IsLaboratorySpecialist(__instance) && (!__instance.GetComponent<WalkComponent>().IsBusy()))
+                if (LaboratoryHelper.IsLaboratorySpecialist(__instance) && (!__instance.GetComponent<WalkComponent>().IsBusy())
+                    && BehaviorLabSpecialistPatch.IsTimeToSelectSample(__instance, deltaTime))
                 {
-                    if (BehaviorLabSpecialistPatch.TryGoForSample(__instance))
+                    // tests have priority, samples are collected when no test can be started or continued now
+                    if (LabTestingHelper.TryGoForTest(__instance) || BehaviorLabSpecialistPatch.TryGoForSample(__instance))
                     {
                         return false;
                     }
@@ -780,6 +785,61 @@ namespace ModAdvancedGameChanges.Lopital
                 }
             }
 
+            return false;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorLabSpecialist), "UpdateStateGoingForSample")]
+        public static bool UpdateStateGoingForSamplePrefix(BehaviorLabSpecialist __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            LabTestingHelper.UpdateGoingForSample(__instance);
+            return false;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorLabSpecialist), "UpdateStateTakingSample")]
+        public static bool UpdateStateTakingSamplePrefix(BehaviorLabSpecialist __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            LabTestingHelper.UpdateTakingSample(__instance);
+            return false;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorLabSpecialist), "UpdateStateGoingToEquipment")]
+        public static bool UpdateStateGoingToEquipmentPrefix(BehaviorLabSpecialist __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            return LabTestingHelper.CheckGoingToEquipment(__instance);
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorLabSpecialist), "UpdateStateStoppedUsingEquipment")]
+        public static bool UpdateStateStoppedUsingEquipmentPrefix(BehaviorLabSpecialist __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            LabTestingHelper.UpdateStoppedUsingEquipment(__instance);
             return false;
         }
 
@@ -849,8 +909,7 @@ namespace ModAdvancedGameChanges.Lopital
                 __instance.m_state.m_currentLabProcedure = labProcedure;
                 Room laboratory = labProcedure.m_state.m_statLab.GetEntity();
 
-                TileObject fridge = MapScriptInterface.Instance.FindClosestFreeObjectWithTag(
-                    __instance.m_entity, null, __instance.GetComponent<WalkComponent>().GetCurrentTile(), laboratory, Tags.Vanilla.MedicalFridge, AccessRights.STAFF, false, null, false);
+                TileObject fridge = LabTestingHelper.FindFridge(__instance, laboratory);
 
                 if (fridge != null)
                 {
@@ -883,26 +942,35 @@ namespace ModAdvancedGameChanges.Lopital
                 LabProcedure currentSample = __instance.m_state.m_currentLabProcedure.GetEntity();
                 Room laboratory = currentSample?.m_state.m_statLab.GetEntity();
 
+                List<LabProcedure> storedSamples = new List<LabProcedure>();
+
                 if (laboratory != null)
                 {
-                    int storedSamples = 0;
-
                     foreach (LabProcedure labProcedure in LaboratoryHelper.GetCarriedSamples(currentSample).Where(lp => lp.m_state.m_statLab.GetEntity() == laboratory))
                     {
                         labProcedure.SwitchState(LabProcedureState.DeliveredToStatLab);
-                        storedSamples++;
+                        storedSamples.Add(labProcedure);
 
                         Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, sample {labProcedure.m_state.m_examination.Entry.DatabaseID} of patient {labProcedure.m_state.m_patient.GetEntity()?.Name ?? "NULL"} stored in fridge");
                     }
 
-                    if (storedSamples > 0)
+                    if (storedSamples.Count > 0)
                     {
                         __instance.GetComponent<EmployeeComponent>().AddSkillPoints(
-                            Skills.Vanilla.SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION, storedSamples * Tweakable.Mod.LabSpecialistCollectSampleSkillPoints(), true);
+                            Skills.Vanilla.SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION, storedSamples.Count * Tweakable.Mod.LabSpecialistCollectSampleSkillPoints(), true);
                     }
                 }
 
                 LabProcedure nextSample = BehaviorLabSpecialistPatch.GetDeliveredSample(__instance);
+
+                // samples carried together are found by the cabinet, so the fridge is set after search for the next sample;
+                // the lab specialist still stands at the fridge, it is the closest one
+                TileObject fridge = (storedSamples.Count > 0) ? LabTestingHelper.FindFridge(__instance, laboratory) : null;
+
+                if (fridge != null)
+                {
+                    storedSamples.ForEach(lp => lp.m_state.m_usedEquipment = fridge);
+                }
 
                 if (nextSample != null)
                 {
@@ -921,7 +989,18 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         /// <summary>
-        /// Sends the lab specialist for the oldest waiting sample, its laboratory is selected when the sample is taken from the cabinet.
+        /// Checks whether idle lab specialist should look for samples: immediately after becoming idle and then twice in a second.
+        /// </summary>
+        private static bool IsTimeToSelectSample(BehaviorLabSpecialist instance, float deltaTime)
+        {
+            float previousTime = instance.m_state.m_timeInState - deltaTime;
+
+            return (previousTime <= 0f)
+                || (Mathf.FloorToInt(previousTime / BehaviorLabSpecialistPatch.SelectSampleInterval) != Mathf.FloorToInt(instance.m_state.m_timeInState / BehaviorLabSpecialistPatch.SelectSampleInterval));
+        }
+
+        /// <summary>
+        /// Sends the lab specialist for the first waiting sample (by priority, then by time), its laboratory is selected when the sample is taken from the cabinet.
         /// </summary>
         private static bool TryGoForSample(BehaviorLabSpecialist instance)
         {
@@ -933,9 +1012,8 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             TileObject cabinet = labProcedure.m_state.m_usedEquipment.GetEntity();
-            GameDBExamination labTest = labProcedure.m_state.m_examination.Entry.LabTestingExaminationRef.Entry;
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, going for sample {labProcedure.m_state.m_examination.Entry.DatabaseID} of patient {labProcedure.m_state.m_patient.GetEntity().Name}");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, going for sample {labProcedure.m_state.m_examination.Entry.DatabaseID} of patient {labProcedure.m_state.m_patient.GetEntity().Name} (priority {LaboratoryHelper.GetPriorityText(labProcedure)})");
 
             labProcedure.m_state.m_statLab = null;
             labProcedure.SwitchState(LabProcedureState.SampleBeingDelivered);
@@ -943,14 +1021,7 @@ namespace ModAdvancedGameChanges.Lopital
             instance.m_state.m_currentLabProcedure = labProcedure;
             instance.SwitchState(LabSpecialistState.GoingForSampleFromHospitalizedPatient);
 
-            if (labTest.CustomIconBigAssetRef != null)
-            {
-                instance.GetComponent<SpeechComponent>().SetBubble("BUBBLE_EMPTY", labTest.CustomIconBigAssetRef.XmlID, 4f);
-            }
-            else
-            {
-                instance.GetComponent<SpeechComponent>().SetBubble("BUBBLE_EMPTY", labTest.IconIndex, 4f);
-            }
+            LaboratoryHelper.ShowTestBubble(instance, labProcedure);
 
             instance.GetComponent<WalkComponent>().SetDestination(cabinet.GetDefaultUsePosition(), cabinet.GetFloorIndex(), MovementType.WALKING);
 
