@@ -55,6 +55,20 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Sample of the patient was lost, the patient waits for doctor again (when there is no other unfinished lab test).
+        /// </summary>
+        public static void OnSampleLost(BehaviorPatient patient)
+        {
+            if (!patient.GetComponent<HospitalizationComponent>().IsHospitalized())
+            {
+                patient.m_state.m_continuousWaitingTime = 0f;
+            }
+
+            LabResultsHelper.Forget(patient);
+            LabResultsHelper.SortQueue(patient);
+        }
+
+        /// <summary>
         /// Checks whether the patient in waiting room waits only for results of lab tests.
         /// </summary>
         public static bool UpdateWaiting(BehaviorPatient patient)

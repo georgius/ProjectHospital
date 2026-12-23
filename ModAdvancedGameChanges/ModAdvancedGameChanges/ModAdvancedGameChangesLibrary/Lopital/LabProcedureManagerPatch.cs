@@ -30,6 +30,8 @@ namespace ModAdvancedGameChanges.Lopital
                 }
             }
 
+            SampleStorageHelper.Update();
+
             // original method removes finished lab procedures
             return true;
         }

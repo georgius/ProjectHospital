@@ -63,6 +63,7 @@
     <Compile Include="Helpers\LaboratoryHelper.cs" />
     <Compile Include="Helpers\LaboratoryVisitorsHelper.cs" />
     <Compile Include="Helpers\LabTestingHelper.cs" />
+    <Compile Include="Helpers\SampleStorageHelper.cs" />
     <Compile Include="Helpers\RealisticLabTestsHelper.cs" />
     <Compile Include="Helpers\CabinetHelper.cs" />
     <Compile Include="Helpers\CollapseHelper.cs" />
@@ -128,6 +129,10 @@
     <Compile Include="Lopital\ProcedureScriptExaminationReceptionFastPatch.cs" />
     <Compile Include="Lopital\LabProcedureManagerPatch.cs" />
     <Compile Include="Lopital\LabProcedurePatch.cs" />
+    <Compile Include="Lopital\CompositeObjectPatch.cs" />
+    <Compile Include="Lopital\TileObjectPatch.cs" />
+    <Compile Include="Lopital\TileObjectsPatch.cs" />
+    <Compile Include="Lopital\UndoManagerPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptExaminationGeneralEquipmentPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptTreatmentProcedurePatch.cs" />
     <Compile Include="Lopital\ProcedureScriptExaminationUrineAnalysisPatch.cs" />
@@ -149,7 +154,9 @@
     <Compile Include="Lopital\SkillPatch.cs" />
     <Compile Include="Lopital\SkillSetPatch.cs" />
     <Compile Include="Lopital\WalkComponentPatch.cs" />
+    <Compile Include="MapEditorUIControllerPatch.cs" />
     <Compile Include="ModAdvancedGameChanges.cs" />
+    <Compile Include="ObjectMoverPatch.cs" />
     <Compile Include="PatientsTablePatch.cs" />
     <Compile Include="PopupPanelControllerPatch.cs" />
     <Compile Include="SelectSpecializationFloatingControllerPatch.cs" />

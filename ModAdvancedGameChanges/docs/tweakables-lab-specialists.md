@@ -98,6 +98,14 @@ Started tests, samples in fridges and samples in cabinets are each ordered by pr
 A cabinet is reserved only for the time necessary. The lab specialist reserves it after coming to the room and releases it after taking the samples, also during an examination, when the doctor is not using the cabinet.
 When the doctor is just using it, the lab specialist waits in the room, and when the lab specialist is using it, the doctor waits.
 
+### Build mode
+Cabinets, fridges and laboratory equipment with a sample inside:
+- cannot be deleted until the sample is taken or discarded (same as objects in use in the vanilla game). It applies also to an object which is just being moved (*Delete* key),
+- can be moved one by one and the samples stay inside, also when moving is cancelled or undone. A sample in a moved fridge or equipment is tested in the laboratory where the object stands now. When it is not a laboratory for the test, the sample is lost after leaving build mode. A cabinet can be moved anywhere,
+- cannot be moved together with a whole area, the area is shown as in use.
+
+When the object with a sample disappears in any other way, the sample is lost. The patient does not get any results and a doctor can order the same examination again. In the vanilla game the patient gets the results without any work of the laboratory.
+
 The test is done by a free lab specialist who has the skill required by the test and the role for the patient (same as for collecting), with the highest *Advanced biochemistry* skill, then the highest *Biochemistry* skill. When there are more of them, one is chosen randomly.
 
 The lab specialist goes to the fridge, takes one sample and goes directly to the equipment for the first step in the same laboratory. When the equipment works alone, the sample stays in it and the lab specialist is free: he or she can start a test of another sample, or collect samples.

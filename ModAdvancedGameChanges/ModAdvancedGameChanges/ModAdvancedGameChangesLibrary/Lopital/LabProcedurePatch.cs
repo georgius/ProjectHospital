@@ -29,5 +29,21 @@ namespace ModAdvancedGameChanges.Lopital
             // no limit, lab tests need their time
             return ViewSettingsPatch.m_enabled ? float.MaxValue : 1f;
         }
+
+        // vanilla: called when drawing bubbles, finishes the test (results without any work) when the object with the sample does not exist
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(LabProcedure), nameof(LabProcedure.ShouldShowBubble))]
+        public static bool ShouldShowBubblePrefix(LabProcedure __instance, ref bool __result)
+        {
+            if ((!ViewSettingsPatch.m_enabled) || (__instance.m_state.m_usedEquipment.GetEntity() != null))
+            {
+                // allow original method to run
+                return true;
+            }
+
+            // the sample is lost, see SampleStorageHelper.Update
+            __result = false;
+            return false;
+        }
     }
 }
