@@ -146,7 +146,7 @@ In the vanilla game the test of a player-controlled patient who is going to the 
 ## Lab test reports
 The last step of every lab test (also without the option **[AGC] Realistic laboratory tests**) is a report. The results are ready when the report is finished, for clinic and hospitalized patients.
 
-- The report is written at a desk with computer in the laboratory of the test, the desk is reserved for that time. When all desks in the laboratory are in use, the lab specialist writes the report at his/her own desk in the *On-call room*. Without any desk he/she writes it where he/she stands.
+- The report is written at a desk with computer in the laboratory of the test, the desk is reserved for that time. When all desks in the laboratory are in use, the lab specialist writes the report at his/her own desk in the *On-call room*. Without any desk he/she writes it where he/she stands. The computer in the laboratory is turned on only while the report is written.
 - The time is the base time of the lab test (`AGC_TWEAKABLE_LAB_TEST_REPORT_*_MINUTES`) divided by the level of *Documentation* skill.
 - The same rules as for other steps apply: the lab specialist who finished the test continues with the report, unless he/she has to leave or a more urgent started test is waiting. Then any free lab specialist with the skill required by the test and the role for the patient writes the report.
 - A started report is always finished, also at the end of the shift or after dismissal.

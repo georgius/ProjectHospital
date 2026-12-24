@@ -329,8 +329,7 @@ namespace ModAdvancedGameChanges.Lopital
 
             this.m_writingStarted = true;
 
-            // screen of the computer in use, frame 1 is the default one (computer not in use)
-            desk?.GetComponent<AnimatedObjectComponent>()?.ForceFrame(UnityEngine.Random.Range(2, 5));
+            this.TurnOnComputer(employee, desk);
 
             if (this.IsSeated(employee))
             {
@@ -358,6 +357,60 @@ namespace ModAdvancedGameChanges.Lopital
             employee.GetComponent<SoundSourceComponent>()?.PlaySoundEvent(Sounds.Vanilla.ComputerTyping, SoundEventCategory.SFX, 1f, 0f, true, false);
         }
 
+        /// <summary>
+        /// Turns on the computer with documents on the screen.
+        /// </summary>
+        private void TurnOnComputer(Entity employee, TileObject desk)
+        {
+            if (desk == null)
+            {
+                return;
+            }
+
+            if (!ProcedureScriptReport.IsOwnDesk(employee, desk))
+            {
+                // light of own desk is controlled by behavior of the employee
+                desk.SetLightEnabled(true);
+            }
+
+            desk.GetComponent<AnimatedObjectComponent>()?.ForceFrame(ProcedureScriptReport.COMPUTER_FRAME_DOCUMENTS);
+        }
+
+        /// <summary>
+        /// Turns off the computer after the report. Computer at own desk stays on, the employee turns it off when going home.
+        /// </summary>
+        private void TurnOffComputer(Entity employee, TileObject desk)
+        {
+            if (desk == null)
+            {
+                return;
+            }
+
+            if (ProcedureScriptReport.IsOwnDesk(employee, desk))
+            {
+                desk.GetComponent<AnimatedObjectComponent>()?.ForceFrame(ProcedureScriptReport.COMPUTER_FRAME_DOCUMENTS);
+                return;
+            }
+
+            Entity chairUser = EmployeeComponent.GetChairForItem(desk)?.User;
+
+            if ((chairUser != null) && (chairUser != employee))
+            {
+                // somebody else already works there
+                return;
+            }
+
+            desk.SetLightEnabled(false);
+            desk.GetComponent<AnimatedObjectComponent>()?.ForceFrame(ProcedureScriptReport.COMPUTER_FRAME_OFF);
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, computer turned off");
+        }
+
+        private static bool IsOwnDesk(Entity employee, TileObject desk)
+        {
+            return employee.GetComponent<EmployeeComponent>().m_state.m_workDesk.GetEntity() == desk;
+        }
+
         private void Finish(bool releaseEmployee, bool completed)
         {
             ProcedureScene scene = this.m_stateData.m_procedureScene;
@@ -365,7 +418,7 @@ namespace ModAdvancedGameChanges.Lopital
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, {(completed ? "finished" : "stopped")} report of {this.GetSubject()}");
 
-            scene.m_equipment[ProcedureScriptReport.EQUIPMENT_DESK].GetEntity()?.GetComponent<AnimatedObjectComponent>()?.ForceFrame(1);
+            this.TurnOffComputer(employee, this.GetDesk());
 
             if (releaseEmployee)
             {
@@ -425,6 +478,10 @@ namespace ModAdvancedGameChanges.Lopital
 
         private const int EQUIPMENT_DESK = 0;
         private const int EQUIPMENT_CHAIR = 1;
+
+        // frames of computers and laptops: 0 off, 1 documents, 2 card game, 3 and 4 web pages
+        private const int COMPUTER_FRAME_OFF = 0;
+        private const int COMPUTER_FRAME_DOCUMENTS = 1;
 
         public const string STATE_FULFILLING_NEEDS = "FULFILLING_NEEDS";
         public const string STATE_GOING_TO_DESK = "GOING_TO_DESK";
