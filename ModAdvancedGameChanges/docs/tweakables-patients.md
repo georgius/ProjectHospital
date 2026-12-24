@@ -8,11 +8,24 @@
 | AGC_TWEAKABLE_AMBIGUOUS_LEAVE_MINUTES | int | 10 | 1 | | The time in game minutes after which the patient blocked by ambiguous results (no planned examinations or treatments and no diagnosis) is sent home. |
 | AGC_TWEAKABLE_COMPLICATED_DECISION_MINUTES | int | 3 | 1 | | The time in game minutes after which the AI decides about the patient blocked by complicated diagnosis: schedules next examination, or sends the patient home if no examination is possible. |
 
+# Patients go through emergency
+When the option **[AGC] Patients go through emergency** is turned on (default), all walk-in patients generated for the day come to *Emergency* first. No one comes directly to a specialized department with a referral,
+patients get there only from *Emergency* (transferred by a doctor of *Emergency*, or taken by a free doctor of the specialized department). When the option is turned off, some patients come with a referral directly to a specialized department, as in vanilla.
+Immobile patients are not affected. The option requires restart of game after changing.
+
+With the option turned on, specialized departments (all departments with clinic except *Emergency*, including DLCs and other mods) have no reception and no waiting room. *Radiology* keeps its waiting room.
+Patients of specialized departments wait in the waiting room of *Emergency* (the least full one, if there are more), also after examination in *Radiology*. Who does not find a place to sit or stand there goes home.
+The clinic of a specialized department works only when *Emergency* has a usable waiting room, otherwise the department shows missing rooms.
+Receptions and waiting rooms built before stay in the department, but nobody uses them and they can be removed.
+
+Doctors of specialized departments call their patients from the waiting room of *Emergency*, and a free one can also take a suitable patient of *Emergency*, see [Waiting rooms](#waiting-rooms).
+
 # Waiting rooms
 Every time the patient comes to the waiting room of any department (also when returning from another department or after fulfilling needs elsewhere),
 he/she first takes a ticket from a free queue machine (if there is any), then sits down or stands and waits.
 The patient who did not leave the waiting room (e.g. used phone) does not take a new ticket.
-The patient transferred to another department while waiting goes to the waiting room of the new department (after fulfilling current need).
+The patient transferred to another department while waiting goes to the waiting room of the new department (after fulfilling current need). It can be the waiting room of *Emergency*, see [Patients go through emergency](#patients-go-through-emergency).
+When the waiting room is removed or rebuilt while patients wait there, they go to another (or the rebuilt) waiting room. They go home if there is none or if it is full.
 
 Patients in the waiting room are called in this order:
 1. patients with code blue,
@@ -23,6 +36,21 @@ Patients in the waiting room are called in this order:
    3. patients in progress: after the interview, or released by a doctor who took a break (see [needs fulfilling](needs-fulfilling.md)),
    4. other (new) patients,
 4. patients waiting longer.
+
+When patients of more departments wait in the waiting room of *Emergency* (option **[AGC] Patients go through emergency** turned on), the order is the same, but each department has its own turn:
+the first patient of each department can be called, so patients of one department do not block the others.
+
+With the same option turned on, a patient of a specialized department can be called by any free doctor from clinic offices of the department, the closest one is chosen. The office does not have to be near the waiting room.
+
+A doctor from a clinic office of a specialized department who has no own patients to call can take a patient of *Emergency* from the waiting room (with the same option turned on). The first suitable patient in the order above is taken:
+- diagnosis of the doctor's department is more probable than diagnosis of any other department (by known symptoms and occurrence of diseases), otherwise the patient would often return to *Emergency* after the interview,
+- the doctor has something to examine there,
+- all examinations already planned can be done there,
+- the patient has no diagnosis and no assigned doctor, and does not wait for radiology or for results of examinations,
+- no doctor of *Emergency* is free (otherwise he/she calls the patient).
+
+The patient is transferred to the doctor's department. Own patients go first: while any of them only fulfills needs or is on the way to the waiting room, the doctor waits for him/her.
+Doctors and patients controlled by player are not affected.
 
 The priority is set at reception by the most dangerous known symptom. The patient who skips reception (no reception or no receptionist, e.g. at night) has low priority,
 it is raised after the interview with doctor, if a more dangerous symptom is found.
@@ -47,7 +75,7 @@ The patient who went home returns to the hospital on the next day (between 8:15 
 - some lab tests of the patient are not finished (not when the patient was already treated for the correct diagnosis and sent home), or
 - the patient was treated for a wrong diagnosis.
 
-Symptoms of the returning patient are already known, so the patient skips reception and goes directly to the waiting room of his/her department.
+Symptoms of the returning patient are already known, so the patient skips reception and goes directly to the waiting room of his/her department (or of *Emergency*, see [Patients go through emergency](#patients-go-through-emergency)).
 The priority is set by the most dangerous known symptom, the waiting time starts from zero, and the patient can be called by any free doctor. All other rules of the waiting room apply.
 Patients who died, were transferred to another hospital or came because of an event do not return. Immobile patients are brought by ambulance as in the vanilla game.
 
@@ -64,6 +92,10 @@ The same applies to the patient whose visit takes longer than vanilla `TWEAKABLE
 
 Patients controlled by player get the results too, but they are called as usual and the player decides about the next step.
 When a hospitalized patient has no examination left for diagnoses of the current department, examinations of all other possible diagnoses are used.
+
+# Treatment of the main symptom
+When the doctor cannot prescribe the treatment of the main symptom (it needs a doctor or an office of another department), the diagnosed patient goes to the department of the diagnosis. Treatments already planned by the first doctor are done there first, then the doctor plans the treatment of the main symptom. When it is not possible even there, the patient is reported as without treatment as in the vanilla game.
+The patient controlled by player returns to the doctor when all planned treatments are done and the main symptom is not treated or the diagnosis is not selected, and waits for the player's decision. When the player then selects the diagnosis and its main symptom is already treated, the patient leaves as treated.
 
 # Differential diagnosis
 When the option **[AGC] Limit clinic employees level** is turned on (default), differential diagnosis is not available for clinic patients, regardless of their doctor's skills. Hospitalized patients are not affected.

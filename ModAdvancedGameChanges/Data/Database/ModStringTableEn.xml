@@ -50,7 +50,7 @@
 			
 			<GameDBLocalizedString>
 				<LocID>AGC_OPTION_PATIENTS_ONLY_EMERGENCY</LocID>
-				<Text>[AGC] Patients go through emergency</Text>
+				<Text>[AGC] Patients go through emergency (requires restart)</Text>
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>

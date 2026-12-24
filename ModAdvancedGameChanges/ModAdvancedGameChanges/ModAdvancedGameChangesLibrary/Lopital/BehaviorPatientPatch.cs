@@ -200,12 +200,17 @@ namespace ModAdvancedGameChanges.Lopital
                 }
             }
 
-            // patient stays in current waiting room only if it belongs to his/her department
+            Department department = __instance.m_state.m_department.GetEntity();
+            Department waitingDepartment = SpecializedClinicHelper.GetWaitingDepartment(__instance);
+
+            // patient stays in current waiting room only if it belongs to his/her department (or to emergency for specialized departments)
             // (it does not after radiology examination or when the patient was transferred while fulfilling needs in waiting room)
             if ((room == null) || (room.m_roomPersistentData.m_roomType.Entry != waitingRoomType)
-                || (room.m_roomPersistentData.m_department.GetEntity() != __instance.m_state.m_department.GetEntity()))
+                || (room.m_roomPersistentData.m_department.GetEntity() != waitingDepartment))
             {
-                room = MapScriptInterface.Instance.FindLeastFullRoomAroundOutpatientOffice(waitingRoomType, __instance.m_state.m_department.GetEntity());
+                room = (waitingDepartment == department)
+                    ? MapScriptInterface.Instance.FindLeastFullRoomAroundOutpatientOffice(waitingRoomType, department)
+                    : SpecializedClinicHelper.FindWaitingRoom(__instance);
             }
 
             if (room != null)
@@ -231,7 +236,8 @@ namespace ModAdvancedGameChanges.Lopital
 
             if (__instance.m_state.m_waitingRoom != null)
             {
-                __instance.m_state.m_waitingRoom.GetEntity().DequeueCharacter(__instance.m_entity);
+                // the room does not exist when it was removed in build mode
+                __instance.m_state.m_waitingRoom.GetEntity()?.DequeueCharacter(__instance.m_entity);
                 __instance.m_state.m_waitingRoom = null;
             }
 
@@ -544,7 +550,7 @@ namespace ModAdvancedGameChanges.Lopital
                 return true;
             }
 
-            string department = StringTable.GetInstance().GetLocalizedText(__instance.m_state.m_department.GetEntity().m_departmentPersistentData.m_departmentType.Entry);
+            string department = StringTable.GetInstance().GetLocalizedText((SpecializedClinicHelper.GetWaitingDepartment(__instance) ?? __instance.m_state.m_department.GetEntity()).m_departmentPersistentData.m_departmentType.Entry);
             NotificationManager.GetInstance().AddMessage(__instance.m_entity, Notifications.Vanilla.NOTIF_NO_WAITING_ROOM, department, string.Empty, string.Empty, 0, 0, 0, 0, null, null);
 
             return false;
@@ -1291,6 +1297,14 @@ namespace ModAdvancedGameChanges.Lopital
                             __instance.TryToStartScheduledExamination();
                             __instance.m_state.m_waitingForPlayer = false;
                         }
+                        else if (BehaviorPatientPatch.IsTreatmentFinished(__instance))
+                        {
+                            // player selected the diagnosis after the treatment
+                            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, controlled by player, diagnosed and already treated");
+
+                            __instance.m_state.m_waitingForPlayer = false;
+                            BehaviorPatientPatch.FinishTreatment(__instance);
+                        }
                         else if (__instance.m_state.m_waitingForPlayer)
                         {
                             __instance.CheckPlayerControlTimes(__instance.m_state.m_playerControlwaitingTime);
@@ -1344,30 +1358,19 @@ namespace ModAdvancedGameChanges.Lopital
                 {
                     if (!BehaviorPatientPatch.HandleDiedSentHome(__instance))
                     {
-                        if (__instance.HasBeenTreated()
-                            && ((procedureComponent.m_state.m_procedureQueue.m_plannedExaminationStates.Count == 0)
-                                || (!__instance.m_state.m_medicalCondition.HasCriticalHiddenSymptom())))
+                        if (BehaviorPatientPatch.IsTreatmentFinished(__instance))
                         {
-                            // doctor have to fill report
-                            var doctor = __instance.m_state.m_doctor.GetEntity();
-                            var doctorEmployeeComponent = doctor.GetComponent<EmployeeComponent>();
-                            var doctorProcedureComponent = doctor.GetComponent<ProcedureComponent>();
-                            var fillingReportProcedure = Database.Instance.GetEntry<GameDBProcedure>(Procedures.Vanilla.DoctorFillingReports);
-
-                            if (doctorProcedureComponent.GetProcedureAvailabilty(fillingReportProcedure, doctor, doctorEmployeeComponent.m_state.m_department.GetEntity(), AccessRights.STAFF, EquipmentListRules.ONLY_FREE_SAME_FLOOR_PREFER_DPT) == ProcedureSceneAvailability.AVAILABLE)
-                            {
-                                doctorProcedureComponent.StartProcedure(fillingReportProcedure, doctor, doctorEmployeeComponent.m_state.m_department.GetEntity(), AccessRights.STAFF, EquipmentListRules.ONLY_FREE_SAME_FLOOR_PREFER_DPT);
-                            }
-
-                            __instance.SendHome();
-
-                            if (__instance.m_state.m_bookmarked)
-                            {
-                                NotificationManager.GetInstance().AddMessage(__instance.m_entity, Notifications.Vanilla.NOTIF_FAVORITE_PATIENT_TREATED, string.Empty, string.Empty, string.Empty, 0, 0, 0, 0, null, null);
-                            }
-
-                            InsuranceManager.Instance.UpdateInsuranceCompanyRequirementsAndObjectives(InsuranceCheckMode.IMMEDIATE);
-                            __instance.Leave(true, false, false);
+                            BehaviorPatientPatch.FinishTreatment(__instance);
+                        }
+                        else if (__instance.GetControlMode() != PatientControlMode.AI)
+                        {
+                            // patient is controlled by player, player decides about the next step
+                            BehaviorPatientPatch.ReturnToDoctor(__instance);
+                        }
+                        else if (BehaviorPatientPatch.TryToPlanMissingTreatment(__instance))
+                        {
+                            // main symptom is not treated yet, treatment was planned or patient goes elsewhere
+                            return false;
                         }
                         else
                         {
@@ -1851,7 +1854,7 @@ namespace ModAdvancedGameChanges.Lopital
 
                             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, department {__instance.GetDepartment().m_departmentPersistentData.m_departmentType.m_id}");
 
-                            Room room = MapScriptInterface.Instance.FindValidRoomWithType(Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.Reception), __instance.GetDepartment());
+                            Room room = SpecializedClinicHelper.FindReception(__instance);
 
                             if (room != null)
                             {
@@ -1868,7 +1871,7 @@ namespace ModAdvancedGameChanges.Lopital
                             {
                                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, no reception");
 
-                                room = MapScriptInterface.Instance.FindValidRoomWithType(Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.WaitingRoom), __instance.GetDepartment());
+                                room = SpecializedClinicHelper.FindWaitingRoom(__instance);
 
                                 if (room != null)
                                 {
@@ -1976,7 +1979,7 @@ namespace ModAdvancedGameChanges.Lopital
                                                 __instance.m_state.m_waitingRoom.GetEntity().DequeueCharacter(__instance.m_entity);
                                             }
 
-                                            Room room = MapScriptInterface.Instance.FindValidRoomWithType(Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.WaitingRoom), __instance.GetDepartment());
+                                            Room room = SpecializedClinicHelper.FindWaitingRoom(__instance);
 
                                             if (room != null)
                                             {
@@ -2003,7 +2006,7 @@ namespace ModAdvancedGameChanges.Lopital
                                 {
                                     Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, no receptionist, search for waiting room");
 
-                                    Room room = MapScriptInterface.Instance.FindValidRoomWithType(Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.WaitingRoom), __instance.GetDepartment());
+                                    Room room = SpecializedClinicHelper.FindWaitingRoom(__instance);
 
                                     if (room != null)
                                     {
@@ -2041,7 +2044,7 @@ namespace ModAdvancedGameChanges.Lopital
                         // tile reserved while waiting for registration (e.g. patient sent to other department meanwhile)
                         __instance.FreeWaitingRoom();
 
-                        Room room = MapScriptInterface.Instance.FindValidRoomWithType(Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.WaitingRoom), __instance.GetDepartment());
+                        Room room = SpecializedClinicHelper.FindWaitingRoom(__instance);
 
                         if (room != null)
                         {
@@ -2237,6 +2240,11 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 if (!__instance.GetComponent<WalkComponent>().IsBusy())
                 {
+                    if (BehaviorPatientPatch.LeaveRemovedWaitingRoom(__instance))
+                    {
+                        return false;
+                    }
+
                     LabResultsHelper.GiveResults(__instance);
                     RadiologyHelper.CancelUselessExaminations(__instance);
 
@@ -2349,7 +2357,7 @@ namespace ModAdvancedGameChanges.Lopital
                     }
 
                     // patient waiting for radiology examination does not need doctor
-                    if ((!radiologyNext) && __instance.m_state.m_waitingRoom.GetEntity().IsCharactersTurn(__instance.m_entity))
+                    if ((!radiologyNext) && SpecializedClinicHelper.IsOnTurn(__instance))
                     {
                         // assigned doctor with critical need is cleared, another free doctor can be assigned
                         BehaviorPatientPatch.ClearDoctorWithCriticalNeed(__instance);
@@ -2372,10 +2380,7 @@ namespace ModAdvancedGameChanges.Lopital
                         {
                             // try to choose random free doctor
 
-                            Entity doctor = MapScriptInterface.Instance.FindClosestFreeDoctorWithQualification(
-                                null, __instance.m_state.m_department.GetEntity(), __instance.m_state.m_waitingRoom.GetEntity(),
-                                __instance.GetComponent<WalkComponent>().GetCurrentTile(), __instance.GetComponent<WalkComponent>().GetFloorIndex(),
-                                null, __instance.m_entity, Database.Instance.GetEntry<GameDBEmployeeRole>(EmployeeRoles.Vanilla.Diagnostics));
+                            Entity doctor = SpecializedClinicHelper.FindFreeDoctor(__instance);
 
                             if ((doctor != null) && BehaviorPatientPatch.IsOnTurnAfterSorting(__instance))
                             {
@@ -2397,6 +2402,34 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         /// <summary>
+        /// Sends the patient to waiting room again when his/her waiting room was removed or rebuilt in build mode.
+        /// The patient goes home when there is no waiting room or no free place in it.
+        /// </summary>
+        /// <returns><c>true</c> when the waiting room does not exist and the patient was sent to another one or home.</returns>
+        private static bool LeaveRemovedWaitingRoom(BehaviorPatient instance)
+        {
+            if (instance.m_state.m_waitingRoom.GetEntity() != null)
+            {
+                return false;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, waiting room was removed, search for waiting room");
+
+            instance.FreeWaitingRoom();
+            instance.GoToWaitingRoom();
+
+            if (instance.m_state.m_patientState == PatientState.WaitingStandingIdle)
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, no free place in waiting room");
+
+                instance.SendHome();
+                instance.Leave(false, false, false);
+            }
+
+            return true;
+        }
+
+        /// <summary>
         /// Sorts the queue of waiting room again and checks if the patient is still on turn. The queue is sorted only when a patient comes
         /// or the priority is changed, but the order can change also while waiting (e.g. diagnosis after results from laboratory).
         /// </summary>
@@ -2406,7 +2439,7 @@ namespace ModAdvancedGameChanges.Lopital
 
             waitingRoom.SortQueue(waitingRoom.m_roomPersistentData.m_characterQueue);
 
-            return waitingRoom.IsCharactersTurn(instance.m_entity);
+            return SpecializedClinicHelper.IsOnTurn(instance);
         }
 
         /// <summary>
@@ -2421,6 +2454,108 @@ namespace ModAdvancedGameChanges.Lopital
                 || (procedureComponent.m_state.m_procedureQueue.m_plannedExaminationStates.Count > 0)
                 || (instance.m_state.m_medicalCondition.m_diagnosedMedicalCondition == null)
                 || (!instance.HasBeenCorrectlyTreated());
+        }
+
+        /// <summary>
+        /// Checks whether the main symptom of the diagnosis is treated and nothing necessary is planned.
+        /// </summary>
+        private static bool IsTreatmentFinished(BehaviorPatient instance)
+        {
+            ProcedureQueue procedureQueue = instance.GetComponent<ProcedureComponent>().m_state.m_procedureQueue;
+
+            return (procedureQueue.m_plannedTreatmentStates.Count == 0)
+                && instance.HasBeenTreated()
+                && ((procedureQueue.m_plannedExaminationStates.Count == 0)
+                    || (!instance.m_state.m_medicalCondition.HasCriticalHiddenSymptom()));
+        }
+
+        /// <summary>
+        /// The doctor writes a report and the treated patient leaves.
+        /// </summary>
+        private static void FinishTreatment(BehaviorPatient instance)
+        {
+            // doctor have to fill report
+            var doctor = instance.m_state.m_doctor.GetEntity();
+            var doctorEmployeeComponent = doctor.GetComponent<EmployeeComponent>();
+            var doctorProcedureComponent = doctor.GetComponent<ProcedureComponent>();
+            var fillingReportProcedure = Database.Instance.GetEntry<GameDBProcedure>(Procedures.Vanilla.DoctorFillingReports);
+
+            if (doctorProcedureComponent.GetProcedureAvailabilty(fillingReportProcedure, doctor, doctorEmployeeComponent.m_state.m_department.GetEntity(), AccessRights.STAFF, EquipmentListRules.ONLY_FREE_SAME_FLOOR_PREFER_DPT) == ProcedureSceneAvailability.AVAILABLE)
+            {
+                doctorProcedureComponent.StartProcedure(fillingReportProcedure, doctor, doctorEmployeeComponent.m_state.m_department.GetEntity(), AccessRights.STAFF, EquipmentListRules.ONLY_FREE_SAME_FLOOR_PREFER_DPT);
+            }
+
+            instance.SendHome();
+
+            if (instance.m_state.m_bookmarked)
+            {
+                NotificationManager.GetInstance().AddMessage(instance.m_entity, Notifications.Vanilla.NOTIF_FAVORITE_PATIENT_TREATED, string.Empty, string.Empty, string.Empty, 0, 0, 0, 0, null, null);
+            }
+
+            InsuranceManager.Instance.UpdateInsuranceCompanyRequirementsAndObjectives(InsuranceCheckMode.IMMEDIATE);
+            instance.Leave(true, false, false);
+        }
+
+        /// <summary>
+        /// Returns the patient to his/her doctor after the treatment as in the vanilla game. When the doctor is not available
+        /// or the patient is in another room, the patient goes to waiting room.
+        /// </summary>
+        private static void ReturnToDoctor(BehaviorPatient instance)
+        {
+            Entity doctor = (instance.m_state.m_doctor != null) ? instance.m_state.m_doctor.GetEntity() : null;
+            Room homeRoom = doctor?.GetComponent<EmployeeComponent>().m_state.m_homeRoom.GetEntity();
+
+            instance.m_entity.GetComponent<SpeechComponent>().HideBubble();
+            instance.m_state.m_waitingForPlayer = false;
+
+            string diagnosis = (instance.m_state.m_medicalCondition.m_diagnosedMedicalCondition != null)
+                ? instance.m_state.m_medicalCondition.m_diagnosedMedicalCondition.Entry.DatabaseID.ToString() : "NULL";
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, controlled by player, treatment not finished, diagnosis {diagnosis}, returning to doctor {doctor?.Name ?? "NULL"}");
+
+            if ((homeRoom == null) || (MapScriptInterface.Instance.GetRoomAt(instance.GetComponent<WalkComponent>()) != homeRoom))
+            {
+                instance.GoToWaitingRoom();
+            }
+            else
+            {
+                instance.SwitchState(PatientState.GoingToDoctor);
+            }
+        }
+
+        /// <summary>
+        /// Plans treatments again when all planned treatments are done, but the main symptom is not treated. The doctor who transfers
+        /// the diagnosed patient to another department plans treatments which he/she is able to prescribe, the doctor
+        /// in the other department then starts with them and the treatment of the main symptom is not planned.
+        /// </summary>
+        /// <returns><c>true</c> when the visit continues, <c>false</c> when there is nothing more to do for the patient.</returns>
+        private static bool TryToPlanMissingTreatment(BehaviorPatient instance)
+        {
+            if ((instance.m_state.m_medicalCondition.m_diagnosedMedicalCondition == null)
+                || instance.MainSymptomTreated())
+            {
+                return false;
+            }
+
+            if ((instance.m_state.m_doctor == null) || (instance.m_state.m_doctor.GetEntity() == null))
+            {
+                // treatments are planned by the next doctor
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, main symptom not treated, no doctor, going to waiting room");
+
+                instance.GoToWaitingRoom();
+                return true;
+            }
+
+            // can change department or block the patient when the treatment is not possible
+            instance.TryToScheduleTreatments(false);
+
+            var plannedTreatments = instance.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_plannedTreatmentStates;
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, main symptom not treated"
+                + $", planned treatments '{string.Join(", ", plannedTreatments.Select(pts => pts.m_treatment.Entry.DatabaseID.ToString()).ToArray())}'"
+                + $", department {instance.GetDepartment().GetDepartmentType().DatabaseID}, state {instance.m_state.m_patientState}");
+
+            return (plannedTreatments.Count > 0) || (instance.m_state.m_patientState != PatientState.BeingTreated);
         }
 
         /// <summary>

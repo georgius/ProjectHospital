@@ -218,7 +218,7 @@ namespace ModAdvancedGameChanges.Helpers
                 .Select(room => room.RoomDatabaseEntryRef.Entry);
         }
 
-        private static void RemoveRoomTypes(GameDBDepartment department, List<GameDBRoomType> roomTypes)
+        public static void RemoveRoomTypes(GameDBDepartment department, List<GameDBRoomType> roomTypes)
         {
             foreach (string name in m_roomListProperties)
             {
