@@ -226,7 +226,8 @@ namespace ModAdvancedGameChanges.Helpers
                     && (ls != labSpecialist)
                     && LaboratoryHelper.IsFreeForSamples(ls)
                     && (!NeedsHelper.HasCriticalNeed(ls.m_entity))
-                    && LaboratoryHelper.IsQualified(ls, labProcedure)));
+                    && LaboratoryHelper.IsQualified(ls, labProcedure)
+                    && LabTestingHelper.HasNextStepSkill(ls, labProcedure)));
 
             List<BehaviorLabSpecialist> bestTesters = testers
                 .Where(ls => testers.All(other => LaboratoryHelper.CompareBiochemistry(ls, other) >= 0))

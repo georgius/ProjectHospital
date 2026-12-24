@@ -68,7 +68,7 @@ namespace ModAdvancedGameChanges.Helpers
             laboratory = null;
             storage = null;
 
-            if (!LaboratoryHelper.IsQualified(labSpecialist, sample))
+            if ((!LaboratoryHelper.IsQualified(labSpecialist, sample)) || (!LabTestingHelper.HasNextStepSkill(labSpecialist, sample)))
             {
                 return false;
             }
@@ -77,6 +77,22 @@ namespace ModAdvancedGameChanges.Helpers
             storage = LabTestingHelper.GetFreeStorage(labSpecialist, sample, laboratory);
 
             return (storage != null) && LabTestingHelper.IsEquipmentAvailable(labSpecialist, sample, laboratory);
+        }
+
+        /// <summary>
+        /// Checks whether the lab specialist has the skill of the next step. Without it he or she can not use the equipment,
+        /// the sample waits for other lab specialist. Steps without own skill (e.g. the equipment works alone) can be done by anybody qualified for the test.
+        /// </summary>
+        public static bool HasNextStepSkill(BehaviorLabSpecialist labSpecialist, LabProcedure sample)
+        {
+            if (LabTestingHelper.IsLastStepFinished(sample))
+            {
+                return true;
+            }
+
+            string skill = RealisticLabTestsHelper.GetStepSkill(LabTestingHelper.GetNextStep(sample));
+
+            return (skill == null) || labSpecialist.GetComponent<EmployeeComponent>().HasSkill(skill);
         }
 
         private static List<LabProcedure> GetOrderedSamples(LabProcedureState state)
@@ -247,7 +263,7 @@ namespace ModAdvancedGameChanges.Helpers
 
         /// <summary>
         /// Goes to the equipment of the next step with the sample, finishes the test when there is no other step.
-        /// The sample waits when there is no free equipment.
+        /// The sample waits when there is no free equipment, or when the lab specialist does not have the skill of the step.
         /// </summary>
         private static void StartNextStep(BehaviorLabSpecialist labSpecialist)
         {
@@ -267,6 +283,12 @@ namespace ModAdvancedGameChanges.Helpers
 
             WalkComponent walkComponent = labSpecialist.GetComponent<WalkComponent>();
             string tag = LabTestingHelper.GetNextStep(sample).Tag;
+
+            if (!LabTestingHelper.HasNextStepSkill(labSpecialist, sample))
+            {
+                LabTestingHelper.StopTesting(labSpecialist, $"no skill {RealisticLabTestsHelper.GetStepSkill(LabTestingHelper.GetNextStep(sample))} for {tag}");
+                return;
+            }
 
             TileObject equipment = LabTestingHelper.FindEquipment(labSpecialist, sample, sample.m_state.m_statLab.GetEntity(), tag);
 
@@ -289,7 +311,7 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Gets skill level which divides time of the blocking step. A lab specialist without the skill of the step counts as the lowest level.
+        /// Gets skill level which divides time of the blocking step. A lab specialist without the skill of the step can not do it, see <see cref="HasNextStepSkill"/>.
         /// Steps without own skill use both biochemistry skills together (same as vanilla).
         /// </summary>
         private static float GetStepSkillLevel(BehaviorLabSpecialist labSpecialist, RequiredEquipment step)
