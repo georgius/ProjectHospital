@@ -200,12 +200,17 @@ namespace ModAdvancedGameChanges.Lopital
                 }
             }
 
-            // patient stays in current waiting room only if it belongs to his/her department
+            Department department = __instance.m_state.m_department.GetEntity();
+            Department waitingDepartment = SpecializedClinicHelper.GetWaitingDepartment(__instance);
+
+            // patient stays in current waiting room only if it belongs to his/her department (or to emergency for specialized departments)
             // (it does not after radiology examination or when the patient was transferred while fulfilling needs in waiting room)
             if ((room == null) || (room.m_roomPersistentData.m_roomType.Entry != waitingRoomType)
-                || (room.m_roomPersistentData.m_department.GetEntity() != __instance.m_state.m_department.GetEntity()))
+                || (room.m_roomPersistentData.m_department.GetEntity() != waitingDepartment))
             {
-                room = MapScriptInterface.Instance.FindLeastFullRoomAroundOutpatientOffice(waitingRoomType, __instance.m_state.m_department.GetEntity());
+                room = (waitingDepartment == department)
+                    ? MapScriptInterface.Instance.FindLeastFullRoomAroundOutpatientOffice(waitingRoomType, department)
+                    : SpecializedClinicHelper.FindWaitingRoom(__instance);
             }
 
             if (room != null)
@@ -544,7 +549,7 @@ namespace ModAdvancedGameChanges.Lopital
                 return true;
             }
 
-            string department = StringTable.GetInstance().GetLocalizedText(__instance.m_state.m_department.GetEntity().m_departmentPersistentData.m_departmentType.Entry);
+            string department = StringTable.GetInstance().GetLocalizedText((SpecializedClinicHelper.GetWaitingDepartment(__instance) ?? __instance.m_state.m_department.GetEntity()).m_departmentPersistentData.m_departmentType.Entry);
             NotificationManager.GetInstance().AddMessage(__instance.m_entity, Notifications.Vanilla.NOTIF_NO_WAITING_ROOM, department, string.Empty, string.Empty, 0, 0, 0, 0, null, null);
 
             return false;
@@ -1851,7 +1856,7 @@ namespace ModAdvancedGameChanges.Lopital
 
                             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, department {__instance.GetDepartment().m_departmentPersistentData.m_departmentType.m_id}");
 
-                            Room room = MapScriptInterface.Instance.FindValidRoomWithType(Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.Reception), __instance.GetDepartment());
+                            Room room = SpecializedClinicHelper.FindReception(__instance);
 
                             if (room != null)
                             {
@@ -1868,7 +1873,7 @@ namespace ModAdvancedGameChanges.Lopital
                             {
                                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, no reception");
 
-                                room = MapScriptInterface.Instance.FindValidRoomWithType(Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.WaitingRoom), __instance.GetDepartment());
+                                room = SpecializedClinicHelper.FindWaitingRoom(__instance);
 
                                 if (room != null)
                                 {
@@ -1976,7 +1981,7 @@ namespace ModAdvancedGameChanges.Lopital
                                                 __instance.m_state.m_waitingRoom.GetEntity().DequeueCharacter(__instance.m_entity);
                                             }
 
-                                            Room room = MapScriptInterface.Instance.FindValidRoomWithType(Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.WaitingRoom), __instance.GetDepartment());
+                                            Room room = SpecializedClinicHelper.FindWaitingRoom(__instance);
 
                                             if (room != null)
                                             {
@@ -2003,7 +2008,7 @@ namespace ModAdvancedGameChanges.Lopital
                                 {
                                     Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, no receptionist, search for waiting room");
 
-                                    Room room = MapScriptInterface.Instance.FindValidRoomWithType(Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.WaitingRoom), __instance.GetDepartment());
+                                    Room room = SpecializedClinicHelper.FindWaitingRoom(__instance);
 
                                     if (room != null)
                                     {
@@ -2041,7 +2046,7 @@ namespace ModAdvancedGameChanges.Lopital
                         // tile reserved while waiting for registration (e.g. patient sent to other department meanwhile)
                         __instance.FreeWaitingRoom();
 
-                        Room room = MapScriptInterface.Instance.FindValidRoomWithType(Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.WaitingRoom), __instance.GetDepartment());
+                        Room room = SpecializedClinicHelper.FindWaitingRoom(__instance);
 
                         if (room != null)
                         {

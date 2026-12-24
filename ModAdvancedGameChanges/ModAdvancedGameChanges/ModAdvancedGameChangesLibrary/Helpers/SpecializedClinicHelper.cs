@@ -56,6 +56,63 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Checks whether patients of the department wait in emergency.
+        /// </summary>
+        private static bool IsWaitingInEmergency(Department department)
+        {
+            return ViewSettingsPatch.m_patientsThroughEmergency[SettingsManager.Instance.m_viewSettings].m_value
+                && SpecializedClinicHelper.IsSpecializedClinic(department?.GetDepartmentType());
+        }
+
+        /// <summary>
+        /// Gets the department in which the patient waits for doctor: emergency for patients of specialized departments, otherwise the patient's department.
+        /// </summary>
+        public static Department GetWaitingDepartment(BehaviorPatient patient)
+        {
+            Department department = patient.m_state.m_department.GetEntity();
+
+            return SpecializedClinicHelper.IsWaitingInEmergency(department)
+                ? MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.Emergency))
+                : department;
+        }
+
+        /// <summary>
+        /// Finds a reception for the patient. Receptions of specialized departments (built before) are not used.
+        /// </summary>
+        public static Room FindReception(BehaviorPatient patient)
+        {
+            Department department = patient.m_state.m_department.GetEntity();
+
+            return SpecializedClinicHelper.IsWaitingInEmergency(department)
+                ? null
+                : MapScriptInterface.Instance.FindValidRoomWithType(Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.Reception), department);
+        }
+
+        /// <summary>
+        /// Finds a valid waiting room for the patient. Patients of specialized departments get the least full waiting room of emergency,
+        /// waiting rooms of their departments (built before) are not used.
+        /// </summary>
+        public static Room FindWaitingRoom(BehaviorPatient patient)
+        {
+            GameDBRoomType waitingRoomType = Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.WaitingRoom);
+            Department department = SpecializedClinicHelper.GetWaitingDepartment(patient);
+
+            if (department == null)
+            {
+                return null;
+            }
+
+            if (department == patient.m_state.m_department.GetEntity())
+            {
+                return MapScriptInterface.Instance.FindValidRoomWithType(waitingRoomType, department);
+            }
+
+            return MapScriptInterface.Instance.FindValidRoomsWithType(waitingRoomType, department)
+                .OrderBy(r => (float)r.m_roomPersistentData.m_characterQueue.Count / System.Math.Max(1, r.m_roomPersistentData.m_chairCount))
+                .FirstOrDefault();
+        }
+
+        /// <summary>
         /// Checks whether the patient in waiting room is on turn. Patients of more departments wait in emergency, each department has its own turn:
         /// the patient is on turn when no patient of the same department is before him/her in the queue. In other waiting rooms the first patient is on turn.
         /// </summary>
