@@ -8,6 +8,11 @@
 | AGC_TWEAKABLE_AMBIGUOUS_LEAVE_MINUTES | int | 10 | 1 | | The time in game minutes after which the patient blocked by ambiguous results (no planned examinations or treatments and no diagnosis) is sent home. |
 | AGC_TWEAKABLE_COMPLICATED_DECISION_MINUTES | int | 3 | 1 | | The time in game minutes after which the AI decides about the patient blocked by complicated diagnosis: schedules next examination, or sends the patient home if no examination is possible. |
 
+# Patients go through emergency
+When the option **[AGC] Patients go through emergency** is turned on (default), all walk-in patients generated for the day come to *Emergency* first. No one comes directly to a specialized department with a referral,
+patients get there only by transfer from *Emergency*. When the option is turned off, some patients come with a referral directly to a specialized department, as in vanilla.
+Immobile patients are not affected. The option requires restart of game after changing.
+
 # Waiting rooms
 Every time the patient comes to the waiting room of any department (also when returning from another department or after fulfilling needs elsewhere),
 he/she first takes a ticket from a free queue machine (if there is any), then sits down or stands and waits.
