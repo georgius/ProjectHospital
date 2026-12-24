@@ -86,5 +86,51 @@ namespace ModAdvancedGameChanges.Helpers
 
             return waitingRoom.IsCharactersTurn(patient.m_entity);
         }
+
+        /// <summary>
+        /// Finds the closest free clinic doctor for the patient in waiting room. Patients of specialized departments wait in emergency,
+        /// so any clinic doctor of the department can call them. Vanilla (used for the other patients) allows only doctors with office near the waiting room.
+        /// </summary>
+        public static Entity FindFreeDoctor(BehaviorPatient patient)
+        {
+            Department department = patient.m_state.m_department.GetEntity();
+            WalkComponent walkComponent = patient.GetComponent<WalkComponent>();
+            Vector2i position = walkComponent.GetCurrentTile();
+            int floorIndex = walkComponent.GetFloorIndex();
+            GameDBEmployeeRole role = Database.Instance.GetEntry<GameDBEmployeeRole>(EmployeeRoles.Vanilla.Diagnostics);
+
+            if ((!ViewSettingsPatch.m_patientsThroughEmergency[SettingsManager.Instance.m_viewSettings].m_value)
+                || (!SpecializedClinicHelper.IsSpecializedClinic(department.GetDepartmentType())))
+            {
+                return MapScriptInterface.Instance.FindClosestFreeDoctorWithQualification(
+                    null, department, patient.m_state.m_waitingRoom.GetEntity(), position, floorIndex, null, patient.m_entity, role);
+            }
+
+            return department.m_departmentPersistentData.m_doctors
+                .Select(d => d.GetEntity())
+                .Where(d => SpecializedClinicHelper.IsFreeClinicDoctor(d, patient.m_entity, role))
+                .OrderBy(d => System.Math.Abs(d.GetComponent<WalkComponent>().GetFloorIndex() - floorIndex))
+                .ThenBy(d => (d.GetComponent<WalkComponent>().GetCurrentTile() - position).LengthSquared())
+                .FirstOrDefault();
+        }
+
+        /// <summary>
+        /// Same conditions as in vanilla, but the doctor has to work in a clinic office (not in an inpatient office or on-call room).
+        /// </summary>
+        private static bool IsFreeClinicDoctor(Entity doctor, Entity patient, GameDBEmployeeRole role)
+        {
+            EmployeeComponent employeeComponent = doctor?.GetComponent<EmployeeComponent>();
+            Room homeRoom = employeeComponent?.m_state.m_homeRoom.GetEntity();
+
+            return (homeRoom != null)
+                && homeRoom.m_roomPersistentData.m_roomType.Entry.AcceptsOutpatients
+                && (homeRoom.m_roomPersistentData.m_valid == RoomValidity.OK)
+                && (employeeComponent.m_state.m_shift == DayTime.Instance.GetShift())
+                && (employeeComponent.m_state.m_skillSet != null)
+                && employeeComponent.HasRole(role)
+                && (!employeeComponent.IsFired())
+                && (!employeeComponent.ShouldGoToTraining())
+                && doctor.GetComponent<BehaviorDoctor>().IsFree(patient);
+        }
     }
 }

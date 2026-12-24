@@ -2372,10 +2372,7 @@ namespace ModAdvancedGameChanges.Lopital
                         {
                             // try to choose random free doctor
 
-                            Entity doctor = MapScriptInterface.Instance.FindClosestFreeDoctorWithQualification(
-                                null, __instance.m_state.m_department.GetEntity(), __instance.m_state.m_waitingRoom.GetEntity(),
-                                __instance.GetComponent<WalkComponent>().GetCurrentTile(), __instance.GetComponent<WalkComponent>().GetFloorIndex(),
-                                null, __instance.m_entity, Database.Instance.GetEntry<GameDBEmployeeRole>(EmployeeRoles.Vanilla.Diagnostics));
+                            Entity doctor = SpecializedClinicHelper.FindFreeDoctor(__instance);
 
                             if ((doctor != null) && BehaviorPatientPatch.IsOnTurnAfterSorting(__instance))
                             {
