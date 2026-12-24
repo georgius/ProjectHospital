@@ -93,7 +93,7 @@ When a hospitalized patient has no examination left for diagnoses of the current
 
 # Treatment after transfer to another department
 When the doctor cannot prescribe the treatment of the main symptom (it needs a doctor or an office of another department), the diagnosed patient goes to the department of the diagnosis. Treatments already planned by the first doctor are done there first, then the doctor plans the treatment of the main symptom. When it is not possible even there, the patient is reported as without treatment as in the vanilla game.
-Patients controlled by player are not affected.
+The patient controlled by player returns to the doctor when all planned treatments are done and the main symptom is not treated or the diagnosis is not selected, and waits for the player's decision. When the player then selects the diagnosis and its main symptom is already treated, the patient leaves as treated.
 
 # Differential diagnosis
 When the option **[AGC] Limit clinic employees level** is turned on (default), differential diagnosis is not available for clinic patients, regardless of their doctor's skills. Hospitalized patients are not affected.
