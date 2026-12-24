@@ -54,6 +54,11 @@
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
+				<LocID>AGC_OPTION_REALISTIC_LAB_TESTS</LocID>
+				<Text>[AGC] Realistic laboratory tests (requires restart)</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
 				<LocID>AGC_OPTION_STAFF_LUNCH_NIGHT</LocID>
 				<Text>[AGC] Night shift staff lunch</Text>
 			</GameDBLocalizedString>
@@ -93,6 +98,35 @@
 			<GameDBLocalizedString>
 				<LocID>AGC_ROOM_TYPE_RADIOLOGY_ON_CALL_ROOM_DESCRIPTION</LocID>
 				<Text>All lab specialists needed for running a department are based in here.\n\nMin. Staff requirements: \n1x Lab specialist</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_ROOM_TYPE_LABORATORY_ON_CALL_ROOM</LocID>
+				<Text>On-call room</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_ROOM_TYPE_LABORATORY_ON_CALL_ROOM_DESCRIPTION</LocID>
+				<Text>All lab specialists needed for running a department are based in here.\n\nMin. Staff requirements: \n1x Lab specialist</Text>
+			</GameDBLocalizedString>
+
+			<!-- second qualification of lab specialists -->
+			<GameDBLocalizedString>
+				<LocID>SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION</LocID>
+				<Text>Documentation</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION_DESCRIPTION</LocID>
+				<Text>Writing reports and keeping records of examination results.</Text>
+			</GameDBLocalizedString>
+
+			<!-- second qualification of nurses -->
+			<GameDBLocalizedString>
+				<LocID>SKILL_NURSE_QUALIF_DOCUMENTATION</LocID>
+				<Text>Documentation</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>SKILL_NURSE_QUALIF_DOCUMENTATION_DESCRIPTION</LocID>
+				<Text>Registering patients and keeping records of nursing care.</Text>
 			</GameDBLocalizedString>
 
 			<!-- consultant skills -->
@@ -400,7 +434,7 @@
 
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_RESERVED</LocID>
-				<Text>Reserved for trainee exam: {1}</Text>
+				<Text>Reserved for trainee exam - {1}</Text>
 			</GameDBLocalizedString>
 
 			<GameDBLocalizedString>
@@ -409,15 +443,15 @@
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_CONSULTATION_WAITING</LocID>
-				<Text>Consultation: waiting for {1}</Text>
+				<Text>Consultation: waiting for consultant - {1}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_CONSULTATION_TRAINEE</LocID>
-				<Text>Consultation with {1}</Text>
+				<Text>Consultation - {1}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_CONSULTATION_CONSULTANT</LocID>
-				<Text>Consulting trainee {1}</Text>
+				<Text>Consulting trainee - {1}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
 				<LocID>AGC_SAT_MOD_TRAINEE_CONSULTATION</LocID>
@@ -446,6 +480,78 @@
 			<GameDBLocalizedString>
 				<LocID>AGC_PATIENT_STATE_RADIOLOGY_EXAMINATION</LocID>
 				<Text>Examination: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_PATIENT_STATE_WAITING_FOR_RADIOLOGY_REPORT</LocID>
+				<Text>Waiting for results: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_PATIENT_STATE_LAB_SAMPLE_WAITING_FOR_COLLECTION</LocID>
+				<Text>Sample waiting for collection: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_PATIENT_STATE_LAB_SAMPLE_WAITING_FOR_TEST</LocID>
+				<Text>Sample waiting for test: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_PATIENT_STATE_LAB_SAMPLE_BEING_TESTED</LocID>
+				<Text>Test in progress: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_PATIENT_STATE_LAB_SAMPLE_REPORT</LocID>
+				<Text>Test done, report is missing: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_LAB_TEST_REPORT</LocID>
+				<Text>Writing report: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_LAB_TEST_REPORT_PATIENT</LocID>
+				<Text>Writing report: {1} - {2}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_PATIENT</LocID>
+				<Text>Writing report: {1} - {2}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_NEEDS_PATIENT</LocID>
+				<Text>Fulfilling needs before report: {1} - {2}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_PHARMACY_REPORT_PATIENT</LocID>
+				<Text>Writing report of dispensed drugs - {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_PHARMACY_REPORT_NEEDS_PATIENT</LocID>
+				<Text>Fulfilling needs before report of dispensed drugs - {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_RECEPTION_REGISTRATION_PATIENT</LocID>
+				<Text>Registering patient - {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT</LocID>
+				<Text>Writing report: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_NEEDS</LocID>
+				<Text>Fulfilling needs before report: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_RECEPTION_REGISTRATION</LocID>
+				<Text>Registering patient</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_PATIENT_STATE_WAITING_FOR_REGISTRATION</LocID>
+				<Text>Waiting for registration</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_PHARMACY_REPORT</LocID>
+				<Text>Writing report of dispensed drugs</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_PHARMACY_REPORT_NEEDS</LocID>
+				<Text>Fulfilling needs before report of dispensed drugs</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
 				<LocID>AGC_ROOM_NO_FREE_EXAM_ROOM</LocID>

@@ -6,6 +6,14 @@
         {
             public const string JanitorCleaning = "AGC_JANITOR_CLEANING";
 
+            public const string LabTestReport = "AGC_LAB_TEST_REPORT";
+
+            public const string PharmacyReport = "AGC_PHARMACY_REPORT";
+
+            public const string RadiologyReport = "AGC_RADIOLOGY_REPORT";
+
+            public const string ReceptionRegistration = "AGC_RECEPTION_REGISTRATION";
+
             public const string TraineeExam = "AGC_TRAINEE_EXAM";
 
             public const string TraineeConsultation = "AGC_TRAINEE_CONSULTATION";

@@ -23,6 +23,7 @@ namespace ModAdvancedGameChanges
         public static readonly Dictionary<ViewSettings, GenericFlag<bool>> m_labEmployeeBiochemistry = new Dictionary<ViewSettings, GenericFlag<bool>>();
         public static readonly Dictionary<ViewSettings, GenericFlag<bool>> m_limitClinicEmployeesLevel = new Dictionary<ViewSettings, GenericFlag<bool>>();
         public static readonly Dictionary<ViewSettings, GenericFlag<bool>> m_patientsThroughEmergency = new Dictionary<ViewSettings, GenericFlag<bool>>();
+        public static readonly Dictionary<ViewSettings, GenericFlag<bool>> m_realisticLabTests = new Dictionary<ViewSettings, GenericFlag<bool>>();
         public static readonly Dictionary<ViewSettings, GenericFlag<bool>> m_staffLunchNight = new Dictionary<ViewSettings, GenericFlag<bool>>();
         public static readonly Dictionary<ViewSettings, GenericFlag<bool>> m_staffShiftsEqual = new Dictionary<ViewSettings, GenericFlag<bool>>();
 
@@ -55,6 +56,7 @@ namespace ModAdvancedGameChanges
                         // the key is older than the limit of all employees, it is kept because of saved settings
                         ViewSettingsPatch.m_limitClinicEmployeesLevel.Add(__instance, new GenericFlag<bool>("AGC_OPTION_LIMIT_CLINIC_DOCTORS_LEVEL", true));
                         ViewSettingsPatch.m_patientsThroughEmergency.Add(__instance, new GenericFlag<bool>("AGC_OPTION_PATIENTS_ONLY_EMERGENCY", true));
+                        ViewSettingsPatch.m_realisticLabTests.Add(__instance, new GenericFlag<bool>("AGC_OPTION_REALISTIC_LAB_TESTS", true));
                         ViewSettingsPatch.m_staffLunchNight.Add(__instance, new GenericFlag<bool>("AGC_OPTION_STAFF_LUNCH_NIGHT", true));
                         ViewSettingsPatch.m_staffShiftsEqual.Add(__instance, new GenericFlag<bool>("AGC_OPTION_STAFF_SHIFTS_EQUAL", true));
 
@@ -67,6 +69,7 @@ namespace ModAdvancedGameChanges
                         boolFlags.Add(ViewSettingsPatch.m_labEmployeeBiochemistry[__instance]);
                         boolFlags.Add(ViewSettingsPatch.m_limitClinicEmployeesLevel[__instance]);
                         boolFlags.Add(ViewSettingsPatch.m_patientsThroughEmergency[__instance]);
+                        boolFlags.Add(ViewSettingsPatch.m_realisticLabTests[__instance]);
                         boolFlags.Add(ViewSettingsPatch.m_staffShiftsEqual[__instance]);
                         boolFlags.Add(ViewSettingsPatch.m_staffLunchNight[__instance]);
                         boolFlags.Add(ViewSettingsPatch.m_enablePedestriansGoToPharmacy[__instance]);
@@ -95,6 +98,12 @@ namespace ModAdvancedGameChanges
             // enable / disable mod changes
             ViewSettingsPatch.m_enabled &= ViewSettingsPatch.m_enableModChanges.ContainsKey(__instance);
             ViewSettingsPatch.m_enabled &= (ViewSettingsPatch.m_enabled && ViewSettingsPatch.m_enableModChanges[__instance].m_value);
+
+            if (ViewSettingsPatch.m_enabled && (!DepartmentLaboratoriesHelper.CheckAndRemoveLaboratories()))
+            {
+                Debug.LogError(System.Reflection.MethodBase.GetCurrentMethod(), "Laboratories of other departments cannot be replaced by medical laboratories, mod is disabled", null);
+                ViewSettingsPatch.m_enabled = false;
+            }
 
             if (!ViewSettingsPatch.m_enabled)
             {
@@ -131,6 +140,13 @@ namespace ModAdvancedGameChanges
                 ViewSettingsPatch.FixSchedules();
                 ViewSettingsPatch.FixVendingMachines();
                 ViewSettingsPatch.RemoveAudiometersFromClinicOffices();
+                DepartmentLaboratoriesHelper.RemoveWaitingRoom();
+                DepartmentLaboratoriesHelper.MoveLabSpecialistsToOnCallRoom();
+
+                if (ViewSettingsPatch.m_realisticLabTests[__instance].m_value)
+                {
+                    RealisticLabTestsHelper.ChangeLabTests();
+                }
 
                 if (ViewSettingsPatch.m_limitClinicEmployeesLevel[__instance].m_value)
                 {

@@ -116,6 +116,11 @@ namespace ModAdvancedGameChanges
                 // consultant controlled by consultation script (any staff type)
                 __instance.m_status.GetComponent<Text>().text = consultation.GetConsultantStatusText();
             }
+            else if ((entity?.GetComponent<EmployeeComponent>() != null) && (ReportHelper.GetReport(entity) != null))
+            {
+                // lab specialist or receptionist with report (radiology, pharmacy, registration), also while fulfilling critical needs before it (need procedure takes the procedure slot)
+                __instance.m_status.GetComponent<Text>().text = ReportHelper.GetReport(entity).GetStatusText();
+            }
             else if ((entity?.GetComponent<EmployeeComponent>() != null)
                 && (procedureComponent != null)
                 && procedureComponent.IsBusy()

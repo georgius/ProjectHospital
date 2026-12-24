@@ -555,8 +555,8 @@ namespace ModAdvancedGameChanges.Lopital
 
         /// <summary>
         /// Trainee gets the consultant's points multiplied by (1 + consultant's Consultant specialization in percent / 100),
-        /// the percent as shown in the skill panel (skill level 1.0 = 0 %, 5.0 = 100 %): skill points to one randomly chosen trained skill
-        /// (like a training session) and the same experience points.
+        /// the percent as shown in the skill panel (skill level 1.0 = 0 %, 5.0 = 100 %): skill points divided among skills
+        /// like after a training session (see <see cref="EmployeeComponentPatch.AddTrainingPoints"/>) and the same experience points.
         /// </summary>
         private static void AddTraineePoints(Entity trainee, Entity consultant, int consultantPoints)
         {
@@ -574,11 +574,9 @@ namespace ModAdvancedGameChanges.Lopital
                 : 0f;
             int points = UnityEngine.Mathf.RoundToInt(consultantPoints * (1f + skillPercent / 100f));
 
-            Skill skill = EmployeeComponentPatch.GetRandomTrainedSkill(employeeComponent);
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{trainee.Name}, consultant {consultant.Name} points {consultantPoints.ToString(System.Globalization.CultureInfo.InvariantCulture)}, consultant skill {skillPercent.ToString("0", System.Globalization.CultureInfo.InvariantCulture)} %, trainee points {points.ToString(System.Globalization.CultureInfo.InvariantCulture)}");
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{trainee.Name}, consultant {consultant.Name} points {consultantPoints.ToString(System.Globalization.CultureInfo.InvariantCulture)}, consultant skill {skillPercent.ToString("0", System.Globalization.CultureInfo.InvariantCulture)} %, trainee points {points.ToString(System.Globalization.CultureInfo.InvariantCulture)}, skill {skill?.m_gameDBSkill.Entry.DatabaseID.ToString() ?? "none"}");
-
-            EmployeeComponentPatch.AddTrainingSkillPoints(employeeComponent, skill, points);
+            EmployeeComponentPatch.AddTrainingPoints(employeeComponent, points);
         }
 
         /// <summary>

@@ -15,6 +15,18 @@
         <IconIndex>2340</IconIndex>
     </GameDBSkill>
 
+	<!-- second qualification of lab specialists (icon: clipboard, colored for both dark and light background) -->
+	<GameDBSkill ID="SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION">
+        <AbbreviationLocID>SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION_DESCRIPTION</AbbreviationLocID>
+        <IconIndex>2310</IconIndex>
+    </GameDBSkill>
+
+	<!-- second qualification of nurses (the same icon as documentation of lab specialists) -->
+	<GameDBSkill ID="SKILL_NURSE_QUALIF_DOCUMENTATION">
+        <AbbreviationLocID>SKILL_NURSE_QUALIF_DOCUMENTATION_DESCRIPTION</AbbreviationLocID>
+        <IconIndex>2310</IconIndex>
+    </GameDBSkill>
+
 	<!-- consultant skills: first specialization selectable by doctors, nurses, lab specialists and janitors (icon: graduation cap, custom icon colored for both dark and light background);
 	     never assigned randomly: no ParentSkill (doctor's random first specialization takes children of SKILL_DOC_QUALIF_GENERAL_MEDICINE) -->
 	<GameDBSkill ID="SKILL_DOC_SPEC_CONSULTANT">

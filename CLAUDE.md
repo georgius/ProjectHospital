@@ -64,4 +64,4 @@ $dll = "%STEAM_ROOT%\steamapps\common\Project Hospital\ProjectHospital_Data\Mana
 
 ## Gotchas
 
-Lessons learned while patching the game are kept in `CLAUDE.local.md` (local only, ignored by git). Read it before patching UI or department logic, and add new findings there, not here.
+Lessons learned while patching the game are kept in memory (local only, ignored by git). See `CLAUDE.local.md` for instructions. Read the lessons before patching UI or department logic, and add new findings according to those instructions, not here.

@@ -2,6 +2,7 @@
 using HarmonyLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
+using ModAdvancedGameChanges.Helpers;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -515,9 +516,6 @@ namespace ModAdvancedGameChanges.Lopital
 
         public static void UpdateStateCustomerPayForDrugs(DLCProcedureScriptPharmacy instance)
         {
-            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
-            Entity pharmacist = mainCharacter.GetAssignedPharmacist();
-
             if (instance.m_stateData.m_timeInState > instance.GetParam(DLCProcedureScriptPharmacyPatch.PARAM_ACTION_TIME))
             {
                 instance.Leave(true);
@@ -598,7 +596,16 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 pharmacist.GetComponent<BehaviorLabSpecialist>().CurrentPatient = null;
                 pharmacist.GetComponent<EmployeeComponent>().SetReserved(string.Empty, null);
-                pharmacist.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.CANCEL_OVERRIDE_BY_PROCEDURE_SCRIPT));
+
+                if (pay)
+                {
+                    // served customer leaves, pharmacist is released after writing report
+                    ReportHelper.PlanReport(pharmacist, Procedures.Mod.PharmacyReport, mainCharacter);
+                }
+                else
+                {
+                    pharmacist.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.CANCEL_OVERRIDE_BY_PROCEDURE_SCRIPT));
+                }
 
                 // reset assigned lab specialist, not needed anymore
                 instance.m_stateData.m_procedureScene.m_labSpecialist = null;

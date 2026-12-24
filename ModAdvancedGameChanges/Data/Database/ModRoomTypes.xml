@@ -188,6 +188,42 @@
 		</Tags>
 	</GameDBRoomType>
 
+	<!-- laboratory on-call room: the same as radiology on-call room, but the skill of laboratories is required;
+	     it is added to DPT_LAB in code and laboratories lose tag lab_specialist_workspace (see DepartmentLaboratoriesHelper) -->
+	<GameDBRoomType ID="AGC_ROOM_TYPE_LABORATORY_ON_CALL_ROOM">
+		<AbbreviationLocID>AGC_ROOM_TYPE_LABORATORY_ON_CALL_ROOM_DESCRIPTION</AbbreviationLocID>
+		<TextureID>387</TextureID>
+		<IconIndex>804</IconIndex>
+		<AccessRights>STAFF</AccessRights>
+
+		<RequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_pc</Tag>                   <MinCount>1</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_print</Tag>                <MinCount>1</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_office_desk</Tag>          <MinCount>0</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_chair_office</Tag>         <MinCount>0</MinCount>    </GameDBRequiredEquipment>
+		</RequiredEquipment>
+
+		<LockedByDefault>false</LockedByDefault>
+
+		<BuildingModeFilters>
+			<Tag>ui_cabinets</Tag>
+			<Tag>ui_card_file</Tag>
+			<Tag>ui_sofa</Tag>
+			<Tag>ui_bookcase</Tag>
+			<Tag>ui_tv</Tag>
+			<Tag>ui_coffee_table</Tag>
+		</BuildingModeFilters>
+
+		<RequiredSkill>SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION</RequiredSkill>
+
+		<MinWidth>4</MinWidth>
+		<MinHeight>3</MinHeight>
+
+		<Tags>
+			<Tag>lab_specialist_workspace</Tag>
+		</Tags>
+	</GameDBRoomType>
+
     <!-- copy of vanilla ROOM_TYPE_X_RAY_ROOM (Database/RoomTypes.xml), replaces the built-in room type; changes are marked AGC -->
     <GameDBRoomType ID="ROOM_TYPE_X_RAY_ROOM">
         <AbbreviationLocID>ROOM_TYPE_X_RAY_ROOM_DESCRIPTION</AbbreviationLocID>

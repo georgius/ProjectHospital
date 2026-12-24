@@ -1,6 +1,7 @@
 using GLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
+using ModAdvancedGameChanges.Lopital;
 using System.Collections.Generic;
 using System.Globalization;
 
@@ -9,8 +10,8 @@ namespace ModAdvancedGameChanges.Helpers
     /// <summary>
     /// Employees in consultant room (doctors, nurses, lab specialists, janitors) idle at their desk for
     /// AGC_TWEAKABLE_CONSULTANT_IDLE_MINUTES_BEFORE_TRAINING game minutes go to one training session in trainee room of Training department,
-    /// then they return to their workplace. Trained skill: consultant specialization until it is on maximum level,
-    /// otherwise random skill (qualification or specialization) which is not on maximum level.
+    /// then they return to their workplace. No trained skill is selected, the points are divided between the skill tested in the next
+    /// trainee exam and other skills (see EmployeeComponentPatch.AddTrainingPoints).
     /// </summary>
     public static class ConsultantTrainingHelper
     {
@@ -89,19 +90,15 @@ namespace ModAdvancedGameChanges.Helpers
             // next training after another idle time (also when training is not possible now)
             idleTime.m_since = now;
 
-            Skill skill = ConsultantTrainingHelper.ChooseSkill(instance.m_entity, employeeComponent);
-            if (skill == null)
+            if (BehaviorPatch.GetSkillsToTrain(employeeComponent).Count == 0)
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, consultant, all skills on maximum level");
                 return false;
             }
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, consultant idle for {Tweakable.Mod.ConsultantIdleMinutesBeforeTraining().ToString(CultureInfo.InvariantCulture)} minutes, training skill {skill.m_gameDBSkill.Entry.DatabaseID}");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, consultant idle for {Tweakable.Mod.ConsultantIdleMinutesBeforeTraining().ToString(CultureInfo.InvariantCulture)} minutes, going to training");
 
-            // free training session in Training department (see ToggleTrainingPrefix)
-            employeeComponent.ToggleTraining(skill);
-
-            if (employeeComponent.ShouldGoToTraining() && employeeComponent.GoToTraining(procedureComponent))
+            if (employeeComponent.GoToTraining(procedureComponent))
             {
                 ConsultantTrainingHelper.m_idleTimes.Remove(instance.m_entity);
                 return true;
@@ -109,7 +106,6 @@ namespace ModAdvancedGameChanges.Helpers
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, consultant, no free place in trainee room");
 
-            ConsultantTrainingHelper.ClearTraining(employeeComponent);
             return false;
         }
 
@@ -123,13 +119,13 @@ namespace ModAdvancedGameChanges.Helpers
             EmployeeComponent employeeComponent = consultant.GetComponent<EmployeeComponent>();
             DLCProcedureTraining training = consultant.GetComponent<ProcedureComponent>().m_state.m_currentProcedureScript.GetEntity() as DLCProcedureTraining;
 
-            float fraction = (training != null) ? global::ModAdvancedGameChanges.DLCProcedureTrainingPatch.CancelSession(training) : 0f;
+            float fraction = (training != null) ? DLCProcedureTrainingPatch.CancelSession(training) : 0f;
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{consultant.Name}, consultant training cancelled for consultation, studied part {fraction.ToString(CultureInfo.InvariantCulture)}");
 
             if (fraction > 0f)
             {
-                global::ModAdvancedGameChanges.Lopital.EmployeeComponentPatch.EvaluateTrainingSession(employeeComponent, fraction);
+                EmployeeComponentPatch.EvaluateTrainingSession(employeeComponent, fraction);
             }
 
             ConsultantTrainingHelper.ClearTraining(employeeComponent);
@@ -148,27 +144,6 @@ namespace ModAdvancedGameChanges.Helpers
 
             employeeComponent.m_state.m_trainingData.m_trainingSkillsToTrain.Clear();
             employeeComponent.m_state.m_trainingData.m_trainingRemainingHours = 0;
-        }
-
-        /// <summary>
-        /// Consultant specialization while it is not on maximum level, otherwise random skill which is not on maximum level.
-        /// </summary>
-        private static Skill ChooseSkill(Entity entity, EmployeeComponent employeeComponent)
-        {
-            GameDBSkill consultantSkill = ConsultantSkillHelper.GetConsultantSkill(entity);
-            Skill specialization1 = employeeComponent.m_state.m_skillSet.m_specialization1;
-
-            if ((consultantSkill != null)
-                && (specialization1 != null)
-                && (specialization1.m_gameDBSkill.Entry == consultantSkill)
-                && (specialization1.m_level < Skills.SkillLevelMaximum))
-            {
-                return specialization1;
-            }
-
-            List<Skill> skills = global::ModAdvancedGameChanges.Lopital.BehaviorPatch.GetSkillsToTrain(employeeComponent);
-
-            return (skills.Count > 0) ? skills[UnityEngine.Random.Range(0, skills.Count)] : null;
         }
     }
 }

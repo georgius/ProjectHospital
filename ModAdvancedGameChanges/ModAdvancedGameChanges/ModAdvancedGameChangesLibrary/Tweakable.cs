@@ -122,6 +122,168 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_JANITOR_CLEANING_TIME_DIRT_MINUTES).Value;
             }
 
+            public static int LabSpecialistExaminationDocumentationSkillPoints()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_SPECIALIST_EXAMINATION_DOCUMENTATION_SKILL_POINTS).Value;
+            }
+
+            public static int LabSpecialistCollectSampleSkillPoints()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_SPECIALIST_COLLECT_SAMPLE_SKILL_POINTS).Value;
+            }
+
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps on lab equipment (tags <c>stat_lab_exam</c> and <c>lab_eq</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestStatLabExamMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_STAT_LAB_EXAM_MINUTES).Value;
+            }
+
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps on biohazard trash (tag <c>biohazard_trash</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestBiohazardTrashMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_BIOHAZARD_TRASH_MINUTES).Value;
+            }
+
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps of washing hands (tag <c>clean_hands</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestCleanHandsMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_CLEAN_HANDS_MINUTES).Value;
+            }
+
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps in fume hood (tag <c>fume_hood</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestFumeHoodMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_FUME_HOOD_MINUTES).Value;
+            }
+
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps on microscope (tag <c>microscope</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestMicroscopeMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_MICROSCOPE_MINUTES).Value;
+            }
+
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps in incubator (tag <c>mic_incubator</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestIncubatorMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_INCUBATOR_MINUTES).Value;
+            }
+
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps on hematology analyzer (tag <c>hematoanalyzer</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestHematologyAnalyzerMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_HEMATOLOGY_ANALYZER_MINUTES).Value;
+            }
+
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps on lab analyzer (tag <c>lab_analyzer</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestLabAnalyzerMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_LAB_ANALYZER_MINUTES).Value;
+            }
+
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps on stool analyzer (tag <c>stool_analyzer</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestStoolAnalyzerMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_STOOL_ANALYZER_MINUTES).Value;
+            }
+
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps in ultracentrifuge (tag <c>ultracentrifuge</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestUltracentrifugeMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_ULTRACENTRIFUGE_MINUTES).Value;
+            }
+
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps on RIA analyzer (tags <c>RIA</c> and <c>ria</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestRiaMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_RIA_MINUTES).Value;
+            }
+
+            /// <summary>
+            /// Duration (in-game minutes) of lab test steps in thermal cycler (tag <c>pcr</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestThermalCyclerMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_THERMAL_CYCLER_MINUTES).Value;
+            }
+
+            /// <summary>
+            /// Skill of lab specialist used in lab test steps on lab equipment (tags <c>stat_lab_exam</c> and <c>lab_eq</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static string LabTestStatLabExamSkill()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableString>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_STAT_LAB_EXAM_SKILL).Value;
+            }
+
+            /// <summary>
+            /// Skill of lab specialist used in lab test steps on biohazard trash (tag <c>biohazard_trash</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static string LabTestBiohazardTrashSkill()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableString>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_BIOHAZARD_TRASH_SKILL).Value;
+            }
+
+            /// <summary>
+            /// Skill of lab specialist used in lab test steps of washing hands (tag <c>clean_hands</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static string LabTestCleanHandsSkill()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableString>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_CLEAN_HANDS_SKILL).Value;
+            }
+
+            /// <summary>
+            /// Skill of lab specialist used in lab test steps in fume hood (tag <c>fume_hood</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static string LabTestFumeHoodSkill()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableString>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_FUME_HOOD_SKILL).Value;
+            }
+
+            /// <summary>
+            /// Skill of lab specialist used in lab test steps on microscope (tag <c>microscope</c>), used with realistic laboratory tests.
+            /// </summary>
+            public static string LabTestMicroscopeSkill()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableString>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_MICROSCOPE_SKILL).Value;
+            }
+
+            /// <summary>
+            /// Skill points added to the skill of each finished blocking lab test step, used with realistic laboratory tests.
+            /// </summary>
+            public static int LabTestStepSkillPoints()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_STEP_SKILL_POINTS).Value;
+            }
+
+            /// <summary>
+            /// Base time (in-game minutes) of writing report of the lab test, see <see cref="Helpers.LabTestReportHelper"/>.
+            /// </summary>
+            public static int LabTestReportMinutes(string tweakable)
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(tweakable).Value;
+            }
+
             public static int JanitorCloseTileSkillPoints()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_JANITOR_CLOSE_TILE_SKILL_POINTS).Value;
@@ -260,6 +422,16 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_NURSE_RECEPTION_NEXT_QUESTION_SKILL_POINTS).Value;
             }
 
+            public static int NurseReceptionRegistrationMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_NURSE_RECEPTION_REGISTRATION_MINUTES).Value;
+            }
+
+            public static int NurseReceptionRegistrationDocumentationSkillPoints()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_NURSE_RECEPTION_REGISTRATION_DOCUMENTATION_SKILL_POINTS).Value;
+            }
+
             public static float PatientMaxWaitTimeHoursHighPriorityMultiplier()
             {
                 return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_PATIENT_MAX_WAIT_TIME_HOURS_HIGH_PRIORITY_MULTIPLIER).Value;
@@ -340,6 +512,16 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_PHARMACY_PHARMACIST_SEARCH_DRUG_MINUTES).Value;
             }
 
+            public static int PharmacyReportMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_PHARMACY_REPORT_MINUTES).Value;
+            }
+
+            public static int PharmacyPharmacistDocumentationSkillPoints()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_PHARMACY_PHARMACIST_DOCUMENTATION_SKILL_POINTS).Value;
+            }
+
             public static int PharmacyPharmacistSearchDrugSkillPoints()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_PHARMACY_PHARMACIST_SEARCH_DRUG_SKILL_POINTS).Value;
@@ -351,6 +533,11 @@ namespace ModAdvancedGameChanges
             public static int RadiologyProcedureBaseTime()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME).Value;
+            }
+
+            public static int RadiologyReportMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_RADIOLOGY_REPORT_MINUTES).Value;
             }
 
             public static int SkillLevels()
@@ -455,6 +642,11 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_RATIO(examLevel)).Value;
             }
 
+            public static int TrainingExamSkillPercent()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINING_EXAM_SKILL_PERCENT).Value;
+            }
+
             public static int TrainingHourSkillPoints()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS).Value;
@@ -505,6 +697,11 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Vanilla.TWEAKABLE_CORRECT_DIAGNOSE_SKILL_POINTS).Value;
             }
 
+            public static int ExaminationLabSkillPoints()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Vanilla.TWEAKABLE_EXAMINATION_LAB_SKILL_POINTS).Value;
+            }
+
             public static int IncorrectDiagnosePerkSkillPoints()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Vanilla.TWEAKABLE_INCORRECT_DIAGNOSE_PERK_SKILL_POINTS).Value;
@@ -538,6 +735,11 @@ namespace ModAdvancedGameChanges
             public static float PatientLeaveWarningHours()
             {
                 return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Vanilla.TWEAKABLE_PATIENT_LEAVE_WARNING_HOURS).Value;
+            }
+
+            public static int CollapseTimePercent()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Vanilla.TWEAKABLE_COLLAPSE_TIME_PERCENT).Value;
             }
 
             public static float PatientMaxWaitTimeHours()

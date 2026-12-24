@@ -103,7 +103,7 @@ Affected are:
 - **other employees** assigned to clinic rooms of any department:
   - clinic departments: doctor's offices, reception,
   - *Radiology*: on-call room,
-  - *Laboratories*: hematology, microbiology and histology lab,
+  - *Laboratories*: on-call room,
   - *Administrative department*: pharmacy.
 
 Not affected are:

@@ -1,6 +1,7 @@
 using GLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
+using ModAdvancedGameChanges.Lopital;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -140,6 +141,14 @@ namespace ModAdvancedGameChanges.Helpers
                 case PatientState.WaitingGoingToChair:
                 case PatientState.WaitingSitting:
                 case PatientState.WaitingStandingIdle:
+                    ProcedureScriptRadiologyReport report = RadiologyReportHelper.GetAwaitedReport(patient);
+                    if (report != null)
+                    {
+                        return StringTable.GetInstance().GetLocalizedText(
+                            Localizations.Mod.AGC_PATIENT_STATE_WAITING_FOR_RADIOLOGY_REPORT,
+                            StringTable.GetInstance().GetLocalizedText(report.m_stateData.m_examination.Entry));
+                    }
+
                     if (RadiologyHelper.IsInRadiology(patient) && RadiologyHelper.IsRadiologyNext(patient))
                     {
                         string[] examinations = RadiologyHelper.GetPlannedExaminations(patient)

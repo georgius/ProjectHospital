@@ -558,6 +558,74 @@ namespace ModAdvancedGameChanges .Lopital
             return false;
         }
 
+        /// <summary>
+        /// Called for each employee after loading saved game: lab specialists and nurses from older saved games get documentation qualification,
+        /// on the same level as new employee of their employee level.
+        /// </summary>
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(EmployeeComponent), nameof(EmployeeComponent.FixCompatibility))]
+        public static void FixCompatibilityPostfix(EmployeeComponent __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            string documentationSkill = EmployeeComponentPatch.GetDocumentationSkill(__instance);
+
+            if ((documentationSkill != null)
+                && SkillSetPatch.AddDocumentationQualification(__instance.m_state.m_skillSet, documentationSkill, __instance.m_state.m_level))
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, employee level {__instance.m_state.m_level.ToString(CultureInfo.InvariantCulture)}, added documentation qualification, level {__instance.GetSkillLevel(documentationSkill).ToString(CultureInfo.InvariantCulture)}");
+            }
+        }
+
+        /// <summary>
+        /// Called when an examination or a treatment of a patient is finished (not for lab tests): lab specialist gets documentation skill points,
+        /// experience points are added only for the examination itself.
+        /// </summary>
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(EmployeeComponent), nameof(EmployeeComponent.AddPointsToAnyApplicableSkillLevel))]
+        public static void AddPointsToAnyApplicableSkillLevelPostfix(EmployeeComponent __instance)
+        {
+            if ((!ViewSettingsPatch.m_enabled) || (__instance.m_entity.GetComponent<BehaviorLabSpecialist>() == null))
+            {
+                return;
+            }
+
+            if (RadiologyReportHelper.IsReportNeeded(__instance.m_entity))
+            {
+                // points are added when the report is finished
+                return;
+            }
+
+            EmployeeComponentPatch.AddDocumentationSkillPoints(__instance, Tweakable.Mod.LabSpecialistExaminationDocumentationSkillPoints());
+        }
+
+        /// <summary>
+        /// Gets the documentation skill of lab specialist or nurse, <c>null</c> for other employees.
+        /// </summary>
+        public static string GetDocumentationSkill(EmployeeComponent instance)
+        {
+            if (instance.m_entity.GetComponent<BehaviorLabSpecialist>() != null)
+            {
+                return Skills.Mod.SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION;
+            }
+
+            return (instance.m_entity.GetComponent<BehaviorNurse>() != null) ? Skills.Mod.SKILL_NURSE_QUALIF_DOCUMENTATION : null;
+        }
+
+        /// <summary>
+        /// Adds documentation skill points to lab specialist or nurse, without experience points.
+        /// </summary>
+        public static void AddDocumentationSkillPoints(EmployeeComponent instance, int points)
+        {
+            if (points > 0)
+            {
+                instance.AddSkillPoints(EmployeeComponentPatch.GetDocumentationSkill(instance), points, false);
+            }
+        }
+
         [HarmonyPostfix]
         [HarmonyPatch(typeof(EmployeeComponent), nameof(EmployeeComponent.AddExperiencePoints))]
         public static void AddExperiencePointsPostfix(EmployeeComponent __instance)
@@ -1548,14 +1616,6 @@ namespace ModAdvancedGameChanges .Lopital
                 bool consultant = homeRoomType.HasTag(Tags.Mod.ConsultantWorkspace);
                 __instance.m_state.m_trainingData.m_trainingRemainingHours = 0;
 
-                if (__instance.m_state.m_trainingData.m_trainingSkillsToTrain.Count == 0)
-                {
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, training finished, but there are no trained skills");
-
-                    __result = true;
-                    return false;
-                }
-
                 EmployeeComponentPatch.EvaluateTrainingSession(__instance, 1f);
 
                 if (consultant)
@@ -1589,23 +1649,14 @@ namespace ModAdvancedGameChanges .Lopital
         }
 
         /// <summary>
-        /// Evaluates a training session of employee in training workspace or Consultant room of Training department: one of trained skills
-        /// chosen randomly gets AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS x random 0 - 3 (x random 0 - supervisor's skill level) points,
-        /// the same points are added as experience. A skill on maximum level is removed from training.
+        /// Evaluates a training session of employee in training workspace or Consultant room of Training department:
+        /// AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS x random 0 - 3 (x random 0 - supervisor's skill level) points
+        /// are added to skills and as experience (see <see cref="AddTrainingPoints"/>).
         /// </summary>
-        /// <param name="instance">Trained employee with at least one trained skill.</param>
+        /// <param name="instance">Trained employee.</param>
         /// <param name="sessionFraction">Part of the session the employee studied (1 = whole session), the points are multiplied by it.</param>
         public static void EvaluateTrainingSession(EmployeeComponent instance, float sessionFraction)
         {
-            // randomly choose skill which is trained
-            Skill skill = EmployeeComponentPatch.GetRandomTrainedSkill(instance);
-            if (skill == null)
-            {
-                return;
-            }
-
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, training finished, skill {skill.m_gameDBSkill.Entry.DatabaseID}");
-
             float points = Tweakable.Mod.TrainingHourSkillPoints();
             points *= UnityEngine.Random.Range(0f, 3f);
 
@@ -1659,14 +1710,63 @@ namespace ModAdvancedGameChanges .Lopital
                 }
             }
 
-            EmployeeComponentPatch.AddTrainingSkillPoints(instance, skill, (int)points);
+            EmployeeComponentPatch.AddTrainingPoints(instance, (int)points);
         }
 
         /// <summary>
-        /// Chooses randomly one of trained skills of employee.
+        /// Adds training points of employee in training workspace or Consultant room (training session, trainee's consultation) to skills
+        /// and the same points as experience:
+        /// - skill selected by the player gets all points (with more selected skills one of them chosen randomly),
+        /// - otherwise the skill tested in the next trainee exam gets AGC_TWEAKABLE_TRAINING_EXAM_SKILL_PERCENT of points,
+        ///   the rest is divided equally among other skills; skills on maximum level get nothing, their part goes to the remaining skills.
         /// </summary>
-        /// <returns>The skill, or <c>null</c> when the employee has no trained skill.</returns>
-        public static Skill GetRandomTrainedSkill(EmployeeComponent instance)
+        public static void AddTrainingPoints(EmployeeComponent instance, int points)
+        {
+            // the tested skill is taken before experience points are added
+            Skill selectedSkill = EmployeeComponentPatch.GetSelectedTrainedSkill(instance);
+
+            if (selectedSkill != null)
+            {
+                EmployeeComponentPatch.AddTrainingSkillPoints(instance, selectedSkill, points);
+            }
+            else
+            {
+                List<Skill> skills = BehaviorPatch.GetSkillsToTrain(instance);
+                int examLevel = ExamLevelHelper.GetNextExamLevel(instance);
+                Skill examSkill = (examLevel > 0) ? ExamLevelHelper.GetExamSkill(instance, examLevel) : null;
+                int remainingPoints = points;
+
+                if ((examSkill != null) && skills.Remove(examSkill))
+                {
+                    int examSkillPoints = (skills.Count > 0)
+                        ? UnityEngine.Mathf.RoundToInt(points * Tweakable.Mod.TrainingExamSkillPercent() / 100f)
+                        : points;
+
+                    remainingPoints -= examSkillPoints;
+                    EmployeeComponentPatch.AddTrainingSkillPoints(instance, examSkill, examSkillPoints);
+                }
+
+                // points which cannot be divided equally go to random skills (one point each)
+                while (skills.Count > 0)
+                {
+                    int index = UnityEngine.Random.Range(0, skills.Count);
+                    int skillPoints = UnityEngine.Mathf.CeilToInt(remainingPoints / (float)skills.Count);
+
+                    remainingPoints -= skillPoints;
+                    EmployeeComponentPatch.AddTrainingSkillPoints(instance, skills[index], skillPoints);
+                    skills.RemoveAt(index);
+                }
+            }
+
+            // when level up is ready, trainee exam is pending (see AddExperiencePointsPrefix)
+            instance.AddExperiencePoints(points);
+        }
+
+        /// <summary>
+        /// Gets trained skill selected by the player, with more selected skills one of them is chosen randomly.
+        /// </summary>
+        /// <returns>The skill, or <c>null</c> when no skill is selected.</returns>
+        private static Skill GetSelectedTrainedSkill(EmployeeComponent instance)
         {
             if (instance.m_state.m_trainingData.m_trainingSkillsToTrain.Count == 0)
             {
@@ -1677,15 +1777,20 @@ namespace ModAdvancedGameChanges .Lopital
         }
 
         /// <summary>
-        /// Adds points to trained skill (when not <c>null</c>) and the same experience points; a skill on maximum level is removed from training.
+        /// Adds points to trained skill; a skill which reached maximum level is removed from training.
         /// </summary>
-        public static void AddTrainingSkillPoints(EmployeeComponent instance, Skill skill, int points)
+        private static void AddTrainingSkillPoints(EmployeeComponent instance, Skill skill, int points)
         {
-            // when level up is ready, trainee exam is pending (see AddExperiencePointsPrefix)
-            skill?.AddPoints(points, instance.m_entity);
-            instance.AddExperiencePoints(points);
+            if (points <= 0)
+            {
+                return;
+            }
 
-            if ((skill != null) && (skill.m_level >= Skills.SkillLevelMaximum))
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, skill {skill.m_gameDBSkill.Entry.DatabaseID}, points {points.ToString(CultureInfo.InvariantCulture)}");
+
+            skill.AddPoints(points, instance.m_entity);
+
+            if (skill.m_level >= Skills.SkillLevelMaximum)
             {
                 // skill was trained to maximum level
                 // remove skill from training
@@ -1705,7 +1810,6 @@ namespace ModAdvancedGameChanges .Lopital
                     instance.m_state.m_trainingData.m_trainingSkillsToTrain.Remove(skill.m_gameDBSkill.Entry);
                 }
             }
-
         }
 
         // trainees, which are in trainee exam

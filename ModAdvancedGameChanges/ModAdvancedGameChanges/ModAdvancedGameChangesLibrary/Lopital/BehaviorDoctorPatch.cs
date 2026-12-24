@@ -28,15 +28,46 @@ namespace ModAdvancedGameChanges.Lopital
                 IdleAnimationHelper.RemovePhone(__instance.m_entity);
             }
 
-            if (WorkplaceHelper.IsInTrainingWorkspace(__instance.GetComponent<EmployeeComponent>()))
+            if (WorkplaceHelper.IsInTrainingWorkspace(__instance.GetComponent<EmployeeComponent>())
+                || WorkDeskComputerHelper.IsControlled(__instance.m_entity))
             {
                 // vanilla turns on the work desk computer (frame 1) on every state switch;
                 // in trainee room the computer is on only while the employee studies on it
+                // and at other work desks it is controlled by UpdatePostfix
                 __instance.m_state.m_isBrowsing = false;
                 return false;
             }
 
             return true;
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(BehaviorDoctor), nameof(BehaviorDoctor.Update))]
+        public static void UpdatePostfix(BehaviorDoctor __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            DoctorState state = __instance.m_state.m_doctorState;
+            WorkDeskComputerHelper.Activity activity = WorkDeskComputerHelper.Activity.Working;
+
+            if ((state == DoctorState.AtHome) || (state == DoctorState.GoingHome) || (state == DoctorState.FiredAtHome))
+            {
+                activity = WorkDeskComputerHelper.Activity.Away;
+            }
+            else if ((state == DoctorState.FulfilingNeeds) || (state == DoctorState.FillingFreeTime) || (state == DoctorState.Training))
+            {
+                activity = WorkDeskComputerHelper.Activity.OwnTime;
+            }
+            else if ((state == DoctorState.Idle) && (__instance.CurrentPatient == null) && (!__instance.GetComponent<ProcedureComponent>().IsBusy()))
+            {
+                // doctor can be in idle state also between examinations of the patient
+                activity = WorkDeskComputerHelper.Activity.Idle;
+            }
+
+            WorkDeskComputerHelper.Update(__instance.m_entity, activity, __instance.m_state.m_timeInState);
         }
 
         [HarmonyPrefix]
@@ -1033,15 +1064,9 @@ namespace ModAdvancedGameChanges.Lopital
                 if ((homeRoomType != null) && homeRoomType.HasTag(Tags.Mod.DoctorTrainingWorkspace))
                 {
                     // it is doctor in training
-                    // set him/her training flags
-
-                    if (!employeeComponent.ShouldGoToTraining())
-                    {
-                        BehaviorPatch.ChooseSkillToTrainAndToggleTraining(instance);
-                    }
-
-                    // if possible, go to training
-                    if (employeeComponent.ShouldGoToTraining() && employeeComponent.GoToTraining(instance.GetComponent<ProcedureComponent>()))
+                    // if possible, go to training, no trained skill has to be selected
+                    // (points are divided when the session finishes, see EmployeeComponentPatch.AddTrainingPoints)
+                    if ((employeeComponent.ShouldGoToTraining() || (BehaviorPatch.GetSkillsToTrain(employeeComponent).Count > 0)) && employeeComponent.GoToTraining(instance.GetComponent<ProcedureComponent>()))
                     {
                         instance.SwitchState(DoctorState.Training);
 

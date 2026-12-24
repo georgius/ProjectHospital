@@ -4,6 +4,7 @@
     {
         public static class Mod
         {
+            public const string LaboratoryOnCallRoom = "AGC_ROOM_TYPE_LABORATORY_ON_CALL_ROOM";
             public const string RadiologyOnCallRoom = "AGC_ROOM_TYPE_RADIOLOGY_ON_CALL_ROOM";
         }
 

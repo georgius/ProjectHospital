@@ -239,9 +239,12 @@ The exam tests one skill of the trainee, by the exam level the trainee takes the
 | Exam level | Tested skill | Fallback |
 | :-- | :-- | :-- |
 | 2 | first base skill (doctor: general medicine, nurse: patient care, lab specialist: science education, janitor: efficiency) | |
-| 3 | second base skill (doctor: diagnosis, janitor: dexterity) | first base skill |
+| 3 | second base skill (doctor: diagnosis, nurse and lab specialist: documentation, janitor: dexterity) | first base skill |
 | 4 | first specialization | first base skill |
 | 5 | second specialization | first specialization, first base skill |
+
+An employee of the Consultant room with the Consultant specialization is tested in this specialization at all exam levels.
+Training without a selected skill prefers the tested skill (see [Training](tweakables-miscellaneous.md#training)).
 
 The target skill level is the exam level (e.g. 2.0 for exam level 2). The **skill ratio** is (skill level − 1) / (exam level − 1),
 from 0 (skill level 1.0) to 1 (skill level at the target or above).
@@ -304,7 +307,7 @@ After a failed exam, *Ready for exam* is shown again when the exam is pending ag
 | Character | Status |
 | :-- | :-- |
 | trainee | *Exam: going to workplace*, *Exam: waiting for exam*, *Exam: going to exam room*, *Exam: waiting for committee*, *Exam: listening to chairman's speech*, *Exam: listening to consultant's speech*, *Exam: question \<question\>/\<questions\>, rating \<rating\>* (exam question), *Exam: break after question \<question\>/\<questions\>, rating \<rating\>* and the same with *, fulfilling needs* (break) |
-| chief, consultant | *Reserved for trainee exam: \<trainee name\>* (held or waiting chief, marked consultant idle at desk), *Exam committee: going to exam room*, *Exam committee: giving speech* (speaker), *Exam committee: listening to chairman's speech*, *Exam committee: listening to consultant's speech*, *Exam committee: examining trainee* (exam question), *Exam committee: break*, *Exam committee: break, fulfilling needs* (break) |
+| chief, consultant | *Reserved for trainee exam - \<trainee name\>* (held or waiting chief, marked consultant idle at desk), *Exam committee: going to exam room*, *Exam committee: giving speech* (speaker), *Exam committee: listening to chairman's speech*, *Exam committee: listening to consultant's speech*, *Exam committee: examining trainee* (exam question), *Exam committee: break*, *Exam committee: break, fulfilling needs* (break) |
 
 The trainee's rating is the gained exam points in percent of the maximum points of finished exam questions (see [Evaluation](#evaluation)), *-* before the first question is finished.
 

@@ -1,6 +1,8 @@
 using GLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
+using ModAdvancedGameChanges.Lopital;
+using System.Collections.Generic;
 
 namespace ModAdvancedGameChanges.Helpers
 {

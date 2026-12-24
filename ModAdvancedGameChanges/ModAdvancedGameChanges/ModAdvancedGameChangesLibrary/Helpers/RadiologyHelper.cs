@@ -120,12 +120,22 @@ namespace ModAdvancedGameChanges.Helpers
         /// <summary>
         /// Checks whether the last radiology examination made the diagnosis clear (one possible diagnosis or known main symptom).
         /// Clear diagnosis before radiology does not count: doctor with complicated diagnosis can send such patient to radiology,
-        /// the examinations have to be done.
+        /// the examinations have to be done. Examinations with unfinished reports do not count, their results are not known yet.
         /// </summary>
         public static bool IsDiagnosisFoundInRadiology(BehaviorPatient patient)
         {
-            return patient.m_state.m_medicalCondition.IsClear()
-                && RadiologyHelper.IsRadiologyExamination(patient.GetComponent<ProcedureComponent>().GetLastFinishedExamination());
+            if (!patient.m_state.m_medicalCondition.IsClear())
+            {
+                return false;
+            }
+
+            List<GameDBExamination> withoutResults = RadiologyReportHelper.GetExaminationsWithoutResults(patient);
+
+            GameDBExamination lastExamination = patient.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_finishedExaminations
+                .Select(e => e.m_examination.Entry)
+                .LastOrDefault(e => !withoutResults.Contains(e));
+
+            return (lastExamination != null) && RadiologyHelper.IsRadiologyExamination(lastExamination);
         }
 
         /// <summary>

@@ -15,6 +15,8 @@ namespace ModAdvancedGameChanges.Lopital
         /// <summary>
         /// Gets examinations which can be planned for the medical condition (available or with busy staff or equipment).
         /// Availability has to be updated before (<see cref="ProcedureComponent.UpdateAllExaminationsForMedicalCondition"/>).
+        /// Only examinations of possible diagnoses of the department are used, clinic patient is sent to other department
+        /// when there are none (<see cref="NextDepartmentHelper"/>). Hospitalized patient stays, so all possible diagnoses are used then.
         /// </summary>
         public static List<GameDBExamination> GetSelectableExaminations(ProcedureComponent procedureComponent, MedicalCondition medicalCondition, Department department)
         {
@@ -26,9 +28,7 @@ namespace ModAdvancedGameChanges.Lopital
                 .SelectMany(pd => pd.m_diagnosis.Entry.Examinations.Select(ex => ex.Entry))
                 .ToList();
 
-            return procedureComponent.m_examinationAvailability.m_keys
-                // filter only possible examinations
-                .Where(e => (possibleExaminations.Count == 0) || possibleExaminations.Contains(e))
+            List<GameDBExamination> selectableExaminations = procedureComponent.m_examinationAvailability.m_keys
                 // clinic patients can have examinations done by lab specialists only in radiology
                 .Where(e => hospitalized || (!RadiologyHelper.IsLabSpecialistExamination(e)) || RadiologyHelper.IsRadiologyExamination(e))
                 // check alternative examinations
@@ -41,11 +41,16 @@ namespace ModAdvancedGameChanges.Lopital
                     || (procedureComponent.m_examinationAvailability[e] == ProcedureSceneAvailability.STAFF_BUSY)
                     || (procedureComponent.m_examinationAvailability[e] == ProcedureSceneAvailability.EQUIPMENT_BUSY)))
                 .ToList();
+
+            List<GameDBExamination> departmentExaminations = selectableExaminations.Where(e => possibleExaminations.Contains(e)).ToList();
+
+            return (hospitalized && (departmentExaminations.Count == 0)) ? selectableExaminations : departmentExaminations;
         }
 
         /// <summary>
         /// Vanilla looks for lab specialists working in the examination room, but they work in the radiology on-call room.
         /// Availability of radiology examinations of clinic patients is replaced with <see cref="RadiologyHelper.CanPerformExamination(GameDBExamination)"/>.
+        /// Availability of examinations with lab test (clinic and hospitalized patients) depends on medical laboratories, see <see cref="UpdateLabTestsAvailability"/>.
         /// Differential diagnosis is not available for clinic patients when the level of clinic employees is limited.
         /// </summary>
         [HarmonyPostfix]
@@ -60,7 +65,14 @@ namespace ModAdvancedGameChanges.Lopital
             BehaviorPatient patient = __instance.m_entity.GetComponent<BehaviorPatient>();
             HospitalizationComponent hospitalizationComponent = __instance.m_entity.GetComponent<HospitalizationComponent>();
 
-            if ((patient == null) || hospitalizationComponent.IsHospitalized() || hospitalizationComponent.m_state.m_dead)
+            if ((patient == null) || hospitalizationComponent.m_state.m_dead)
+            {
+                return;
+            }
+
+            ProcedureComponentPatch.UpdateLabTestsAvailability(__instance, patient);
+
+            if (hospitalizationComponent.IsHospitalized())
             {
                 return;
             }
@@ -83,6 +95,33 @@ namespace ModAdvancedGameChanges.Lopital
                     __instance.m_examinationAvailability.Put(examination,
                         RadiologyHelper.CanPerformExamination(examination) ? ProcedureSceneAvailability.AVAILABLE : ProcedureSceneAvailability.NO_ROOM);
                 }
+            }
+        }
+
+        /// <summary>
+        /// Vanilla refuses examinations with lab test when the department of the patient can not have its own laboratory.
+        /// All lab tests are done in medical laboratories: the examination is available when they can do the test and the sample can be taken.
+        /// </summary>
+        private static void UpdateLabTestsAvailability(ProcedureComponent procedureComponent, BehaviorPatient patient)
+        {
+            Department department = patient.m_state.m_department.GetEntity();
+
+            if (department == null)
+            {
+                return;
+            }
+
+            // other vanilla reasons (closed department, doctor can not prescribe, patient can not talk) are kept
+            foreach (GameDBExamination examination in procedureComponent.m_examinationAvailability.m_keys
+                .Where(e => (procedureComponent.m_examinationAvailability[e] == ProcedureSceneAvailability.NOT_AVAILABLE_DEPARTMENT)
+                    && (e.Procedure.DetachedDepartmentRef == null)
+                    && (LaboratoryHelper.GetLabTest(e) != null)
+                    && department.GetDepartmentType().CanHaveAnyRoom(e.Procedure.RequiredRoomTags))
+                .ToList())
+            {
+                procedureComponent.m_examinationAvailability.Put(examination, LaboratoryHelper.CanPerformLabTest(LaboratoryHelper.GetLabTest(examination))
+                    ? procedureComponent.GetProcedureAvailabilty(examination.Procedure, procedureComponent.m_entity, department, AccessRights.PATIENT_PROCEDURE, EquipmentListRules.ANY)
+                    : ProcedureSceneAvailability.NO_ROOM);
             }
         }
 
@@ -119,6 +158,26 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         [HarmonyPrefix]
+        [HarmonyPatch(typeof(ProcedureComponent), nameof(ProcedureComponent.Update))]
+        public static bool UpdatePrefix(ProcedureComponent __instance, out RadiologyReportHelper.FinishedExamination __state)
+        {
+            // finished examination is removed in Update
+            __state = ViewSettingsPatch.m_enabled ? RadiologyReportHelper.GetFinishedExamination(__instance) : null;
+
+            return true;
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(ProcedureComponent), nameof(ProcedureComponent.Update))]
+        public static void UpdatePostfix(ProcedureComponent __instance, RadiologyReportHelper.FinishedExamination __state)
+        {
+            if (__state != null)
+            {
+                RadiologyReportHelper.StartReport(__instance.m_entity, __state);
+            }
+        }
+
+        [HarmonyPrefix]
         [HarmonyPatch(typeof(ProcedureComponent), nameof(ProcedureComponent.SelectExaminationForMedicalCondition))]
         public static bool SelectExaminationForMedicalConditionPrefix(MedicalCondition medicalCondition, Department department, Room room, bool byPriority, ProcedureComponent __instance, ref GameDBExamination __result)
         {
@@ -130,7 +189,8 @@ namespace ModAdvancedGameChanges.Lopital
 
             __result = null;
 
-            __instance.UpdateAllExaminationsForMedicalCondition(medicalCondition, -1, false);
+            // vanilla updates only a few examinations at once, the others could have availability from other department
+            __instance.UpdateAllExaminationsForMedicalCondition(medicalCondition, int.MaxValue, false);
             if (medicalCondition.m_possibleDiagnoses.Count == 0)
             {
                 if (medicalCondition.GetNumberOfUncoveredSymptoms() > 0)

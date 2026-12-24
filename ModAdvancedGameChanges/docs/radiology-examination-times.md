@@ -27,7 +27,21 @@ T is the action time with base time `AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME
 
 Skill level is the level of the used skill, not the employee's level. Novice is a lab specialist who just gained the specialization (exam level 2), the skill starts at level 1.0.
 
+### Report
+
+After each examination the lab specialist writes a report at his/her own desk, the examination room is free and a clinic patient waits for the results. The time is not included in the table above, but it has to be added to get the time the lab specialist is occupied. It has the same formula with base time `AGC_TWEAKABLE_RADIOLOGY_REPORT_MINUTES` (default 5 in-game minutes) and *Documentation* skill:
+
+| *Documentation* level | 75 % efficiency | 100 % efficiency |
+| -- | -- | -- |
+| 1 | 33.3 min | 25.0 min |
+| 2 | 14.8 min | 11.1 min |
+| 3 | 9.5 min | 7.1 min |
+| 4 | 7.0 min | 5.3 min |
+| 5 | 5.6 min | 4.2 min |
+
 ## Comparison with vanilla (mod changes disabled)
+
+Without the report, which vanilla does not have.
 
 `T = 20 seconds / skill level / efficiency` in vanilla, i.e. 27 s (novice), 9 s (average) and 4 s (expert). Times are mod / vanilla in in-game minutes:
 
@@ -64,7 +78,7 @@ Actions with base times from the mod's tweakables (reception, filing reports, ph
 ## Notes
 
 - Used skill: *Radiology* for X-ray, CT, MRI and angiography, *USG* for USG and elastography, *Cardiology* for ECG and echo.
-- With mod changes, an average radiologist examines nearly 2 patients per in-game hour in one X-ray, CT or MRI room (vanilla nearly 3), if patients come without gaps.
+- With mod changes, an average radiologist (with average *Documentation*) examines about 1.4 patients per in-game hour including reports (vanilla nearly 3), if patients come without gaps. Walking between the examination room and the desk is not included. The room is not occupied during reports, more lab specialists can use one X-ray, CT or MRI room.
 - Walking inside the room (7 - 11 seconds, included in the tables) and handling of the ECG device are guesses. Larger rooms are slower.
 - Not included: walking to radiology, stretcher transport and waiting. An aggressive patient adds about 5 seconds.
 
@@ -76,5 +90,6 @@ Actions with base times from the mod's tweakables (reception, filing reports, ph
 | CT, MRI | `ProcedureScriptExaminationRadiology` |
 | Angiography | `ProcedureScriptExaminationAngiography` |
 | USG, elastography, ECG, echo | `ProcedureScriptExaminationGeneralEquipment` |
+| Report | `ProcedureScriptRadiologyReport` (mod) |
 
 T is calculated by `ProcedureScript.GetActionTime` (replaced in `ProcedureScriptPatch`), efficiency by `EmployeeComponent.GetEfficiencyPercent` (replaced in `EmployeeComponentPatch`). `DurationHours` of these examinations is 0 in the game database, so the time comes only from the scripts.

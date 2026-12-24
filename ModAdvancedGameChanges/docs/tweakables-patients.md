@@ -31,6 +31,40 @@ The waiting time is counted in game time while the patient waits in the waiting 
 
 The patient controlled by player (or by controlled doctor) feels neglected after one hour of waiting for player's decision. Only the time when the patient waits for the player is counted, not the time of examinations. It is summed up for the whole visit of the doctor's office.
 
+# Collapse of clinic patients
+A patient with a dangerous symptom can collapse while waiting in reception or in the waiting room. The time to collapse is random and depends on the symptom (from 0.5 to 24 hours).
+It starts when the patient comes to reception or to the waiting room, whatever is first, not when he/she appears on the map as in vanilla.
+For a returning patient it starts again in the same way, the time spent at home is not counted and the patient cannot collapse there.
+
+The rest is the same as in vanilla: the patient collapses when there is enough free space nearby and free staff, otherwise he/she keeps waiting and it is tried again.
+Nobody collapses during shift change. When the time runs out during an examination, the patient collapses after returning to the waiting room.
+The collapsed patient leaves the queue and is hospitalized, or taken to another hospital when there is no bed.
+
+The time of patients brought by ambulance is the same as in vanilla.
+
+# Returning patients
+The patient who went home returns to the hospital on the next day (between 8:15 and 9:45), as in the vanilla game, when:
+- some lab tests of the patient are not finished (not when the patient was already treated for the correct diagnosis and sent home), or
+- the patient was treated for a wrong diagnosis.
+
+Symptoms of the returning patient are already known, so the patient skips reception and goes directly to the waiting room of his/her department.
+The priority is set by the most dangerous known symptom, the waiting time starts from zero, and the patient can be called by any free doctor. All other rules of the waiting room apply.
+Patients who died, were transferred to another hospital or came because of an event do not return. Immobile patients are brought by ambulance as in the vanilla game.
+
+# Clinic patients without diagnosis
+The doctor does examinations of possible diagnoses which belong to the current department. When there is no such examination left and the diagnosis is not known:
+1. When a lab test of the patient is not finished, the patient waits for results in the waiting room. Such patient is at the end of the queue and no doctor calls him/her. The status is *Waiting for results*.
+2. Otherwise the patient goes to the department of the most probable diagnosis (when more departments are equal, to the one with more possible diagnoses). The department must be open, its clinic must be working in the current shift and it must have some examination for the patient (otherwise the department of the next most probable diagnosis is checked).
+3. When there is no such department, the patient is hospitalized in the observation room of *Emergency*, if there is a free bed and staff. This happens only once, not after the patient was already hospitalized in *Emergency*.
+4. When it is not possible, the results are ambiguous (see AGC_TWEAKABLE_AMBIGUOUS_LEAVE_MINUTES).
+
+The patient gets results of each lab test as soon as they are ready, if he/she is in the waiting room or between examinations. The waiting time then starts from zero and any free doctor can call the patient, also when other tests are not finished yet.
+The patient who waits too long (see the maximum waiting time above) goes home, returns on the next day and gets the results after coming to the waiting room.
+The same applies to the patient whose visit takes longer than vanilla `TWEAKABLE_PATIENT_LEAVE_TIME_HOURS` (24 hours). The patient who already has results of all lab tests does not leave because of this limit and waits until a doctor calls him/her, only the maximum waiting time applies.
+
+Patients controlled by player get the results too, but they are called as usual and the player decides about the next step.
+When a hospitalized patient has no examination left for diagnoses of the current department, examinations of all other possible diagnoses are used.
+
 # Differential diagnosis
 When the option **[AGC] Limit clinic employees level** is turned on (default), differential diagnosis is not available for clinic patients, regardless of their doctor's skills. Hospitalized patients are not affected.
 The whiteboard, which makes it faster, is therefore removed from the recommended equipment of all clinic offices (rooms with tag `any_outpatient_office`, including DLCs and other mods).
@@ -48,12 +82,12 @@ Examinations done by lab specialists of the *Radiology* department (X-ray, CT, M
 
 Lab specialists are not checked: the patient is sent to radiology also when no lab specialist is on shift.
 
-If no *Radiology* department can do the examination, the doctor does not plan it. If there is nothing else to examine, the results are ambiguous (see AGC_TWEAKABLE_AMBIGUOUS_LEAVE_MINUTES).
+If no *Radiology* department can do the examination, the doctor does not plan it. If there is nothing else to examine, see [Clinic patients without diagnosis](#clinic-patients-without-diagnosis).
 
 The visit of radiology:
 1. The doctor plans all radiology examinations useful for possible diagnoses at once, examinations of more probable diagnoses go first. Examinations and treatments done by the doctor go before radiology.
 2. The doctor is released and the patient goes to the closest waiting room (same floor first) of any *Radiology* department which can do any of planned examinations.
-3. When an examination finds the diagnosis, the remaining radiology examinations are cancelled (not for patients controlled by player).
+3. Results of each examination are known when the lab specialist finishes the report, see [Radiology reports](tweakables-lab-specialists.md#radiology-reports). Another lab specialist can do the next planned examination in the meantime. When the results find the diagnosis, the remaining radiology examinations are cancelled (not for patients controlled by player), except the one for which the patient was already called.
 4. When no *Radiology* department can do a planned examination anymore (e.g. it was closed), the examination is cancelled.
 5. Without planned radiology examinations the patient returns to the waiting room of his/her department and is called by any free doctor (or by the doctor assigned by player).
 
@@ -61,6 +95,11 @@ The visit of radiology:
 Patients sent to radiology are shown also in the patient list of the *Radiology* department and in its number of waiting patients in hospital management. They are in the list from the moment they go to radiology until their last radiology examination is finished, also during breaks. The status shows the examination they wait for or are undergoing.
 
 The patients still belong to the department which sent them (see the column *Department*): payment, statistics and diagnosis are not changed.
+
+## Patients in the list of medical laboratories
+Patients with a lab test are shown also in the patient list of the *Medical laboratories* department, both clinic and hospitalized ones. They are in the list from the moment the sample is taken until the results are ready. The status in this list shows the progress of each test: *Sample waiting for collection*, *Sample waiting for test* (on the way to the laboratory or in the fridge), *Test in progress* or *Test done, report is missing*. Other lists and panels show the usual status of the patient.
+
+Same as in radiology, the patients still belong to the department which sent them and they are removed from the list when they die, are transferred to another hospital, are sent home or leave. A patient who went home with an unfinished test appears again when he/she returns and the results are still not ready. The number of waiting patients in hospital management does not include them, because they do not wait in *Medical laboratories*.
 
 ## Calling the patient
 Every patient waiting in *Radiology* is checked when he/she starts waiting and then every game minute:
@@ -83,6 +122,7 @@ X-ray, CT, MRI and angiography start when both the patient and the lab specialis
 
 After the examination:
 - The patient returns to the waiting room in *Radiology* (and takes a new ticket) when there is another planned radiology examination, otherwise to his/her department.
-- The lab specialist goes home or fulfills needs when necessary. Otherwise he/she takes another waiting patient, or returns to the desk in the *Radiology on-call room* when there is nobody to examine.
+- The lab specialist fulfills his/her critical needs, if there are any, and writes the [report](tweakables-lab-specialists.md#radiology-reports) at his/her own desk, the examination room is free for the next patient. Until the report is finished, the results are not known and the patient (status *Waiting for results*) is not called by a doctor. Another free lab specialist can call him/her for the next planned radiology examination, but patients who do not wait for results go first. The patient can fulfill needs.
+- After the report the lab specialist goes home or fulfills needs when necessary. Otherwise he/she takes another waiting patient, or stays at the desk in the *Radiology on-call room* when there is nobody to examine.
 
 Other examinations done by lab specialists (e.g. EEG in *Neurology*, USG and ECG in other department's own unit) are not planned for clinic patients.

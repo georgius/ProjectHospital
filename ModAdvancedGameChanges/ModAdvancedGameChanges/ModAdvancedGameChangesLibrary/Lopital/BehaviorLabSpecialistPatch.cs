@@ -6,6 +6,7 @@ using ModAdvancedGameChanges.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using UnityEngine;
 
 namespace ModAdvancedGameChanges.Lopital
@@ -15,6 +16,12 @@ namespace ModAdvancedGameChanges.Lopital
     {
         // seconds, a little more than one game minute
         private const float NextPatientWaitingTime = 3f;
+
+        // seconds, lab specialist gives up storing of the sample (e.g. fridge is broken or still used)
+        private const float StoringSampleMaximumTime = 60f;
+
+        // seconds, how often idle lab specialist looks for samples
+        private const float SelectSampleInterval = 0.5f;
 
         [HarmonyPrefix]
         [HarmonyPatch(typeof(BehaviorLabSpecialist), nameof(BehaviorLabSpecialist.CancelBrowsing))]
@@ -31,15 +38,45 @@ namespace ModAdvancedGameChanges.Lopital
                 IdleAnimationHelper.RemovePhone(__instance.m_entity);
             }
 
-            if (WorkplaceHelper.IsInTrainingWorkspace(__instance.GetComponent<EmployeeComponent>()))
+            if (WorkplaceHelper.IsInTrainingWorkspace(__instance.GetComponent<EmployeeComponent>())
+                || WorkDeskComputerHelper.IsControlled(__instance.m_entity))
             {
                 // vanilla turns on the work desk computer (frame 1) on every state switch;
                 // in trainee room the computer is on only while the employee studies on it
+                // and at other work desks it is controlled by UpdatePostfix
                 __instance.m_state.m_isBrowsing = false;
                 return false;
             }
 
             return true;
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(BehaviorLabSpecialist), nameof(BehaviorLabSpecialist.Update))]
+        public static void UpdatePostfix(BehaviorLabSpecialist __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            LabSpecialistState state = __instance.m_state.m_labSpecialistState;
+            WorkDeskComputerHelper.Activity activity = WorkDeskComputerHelper.Activity.Working;
+
+            if ((state == LabSpecialistState.AtHome) || (state == LabSpecialistState.GoingHome) || (state == LabSpecialistState.FiredAtHome))
+            {
+                activity = WorkDeskComputerHelper.Activity.Away;
+            }
+            else if ((state == LabSpecialistState.FulfillingNeeds) || (state == LabSpecialistState.FillingFreeTime) || (state == LabSpecialistState.Training))
+            {
+                activity = WorkDeskComputerHelper.Activity.OwnTime;
+            }
+            else if (state == LabSpecialistState.Idle)
+            {
+                activity = WorkDeskComputerHelper.Activity.Idle;
+            }
+
+            WorkDeskComputerHelper.Update(__instance.m_entity, activity, __instance.m_state.m_timeInState);
         }
 
         [HarmonyPrefix]
@@ -371,8 +408,8 @@ namespace ModAdvancedGameChanges.Lopital
                     break;
                 case LabSpecialistState.OverridenByProcedureScript:
                     // vanilla releases fired lab specialist outside of home room, but radiology examinations
-                    // are done in other room and have to be finished
-                    if (!RadiologyExaminationHelper.IsExaminationRunning(__instance))
+                    // and their reports are done in other room and have to be finished
+                    if ((!RadiologyExaminationHelper.IsExaminationRunning(__instance)) && (ReportHelper.GetReport(__instance.m_entity) == null))
                     {
                         __instance.UpdeteSafetyReleaseCheck();
                     }
@@ -755,6 +792,23 @@ namespace ModAdvancedGameChanges.Lopital
                     return false;
                 }
 
+                if (LaboratoryHelper.IsLaboratorySpecialist(__instance) && (!__instance.GetComponent<WalkComponent>().IsBusy())
+                    && BehaviorLabSpecialistPatch.IsTimeToSelectSample(__instance, deltaTime))
+                {
+                    // tests have priority, samples are collected when no test can be started or continued now
+                    if (LabTestingHelper.TryGoForTest(__instance) || BehaviorLabSpecialistPatch.TryGoForSample(__instance))
+                    {
+                        return false;
+                    }
+
+                    if (!__instance.IsAtWorkplace(employeeComponent))
+                    {
+                        // no other sample, return to on-call room
+                        __instance.GoToWorkplace();
+                        return false;
+                    }
+                }
+
                 if ((employeeComponent.GetWorkChair() != null) && __instance.IsAtWorkplace(employeeComponent))
                 {
                     __instance.m_state.m_isBrowsing = IdleAnimationHelper.Update(__instance.m_entity, __instance.m_state.m_timeInState, deltaTime, __instance.m_state.m_isBrowsing);
@@ -762,6 +816,321 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             return false;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorLabSpecialist), "UpdateStateGoingForSample")]
+        public static bool UpdateStateGoingForSamplePrefix(BehaviorLabSpecialist __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            LabTestingHelper.UpdateGoingForSample(__instance);
+            return false;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorLabSpecialist), "UpdateStateTakingSample")]
+        public static bool UpdateStateTakingSamplePrefix(BehaviorLabSpecialist __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            LabTestingHelper.UpdateTakingSample(__instance);
+            return false;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorLabSpecialist), "UpdateStateGoingToEquipment")]
+        public static bool UpdateStateGoingToEquipmentPrefix(BehaviorLabSpecialist __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            return LabTestingHelper.CheckGoingToEquipment(__instance);
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorLabSpecialist), "UpdateStateStoppedUsingEquipment")]
+        public static bool UpdateStateStoppedUsingEquipmentPrefix(BehaviorLabSpecialist __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            LabTestingHelper.UpdateStoppedUsingEquipment(__instance);
+            return false;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorLabSpecialist), "UpdateStateGoingForSampleFromHospitalizedPatient")]
+        public static bool UpdateStateGoingForSampleFromHospitalizedPatientPrefix(BehaviorLabSpecialist __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            // used for samples of all patients
+
+            LabProcedure labProcedure = BehaviorLabSpecialistPatch.GetDeliveredSample(__instance);
+            TileObject cabinet = labProcedure?.m_state.m_usedEquipment.GetEntity();
+
+            if (cabinet == null)
+            {
+                BehaviorLabSpecialistPatch.CancelDelivery(__instance, "sample or cabinet does not exist");
+                return false;
+            }
+
+            // the cabinet is reserved only while the lab specialist goes to it in the room and uses it
+            if (CabinetHelper.UpdateGoingToCabinet(__instance, cabinet))
+            {
+                __instance.GetComponent<UseComponent>().Activate(UseComponentMode.SINGLE_USE);
+
+                LaboratoryHelper.TakeSamplesInRoom(__instance, labProcedure);
+                __instance.SwitchState(LabSpecialistState.GoingToStoreSampleFromPatient);
+            }
+
+            return false;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorLabSpecialist), "UpdateStateGoingToStoreSampleFromPatient")]
+        public static bool UpdateStateGoingToStoreSampleFromPatientPrefix(BehaviorLabSpecialist __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            if (!__instance.GetComponent<UseComponent>().IsBusy())
+            {
+                BehaviorLabSpecialistPatch.AssignLaboratories(__instance);
+
+                LabProcedure labProcedure = BehaviorLabSpecialistPatch.GetDeliveredSample(__instance);
+
+                if (labProcedure == null)
+                {
+                    BehaviorLabSpecialistPatch.CancelDelivery(__instance, "no sample to deliver");
+                    return false;
+                }
+
+                __instance.m_state.m_currentLabProcedure = labProcedure;
+                Room laboratory = labProcedure.m_state.m_statLab.GetEntity();
+
+                TileObject fridge = LabTestingHelper.FindFridge(__instance, laboratory);
+
+                if (fridge != null)
+                {
+                    __instance.GetComponent<UseComponent>().ReserveObject(fridge);
+                    __instance.GetComponent<WalkComponent>().SetDestination(fridge.GetDefaultUsePosition(), fridge.GetFloorIndex(), MovementType.WALKING);
+                    __instance.SwitchState(LabSpecialistState.StoringSampleFromPatient);
+                }
+                else if (__instance.m_state.m_timeInState > BehaviorLabSpecialistPatch.StoringSampleMaximumTime)
+                {
+                    BehaviorLabSpecialistPatch.CancelDelivery(__instance, "no free fridge");
+                }
+            }
+
+            return false;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorLabSpecialist), "UpdateStateSampleFromPatientStored")]
+        public static bool UpdateStateSampleFromPatientStoredPrefix(BehaviorLabSpecialist __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            if (!__instance.GetComponent<UseComponent>().IsBusy())
+            {
+                // the sample can be already finished (the patient is gone), but other samples can be stored in the same laboratory
+                LabProcedure currentSample = __instance.m_state.m_currentLabProcedure.GetEntity();
+                Room laboratory = currentSample?.m_state.m_statLab.GetEntity();
+
+                List<LabProcedure> storedSamples = new List<LabProcedure>();
+
+                if (laboratory != null)
+                {
+                    foreach (LabProcedure labProcedure in LaboratoryHelper.GetCarriedSamples(currentSample).Where(lp => lp.m_state.m_statLab.GetEntity() == laboratory))
+                    {
+                        labProcedure.SwitchState(LabProcedureState.DeliveredToStatLab);
+                        storedSamples.Add(labProcedure);
+
+                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, sample {labProcedure.m_state.m_examination.Entry.DatabaseID} of patient {labProcedure.m_state.m_patient.GetEntity()?.Name ?? "NULL"} stored in fridge");
+                    }
+
+                    if (storedSamples.Count > 0)
+                    {
+                        __instance.GetComponent<EmployeeComponent>().AddSkillPoints(
+                            Skills.Vanilla.SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION, storedSamples.Count * Tweakable.Mod.LabSpecialistCollectSampleSkillPoints(), true);
+                    }
+                }
+
+                LabProcedure nextSample = BehaviorLabSpecialistPatch.GetDeliveredSample(__instance);
+
+                // samples carried together are found by the cabinet, so the fridge is set after search for the next sample;
+                // the lab specialist still stands at the fridge, it is the closest one
+                TileObject fridge = (storedSamples.Count > 0) ? LabTestingHelper.FindFridge(__instance, laboratory) : null;
+
+                if (fridge != null)
+                {
+                    storedSamples.ForEach(lp => lp.m_state.m_usedEquipment = fridge);
+                }
+
+                if (nextSample != null)
+                {
+                    // samples for other laboratory
+                    __instance.m_state.m_currentLabProcedure = nextSample;
+                    __instance.SwitchState(LabSpecialistState.GoingToStoreSampleFromPatient);
+                    return false;
+                }
+
+                // other sample or return to on-call room is selected in idle state
+                __instance.m_state.m_currentLabProcedure = null;
+                __instance.SwitchState(LabSpecialistState.Idle);
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Checks whether idle lab specialist should look for samples: immediately after becoming idle and then twice in a second.
+        /// </summary>
+        private static bool IsTimeToSelectSample(BehaviorLabSpecialist instance, float deltaTime)
+        {
+            float previousTime = instance.m_state.m_timeInState - deltaTime;
+
+            return (previousTime <= 0f)
+                || (Mathf.FloorToInt(previousTime / BehaviorLabSpecialistPatch.SelectSampleInterval) != Mathf.FloorToInt(instance.m_state.m_timeInState / BehaviorLabSpecialistPatch.SelectSampleInterval));
+        }
+
+        /// <summary>
+        /// Sends the lab specialist for the first waiting sample (by priority, then by time), its laboratory is selected when the sample is taken from the cabinet.
+        /// </summary>
+        private static bool TryGoForSample(BehaviorLabSpecialist instance)
+        {
+            LabProcedure labProcedure = LaboratoryHelper.FindWaitingSample(instance);
+
+            if (labProcedure == null)
+            {
+                return false;
+            }
+
+            TileObject cabinet = labProcedure.m_state.m_usedEquipment.GetEntity();
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, going for sample {labProcedure.m_state.m_examination.Entry.DatabaseID} of patient {labProcedure.m_state.m_patient.GetEntity().Name} (priority {LaboratoryHelper.GetPriorityText(labProcedure)})");
+
+            labProcedure.m_state.m_statLab = null;
+            labProcedure.SwitchState(LabProcedureState.SampleBeingDelivered);
+
+            instance.m_state.m_currentLabProcedure = labProcedure;
+            instance.SwitchState(LabSpecialistState.GoingForSampleFromHospitalizedPatient);
+
+            LaboratoryHelper.ShowTestBubble(instance, labProcedure);
+
+            instance.GetComponent<WalkComponent>().SetDestination(cabinet.GetDefaultUsePosition(), cabinet.GetFloorIndex(), MovementType.WALKING);
+
+            return true;
+        }
+
+        /// <summary>
+        /// Selects laboratories of carried samples: samples just taken from the cabinet and samples with laboratory which is not valid anymore.
+        /// Sample without any laboratory is returned to the cabinet.
+        /// </summary>
+        private static void AssignLaboratories(BehaviorLabSpecialist instance)
+        {
+            LabProcedure currentSample = instance.m_state.m_currentLabProcedure.GetEntity();
+
+            if (currentSample == null)
+            {
+                return;
+            }
+
+            foreach (LabProcedure labProcedure in LaboratoryHelper.GetCarriedSamples(currentSample))
+            {
+                GameDBProcedure labTest = LaboratoryHelper.GetLabTest(labProcedure.m_state.m_examination.Entry);
+
+                if (LaboratoryHelper.IsLaboratoryForTest(labProcedure.m_state.m_statLab.GetEntity(), labTest))
+                {
+                    continue;
+                }
+
+                labProcedure.m_state.m_statLab = null;
+
+                Room laboratory = LaboratoryHelper.SelectLaboratory(labTest, instance.GetDepartment(), labProcedure.m_state.m_usedEquipment.GetEntity());
+
+                if (laboratory == null)
+                {
+                    labProcedure.SwitchState(LabProcedureState.SamplingFinished);
+                    continue;
+                }
+
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, sample {labProcedure.m_state.m_examination.Entry.DatabaseID} of patient {labProcedure.m_state.m_patient.GetEntity()?.Name ?? "NULL"}, selected laboratory {laboratory.m_roomPersistentData.m_roomType.Entry.DatabaseID}, unfinished samples {LaboratoryHelper.GetUnfinishedSamplesCount(laboratory)}");
+
+                labProcedure.m_state.m_statLab = laboratory;
+            }
+        }
+
+        /// <summary>
+        /// Gets the sample which the lab specialist carries or goes for, <c>null</c> when there is none (e.g. the patient is gone).
+        /// </summary>
+        private static LabProcedure GetDeliveredSample(BehaviorLabSpecialist instance)
+        {
+            LabProcedure currentSample = instance.m_state.m_currentLabProcedure.GetEntity();
+
+            if (currentSample == null)
+            {
+                return null;
+            }
+
+            List<LabProcedure> carriedSamples = LaboratoryHelper.GetCarriedSamples(currentSample);
+
+            return carriedSamples.Contains(currentSample) ? currentSample : carriedSamples.FirstOrDefault();
+        }
+
+        /// <summary>
+        /// Cancels delivery, existing samples wait in the cabinet again.
+        /// </summary>
+        private static void CancelDelivery(BehaviorLabSpecialist instance, string reason)
+        {
+            LabProcedure currentSample = instance.m_state.m_currentLabProcedure.GetEntity();
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, delivery of samples cancelled, {reason}");
+
+            if (instance.GetComponent<UseComponent>().m_state.m_reservedObject != null)
+            {
+                // release reserved cabinet
+                instance.GetComponent<UseComponent>().Interrupt();
+            }
+
+            if (currentSample != null)
+            {
+                foreach (LabProcedure labProcedure in LaboratoryHelper.GetCarriedSamples(currentSample))
+                {
+                    labProcedure.m_state.m_statLab = null;
+                    labProcedure.SwitchState(LabProcedureState.SamplingFinished);
+                }
+            }
+
+            instance.m_state.m_currentLabProcedure = null;
+            instance.SwitchState(LabSpecialistState.Idle);
         }
 
         [HarmonyPrefix]
@@ -843,12 +1212,7 @@ namespace ModAdvancedGameChanges.Lopital
         {
             EmployeeComponent employeeComponent = instance.GetComponent<EmployeeComponent>();
 
-            GameDBSchedule shift = (employeeComponent.m_state.m_shift == Shift.DAY) ?
-                Database.Instance.GetEntry<GameDBSchedule>(Schedules.Vanilla.SCHEDULE_OPENING_HOURS_STAFF) :
-                Database.Instance.GetEntry<GameDBSchedule>(Schedules.Vanilla.SCHEDULE_OPENING_HOURS_STAFF_NIGHT);
-
-            if (employeeComponent.IsFired() || instance.GetDepartment().IsClosed()
-                || ((DayTime.Instance.GetShift() != employeeComponent.m_state.m_shift) && (Mathf.Abs(DayTime.Instance.GetDayTimeHours() - shift.StartTime) > 1)))
+            if (employeeComponent.IsFired() || instance.GetDepartment().IsClosed() || BehaviorLabSpecialistPatch.IsShiftOver(employeeComponent))
             {
                 instance.GetComponent<WalkComponent>().SetDestination(MapScriptInterface.Instance.GetRandomSpawnPosition(), 0, MovementType.WALKING);
                 instance.SwitchState(LabSpecialistState.GoingHome);
@@ -878,12 +1242,19 @@ namespace ModAdvancedGameChanges.Lopital
 
             EmployeeComponent employeeComponent = instance.GetComponent<EmployeeComponent>();
 
+            return (employeeComponent.IsFired() || instance.GetDepartment().IsClosed() || BehaviorLabSpecialistPatch.IsShiftOver(employeeComponent));
+        }
+
+        /// <summary>
+        /// Checks whether the shift of the employee is over. The employee who came earlier (at most an hour before own shift) is not after the shift.
+        /// </summary>
+        public static bool IsShiftOver(EmployeeComponent employeeComponent)
+        {
             GameDBSchedule shift = (employeeComponent.m_state.m_shift == Shift.DAY) ?
                 Database.Instance.GetEntry<GameDBSchedule>(Schedules.Vanilla.SCHEDULE_OPENING_HOURS_STAFF) :
                 Database.Instance.GetEntry<GameDBSchedule>(Schedules.Vanilla.SCHEDULE_OPENING_HOURS_STAFF_NIGHT);
 
-            return (employeeComponent.IsFired() || instance.GetDepartment().IsClosed()
-                || ((DayTime.Instance.GetShift() != employeeComponent.m_state.m_shift) && (Mathf.Abs(DayTime.Instance.GetDayTimeHours() - shift.StartTime) > 1)));
+            return ((DayTime.Instance.GetShift() != employeeComponent.m_state.m_shift) && (Mathf.Abs(DayTime.Instance.GetDayTimeHours() - shift.StartTime) > 1));
         }
 
         private static bool IsNeededHandleFullfillNeeds(BehaviorLabSpecialist instance)
@@ -1073,15 +1444,9 @@ namespace ModAdvancedGameChanges.Lopital
                 if ((homeRoomType != null) && homeRoomType.HasTag(Tags.Mod.LabSpecialistTrainingWorkspace))
                 {
                     // it is lab specialist in training
-                    // set him/her training flags
-
-                    if (!employeeComponent.ShouldGoToTraining())
-                    {
-                        BehaviorPatch.ChooseSkillToTrainAndToggleTraining(instance);
-                    }
-
-                    // if possible, go to training
-                    if (employeeComponent.ShouldGoToTraining() && employeeComponent.GoToTraining(instance.GetComponent<ProcedureComponent>()))
+                    // if possible, go to training, no trained skill has to be selected
+                    // (points are divided when the session finishes, see EmployeeComponentPatch.AddTrainingPoints)
+                    if ((employeeComponent.ShouldGoToTraining() || (BehaviorPatch.GetSkillsToTrain(employeeComponent).Count > 0)) && employeeComponent.GoToTraining(instance.GetComponent<ProcedureComponent>()))
                     {
                         instance.SwitchState(LabSpecialistState.Training);
 

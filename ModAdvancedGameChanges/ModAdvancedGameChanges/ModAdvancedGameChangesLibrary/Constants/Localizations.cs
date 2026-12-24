@@ -13,6 +13,12 @@
             public const string AGC_PATIENT_STATE_WAITING_FOR_EXAMINATION = "AGC_PATIENT_STATE_WAITING_FOR_EXAMINATION";
             public const string AGC_PATIENT_STATE_WAITING_FOR_RADIOLOGY = "AGC_PATIENT_STATE_WAITING_FOR_RADIOLOGY";
             public const string AGC_PATIENT_STATE_RADIOLOGY_EXAMINATION = "AGC_PATIENT_STATE_RADIOLOGY_EXAMINATION";
+            public const string AGC_PATIENT_STATE_WAITING_FOR_RADIOLOGY_REPORT = "AGC_PATIENT_STATE_WAITING_FOR_RADIOLOGY_REPORT";
+            public const string AGC_PATIENT_STATE_LAB_SAMPLE_WAITING_FOR_COLLECTION = "AGC_PATIENT_STATE_LAB_SAMPLE_WAITING_FOR_COLLECTION";
+            public const string AGC_PATIENT_STATE_LAB_SAMPLE_WAITING_FOR_TEST = "AGC_PATIENT_STATE_LAB_SAMPLE_WAITING_FOR_TEST";
+            public const string AGC_PATIENT_STATE_LAB_SAMPLE_BEING_TESTED = "AGC_PATIENT_STATE_LAB_SAMPLE_BEING_TESTED";
+            public const string AGC_PATIENT_STATE_LAB_SAMPLE_REPORT = "AGC_PATIENT_STATE_LAB_SAMPLE_REPORT";
+            public const string AGC_PATIENT_STATE_WAITING_FOR_REGISTRATION = "AGC_PATIENT_STATE_WAITING_FOR_REGISTRATION";
 
             public const string AGC_ROOM_NO_FREE_EXAM_ROOM = "AGC_ROOM_NO_FREE_EXAM_ROOM";
 
@@ -24,6 +30,34 @@
                     public const string AGC_EMPLOYEE_STATE_JANITOR_GOING = "AGC_EMPLOYEE_STATE_JANITOR_GOING";
                     public const string AGC_EMPLOYEE_STATE_JANITOR_CLEANING = "AGC_EMPLOYEE_STATE_JANITOR_CLEANING";
                     public const string AGC_EMPLOYEE_STATE_JANITOR_IDLE = "AGC_EMPLOYEE_STATE_JANITOR_IDLE";
+                }
+
+                public static class LabTestReport
+                {
+                    public const string AGC_EMPLOYEE_STATE_LAB_TEST_REPORT = "AGC_EMPLOYEE_STATE_LAB_TEST_REPORT";
+                    public const string AGC_EMPLOYEE_STATE_LAB_TEST_REPORT_PATIENT = "AGC_EMPLOYEE_STATE_LAB_TEST_REPORT_PATIENT";
+                }
+
+                public static class PharmacyReport
+                {
+                    public const string AGC_EMPLOYEE_STATE_PHARMACY_REPORT = "AGC_EMPLOYEE_STATE_PHARMACY_REPORT";
+                    public const string AGC_EMPLOYEE_STATE_PHARMACY_REPORT_PATIENT = "AGC_EMPLOYEE_STATE_PHARMACY_REPORT_PATIENT";
+                    public const string AGC_EMPLOYEE_STATE_PHARMACY_REPORT_NEEDS = "AGC_EMPLOYEE_STATE_PHARMACY_REPORT_NEEDS";
+                    public const string AGC_EMPLOYEE_STATE_PHARMACY_REPORT_NEEDS_PATIENT = "AGC_EMPLOYEE_STATE_PHARMACY_REPORT_NEEDS_PATIENT";
+                }
+
+                public static class ReceptionRegistration
+                {
+                    public const string AGC_EMPLOYEE_STATE_RECEPTION_REGISTRATION = "AGC_EMPLOYEE_STATE_RECEPTION_REGISTRATION";
+                    public const string AGC_EMPLOYEE_STATE_RECEPTION_REGISTRATION_PATIENT = "AGC_EMPLOYEE_STATE_RECEPTION_REGISTRATION_PATIENT";
+                }
+
+                public static class RadiologyReport
+                {
+                    public const string AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT = "AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT";
+                    public const string AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_PATIENT = "AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_PATIENT";
+                    public const string AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_NEEDS = "AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_NEEDS";
+                    public const string AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_NEEDS_PATIENT = "AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_NEEDS_PATIENT";
                 }
 
                 public static class TraineeExam

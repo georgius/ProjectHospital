@@ -155,6 +155,19 @@ namespace ModAdvancedGameChanges
             return false;
         }
 
+        // also objects placed by moving and undo in build mode
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(Floor), nameof(Floor.AddObject))]
+        public static void AddObjectPostfix(TileObject __result)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            SampleStorageHelper.OnObjectCreated(__result);
+        }
+
         // vanilla clears users at home only for employees; patient who left can keep a chair reserved
         // (see WalkComponentPatch), release it on validation (day start after recycling patients, after dismissing a character);
         // a returning patient is switched from Left back to Spawned before validation, so both states mean "not in hospital"

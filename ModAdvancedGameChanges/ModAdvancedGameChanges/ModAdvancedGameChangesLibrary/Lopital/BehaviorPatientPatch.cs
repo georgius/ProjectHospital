@@ -598,8 +598,12 @@ namespace ModAdvancedGameChanges.Lopital
                 return;
             }
 
-            // patient called by lab specialist uses the state of patient going to doctor
-            __result = RadiologyCallHelper.GetStatusText(__instance) ?? RadiologyVisitorsHelper.GetStatusText(__instance) ?? __result;
+            // patient called by lab specialist uses the state of patient going to doctor,
+            // patient waiting for registration uses the state of patient examined at reception
+            // progress of lab tests is shown only in the patient list of medical laboratories
+            __result = LaboratoryVisitorsHelper.GetStatusText(__instance)
+                ?? RadiologyCallHelper.GetStatusText(__instance) ?? RadiologyVisitorsHelper.GetStatusText(__instance)
+                ?? ReceptionRegistrationHelper.GetStatusText(__instance) ?? LabResultsHelper.GetStatusText(__instance) ?? __result;
         }
 
         [HarmonyPrefix]
@@ -627,6 +631,13 @@ namespace ModAdvancedGameChanges.Lopital
                 __instance.m_state.m_playerControlwaitingTime = 0f;
 
                 BehaviorPatientPatch.m_radiologySelectionMinutes.Remove(__instance.m_entity.GetEntityID());
+
+                if ((state != PatientState.WaitingStandingIdle) && (state != PatientState.WaitingGoingToChair)
+                    && (state != PatientState.GoingToWaitingRoom) && (state != PatientState.FulfillingNeeds))
+                {
+                    // patient does not wait for results of lab tests anymore
+                    LabResultsHelper.Forget(__instance);
+                }
             }
 
             return false;
@@ -784,13 +795,14 @@ namespace ModAdvancedGameChanges.Lopital
 
             __result = false;
 
+            bool hospitalized = __instance.GetComponent<HospitalizationComponent>().IsHospitalized();
             Entity doctor = __instance.m_state.m_doctor.GetEntity();
             ProcedureComponent procedureComponent = __instance.GetComponent<ProcedureComponent>();
             GameDBExamination examination = procedureComponent.SelectExaminationForMedicalCondition(__instance.m_state.m_medicalCondition, __instance.m_state.m_department.GetEntity(), null, true);
 
             if (examination != null)
             {
-                if (RadiologyHelper.IsRadiologyExamination(examination) && (!__instance.GetComponent<HospitalizationComponent>().IsHospitalized()))
+                if (RadiologyHelper.IsRadiologyExamination(examination) && (!hospitalized))
                 {
                     // selected only when some radiology department can do it
                     RadiologyHelper.PlanExaminations(__instance, examination);
@@ -816,10 +828,30 @@ namespace ModAdvancedGameChanges.Lopital
                 
                 // not implemented yet
             }
-            else
+            else if (!hospitalized)
             {
+                // hospitalized patient stays in bed (as in vanilla)
+
                 if (__instance.m_state.m_medicalCondition.m_diagnosedMedicalCondition == null)
                 {
+                    if (LabResultsHelper.HasUnfinishedTest(__instance))
+                    {
+                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, nothing else to examine, going to wait for results of lab tests");
+
+                        __instance.GoToWaitingRoom();
+                        __instance.UnreserveEmployees(true, false, false, true, false, false);
+
+                        __result = true;
+                        return false;
+                    }
+
+                    if (NextDepartmentHelper.TryToChangeDepartment(__instance)
+                        || NextDepartmentHelper.TryToHospitalizeInObservationRoom(__instance))
+                    {
+                        __result = true;
+                        return false;
+                    }
+
                     __instance.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Unhappy, 5f);
                     __instance.m_state.m_medicalCondition.m_ambiguous = true;
 
@@ -882,6 +914,12 @@ namespace ModAdvancedGameChanges.Lopital
                 {
                     __instance.GetComponent<HospitalizationComponent>().ActivatedSymptomCheck(deltaTime);
                 }
+            }
+
+            if (__instance.m_state.m_patientState == PatientState.OverriddenByHospitalization)
+            {
+                // patient hospitalized before coming to reception or waiting room
+                CollapseHelper.StartTimers(__instance);
             }
 
             __instance.m_state.m_timeInState += deltaTime;
@@ -1085,8 +1123,10 @@ namespace ModAdvancedGameChanges.Lopital
                 case PatientState.DeliveredByAmbulance:
                     break;
                 case PatientState.GoingToCollapse:
+                    __instance.UpdateStateGoingToCollapse();
                     break;
                 case PatientState.Collapsing:
+                    __instance.UpdateStateCollapsing();
                     break;
                 case PatientState.Dead:
                     break;
@@ -1125,6 +1165,21 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorPatient), nameof(BehaviorPatient.UncoverSymptomsFromLastExamination))]
+        public static bool UncoverSymptomsFromLastExaminationPrefix(ProcedureScript procedureScript, BehaviorPatient __instance, ref int __result)
+        {
+            if ((!ViewSettingsPatch.m_enabled) || (!RadiologyReportHelper.AreResultsDelayed(procedureScript, __instance.m_entity)))
+            {
+                // allow original method to run
+                return true;
+            }
+
+            // results are known when the lab specialist finishes the report, see RadiologyReportHelper.ApplyResults
+            __result = 0;
+            return false;
+        }
+
+        [HarmonyPrefix]
         [HarmonyPatch(typeof(BehaviorPatient), "UpdateStateBeingExamined")]
         public static bool UpdateStateBeingExamined(BehaviorPatient __instance)
         {
@@ -1141,6 +1196,7 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 if (!BehaviorPatientPatch.HandleDiedSentHome(__instance))
                 {
+                    LabResultsHelper.GiveResults(__instance);
                     RadiologyHelper.CancelUselessExaminations(__instance);
 
                     if ((__instance.m_state.m_doctor.GetEntity() == null) || RadiologyHelper.IsInRadiology(__instance))
@@ -1416,7 +1472,15 @@ namespace ModAdvancedGameChanges.Lopital
                     {
                         if (__instance.m_state.m_timeInState > DayTime.Instance.IngameTimeHoursToRealTimeSeconds((float)Tweakable.Mod.ComplicatedDecisionMinutes() / 60f))
                         {
-                            if (__instance.TryToScheduleExamination(false))
+                            bool scheduled = __instance.TryToScheduleExamination(false);
+
+                            if (__instance.m_state.m_patientState != PatientState.BlockedByComplicatedDiagnosis)
+                            {
+                                // patient waits for results of lab tests, was sent to other department or observation room, or has ambiguous results
+                                return false;
+                            }
+
+                            if (scheduled)
                             {
                                 __instance.SwitchState(PatientState.BeingExamined);
                             }
@@ -1445,8 +1509,34 @@ namespace ModAdvancedGameChanges.Lopital
 
             if (!__instance.GetComponent<ProcedureComponent>().IsBusy())
             {
+                if (ReceptionRegistrationHelper.IsWaitingForRegistration(__instance))
+                {
+                    if (__instance.m_state.m_nurse != null)
+                    {
+                        // receptionist is held only by the registration
+                        __instance.UnreserveEmployees(false, true, false, false, true, false);
+                        __instance.m_state.m_nurse = null;
+                    }
+
+                    if (BehaviorPatientPatch.HandleDiedSentHome(__instance))
+                    {
+                        __instance.FreeWaitingRoom();
+                    }
+                    else
+                    {
+                        ReceptionRegistrationHelper.UpdateWaiting(__instance);
+                    }
+
+                    return false;
+                }
+
+                __instance.FreeWaitingRoom();
                 __instance.EnsureDepartment();
-                __instance.UnreserveEmployees(false, true, false, false, true, false);
+
+                if (__instance.m_state.m_nurse != null)
+                {
+                    __instance.UnreserveEmployees(false, true, false, false, true, false);
+                }
 
                 __instance.m_state.m_nurse = null;
                 __instance.m_state.m_finishedAtReception = true;
@@ -1702,6 +1792,8 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 if (MapScriptInterfacePatch.IsInDestinationRoom(__instance.m_entity))
                 {
+                    CollapseHelper.StartTimers(__instance);
+
                     if (__instance.m_state.m_usedQueueMachine)
                     {
                         // patient goes to queue machine always when he/she comes to waiting room
@@ -1807,6 +1899,12 @@ namespace ModAdvancedGameChanges.Lopital
                         }
                         else
                         {
+                            // patient is waiting in reception
+                            if (CollapseHelper.TryToCollapse(__instance))
+                            {
+                                return false;
+                            }
+
                             if ((!BehaviorPatientPatch.HandleDiedSentHomeFulfillNeeds(__instance))
                                 && (!__instance.GetComponent<WalkComponent>().IsBusy()))
                             {
@@ -1940,6 +2038,9 @@ namespace ModAdvancedGameChanges.Lopital
 
                         Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, done on reception, search for waiting room");
 
+                        // tile reserved while waiting for registration (e.g. patient sent to other department meanwhile)
+                        __instance.FreeWaitingRoom();
+
                         Room room = MapScriptInterface.Instance.FindValidRoomWithType(Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.WaitingRoom), __instance.GetDepartment());
 
                         if (room != null)
@@ -1982,7 +2083,13 @@ namespace ModAdvancedGameChanges.Lopital
                 __instance.GetComponent<AnimModelComponent>().PlayAnimation(Animations.Vanilla.StandIdle, true);
                 __instance.GetComponent<SpeechComponent>().HideBubble();
                 __instance.m_state.m_hidden = true;
-                __instance.m_state.m_eventState = PatientEventState.HOSPITAL_FINISHED;
+
+                // only patients of events are finished, other patients can return (unfinished lab tests, wrong diagnosis)
+                if (__instance.m_state.m_eventState == PatientEventState.ACTIVE)
+                {
+                    __instance.m_state.m_eventState = PatientEventState.HOSPITAL_FINISHED;
+                }
+
                 __instance.SwitchState(PatientState.Left);
             }
 
@@ -2003,6 +2110,9 @@ namespace ModAdvancedGameChanges.Lopital
 
             if ((DayTime.Instance.GetDayTimeHours() > __instance.m_state.m_fVisitTime) && (DayTime.Instance.GetDayTimeHours() < (__instance.m_state.m_fVisitTime + 0.1f)))
             {
+                // returning patient was sent home on previous visit
+                __instance.m_state.m_sentHome = false;
+
                 if (!BehaviorPatientPatch.HandleDiedSentHome(__instance))
                 {
                     InsuranceCompany insuranceCompany = InsuranceManager.Instance.GetInsuranceCompany(__instance.GetComponent<CharacterPersonalInfoComponent>().m_personalInfo.m_insuranceCompany.Entry);
@@ -2013,7 +2123,6 @@ namespace ModAdvancedGameChanges.Lopital
                     }
 
                     __instance.m_state.m_hidden = false;
-                    __instance.m_state.m_sentHome = false;
                     __instance.m_state.m_fVisitDuration = 0f;
 
                     __instance.GetComponent<WalkComponent>().Floor = Hospital.Instance.GetGroundFloor();
@@ -2053,11 +2162,13 @@ namespace ModAdvancedGameChanges.Lopital
                     }
                     else
                     {
+                        bool returning = BehaviorPatientPatch.IsReturningPatient(__instance);
+
                         Department departmentOfType = MapScriptInterface.Instance.GetDepartmentOfType(__instance.m_entity.GetComponent<BehaviorPatient>().BelongsToDepartment());
 
                         Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, department {departmentOfType.m_departmentPersistentData.m_departmentType.m_id}, referal {__instance.m_state.m_fromReferral}");
 
-                        if (__instance.m_state.m_fromReferral && (departmentOfType != null) && (departmentOfType.GetDepartmentType() != Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.Emergency)))
+                        if ((!returning) && __instance.m_state.m_fromReferral && (departmentOfType != null) && (departmentOfType.GetDepartmentType() != Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.Emergency)))
                         {
                             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, changing to department {departmentOfType.m_departmentPersistentData.m_departmentType.m_id}");
 
@@ -2066,8 +2177,17 @@ namespace ModAdvancedGameChanges.Lopital
 
                         __instance.m_state.m_sentAway = false;
                         __instance.m_state.m_waitingRoom = null;
-                        __instance.m_state.m_finishedAtReception = false;
+                        __instance.m_state.m_finishedAtReception = returning;
                         __instance.m_state.m_usedQueueMachine = false;
+
+                        // time to collapse starts in reception or waiting room
+                        CollapseHelper.StopTimers(__instance);
+
+                        if (returning)
+                        {
+                            BehaviorPatientPatch.PrepareReturningPatient(__instance);
+                        }
+
                         __instance.GetComponent<AnimModelComponent>().FadeIn(1f);
                         insuranceCompany.OnPatientSpawned(__instance.m_entity);
                         __instance.SwitchState(PatientState.Idle);
@@ -2106,11 +2226,18 @@ namespace ModAdvancedGameChanges.Lopital
                 return true;
             }
 
+            // before sending home after closing hours and fulfilling needs, as in vanilla
+            if (CollapseHelper.TryToCollapse(__instance))
+            {
+                return false;
+            }
+
             // waiting time is updated in UpdatePrefix
             if (!BehaviorPatientPatch.HandleDiedSentHomeFulfillNeeds(__instance))
             {
                 if (!__instance.GetComponent<WalkComponent>().IsBusy())
                 {
+                    LabResultsHelper.GiveResults(__instance);
                     RadiologyHelper.CancelUselessExaminations(__instance);
 
                     bool radiologyNext = RadiologyHelper.IsRadiologyNext(__instance);
@@ -2190,12 +2317,29 @@ namespace ModAdvancedGameChanges.Lopital
                         return false;
                     }
 
-                    if (__instance.m_state.m_fVisitDuration > DayTime.Instance.IngameTimeHoursToRealTimeSeconds(Tweakable.Vanilla.PatientLeaveTimeHours()))
+                    // patient who already has results of all lab tests waits for doctor, only the maximum waiting time applies
+                    if ((__instance.m_state.m_fVisitDuration > DayTime.Instance.IngameTimeHoursToRealTimeSeconds(Tweakable.Vanilla.PatientLeaveTimeHours()))
+                        && (!LabResultsHelper.IsWaitingForDoctorWithResults(__instance)))
                     {
+                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, leaving after long visit, visit {DayTime.Instance.RealTimeSecondsToIngameTimeHours(__instance.m_state.m_fVisitDuration)} hours, maximum {Tweakable.Vanilla.PatientLeaveTimeHours()} hours");
+
                         NotificationManager.GetInstance().AddMessage(__instance.m_entity, Notifications.Vanilla.NOTIF_PATIENT_LEFT_AFTER_LONG_VISIT, string.Empty, string.Empty, string.Empty, 0, 0, 0, 0, null, null);
 
                         __instance.SendHome();
                         __instance.Leave(false, false, false);
+                        return false;
+                    }
+
+                    if ((!radiologyNext) && RadiologyReportHelper.IsWaitingForReport(__instance))
+                    {
+                        // no doctor calls the patient until the results are known,
+                        // next radiology examination can be done by another lab specialist
+                        return false;
+                    }
+
+                    if ((!radiologyNext) && LabResultsHelper.UpdateWaiting(__instance))
+                    {
+                        // nothing else to examine, no doctor calls the patient until results of some lab test are ready
                         return false;
                     }
 
@@ -2623,6 +2767,41 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         /// <summary>
+        /// Checks whether the patient already visited the hospital and returns (unfinished lab tests, wrong diagnosis).
+        /// Symptoms of such patient are known, so reception is skipped.
+        /// </summary>
+        private static bool IsReturningPatient(BehaviorPatient instance)
+        {
+            MedicalCondition medicalCondition = instance.m_state.m_medicalCondition;
+            ProcedureQueue procedureQueue = instance.GetComponent<ProcedureComponent>().m_state.m_procedureQueue;
+
+            bool visited = instance.m_state.m_finishedAtReception
+                || ((medicalCondition.m_wrongDiagnoses != null) && (medicalCondition.m_wrongDiagnoses.Count > 0))
+                || (procedureQueue.m_labProcedures.Count > 0);
+
+            return visited && (medicalCondition.GetNumberOfHiddenSymptoms() < medicalCondition.GetSpawnedSymptomCount());
+        }
+
+        /// <summary>
+        /// Clears data of previous visit. Staff of previous visit can be off shift or fired, any free doctor can call the patient.
+        /// </summary>
+        private static void PrepareReturningPatient(BehaviorPatient instance)
+        {
+            instance.m_state.m_doctorAssignedByPlayer = false;
+            instance.SetDoctor(null);
+            instance.m_state.m_nurse = null;
+            instance.m_state.m_labSpecialist = null;
+            instance.m_state.m_waitingTime = 0f;
+            instance.m_state.m_continuousWaitingTime = 0f;
+            instance.m_state.m_medicalCondition.m_ambiguous = false;
+
+            instance.m_state.m_priority = instance.GetWorstKnownHazard();
+            BehaviorPatientPatch.SetPriorityWithoutReception(instance);
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, returning patient, skipping reception, priority {instance.m_state.m_priority}, unfinished lab tests {instance.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_labProcedures.Count}, wrong diagnoses {instance.m_state.m_medicalCondition.m_wrongDiagnoses?.Count ?? 0}");
+        }
+
+        /// <summary>
         /// Patient who skipped reception has low priority (as in vanilla), unknown priority would be always last in queue.
         /// The priority is raised after interview (see <see cref="ProcedureScriptExaminationDoctorsInterviewPatch"/>).
         /// </summary>
@@ -2789,6 +2968,16 @@ namespace ModAdvancedGameChanges.Lopital
         public static void UpdateStateGoingToWaitingRoom(this BehaviorPatient instance)
         {
             MethodAccessHelper.CallMethod(instance, "UpdateStateGoingToWaitingRoom");
+        }
+
+        public static void UpdateStateCollapsing(this BehaviorPatient instance)
+        {
+            MethodAccessHelper.CallMethod(instance, "UpdateStateCollapsing");
+        }
+
+        public static void UpdateStateGoingToCollapse(this BehaviorPatient instance)
+        {
+            MethodAccessHelper.CallMethod(instance, "UpdateStateGoingToCollapse");
         }
 
         public static void UpdateStateIdle(this BehaviorPatient instance)
