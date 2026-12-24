@@ -22,11 +22,23 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 Entity patient = labProcedure.m_state.m_patient.GetEntity();
 
-                if ((patient != null)
-                    && (labProcedure.m_state.m_labProcedureState != LabProcedureState.Finished)
-                    && LaboratoryHelper.IsPatientGone(patient.GetComponent<BehaviorPatient>()))
+                if ((patient == null) || (labProcedure.m_state.m_labProcedureState == LabProcedureState.Finished))
                 {
-                    LabProcedureManagerPatch.DiscardSample(labProcedure, patient);
+                    continue;
+                }
+
+                BehaviorPatient behaviorPatient = patient.GetComponent<BehaviorPatient>();
+
+                if (LaboratoryHelper.IsPatientGone(behaviorPatient))
+                {
+                    LabProcedureManagerPatch.DiscardSample(labProcedure, patient, "patient is gone");
+                }
+                else if (UselessSampleHelper.IsUseless(labProcedure, behaviorPatient))
+                {
+                    LabProcedureManagerPatch.DiscardSample(labProcedure, patient, $"not needed for diagnosis {behaviorPatient.m_state.m_medicalCondition.m_diagnosedMedicalCondition.Entry.DatabaseID}");
+
+                    // the test was not done, it can be ordered again when the diagnosis is wrong
+                    SampleStorageHelper.RemoveFinishedSampling(patient, labProcedure);
                 }
             }
 
@@ -36,9 +48,9 @@ namespace ModAdvancedGameChanges.Lopital
             return true;
         }
 
-        private static void DiscardSample(LabProcedure labProcedure, Entity patient)
+        private static void DiscardSample(LabProcedure labProcedure, Entity patient, string reason)
         {
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, {patient.GetComponent<BehaviorPatient>().m_state.m_patientState}, discarded sample {labProcedure.m_state.m_examination.Entry?.DatabaseID}, state {labProcedure.m_state.m_labProcedureState}");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, {patient.GetComponent<BehaviorPatient>().m_state.m_patientState}, discarded sample {labProcedure.m_state.m_examination.Entry?.DatabaseID}, state {labProcedure.m_state.m_labProcedureState}, {reason}");
 
             switch (labProcedure.m_state.m_labProcedureState)
             {

@@ -64,6 +64,7 @@
     <Compile Include="Helpers\LaboratoryVisitorsHelper.cs" />
     <Compile Include="Helpers\LabTestingHelper.cs" />
     <Compile Include="Helpers\SampleStorageHelper.cs" />
+    <Compile Include="Helpers\UselessSampleHelper.cs" />
     <Compile Include="Helpers\RealisticLabTestsHelper.cs" />
     <Compile Include="Helpers\CabinetHelper.cs" />
     <Compile Include="Helpers\CollapseHelper.cs" />

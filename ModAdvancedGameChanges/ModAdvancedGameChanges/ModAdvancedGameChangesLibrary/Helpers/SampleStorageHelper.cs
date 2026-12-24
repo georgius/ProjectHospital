@@ -314,6 +314,17 @@ namespace ModAdvancedGameChanges.Helpers
                 return;
             }
 
+            SampleStorageHelper.RemoveFinishedSampling(patient, sample);
+
+            patient.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_labProcedures.Remove(sample);
+            LabResultsHelper.OnSampleLost(patient.GetComponent<BehaviorPatient>());
+        }
+
+        /// <summary>
+        /// Removes taking of the sample from finished examinations of the patient, a doctor can order it again.
+        /// </summary>
+        public static void RemoveFinishedSampling(Entity patient, LabProcedure sample)
+        {
             ProcedureQueue procedureQueue = patient.GetComponent<ProcedureComponent>().m_state.m_procedureQueue;
             int index = procedureQueue.m_finishedExaminations.FindLastIndex(es => es.m_examination.Entry == sample.m_state.m_examination.Entry);
 
@@ -321,9 +332,6 @@ namespace ModAdvancedGameChanges.Helpers
             {
                 procedureQueue.m_finishedExaminations.RemoveAt(index);
             }
-
-            procedureQueue.m_labProcedures.Remove(sample);
-            LabResultsHelper.OnSampleLost(patient.GetComponent<BehaviorPatient>());
         }
 
         private static IEnumerable<LabProcedure> GetSamples(TileObject tileObject)
