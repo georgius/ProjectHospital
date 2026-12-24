@@ -42,6 +42,24 @@ namespace ModAdvancedGameChanges.Lopital
             return false;
         }
 
+        /// <summary>
+        /// Patients of specialized departments wait in emergency, their clinics can work only when emergency has a usable waiting room.
+        /// </summary>
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(Department), nameof(Department.ValidateOutpatients))]
+        public static void ValidateOutpatientsPostfix(Department __instance)
+        {
+            if ((!ViewSettingsPatch.m_enabled) || (!ViewSettingsPatch.m_patientsThroughEmergency[SettingsManager.Instance.m_viewSettings].m_value))
+            {
+                return;
+            }
+
+            if (SpecializedClinicHelper.IsSpecializedClinic(__instance.GetDepartmentType()) && (!SpecializedClinicHelper.HasEmergencyWaitingRoom()))
+            {
+                __instance.m_departmentPersistentData.m_departmentValidity.m_outpatientRooms = false;
+            }
+        }
+
         // Vanilla clears all satisfaction modifiers of employee at the start of his/her shift. Boss and room environment are checked
         // only when the employee arrives to hospital and to workplace, so employees who arrived before the shift would lose them.
         [HarmonyPostfix]

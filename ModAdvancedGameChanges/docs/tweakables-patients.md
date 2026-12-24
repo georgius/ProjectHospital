@@ -13,6 +13,10 @@ When the option **[AGC] Patients go through emergency** is turned on (default), 
 patients get there only by transfer from *Emergency*. When the option is turned off, some patients come with a referral directly to a specialized department, as in vanilla.
 Immobile patients are not affected. The option requires restart of game after changing.
 
+With the option turned on, specialized departments (all departments with clinic except *Emergency*, including DLCs and other mods) have no reception and no waiting room. *Radiology* keeps its waiting room.
+The clinic of a specialized department works only when *Emergency* has a usable waiting room, otherwise the department shows missing rooms.
+Receptions and waiting rooms built before stay in the department and can be removed.
+
 # Waiting rooms
 Every time the patient comes to the waiting room of any department (also when returning from another department or after fulfilling needs elsewhere),
 he/she first takes a ticket from a free queue machine (if there is any), then sits down or stands and waits.

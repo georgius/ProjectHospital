@@ -143,6 +143,11 @@ namespace ModAdvancedGameChanges
                 DepartmentLaboratoriesHelper.RemoveWaitingRoom();
                 DepartmentLaboratoriesHelper.MoveLabSpecialistsToOnCallRoom();
 
+                if (ViewSettingsPatch.m_patientsThroughEmergency[__instance].m_value)
+                {
+                    SpecializedClinicHelper.RemoveReceptionsAndWaitingRooms();
+                }
+
                 if (ViewSettingsPatch.m_realisticLabTests[__instance].m_value)
                 {
                     RealisticLabTestsHelper.ChangeLabTests();
