@@ -86,6 +86,12 @@ namespace ModAdvancedGameChanges.Helpers
                         return false;
                     }
 
+                    if (!SpecialistHelper.IsMostProbableDepartment(patient, department))
+                    {
+                        rejectedPatients[entity.GetEntityID()] = now;
+                        continue;
+                    }
+
                     if (!NextDepartmentHelper.CanContinueInDepartment(patient, department, doctor.m_entity))
                     {
                         rejectedPatients[entity.GetEntityID()] = now;
@@ -166,6 +172,55 @@ namespace ModAdvancedGameChanges.Helpers
                 && medicalCondition.m_possibleDiagnoses.Any(pd => pd.m_diagnosis.Entry.DepartmentRef.Entry == department.GetDepartmentType())
                 && (!LabResultsHelper.HasUnfinishedTest(patient))
                 && (!SpecialistHelper.IsWaitingForResults(patient));
+        }
+
+        /// <summary>
+        /// Checks whether the patient has most probably some diagnosis of the department. Otherwise the patient would often return to emergency
+        /// after the interview. Vanilla <see cref="PossibleDiagnosis.m_probability"/> can not be used, it is an average through all diagnoses
+        /// evaluated before. Only known symptoms are used, because hidden symptoms are not known to be missing.
+        /// </summary>
+        private static bool IsMostProbableDepartment(BehaviorPatient patient, Department department)
+        {
+            MedicalCondition medicalCondition = patient.m_state.m_medicalCondition;
+            List<GameDBSymptom> knownSymptoms = medicalCondition.m_symptoms
+                .Where(s => s.m_spawned && (!s.m_hidden) && (!s.m_fromCollapse) && (!s.m_fromSurgery))
+                .Select(s => s.m_symptom.Entry)
+                .ToList();
+
+            Dictionary<GameDBDepartment, float> probabilities = medicalCondition.m_possibleDiagnoses
+                .Select(pd => pd.m_diagnosis.Entry)
+                .GroupBy(d => d.DepartmentRef.Entry)
+                .ToDictionary(g => g.Key, g => g.Sum(d => SpecialistHelper.GetProbability(d, knownSymptoms)));
+
+            float total = probabilities.Values.Sum();
+            float probability;
+
+            if ((total <= 0f) || (!probabilities.TryGetValue(department.GetDepartmentType(), out probability)))
+            {
+                return false;
+            }
+
+            bool result = probability >= probabilities.Values.Max();
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, diagnosis of {department.GetDepartmentType().DatabaseID}"
+                + $" {100f * probability / total:F0} %, most probable department {result}");
+
+            return result;
+        }
+
+        /// <summary>
+        /// Relative probability of the diagnosis: its occurrence and probabilities of all known symptoms.
+        /// </summary>
+        private static float GetProbability(GameDBMedicalCondition diagnosis, List<GameDBSymptom> knownSymptoms)
+        {
+            float probability = diagnosis.OccurrenceRef?.Entry?.OccurrenceRate ?? 100f;
+
+            foreach (GameDBSymptom symptom in knownSymptoms)
+            {
+                probability *= diagnosis.Symptoms.Where(r => r.GameDBSymptomRef.Entry == symptom).Sum(r => r.ProbabilityPercent) / 100f;
+            }
+
+            return probability;
         }
 
         /// <summary>

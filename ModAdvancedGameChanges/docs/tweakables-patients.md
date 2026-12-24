@@ -41,7 +41,8 @@ the first patient of each department can be called, so patients of one departmen
 With the same option turned on, a patient of a specialized department can be called by any free doctor from clinic offices of the department, the closest one is chosen. The office does not have to be near the waiting room.
 
 A doctor from a clinic office of a specialized department who has no own patients to call can take a patient of *Emergency* from the waiting room (with the same option turned on). The first suitable patient in the order above is taken:
-- one of possible diagnoses belongs to the doctor's department and the doctor has something to examine there,
+- diagnosis of the doctor's department is more probable than diagnosis of any other department (by known symptoms and occurrence of diseases), otherwise the patient would often return to *Emergency* after the interview,
+- the doctor has something to examine there,
 - all examinations already planned can be done there,
 - the patient has no diagnosis and no assigned doctor, and does not wait for radiology or for results of examinations,
 - no doctor of *Emergency* is free (otherwise he/she calls the patient).
