@@ -34,7 +34,7 @@ namespace ModAdvancedGameChanges.Helpers
                 .ThenByDescending(d => d.Diagnoses.Count)
                 .Select(d => d.Department)
                 // evaluated one by one, only until the first suitable department
-                .FirstOrDefault(d => NextDepartmentHelper.HasExamination(patient, d));
+                .FirstOrDefault(d => NextDepartmentHelper.CanContinueInDepartment(patient, d, null));
 
             if (department == null)
             {
@@ -91,7 +91,7 @@ namespace ModAdvancedGameChanges.Helpers
             return false;
         }
 
-        private static bool IsClinicWorking(Department department)
+        public static bool IsClinicWorking(Department department)
         {
             return (!department.IsClosed())
                 && (!department.GetDepartmentType().NoDiagnoses)
@@ -100,10 +100,11 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Checks whether a doctor of the department would find some examination for the patient. Availability is calculated
+        /// Checks whether a doctor of the department would find some examination for the patient. When the doctor is known, the doctor has to be able
+        /// to prescribe it and all examinations planned before have to be possible in the department. Availability is calculated
         /// for the department of the patient, so the department is replaced while the vanilla code runs.
         /// </summary>
-        private static bool HasExamination(BehaviorPatient patient, Department department)
+        public static bool CanContinueInDepartment(BehaviorPatient patient, Department department, Entity doctor)
         {
             ProcedureComponent procedureComponent = patient.GetComponent<ProcedureComponent>();
             EntityIDPointer<Department> originalDepartment = patient.m_state.m_department;
@@ -112,7 +113,13 @@ namespace ModAdvancedGameChanges.Helpers
             try
             {
                 patient.m_state.m_department = department;
-                patient.m_state.m_doctor = null;
+                patient.m_state.m_doctor = doctor;
+
+                if ((doctor != null) && procedureComponent.m_state.m_procedureQueue.m_plannedExaminationStates.Any(
+                    pe => MethodAccessHelper.CallMethod<bool>(procedureComponent, "IsProcedureImpossible", pe.m_examination.Entry.Procedure, true)))
+                {
+                    return false;
+                }
 
                 return procedureComponent.SelectExaminationForMedicalCondition(patient.m_state.m_medicalCondition, department, null, true) != null;
             }

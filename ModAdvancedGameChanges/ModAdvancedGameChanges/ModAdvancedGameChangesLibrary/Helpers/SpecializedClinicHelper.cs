@@ -58,7 +58,7 @@ namespace ModAdvancedGameChanges.Helpers
         /// <summary>
         /// Checks whether patients of the department wait in emergency.
         /// </summary>
-        private static bool IsWaitingInEmergency(Department department)
+        public static bool IsWaitingInEmergency(Department department)
         {
             return ViewSettingsPatch.m_patientsThroughEmergency[SettingsManager.Instance.m_viewSettings].m_value
                 && SpecializedClinicHelper.IsSpecializedClinic(department?.GetDepartmentType());
@@ -169,6 +169,11 @@ namespace ModAdvancedGameChanges.Helpers
                 .OrderBy(d => System.Math.Abs(d.GetComponent<WalkComponent>().GetFloorIndex() - floorIndex))
                 .ThenBy(d => (d.GetComponent<WalkComponent>().GetCurrentTile() - position).LengthSquared())
                 .FirstOrDefault();
+        }
+
+        public static bool IsFreeClinicDoctor(Entity doctor, Entity patient)
+        {
+            return SpecializedClinicHelper.IsFreeClinicDoctor(doctor, patient, Database.Instance.GetEntry<GameDBEmployeeRole>(EmployeeRoles.Vanilla.Diagnostics));
         }
 
         /// <summary>

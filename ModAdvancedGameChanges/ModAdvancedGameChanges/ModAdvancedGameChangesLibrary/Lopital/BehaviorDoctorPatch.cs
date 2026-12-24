@@ -738,6 +738,11 @@ namespace ModAdvancedGameChanges.Lopital
                         {
                             // doctor at workplace (sitting)
 
+                            if (SpecialistHelper.TryToTakeEmergencyPatient(__instance))
+                            {
+                                return false;
+                            }
+
                             if (employeeComponent.GetWorkChair() != null)
                             {
                                 __instance.m_state.m_isBrowsing = IdleAnimationHelper.Update(__instance.m_entity, __instance.m_state.m_timeInState, deltaTime, __instance.m_state.m_isBrowsing);
