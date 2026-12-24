@@ -23,6 +23,7 @@ Every time the patient comes to the waiting room of any department (also when re
 he/she first takes a ticket from a free queue machine (if there is any), then sits down or stands and waits.
 The patient who did not leave the waiting room (e.g. used phone) does not take a new ticket.
 The patient transferred to another department while waiting goes to the waiting room of the new department (after fulfilling current need).
+When the waiting room is removed or rebuilt while patients wait there, they go to another (or the rebuilt) waiting room. They go home if there is none or if it is full.
 
 Patients in the waiting room are called in this order:
 1. patients with code blue,

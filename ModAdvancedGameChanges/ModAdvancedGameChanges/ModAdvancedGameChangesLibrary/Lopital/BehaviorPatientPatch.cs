@@ -236,7 +236,8 @@ namespace ModAdvancedGameChanges.Lopital
 
             if (__instance.m_state.m_waitingRoom != null)
             {
-                __instance.m_state.m_waitingRoom.GetEntity().DequeueCharacter(__instance.m_entity);
+                // the room does not exist when it was removed in build mode
+                __instance.m_state.m_waitingRoom.GetEntity()?.DequeueCharacter(__instance.m_entity);
                 __instance.m_state.m_waitingRoom = null;
             }
 
@@ -2242,6 +2243,11 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 if (!__instance.GetComponent<WalkComponent>().IsBusy())
                 {
+                    if (BehaviorPatientPatch.LeaveRemovedWaitingRoom(__instance))
+                    {
+                        return false;
+                    }
+
                     LabResultsHelper.GiveResults(__instance);
                     RadiologyHelper.CancelUselessExaminations(__instance);
 
@@ -2396,6 +2402,34 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// Sends the patient to waiting room again when his/her waiting room was removed or rebuilt in build mode.
+        /// The patient goes home when there is no waiting room or no free place in it.
+        /// </summary>
+        /// <returns><c>true</c> when the waiting room does not exist and the patient was sent to another one or home.</returns>
+        private static bool LeaveRemovedWaitingRoom(BehaviorPatient instance)
+        {
+            if (instance.m_state.m_waitingRoom.GetEntity() != null)
+            {
+                return false;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, waiting room was removed, search for waiting room");
+
+            instance.FreeWaitingRoom();
+            instance.GoToWaitingRoom();
+
+            if (instance.m_state.m_patientState == PatientState.WaitingStandingIdle)
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, no free place in waiting room");
+
+                instance.SendHome();
+                instance.Leave(false, false, false);
+            }
+
+            return true;
         }
 
         /// <summary>
