@@ -90,6 +90,10 @@ The same applies to the patient whose visit takes longer than vanilla `TWEAKABLE
 Patients controlled by player get the results too, but they are called as usual and the player decides about the next step.
 When a hospitalized patient has no examination left for diagnoses of the current department, examinations of all other possible diagnoses are used.
 
+# Treatment after transfer to another department
+When the doctor cannot prescribe the treatment of the main symptom (it needs a doctor or an office of another department), the diagnosed patient goes to the department of the diagnosis. Treatments already planned by the first doctor are done there first, then the doctor plans the treatment of the main symptom. When it is not possible even there, the patient is reported as without treatment as in the vanilla game.
+Patients controlled by player are not affected.
+
 # Differential diagnosis
 When the option **[AGC] Limit clinic employees level** is turned on (default), differential diagnosis is not available for clinic patients, regardless of their doctor's skills. Hospitalized patients are not affected.
 The whiteboard, which makes it faster, is therefore removed from the recommended equipment of all clinic offices (rooms with tag `any_outpatient_office`, including DLCs and other mods).

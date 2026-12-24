@@ -1375,6 +1375,11 @@ namespace ModAdvancedGameChanges.Lopital
                             InsuranceManager.Instance.UpdateInsuranceCompanyRequirementsAndObjectives(InsuranceCheckMode.IMMEDIATE);
                             __instance.Leave(true, false, false);
                         }
+                        else if (BehaviorPatientPatch.TryToPlanMissingTreatment(__instance))
+                        {
+                            // main symptom is not treated yet, treatment was planned or patient goes elsewhere
+                            return false;
+                        }
                         else
                         {
                             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, something wrong with patient, cannot treat?");
@@ -2457,6 +2462,42 @@ namespace ModAdvancedGameChanges.Lopital
                 || (procedureComponent.m_state.m_procedureQueue.m_plannedExaminationStates.Count > 0)
                 || (instance.m_state.m_medicalCondition.m_diagnosedMedicalCondition == null)
                 || (!instance.HasBeenCorrectlyTreated());
+        }
+
+        /// <summary>
+        /// Plans treatments again when all planned treatments are done, but the main symptom is not treated. The doctor who transfers
+        /// the diagnosed patient to another department plans treatments which he/she is able to prescribe, the doctor
+        /// in the other department then starts with them and the treatment of the main symptom is not planned.
+        /// </summary>
+        /// <returns><c>true</c> when the visit continues, <c>false</c> when there is nothing more to do for the patient.</returns>
+        private static bool TryToPlanMissingTreatment(BehaviorPatient instance)
+        {
+            if ((instance.GetControlMode() != PatientControlMode.AI)
+                || (instance.m_state.m_medicalCondition.m_diagnosedMedicalCondition == null)
+                || instance.MainSymptomTreated())
+            {
+                return false;
+            }
+
+            if ((instance.m_state.m_doctor == null) || (instance.m_state.m_doctor.GetEntity() == null))
+            {
+                // treatments are planned by the next doctor
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, main symptom not treated, no doctor, going to waiting room");
+
+                instance.GoToWaitingRoom();
+                return true;
+            }
+
+            // can change department or block the patient when the treatment is not possible
+            instance.TryToScheduleTreatments(false);
+
+            var plannedTreatments = instance.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_plannedTreatmentStates;
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, main symptom not treated"
+                + $", planned treatments '{string.Join(", ", plannedTreatments.Select(pts => pts.m_treatment.Entry.DatabaseID.ToString()).ToArray())}'"
+                + $", department {instance.GetDepartment().GetDepartmentType().DatabaseID}, state {instance.m_state.m_patientState}");
+
+            return (plannedTreatments.Count > 0) || (instance.m_state.m_patientState != PatientState.BeingTreated);
         }
 
         /// <summary>
