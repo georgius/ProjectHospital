@@ -82,6 +82,8 @@ After each examination done by a lab specialist of *Radiology* department (X-ray
 # Medical laboratories
 Lab specialists of *Medical laboratories* are based in the *On-call room* (mandatory, more lab specialists in one shift, *Science education* or *Advanced biochemistry* skill is required). Nobody is assigned to the hematology, microbiology and histology labs, their required equipment is the same as in the vanilla game.
 
+*Medical laboratories* have no waiting room (mandatory in the vanilla game), patients do not go there. Lab specialists collect the samples. A waiting room built before stays in the department, it is not used and can be removed.
+
 A doctor can order a lab test (for clinic and hospitalized patients) when *Medical laboratories*:
 - are not closed and have all required rooms,
 - have a valid laboratory for the test (hematology, microbiology or histology lab).

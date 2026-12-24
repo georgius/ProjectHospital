@@ -89,6 +89,11 @@ namespace ModAdvancedGameChanges.Helpers
             foreach (KeyValuePair<GameDBDepartment, List<GameDBRoomType>> laboratory in laboratories)
             {
                 RemoveRoomTypes(laboratory.Key, laboratory.Value);
+
+                foreach (GameDBRoomType roomType in laboratory.Value)
+                {
+                    Debug.Log(MethodBase.GetCurrentMethod(), $"Department {laboratory.Key.DatabaseID}, removed room type {roomType.DatabaseID}, its examinations are done in medical laboratories");
+                }
             }
 
             HashSet<GameDBRoomType> usedRoomTypes = new HashSet<GameDBRoomType>(Database.Instance.GetEntries<GameDBDepartment>().SelectMany(d => GetRoomTypes(d)));
@@ -138,6 +143,26 @@ namespace ModAdvancedGameChanges.Helpers
 
                 Debug.Log(MethodBase.GetCurrentMethod(), $"Room type {laboratory.DatabaseID}, removed tag {Tags.Vanilla.LabSpecialistWorkspace}");
             }
+        }
+
+        /// <summary>
+        /// Medical laboratories have no waiting room: patients do not come there, lab specialists collect the samples.
+        /// Waiting rooms in saved games stay there without any effect, the game checks allowed rooms only when a room is placed.
+        /// </summary>
+        public static void RemoveWaitingRoom()
+        {
+            GameDBDepartment medicalLaboratories = Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.MedicalLaboratories);
+            GameDBRoomType waitingRoom = Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.WaitingRoom);
+
+            if ((medicalLaboratories == null) || (waitingRoom == null))
+            {
+                Debug.LogError(MethodBase.GetCurrentMethod(), $"Department {Departments.Vanilla.MedicalLaboratories} or room type {RoomTypes.Vanilla.WaitingRoom} not found, medical laboratories not changed", null);
+                return;
+            }
+
+            RemoveRoomTypes(medicalLaboratories, new List<GameDBRoomType>() { waitingRoom });
+
+            Debug.Log(MethodBase.GetCurrentMethod(), $"Department {medicalLaboratories.DatabaseID}, removed room type {waitingRoom.DatabaseID}, patients do not come there");
         }
 
         /// <summary>
@@ -204,11 +229,6 @@ namespace ModAdvancedGameChanges.Helpers
                 {
                     property.GetSetMethod(true).Invoke(department, new object[] { rooms.Where(r => (r.RoomDatabaseEntryRef == null) || (!roomTypes.Contains(r.RoomDatabaseEntryRef.Entry))).ToArray() });
                 }
-            }
-
-            foreach (GameDBRoomType roomType in roomTypes)
-            {
-                Debug.Log(MethodBase.GetCurrentMethod(), $"Department {department.DatabaseID}, removed room type {roomType.DatabaseID}, its examinations are done in medical laboratories");
             }
         }
 
