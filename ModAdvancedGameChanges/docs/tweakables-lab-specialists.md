@@ -1,7 +1,7 @@
 # Lab specialists' tweakables
 | Tweakable | Type | Default | Minimum | Maximum | Description |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| AGC_TWEAKABLE_LAB_SPECIALIST_EXAMINATION_DOCUMENTATION_SKILL_POINTS | int | 3 | 0 | 50 | The skill points to be added to SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION (*Documentation*) skill for each examination or treatment the lab specialist did with a patient, without experience points, 0 = no points. See [Documentation](#documentation). |
+| AGC_TWEAKABLE_LAB_SPECIALIST_EXAMINATION_DOCUMENTATION_SKILL_POINTS | int | 3 | 0 | 50 | The skill points to be added to SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION (*Documentation*) skill for each examination or treatment the lab specialist did with a patient and for each report of a lab test, without experience points, 0 = no points. See [Documentation](#documentation). |
 | AGC_TWEAKABLE_LAB_SPECIALIST_COLLECT_SAMPLE_SKILL_POINTS | int | 1 | 1 | 50 | The skill points to be added to SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION (*Biochemistry*) skill (and experience points) for each sample the lab specialist collected and stored in a laboratory of *Medical laboratories*. See more [Non-linear skill leveling](non-linear-skill-leveling.md). |
 | AGC_TWEAKABLE_LAB_TEST_STAT_LAB_EXAM_MINUTES | int | 15 | 1 | 120 | The duration in in-game minutes of each lab test step on lab equipment (tags `stat_lab_exam` and `lab_eq`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
 | AGC_TWEAKABLE_LAB_TEST_BIOHAZARD_TRASH_MINUTES | int | 2 | 1 | 120 | The duration in in-game minutes of each lab test step on biohazard trash (tag `biohazard_trash`, vanilla 6), used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
@@ -21,6 +21,24 @@
 | AGC_TWEAKABLE_LAB_TEST_FUME_HOOD_SKILL | string | SKILL_LAB_SPECIALIST_SPEC_BIOCHEMISTRY | | | The skill of the lab specialist used in lab test steps in fume hood (tag `fume_hood`), any lab specialist skill, used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
 | AGC_TWEAKABLE_LAB_TEST_MICROSCOPE_SKILL | string | SKILL_LAB_SPECIALIST_SPEC_BIOCHEMISTRY | | | The skill of the lab specialist used in lab test steps on microscope (tag `microscope`), any lab specialist skill, used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
 | AGC_TWEAKABLE_LAB_TEST_STEP_SKILL_POINTS | int | 5 | 0 | 50 | The skill points to be added to the skill of each finished lab test step which blocks the lab specialist (and experience points), 0 = no points, used only with the option **[AGC] Realistic laboratory tests**. See [Realistic laboratory tests](#realistic-laboratory-tests). |
+| AGC_TWEAKABLE_LAB_TEST_REPORT_BACTERIA_CULTIVATION_MINUTES | int | 15 | 1 | 60 | The base time in in-game minutes of writing the report of microbial cultivation, divided by *Documentation* skill level. See [Lab test reports](#lab-test-reports). |
+| AGC_TWEAKABLE_LAB_TEST_REPORT_FUNGAL_CULTIVATION_MINUTES | int | 15 | 1 | 60 | The base time in in-game minutes of writing the report of fungal cultivation, divided by *Documentation* skill level. See [Lab test reports](#lab-test-reports). |
+| AGC_TWEAKABLE_LAB_TEST_REPORT_BIOPSY_MINUTES | int | 15 | 1 | 60 | The base time in in-game minutes of writing the report of biopsy, divided by *Documentation* skill level. See [Lab test reports](#lab-test-reports). |
+| AGC_TWEAKABLE_LAB_TEST_REPORT_PCR_MINUTES | int | 15 | 1 | 60 | The base time in in-game minutes of writing the report of PCR, divided by *Documentation* skill level. See [Lab test reports](#lab-test-reports). |
+| AGC_TWEAKABLE_LAB_TEST_REPORT_RT_PCR_MINUTES | int | 15 | 1 | 60 | The base time in in-game minutes of writing the report of RT-PCR, divided by *Documentation* skill level. See [Lab test reports](#lab-test-reports). |
+| AGC_TWEAKABLE_LAB_TEST_REPORT_ELISA_MINUTES | int | 15 | 1 | 60 | The base time in in-game minutes of writing the report of ELISA, divided by *Documentation* skill level. See [Lab test reports](#lab-test-reports). |
+| AGC_TWEAKABLE_LAB_TEST_REPORT_SEROLOGY_MINUTES | int | 15 | 1 | 60 | The base time in in-game minutes of writing the report of serologic testing, divided by *Documentation* skill level. See [Lab test reports](#lab-test-reports). |
+| AGC_TWEAKABLE_LAB_TEST_REPORT_GENITAL_SCREENING_MINUTES | int | 15 | 1 | 60 | The base time in in-game minutes of writing the report of genital screening, divided by *Documentation* skill level. See [Lab test reports](#lab-test-reports). |
+| AGC_TWEAKABLE_LAB_TEST_REPORT_GENITAL_SWAB_MINUTES | int | 15 | 1 | 60 | The base time in in-game minutes of writing the report of genital swab analysis, divided by *Documentation* skill level. See [Lab test reports](#lab-test-reports). |
+| AGC_TWEAKABLE_LAB_TEST_REPORT_BLOOD_TEST_MINUTES | int | 5 | 1 | 60 | The base time in in-game minutes of writing the report of blood test, divided by *Documentation* skill level. See [Lab test reports](#lab-test-reports). |
+| AGC_TWEAKABLE_LAB_TEST_REPORT_CBC_MINUTES | int | 5 | 1 | 60 | The base time in in-game minutes of writing the report of CBC, divided by *Documentation* skill level. See [Lab test reports](#lab-test-reports). |
+| AGC_TWEAKABLE_LAB_TEST_REPORT_FECAL_ELASTASE_MINUTES | int | 5 | 1 | 60 | The base time in in-game minutes of writing the report of elastase test, divided by *Documentation* skill level. See [Lab test reports](#lab-test-reports). |
+| AGC_TWEAKABLE_LAB_TEST_REPORT_PERITONEAL_FLUID_MINUTES | int | 5 | 1 | 60 | The base time in in-game minutes of writing the report of peritoneal fluid analysis, divided by *Documentation* skill level. See [Lab test reports](#lab-test-reports). |
+| AGC_TWEAKABLE_LAB_TEST_REPORT_SPINAL_FLUID_MINUTES | int | 5 | 1 | 60 | The base time in in-game minutes of writing the report of spinal fluid analysis, divided by *Documentation* skill level. See [Lab test reports](#lab-test-reports). |
+| AGC_TWEAKABLE_LAB_TEST_REPORT_SEMEN_ANALYSIS_MINUTES | int | 5 | 1 | 60 | The base time in in-game minutes of writing the report of semen analysis, divided by *Documentation* skill level. See [Lab test reports](#lab-test-reports). |
+| AGC_TWEAKABLE_LAB_TEST_REPORT_STOOL_ANALYSIS_MINUTES | int | 5 | 1 | 60 | The base time in in-game minutes of writing the report of stool analysis, divided by *Documentation* skill level. See [Lab test reports](#lab-test-reports). |
+| AGC_TWEAKABLE_LAB_TEST_REPORT_URINE_ANALYSIS_MINUTES | int | 5 | 1 | 60 | The base time in in-game minutes of writing the report of urine analysis, divided by *Documentation* skill level. See [Lab test reports](#lab-test-reports). |
+| AGC_TWEAKABLE_LAB_TEST_REPORT_OTHER_MINUTES | int | 5 | 1 | 60 | The base time in in-game minutes of writing the report of any other lab test, e.g. from other mods, divided by *Documentation* skill level. See [Lab test reports](#lab-test-reports). |
 | AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME | int | 10 | 1 | 60 | The base action time in seconds of all examinations and treatments done by lab specialists of *Radiology* department: X-ray, CT, MRI, angiography, USG, elastography, ECG, echo, urgent blood analysis and shock wave lithotripsy (vanilla 20). Lower value means faster procedures. It does not affect the same procedures (e.g. USG, ECG) done in other departments. See [Radiology examination times](radiology-examination-times.md) and [Action time calculation](action-time-calculation.md). |
 | AGC_TWEAKABLE_RADIOLOGY_REPORT_MINUTES | int | 5 | 1 | 60 | The base time in in-game minutes of writing the report after each examination done by lab specialists of *Radiology* department, changed by *Documentation* skill and efficiency. See [Radiology reports](#radiology-reports) and [Action time calculation](action-time-calculation.md). |
 
@@ -42,11 +60,12 @@ New lab specialists have it on a random level, the same way as *Biochemistry* wi
 Lab specialists from a saved game made without this qualification get it when the game is loaded, on the same random level as a new lab specialist of their employee level.
 
 The skill is improved by:
-- examinations and treatments of patients done by the lab specialist in any department, e.g. X-ray, USG, ECG (`AGC_TWEAKABLE_LAB_SPECIALIST_EXAMINATION_DOCUMENTATION_SKILL_POINTS`), not by lab tests,
+- examinations and treatments of patients done by the lab specialist in any department, e.g. X-ray, USG, ECG (`AGC_TWEAKABLE_LAB_SPECIALIST_EXAMINATION_DOCUMENTATION_SKILL_POINTS`),
+- [reports of lab tests](#lab-test-reports) (the same tweakable),
 - reports of served customers in the pharmacy (`AGC_TWEAKABLE_PHARMACY_PHARMACIST_DOCUMENTATION_SKILL_POINTS`),
 - training in *Training department* (see [Training](tweakables-miscellaneous.md#training)).
 
-The skill makes writing of [radiology reports](#radiology-reports) and [reports of dispensed drugs](pharmacy-behavior.md#report-of-dispensed-drugs) in the pharmacy faster.
+The skill makes writing of [radiology reports](#radiology-reports), [lab test reports](#lab-test-reports) and [reports of dispensed drugs](pharmacy-behavior.md#report-of-dispensed-drugs) in the pharmacy faster.
 
 # Radiology reports
 After each examination done by a lab specialist of *Radiology* department (X-ray, CT, MRI, angiography, USG, elastography, ECG, echo, ...) the patient leaves and the lab specialist writes a report at his/her own desk in the *Radiology on-call room*. The examination room is free right after the examination, another lab specialist can examine the next patient there. The status of the lab specialist shows *Writing report* with the name of the examination and of the patient.
@@ -124,6 +143,18 @@ When the lab specialist leaves or continues with other test, the original test i
 
 In the vanilla game the test of a player-controlled patient who is going to the doctor is finished when it stays in one step (or waits) longer than 1 hour. With the mod there is no such limit.
 
+## Lab test reports
+The last step of every lab test (also without the option **[AGC] Realistic laboratory tests**) is a report. The results are ready when the report is finished, for clinic and hospitalized patients.
+
+- The report is written at a desk with computer in the laboratory of the test, the desk is reserved for that time. When all desks in the laboratory are in use, the lab specialist writes the report at his/her own desk in the *On-call room*. Without any desk he/she writes it where he/she stands.
+- The time is the base time of the lab test (`AGC_TWEAKABLE_LAB_TEST_REPORT_*_MINUTES`) divided by the level of *Documentation* skill.
+- The same rules as for other steps apply: the lab specialist who finished the test continues with the report, unless he/she has to leave or a more urgent started test is waiting. Then any free lab specialist with the skill required by the test and the role for the patient writes the report.
+- A started report is always finished, also at the end of the shift or after dismissal.
+- When the patient dies or is transferred, the report is cancelled.
+- The lab specialist gets `AGC_TWEAKABLE_LAB_SPECIALIST_EXAMINATION_DOCUMENTATION_SKILL_POINTS` skill points of *Documentation* for each finished report.
+
+The status of the lab specialist shows *Writing report* with the name of the test and of the patient. The list of patients of *Medical laboratories* shows *Test done, report is missing* until the report is finished.
+
 ## Realistic laboratory tests
 With the option **[AGC] Realistic laboratory tests** (on by default, requires restart) the steps of all lab tests done in *Medical laboratories* (including DLCs and other mods) are changed when the game starts. Database files are not changed.
 
@@ -140,7 +171,7 @@ Changes:
 - After each blocking step the lab specialist gets `AGC_TWEAKABLE_LAB_TEST_STEP_SKILL_POINTS` skill points to the skill of the step (and experience points). In the vanilla game the points are added to both skills after the whole test. Steps of equipment working alone give no points.
 - Blocking steps on equipment not listed here (e.g. from other mods) have no own skill: their time is divided as in the vanilla game and they give no points.
 
-Total times of vanilla lab tests at skill level 1 with default tweakables (the time of blocking steps is shorter with higher skills):
+Total times of vanilla lab tests without the [report](#lab-test-reports) at skill level 1 with default tweakables (the time of blocking steps is shorter with higher skills):
 
 | Lab test | Total |
 | :-- | :-- |

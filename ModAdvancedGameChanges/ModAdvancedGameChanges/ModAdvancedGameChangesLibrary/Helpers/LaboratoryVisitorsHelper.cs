@@ -106,6 +106,11 @@ namespace ModAdvancedGameChanges.Helpers
                 return Localizations.Mod.AGC_PATIENT_STATE_LAB_SAMPLE_WAITING_FOR_COLLECTION;
             }
 
+            if (LabTestingHelper.IsLastStepFinished(labProcedure))
+            {
+                return Localizations.Mod.AGC_PATIENT_STATE_LAB_SAMPLE_REPORT;
+            }
+
             // the first step is being done, or any step was already finished
             return ((labProcedure.m_state.m_labProcedureState == LabProcedureState.BeingTested) || (labProcedure.m_state.m_equipmentIndex > 0))
                 ? Localizations.Mod.AGC_PATIENT_STATE_LAB_SAMPLE_BEING_TESTED

@@ -4,6 +4,11 @@
         <ProcedureScript>ProcedureScriptJanitorCleaning</ProcedureScript>
     </GameDBProcedure>
 	
+	<GameDBProcedure ID="AGC_LAB_TEST_REPORT">
+        <ProcedureScript>ProcedureScriptLabTestReport</ProcedureScript>
+		<StaffSelectionRules>IGNORE</StaffSelectionRules>
+    </GameDBProcedure>
+
 	<GameDBProcedure ID="AGC_PHARMACY_REPORT">
         <ProcedureScript>ProcedureScriptPharmacyReport</ProcedureScript>
 		<StaffSelectionRules>IGNORE</StaffSelectionRules>

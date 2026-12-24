@@ -61,7 +61,7 @@ namespace ModAdvancedGameChanges.Lopital
             return $"{this.m_stateData.m_examination.Entry.DatabaseID}, patient {this.GetPatient()?.Name ?? "NULL"}";
         }
 
-        protected override void OnFinished()
+        protected override void OnFinished(bool completed)
         {
             // the script is idle, the patient does not wait for this report anymore
             Entity patient = this.GetPatient();

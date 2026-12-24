@@ -1186,6 +1186,22 @@ namespace ModAdvancedGameChanges
 
             new TweakableValidation(() =>
             {
+                foreach (string name in Helpers.LabTestReportHelper.GetMinutesTweakables())
+                {
+                    var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(name);
+                    if (value.Value < 1)
+                    {
+                        throw new Exception($"The tweakable '{name}' must be greater than 0.");
+                    }
+                    if (value.Value > 60)
+                    {
+                        throw new Exception($"The tweakable '{name}' must be less than or equal to 60.");
+                    }
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
                 var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_RADIOLOGY_REPORT_MINUTES);
                 if (value.Value < 1)
                 {

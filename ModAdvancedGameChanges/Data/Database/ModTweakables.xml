@@ -602,6 +602,96 @@
 		<Value>5</Value>
 	</GameDBTweakableInt>
 
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_REPORT_BACTERIA_CULTIVATION_MINUTES">
+		<!-- the base time (in in-game minutes) of writing report of microbial cultivation, divided by Documentation skill level (1 - 60) -->
+		<Value>15</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_REPORT_FUNGAL_CULTIVATION_MINUTES">
+		<!-- the base time (in in-game minutes) of writing report of fungal cultivation, divided by Documentation skill level (1 - 60) -->
+		<Value>15</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_REPORT_BIOPSY_MINUTES">
+		<!-- the base time (in in-game minutes) of writing report of biopsy, divided by Documentation skill level (1 - 60) -->
+		<Value>15</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_REPORT_PCR_MINUTES">
+		<!-- the base time (in in-game minutes) of writing report of PCR, divided by Documentation skill level (1 - 60) -->
+		<Value>15</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_REPORT_RT_PCR_MINUTES">
+		<!-- the base time (in in-game minutes) of writing report of RT-PCR, divided by Documentation skill level (1 - 60) -->
+		<Value>15</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_REPORT_ELISA_MINUTES">
+		<!-- the base time (in in-game minutes) of writing report of ELISA, divided by Documentation skill level (1 - 60) -->
+		<Value>15</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_REPORT_SEROLOGY_MINUTES">
+		<!-- the base time (in in-game minutes) of writing report of serologic testing, divided by Documentation skill level (1 - 60) -->
+		<Value>15</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_REPORT_GENITAL_SCREENING_MINUTES">
+		<!-- the base time (in in-game minutes) of writing report of genital screening, divided by Documentation skill level (1 - 60) -->
+		<Value>15</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_REPORT_GENITAL_SWAB_MINUTES">
+		<!-- the base time (in in-game minutes) of writing report of genital swab analysis, divided by Documentation skill level (1 - 60) -->
+		<Value>15</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_REPORT_BLOOD_TEST_MINUTES">
+		<!-- the base time (in in-game minutes) of writing report of blood test, divided by Documentation skill level (1 - 60) -->
+		<Value>5</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_REPORT_CBC_MINUTES">
+		<!-- the base time (in in-game minutes) of writing report of CBC, divided by Documentation skill level (1 - 60) -->
+		<Value>5</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_REPORT_FECAL_ELASTASE_MINUTES">
+		<!-- the base time (in in-game minutes) of writing report of elastase test, divided by Documentation skill level (1 - 60) -->
+		<Value>5</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_REPORT_PERITONEAL_FLUID_MINUTES">
+		<!-- the base time (in in-game minutes) of writing report of peritoneal fluid analysis, divided by Documentation skill level (1 - 60) -->
+		<Value>5</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_REPORT_SPINAL_FLUID_MINUTES">
+		<!-- the base time (in in-game minutes) of writing report of spinal fluid analysis, divided by Documentation skill level (1 - 60) -->
+		<Value>5</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_REPORT_SEMEN_ANALYSIS_MINUTES">
+		<!-- the base time (in in-game minutes) of writing report of semen analysis, divided by Documentation skill level (1 - 60) -->
+		<Value>5</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_REPORT_STOOL_ANALYSIS_MINUTES">
+		<!-- the base time (in in-game minutes) of writing report of stool analysis, divided by Documentation skill level (1 - 60) -->
+		<Value>5</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_REPORT_URINE_ANALYSIS_MINUTES">
+		<!-- the base time (in in-game minutes) of writing report of urine analysis, divided by Documentation skill level (1 - 60) -->
+		<Value>5</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_LAB_TEST_REPORT_OTHER_MINUTES">
+		<!-- the base time (in in-game minutes) of writing report of any other lab test, e.g. from other mods, divided by Documentation skill level (1 - 60) -->
+		<Value>5</Value>
+	</GameDBTweakableInt>
+
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_RADIOLOGY_PROCEDURE_BASE_TIME">
 		<!--
 		The base action time (in seconds) of all examinations and treatments in Radiology department.

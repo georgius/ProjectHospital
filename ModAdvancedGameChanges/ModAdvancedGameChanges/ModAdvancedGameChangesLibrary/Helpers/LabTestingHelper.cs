@@ -48,6 +48,14 @@ namespace ModAdvancedGameChanges.Helpers
                     continue;
                 }
 
+                if (LabTestingHelper.IsLastStepFinished(sample))
+                {
+                    // any free lab specialist can write the report
+                    sample.m_state.m_statLab = laboratory;
+                    LabTestingHelper.StartReport(labSpecialist, sample);
+                    return true;
+                }
+
                 BehaviorLabSpecialist tester = LaboratoryHelper.SelectTester(labSpecialist, sample);
                 LabTestingHelper.GoForSample(tester, sample, laboratory, storage);
 
@@ -74,6 +82,13 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             laboratory = LabTestingHelper.GetLaboratory(labSpecialist, sample);
+
+            if (LabTestingHelper.IsLastStepFinished(sample))
+            {
+                // only the report is missing, it can be always written: at own desk when there is no free one in the laboratory
+                return laboratory != null;
+            }
+
             storage = LabTestingHelper.GetFreeStorage(labSpecialist, sample, laboratory);
 
             return (storage != null) && LabTestingHelper.IsEquipmentAvailable(labSpecialist, sample, laboratory);
@@ -234,11 +249,11 @@ namespace ModAdvancedGameChanges.Helpers
 
             if (LabTestingHelper.IsLastStepFinished(sample))
             {
-                LabTestingHelper.FinishTest(labSpecialist, sample);
-                return;
+                // the sample is disposed, only the report is missing
+                sample.m_state.m_usedEquipment = null;
             }
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{labSpecialist.m_entity.Name}, step finished, sample {LabTestingHelper.GetDescription(sample)}, next step {sample.m_state.m_equipmentIndex}");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{labSpecialist.m_entity.Name}, step finished, sample {LabTestingHelper.GetDescription(sample)}, next step {(LabTestingHelper.IsLastStepFinished(sample) ? "report" : sample.m_state.m_equipmentIndex.ToString(CultureInfo.InvariantCulture))}");
 
             // the step is finished, the sample waits in the equipment for anybody
             labSpecialist.m_state.m_currentLabProcedure = null;
@@ -277,7 +292,7 @@ namespace ModAdvancedGameChanges.Helpers
 
             if (LabTestingHelper.IsLastStepFinished(sample))
             {
-                LabTestingHelper.FinishTest(labSpecialist, sample);
+                LabTestingHelper.StartReport(labSpecialist, sample);
                 return;
             }
 
@@ -356,7 +371,27 @@ namespace ModAdvancedGameChanges.Helpers
             }
         }
 
-        private static void FinishTest(BehaviorLabSpecialist labSpecialist, LabProcedure sample)
+        /// <summary>
+        /// All steps on equipment are finished, the lab specialist writes the report. The test is finished after it, see <see cref="FinishTest"/>.
+        /// </summary>
+        private static void StartReport(BehaviorLabSpecialist labSpecialist, LabProcedure sample)
+        {
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{labSpecialist.m_entity.Name}, going to write report, sample {LabTestingHelper.GetDescription(sample)}");
+
+            if (!LabTestReportHelper.TryStartReport(labSpecialist, sample))
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{labSpecialist.m_entity.Name}, report not started");
+
+                labSpecialist.m_state.m_currentLabProcedure = null;
+                labSpecialist.SwitchState(LabSpecialistState.Idle);
+                LabTestingHelper.FinishTest(labSpecialist, sample);
+            }
+        }
+
+        /// <summary>
+        /// Results are ready, called when the report is finished.
+        /// </summary>
+        public static void FinishTest(BehaviorLabSpecialist labSpecialist, LabProcedure sample)
         {
             Entity patient = sample.m_state.m_patient.GetEntity();
 
@@ -378,9 +413,6 @@ namespace ModAdvancedGameChanges.Helpers
             {
                 patient.GetComponent<ProcedureComponent>().FinishLabProceduresWithResultsReady();
             }
-
-            labSpecialist.m_state.m_currentLabProcedure = null;
-            labSpecialist.SwitchState(LabSpecialistState.Idle);
         }
 
         /// <summary>
@@ -407,7 +439,7 @@ namespace ModAdvancedGameChanges.Helpers
             labSpecialist.SwitchState(LabSpecialistState.Idle);
         }
 
-        private static bool IsSampleValid(LabProcedure sample)
+        public static bool IsSampleValid(LabProcedure sample)
         {
             return (sample != null)
                 && (!sample.m_state.m_abandoned)
@@ -533,7 +565,10 @@ namespace ModAdvancedGameChanges.Helpers
             return equipment.Count;
         }
 
-        private static bool IsLastStepFinished(LabProcedure sample)
+        /// <summary>
+        /// Checks whether all steps on equipment are finished, only the report is missing.
+        /// </summary>
+        public static bool IsLastStepFinished(LabProcedure sample)
         {
             return sample.m_state.m_equipmentIndex >= LaboratoryHelper.GetLabTest(sample.m_state.m_examination.Entry).RequiredEquipment.Length;
         }

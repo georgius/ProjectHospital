@@ -498,6 +498,18 @@
 				<Text>Test in progress: {1}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_PATIENT_STATE_LAB_SAMPLE_REPORT</LocID>
+				<Text>Test done, report is missing: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_LAB_TEST_REPORT</LocID>
+				<Text>Writing report: {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_LAB_TEST_REPORT_PATIENT</LocID>
+				<Text>Writing report: {1} - {2}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_PATIENT</LocID>
 				<Text>Writing report: {1} - {2}</Text>
 			</GameDBLocalizedString>

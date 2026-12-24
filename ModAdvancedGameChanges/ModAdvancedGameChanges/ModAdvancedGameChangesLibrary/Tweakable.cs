@@ -276,6 +276,14 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_LAB_TEST_STEP_SKILL_POINTS).Value;
             }
 
+            /// <summary>
+            /// Base time (in-game minutes) of writing report of the lab test, see <see cref="Helpers.LabTestReportHelper"/>.
+            /// </summary>
+            public static int LabTestReportMinutes(string tweakable)
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(tweakable).Value;
+            }
+
             public static int JanitorCloseTileSkillPoints()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_JANITOR_CLOSE_TILE_SKILL_POINTS).Value;

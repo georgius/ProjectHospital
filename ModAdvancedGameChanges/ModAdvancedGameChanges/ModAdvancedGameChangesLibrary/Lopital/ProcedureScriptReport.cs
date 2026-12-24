@@ -32,6 +32,42 @@ namespace ModAdvancedGameChanges.Lopital
         protected abstract int GetBaseMinutes();
 
         /// <summary>
+        /// Gets the time of writing in seconds.
+        /// </summary>
+        protected virtual float GetWritingTime(Entity employee)
+        {
+            EmployeeComponent employeeComponent = employee.GetComponent<EmployeeComponent>();
+
+            return ProcedureScriptPatch.CalculateActionTime(
+                employee, DayTime.Instance.IngameTimeHoursToRealTimeSeconds(this.GetBaseMinutes() / 60f),
+                employeeComponent.GetSkillLevel(EmployeeComponentPatch.GetDocumentationSkill(employeeComponent)));
+        }
+
+        /// <summary>
+        /// Finds the desk for writing of the report, own desk of the employee by default. <c>null</c> when there is no desk.
+        /// </summary>
+        protected virtual TileObject FindDesk(Entity employee)
+        {
+            return employee.GetComponent<EmployeeComponent>().m_state.m_workDesk.GetEntity();
+        }
+
+        /// <summary>
+        /// Gets the desk selected for the report, <c>null</c> when it was not selected yet or does not exist.
+        /// </summary>
+        protected TileObject GetDesk()
+        {
+            return this.m_stateData.m_procedureScene.m_equipment[ProcedureScriptReport.EQUIPMENT_DESK].GetEntity();
+        }
+
+        /// <summary>
+        /// Checks whether the report is not needed anymore.
+        /// </summary>
+        protected virtual bool IsCancelled()
+        {
+            return false;
+        }
+
+        /// <summary>
         /// Gets documentation skill points for the finished report.
         /// </summary>
         protected abstract int GetDocumentationSkillPoints();
@@ -44,7 +80,8 @@ namespace ModAdvancedGameChanges.Lopital
         /// <summary>
         /// Called when the report ended (finished or interrupted), the script is already idle.
         /// </summary>
-        protected virtual void OnFinished()
+        /// <param name="completed"><c>true</c> when the report was written, <c>false</c> when it was interrupted or cancelled.</param>
+        protected virtual void OnFinished(bool completed)
         {
         }
 
@@ -135,7 +172,15 @@ namespace ModAdvancedGameChanges.Lopital
                 // released by the game
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, interrupted, state {WorkplaceHelper.GetEmployeeStateText(employee)}");
 
-                this.Finish(false);
+                this.Finish(false, false);
+                return;
+            }
+
+            if (this.IsCancelled())
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, cancelled");
+
+                this.Finish(true, false);
                 return;
             }
 
@@ -209,9 +254,8 @@ namespace ModAdvancedGameChanges.Lopital
                 return;
             }
 
-            // own desk, it can be changed by player while fulfilling needs
-            EmployeeComponent employeeComponent = employee.GetComponent<EmployeeComponent>();
-            TileObject desk = employeeComponent.m_state.m_workDesk.GetEntity();
+            // selected after needs, own desk can be changed by player meanwhile
+            TileObject desk = this.FindDesk(employee);
             ProcedureScene scene = this.m_stateData.m_procedureScene;
             scene.m_equipment[ProcedureScriptReport.EQUIPMENT_DESK] = new EntityIDPointer<TileObject>(desk);
             scene.m_equipment[ProcedureScriptReport.EQUIPMENT_CHAIR] = new EntityIDPointer<TileObject>((desk != null) ? EmployeeComponent.GetChairForItem(desk) : null);
@@ -222,7 +266,6 @@ namespace ModAdvancedGameChanges.Lopital
         private void UpdateStateGoingToDesk()
         {
             Entity employee = this.m_stateData.m_procedureScene.MainCharacter;
-            EmployeeComponent employeeComponent = employee.GetComponent<EmployeeComponent>();
             WalkComponent walkComponent = employee.GetComponent<WalkComponent>();
             TileObject desk = this.m_stateData.m_procedureScene.m_equipment[ProcedureScriptReport.EQUIPMENT_DESK].GetEntity();
             TileObject chair = this.GetUsableChair(employee);
@@ -250,10 +293,7 @@ namespace ModAdvancedGameChanges.Lopital
                 }
             }
 
-            float baseTime = DayTime.Instance.IngameTimeHoursToRealTimeSeconds(this.GetBaseMinutes() / 60f);
-            float time = ProcedureScriptPatch.CalculateActionTime(
-                employee, baseTime,
-                employeeComponent.GetSkillLevel(EmployeeComponentPatch.GetDocumentationSkill(employeeComponent)));
+            float time = this.GetWritingTime(employee);
 
             this.m_stateData.m_params[ProcedureScriptReport.PARAM_WRITING_TIME] = time;
 
@@ -277,7 +317,7 @@ namespace ModAdvancedGameChanges.Lopital
                     this.m_stateData.m_procedureScene.MainCharacter.GetComponent<EmployeeComponent>(),
                     this.GetDocumentationSkillPoints());
 
-                this.Finish(true);
+                this.Finish(true, true);
             }
         }
 
@@ -318,12 +358,12 @@ namespace ModAdvancedGameChanges.Lopital
             employee.GetComponent<SoundSourceComponent>()?.PlaySoundEvent(Sounds.Vanilla.ComputerTyping, SoundEventCategory.SFX, 1f, 0f, true, false);
         }
 
-        private void Finish(bool releaseEmployee)
+        private void Finish(bool releaseEmployee, bool completed)
         {
             ProcedureScene scene = this.m_stateData.m_procedureScene;
             Entity employee = scene.MainCharacter;
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, finished report of {this.GetSubject()}");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, {(completed ? "finished" : "stopped")} report of {this.GetSubject()}");
 
             scene.m_equipment[ProcedureScriptReport.EQUIPMENT_DESK].GetEntity()?.GetComponent<AnimatedObjectComponent>()?.ForceFrame(1);
 
@@ -344,7 +384,7 @@ namespace ModAdvancedGameChanges.Lopital
 
             this.SwitchState(ProcedureScriptReport.STATE_IDLE);
 
-            this.OnFinished();
+            this.OnFinished(completed);
         }
 
         /// <summary>

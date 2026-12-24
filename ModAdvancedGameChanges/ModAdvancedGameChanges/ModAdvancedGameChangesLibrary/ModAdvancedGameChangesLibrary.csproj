@@ -75,6 +75,7 @@
     <Compile Include="Helpers\EmployeeSatisfactionHelper.cs" />
     <Compile Include="Helpers\ExamLevelHelper.cs" />
     <Compile Include="Helpers\IdleAnimationHelper.cs" />
+    <Compile Include="Helpers\LabTestReportHelper.cs" />
     <Compile Include="Helpers\MethodAccessHelper.cs" />
     <Compile Include="Helpers\NeedsHelper.cs" />
     <Compile Include="Helpers\PharmacyHelper.cs" />
@@ -145,6 +146,7 @@
     <Compile Include="Lopital\ProcedureScriptNeedHungerPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptStaffLunchPatch.cs" />
+    <Compile Include="Lopital\ProcedureScriptLabTestReport.cs" />
     <Compile Include="Lopital\ProcedureScriptPharmacyReport.cs" />
     <Compile Include="Lopital\ProcedureScriptReceptionRegistration.cs" />
     <Compile Include="Lopital\ProcedureScriptRadiologyReport.cs" />
