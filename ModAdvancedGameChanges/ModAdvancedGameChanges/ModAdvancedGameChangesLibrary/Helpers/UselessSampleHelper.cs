@@ -5,7 +5,8 @@ using System.Linq;
 namespace ModAdvancedGameChanges.Helpers
 {
     /// <summary>
-    /// Samples of diagnosed clinic patients whose test has not started and cannot find anything important for the diagnosis.
+    /// Samples of diagnosed clinic patients whose test has not started and is not needed: it cannot find anything important for the diagnosis,
+    /// or the patient is cured and sent home.
     /// </summary>
     public static class UselessSampleHelper
     {
@@ -26,7 +27,16 @@ namespace ModAdvancedGameChanges.Helpers
                 && (patient.GetControlMode() == PatientControlMode.AI)
                 && (!patient.GetComponent<HospitalizationComponent>().IsHospitalized())
                 && (LaboratoryHelper.GetLabTest(sample.m_state.m_examination.Entry) != null)
-                && (!UselessSampleHelper.CanFindImportantSymptom(sample, patient));
+                && (UselessSampleHelper.IsCuredAndSentHome(patient) || (!UselessSampleHelper.CanFindImportantSymptom(sample, patient)));
+        }
+
+        /// <summary>
+        /// Checks whether the patient was correctly treated and sent home. Such patient does not return for results,
+        /// <see cref="InsuranceCompany.RecyclePatients"/> deletes him/her also with unfinished lab tests.
+        /// </summary>
+        public static bool IsCuredAndSentHome(BehaviorPatient patient)
+        {
+            return patient.m_state.m_sentHome && patient.HasBeenCorrectlyTreated();
         }
 
         /// <summary>

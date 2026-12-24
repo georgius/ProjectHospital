@@ -35,7 +35,9 @@ namespace ModAdvancedGameChanges.Lopital
                 }
                 else if (UselessSampleHelper.IsUseless(labProcedure, behaviorPatient))
                 {
-                    LabProcedureManagerPatch.DiscardSample(labProcedure, patient, $"not needed for diagnosis {behaviorPatient.m_state.m_medicalCondition.m_diagnosedMedicalCondition.Entry.DatabaseID}");
+                    LabProcedureManagerPatch.DiscardSample(labProcedure, patient, UselessSampleHelper.IsCuredAndSentHome(behaviorPatient)
+                        ? "patient is cured and sent home"
+                        : $"not needed for diagnosis {behaviorPatient.m_state.m_medicalCondition.m_diagnosedMedicalCondition.Entry.DatabaseID}");
 
                     // the test was not done, it can be ordered again when the diagnosis is wrong
                     SampleStorageHelper.RemoveFinishedSampling(patient, labProcedure);

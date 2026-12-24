@@ -44,7 +44,7 @@ The time of patients brought by ambulance is the same as in vanilla.
 
 # Returning patients
 The patient who went home returns to the hospital on the next day (between 8:15 and 9:45), as in the vanilla game, when:
-- some lab tests of the patient are not finished, or
+- some lab tests of the patient are not finished (not when the patient was already treated for the correct diagnosis and sent home), or
 - the patient was treated for a wrong diagnosis.
 
 Symptoms of the returning patient are already known, so the patient skips reception and goes directly to the waiting room of his/her department.

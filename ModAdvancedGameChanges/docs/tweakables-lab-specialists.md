@@ -78,13 +78,15 @@ All samples wait in one common queue, ordered by priority of the patient (same a
 
 The lab specialist takes all samples he or she can handle from the room at once. The laboratory of each sample is chosen at that moment: the one with the fewest unfinished samples from all valid laboratories for the test, or the closest one when there are more of them. The lab specialist stores the samples in the fridges of chosen laboratories, gets `AGC_TWEAKABLE_LAB_SPECIALIST_COLLECT_SAMPLE_SKILL_POINTS` skill points for each of them, and goes for other samples or returns to the on-call room.
 
-When the patient dies or is transferred to another hospital, all samples of the patient are discarded, wherever they are. Samples of a patient who went home are kept and collected.
+When the patient dies or is transferred to another hospital, all samples of the patient are discarded, wherever they are. Samples of a patient who went home without correct treatment are kept and collected, because the patient returns for the results.
 
 When a clinic patient is diagnosed, samples waiting in a cabinet or a fridge are discarded if their test cannot find any important hidden symptom of the diagnosis. Important symptoms are the same as in the vanilla game: symptoms with high hazard or discomfort, and less serious ones when the department has a higher threshold of certainty. Therefore:
-- tests which the doctor orders after the diagnosis are done, until the hidden symptoms are found in another way,
+- tests which the doctor orders after the diagnosis are done, until the hidden symptoms are found in another way or the patient is sent home,
 - a sample which a lab specialist is just collecting is stored in the fridge first, a test which already started is finished,
-- a discarded test can be ordered again (e.g. when the diagnosis was wrong), and the patient does not have to return only because of it,
+- a discarded test can be ordered again (e.g. when the diagnosis was wrong),
 - samples of hospitalized patients and of patients controlled by player are kept.
+
+When a clinic patient is cured (correctly treated) and sent home, all his/her samples waiting in a cabinet or a fridge are discarded too. Such patient never returns for the results.
 
 All lab tests are done in *Medical laboratories*. Laboratories of all other departments (including DLCs and other mods, except *Radiology* and *Training department*) are checked when the game starts:
 - A laboratory is a room type with tag `lab_specialist_workspace`, which has also tag `stat_lab` or is used by some lab test. Other workplaces of lab specialists (sonography, cardiology, neurology, pharmacy, ...) are not changed.
