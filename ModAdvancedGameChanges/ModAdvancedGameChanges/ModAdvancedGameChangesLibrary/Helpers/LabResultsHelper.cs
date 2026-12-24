@@ -31,6 +31,18 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Checks whether the patient already got results of all lab tests and waits for doctor since then: the last finished examination is a lab test.
+        /// </summary>
+        public static bool IsWaitingForDoctorWithResults(BehaviorPatient patient)
+        {
+            GameDBExamination lastExamination = patient.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_finishedExaminations
+                .Select(es => es.m_examination.Entry)
+                .LastOrDefault();
+
+            return LaboratoryHelper.IsLabTest(lastExamination?.Procedure) && (!LabResultsHelper.HasUnfinishedTest(patient));
+        }
+
+        /// <summary>
         /// Gives finished results to the clinic patient.
         /// </summary>
         public static void GiveResults(BehaviorPatient patient)

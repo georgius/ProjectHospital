@@ -60,6 +60,7 @@ The doctor does examinations of possible diagnoses which belong to the current d
 
 The patient gets results of each lab test as soon as they are ready, if he/she is in the waiting room or between examinations. The waiting time then starts from zero and any free doctor can call the patient, also when other tests are not finished yet.
 The patient who waits too long (see the maximum waiting time above) goes home, returns on the next day and gets the results after coming to the waiting room.
+The same applies to the patient whose visit takes longer than vanilla `TWEAKABLE_PATIENT_LEAVE_TIME_HOURS` (24 hours). The patient who already has results of all lab tests does not leave because of this limit and waits until a doctor calls him/her, only the maximum waiting time applies.
 
 Patients controlled by player get the results too, but they are called as usual and the player decides about the next step.
 When a hospitalized patient has no examination left for diagnoses of the current department, examinations of all other possible diagnoses are used.

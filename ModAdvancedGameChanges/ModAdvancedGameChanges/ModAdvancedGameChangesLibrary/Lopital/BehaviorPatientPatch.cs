@@ -2317,8 +2317,12 @@ namespace ModAdvancedGameChanges.Lopital
                         return false;
                     }
 
-                    if (__instance.m_state.m_fVisitDuration > DayTime.Instance.IngameTimeHoursToRealTimeSeconds(Tweakable.Vanilla.PatientLeaveTimeHours()))
+                    // patient who already has results of all lab tests waits for doctor, only the maximum waiting time applies
+                    if ((__instance.m_state.m_fVisitDuration > DayTime.Instance.IngameTimeHoursToRealTimeSeconds(Tweakable.Vanilla.PatientLeaveTimeHours()))
+                        && (!LabResultsHelper.IsWaitingForDoctorWithResults(__instance)))
                     {
+                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, leaving after long visit, visit {DayTime.Instance.RealTimeSecondsToIngameTimeHours(__instance.m_state.m_fVisitDuration)} hours, maximum {Tweakable.Vanilla.PatientLeaveTimeHours()} hours");
+
                         NotificationManager.GetInstance().AddMessage(__instance.m_entity, Notifications.Vanilla.NOTIF_PATIENT_LEFT_AFTER_LONG_VISIT, string.Empty, string.Empty, string.Empty, 0, 0, 0, 0, null, null);
 
                         __instance.SendHome();
