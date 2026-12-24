@@ -33,6 +33,9 @@ Patients in the waiting room are called in this order:
    4. other (new) patients,
 4. patients waiting longer.
 
+When patients of more departments wait in the waiting room of *Emergency* (option **[AGC] Patients go through emergency** turned on), the order is the same, but each department has its own turn:
+the first patient of each department can be called, so patients of one department do not block the others.
+
 The priority is set at reception by the most dangerous known symptom. The patient who skips reception (no reception or no receptionist, e.g. at night) has low priority,
 it is raised after the interview with doctor, if a more dangerous symptom is found.
 

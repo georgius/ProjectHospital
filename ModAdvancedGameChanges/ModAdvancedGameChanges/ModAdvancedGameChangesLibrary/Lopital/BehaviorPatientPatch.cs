@@ -2349,7 +2349,7 @@ namespace ModAdvancedGameChanges.Lopital
                     }
 
                     // patient waiting for radiology examination does not need doctor
-                    if ((!radiologyNext) && __instance.m_state.m_waitingRoom.GetEntity().IsCharactersTurn(__instance.m_entity))
+                    if ((!radiologyNext) && SpecializedClinicHelper.IsOnTurn(__instance))
                     {
                         // assigned doctor with critical need is cleared, another free doctor can be assigned
                         BehaviorPatientPatch.ClearDoctorWithCriticalNeed(__instance);
@@ -2406,7 +2406,7 @@ namespace ModAdvancedGameChanges.Lopital
 
             waitingRoom.SortQueue(waitingRoom.m_roomPersistentData.m_characterQueue);
 
-            return waitingRoom.IsCharactersTurn(instance.m_entity);
+            return SpecializedClinicHelper.IsOnTurn(instance);
         }
 
         /// <summary>
