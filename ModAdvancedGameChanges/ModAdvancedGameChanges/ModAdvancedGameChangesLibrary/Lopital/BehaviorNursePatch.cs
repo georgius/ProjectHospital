@@ -28,15 +28,45 @@ namespace ModAdvancedGameChanges.Lopital
                 IdleAnimationHelper.RemovePhone(__instance.m_entity);
             }
 
-            if (WorkplaceHelper.IsInTrainingWorkspace(__instance.GetComponent<EmployeeComponent>()))
+            if (WorkplaceHelper.IsInTrainingWorkspace(__instance.GetComponent<EmployeeComponent>())
+                || WorkDeskComputerHelper.IsControlled(__instance.m_entity))
             {
                 // vanilla turns on the work desk computer (frame 1) on every state switch;
                 // in trainee room the computer is on only while the employee studies on it
+                // and at other work desks it is controlled by UpdatePostfix
                 __instance.m_state.m_isBrowsing = false;
                 return false;
             }
 
             return true;
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(BehaviorNurse), nameof(BehaviorNurse.Update))]
+        public static void UpdatePostfix(BehaviorNurse __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            NurseState state = __instance.m_state.m_nurseState;
+            WorkDeskComputerHelper.Activity activity = WorkDeskComputerHelper.Activity.Working;
+
+            if ((state == NurseState.AtHome) || (state == NurseState.GoingHome) || (state == NurseState.FiredAtHome))
+            {
+                activity = WorkDeskComputerHelper.Activity.Away;
+            }
+            else if ((state == NurseState.FulfillingNeeds) || (state == NurseState.FillingFreeTime) || (state == NurseState.Training))
+            {
+                activity = WorkDeskComputerHelper.Activity.OwnTime;
+            }
+            else if (state == NurseState.Idle)
+            {
+                activity = WorkDeskComputerHelper.Activity.Idle;
+            }
+
+            WorkDeskComputerHelper.Update(__instance.m_entity, activity, __instance.m_state.m_timeInState);
         }
 
         [HarmonyPrefix]

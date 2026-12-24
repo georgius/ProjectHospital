@@ -186,3 +186,6 @@ Total times of vanilla lab tests without the [report](#lab-test-reports) at skil
 | Microbial and fungal cultivation | 4 h 19 min |
 
 The changed steps are written to the game log when the game starts.
+
+## Computer at the work desk
+The computer at the work desk of doctors, nurses and lab specialists (including receptionists, pharmacists, radiology and laboratory staff) is on while the employee is at the desk or works in the same room (e.g. a doctor examines a patient). It shows documents when he/she works (e.g. writes a report) and a card game or a web page when he/she is idle. The computer is turned off when the employee leaves the room, or leaves the desk to fulfill needs, for free time or training.

@@ -37,3 +37,6 @@ The receptionist examines the patient at reception:
    - The receptionist does not go home and takes no other work until the registration is finished, also when he/she is dismissed or the shift is over.
    - The status of the receptionist shows *Registering patient* with the name of the patient, the status of the patient *Waiting for registration*.
    - The receptionist gets `AGC_TWEAKABLE_NURSE_RECEPTION_REGISTRATION_DOCUMENTATION_SKILL_POINTS` to SKILL_NURSE_QUALIF_DOCUMENTATION skill.
+
+## Computer at the work desk
+The computer at the work desk of doctors, nurses and lab specialists (including receptionists, pharmacists, radiology and laboratory staff) is on while the employee is at the desk or works in the same room (e.g. a doctor examines a patient). It shows documents when he/she works (e.g. writes a report) and a card game or a web page when he/she is idle. The computer is turned off when the employee leaves the room, or leaves the desk to fulfill needs, for free time or training.

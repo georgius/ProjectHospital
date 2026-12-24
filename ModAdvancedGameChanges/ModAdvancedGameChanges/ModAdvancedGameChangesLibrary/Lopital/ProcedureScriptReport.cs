@@ -373,11 +373,11 @@ namespace ModAdvancedGameChanges.Lopital
                 desk.SetLightEnabled(true);
             }
 
-            desk.GetComponent<AnimatedObjectComponent>()?.ForceFrame(ProcedureScriptReport.COMPUTER_FRAME_DOCUMENTS);
+            desk.GetComponent<AnimatedObjectComponent>()?.ForceFrame(WorkDeskComputerHelper.FrameDocuments);
         }
 
         /// <summary>
-        /// Turns off the computer after the report. Computer at own desk stays on, the employee turns it off when going home.
+        /// Turns off the computer after the report. Computer at own desk is controlled by <see cref="WorkDeskComputerHelper"/>.
         /// </summary>
         private void TurnOffComputer(Entity employee, TileObject desk)
         {
@@ -388,7 +388,7 @@ namespace ModAdvancedGameChanges.Lopital
 
             if (ProcedureScriptReport.IsOwnDesk(employee, desk))
             {
-                desk.GetComponent<AnimatedObjectComponent>()?.ForceFrame(ProcedureScriptReport.COMPUTER_FRAME_DOCUMENTS);
+                desk.GetComponent<AnimatedObjectComponent>()?.ForceFrame(WorkDeskComputerHelper.FrameDocuments);
                 return;
             }
 
@@ -401,7 +401,7 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             desk.SetLightEnabled(false);
-            desk.GetComponent<AnimatedObjectComponent>()?.ForceFrame(ProcedureScriptReport.COMPUTER_FRAME_OFF);
+            desk.GetComponent<AnimatedObjectComponent>()?.ForceFrame(WorkDeskComputerHelper.FrameOff);
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, computer turned off");
         }
@@ -478,10 +478,6 @@ namespace ModAdvancedGameChanges.Lopital
 
         private const int EQUIPMENT_DESK = 0;
         private const int EQUIPMENT_CHAIR = 1;
-
-        // frames of computers and laptops: 0 off, 1 documents, 2 card game, 3 and 4 web pages
-        private const int COMPUTER_FRAME_OFF = 0;
-        private const int COMPUTER_FRAME_DOCUMENTS = 1;
 
         public const string STATE_FULFILLING_NEEDS = "FULFILLING_NEEDS";
         public const string STATE_GOING_TO_DESK = "GOING_TO_DESK";

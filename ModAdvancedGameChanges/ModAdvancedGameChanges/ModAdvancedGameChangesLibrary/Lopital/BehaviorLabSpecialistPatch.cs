@@ -38,15 +38,45 @@ namespace ModAdvancedGameChanges.Lopital
                 IdleAnimationHelper.RemovePhone(__instance.m_entity);
             }
 
-            if (WorkplaceHelper.IsInTrainingWorkspace(__instance.GetComponent<EmployeeComponent>()))
+            if (WorkplaceHelper.IsInTrainingWorkspace(__instance.GetComponent<EmployeeComponent>())
+                || WorkDeskComputerHelper.IsControlled(__instance.m_entity))
             {
                 // vanilla turns on the work desk computer (frame 1) on every state switch;
                 // in trainee room the computer is on only while the employee studies on it
+                // and at other work desks it is controlled by UpdatePostfix
                 __instance.m_state.m_isBrowsing = false;
                 return false;
             }
 
             return true;
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(BehaviorLabSpecialist), nameof(BehaviorLabSpecialist.Update))]
+        public static void UpdatePostfix(BehaviorLabSpecialist __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            LabSpecialistState state = __instance.m_state.m_labSpecialistState;
+            WorkDeskComputerHelper.Activity activity = WorkDeskComputerHelper.Activity.Working;
+
+            if ((state == LabSpecialistState.AtHome) || (state == LabSpecialistState.GoingHome) || (state == LabSpecialistState.FiredAtHome))
+            {
+                activity = WorkDeskComputerHelper.Activity.Away;
+            }
+            else if ((state == LabSpecialistState.FulfillingNeeds) || (state == LabSpecialistState.FillingFreeTime) || (state == LabSpecialistState.Training))
+            {
+                activity = WorkDeskComputerHelper.Activity.OwnTime;
+            }
+            else if (state == LabSpecialistState.Idle)
+            {
+                activity = WorkDeskComputerHelper.Activity.Idle;
+            }
+
+            WorkDeskComputerHelper.Update(__instance.m_entity, activity, __instance.m_state.m_timeInState);
         }
 
         [HarmonyPrefix]

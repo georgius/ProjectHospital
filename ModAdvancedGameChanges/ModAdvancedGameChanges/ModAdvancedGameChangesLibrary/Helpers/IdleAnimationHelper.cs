@@ -137,9 +137,17 @@ namespace ModAdvancedGameChanges.Helpers
                     break;
             }
 
-            // screen of the computer, frame 1 is the default one (computer not in use)
-            character.GetComponent<EmployeeComponent>().m_state.m_workDesk.GetEntity()?.GetComponent<AnimatedObjectComponent>()?.ForceFrame(
-                usesComputer ? UnityEngine.Random.Range(2, 5) : 1);
+            TileObject workDesk = character.GetComponent<EmployeeComponent>().m_state.m_workDesk.GetEntity();
+
+            if (usesComputer)
+            {
+                WorkDeskComputerHelper.ShowRelaxScreen(workDesk);
+            }
+            else if (!WorkDeskComputerHelper.IsControlled(character))
+            {
+                // otherwise the last screen of the idle employee stays
+                workDesk?.GetComponent<AnimatedObjectComponent>()?.ForceFrame(WorkDeskComputerHelper.FrameDocuments);
+            }
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{character.Name}, idle activity {activity}");
         }

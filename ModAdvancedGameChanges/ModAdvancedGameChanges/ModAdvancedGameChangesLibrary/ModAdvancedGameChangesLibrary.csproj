@@ -92,6 +92,7 @@
     <Compile Include="Helpers\TraineeConsultationHelper.cs" />
     <Compile Include="Helpers\TraineeExamHelper.cs" />
     <Compile Include="Helpers\TraineeExamRewardHelper.cs" />
+    <Compile Include="Helpers\WorkDeskComputerHelper.cs" />
     <Compile Include="Helpers\WorkplaceHelper.cs" />
     <Compile Include="Lopital\BehaviorDoctorPatch.cs" />
     <Compile Include="Lopital\BehaviorJanitorPatch.cs" />
