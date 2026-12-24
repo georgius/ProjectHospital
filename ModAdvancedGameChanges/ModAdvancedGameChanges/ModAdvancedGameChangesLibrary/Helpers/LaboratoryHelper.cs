@@ -15,6 +15,11 @@ namespace ModAdvancedGameChanges.Helpers
     public static class LaboratoryHelper
     {
         /// <summary>
+        /// Time in hours between sampling and collecting of the sample (10 minutes, same as in vanilla).
+        /// </summary>
+        private const float CollectionDelayHours = 0.1666f;
+
+        /// <summary>
         /// Checks whether the procedure is a lab test done in medical laboratories (not taking of the sample).
         /// </summary>
         public static bool IsLabTest(GameDBProcedure procedure)
@@ -71,7 +76,7 @@ namespace ModAdvancedGameChanges.Helpers
             foreach (LabProcedure labProcedure in LaboratoryHelper.OrderByPriority(LabProcedureManager.Instance.m_labProcedures))
             {
                 if (LaboratoryHelper.CanCollectSample(labSpecialist, labProcedure)
-                    && labProcedure.IsIdle()
+                    && LaboratoryHelper.IsReadyForCollection(labProcedure)
                     && (LaboratoryHelper.GetCarriedSamples(labProcedure).Count == 0)
                     && (!LaboratoryHelper.IsBetterCollectorFree(labSpecialist, labProcedure)))
                 {
@@ -80,6 +85,15 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// Checks whether the sample is in the cabinet long enough. Vanilla <see cref="LabProcedure.IsIdle"/> also requires a cabinet
+        /// without user and owner, but the owner is the script of the whole examination. Sharing of the cabinet is handled by <see cref="CabinetHelper"/>.
+        /// </summary>
+        private static bool IsReadyForCollection(LabProcedure sample)
+        {
+            return sample.m_state.m_timeInState > DayTime.Instance.IngameTimeHoursToRealTimeSeconds(LaboratoryHelper.CollectionDelayHours);
         }
 
         /// <summary>
