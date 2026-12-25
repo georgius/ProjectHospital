@@ -5,6 +5,7 @@ using ModAdvancedGameChanges.Lopital;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace ModAdvancedGameChanges.Helpers
 {
@@ -623,14 +624,25 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Finds the chair of committee chairman: the chair at the table with computer and printer,
-        /// i.e. the chair with the smallest sum of distances to the closest computer and the closest printer in the exam room.
+        /// Finds the chair of committee chairman: the chair at the table with printer, table with also a computer is preferred.
+        /// Without a free chair at such table it is the chair with the smallest sum of distances to the closest computer and the closest printer in the exam room.
         /// </summary>
-        /// <returns>The chair, or <c>null</c> when the room has no computer or no printer.</returns>
+        /// <returns>The chair, or <c>null</c> when no table with printer has a free chair and the room has no computer or no printer.</returns>
         public static TileObject FindChairmanChair(Room examRoom, List<TileObject> chairs)
         {
             List<TileObject> computers = MapScriptInterface.Instance.FindAllObjectWithTags(examRoom, new string[] { Tags.Vanilla.Computer }, AccessRights.STAFF, true);
             List<TileObject> printers = MapScriptInterface.Instance.FindAllObjectWithTags(examRoom, new string[] { Tags.Vanilla.Printer }, AccessRights.STAFF, true);
+
+            // the closest chair can belong to the neighbouring table (tables side by side have chairs in the same distance)
+            TileObject tablePrinter = printers
+                .Where(printer => TraineeExamHelper.FindTableChair(printer, chairs) != null)
+                .OrderBy(printer => TraineeExamHelper.GetTableParts(printer).Exists(part => computers.Contains(part.m_state.m_attachment.GetEntity())) ? 0 : 1)
+                .FirstOrDefault();
+
+            if (tablePrinter != null)
+            {
+                return TraineeExamHelper.FindTableChair(tablePrinter, chairs);
+            }
 
             if ((computers.Count == 0) || (printers.Count == 0))
             {
@@ -657,8 +669,9 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Finds the chair closest to a randomly chosen table mess (<see cref="Objects.Vanilla.TableMess"/>) in the exam room,
-        /// not used yet, or a random chair when the room has no unused table mess. The chosen table mess is added to used table messes.
+        /// Finds the chair at the table with a randomly chosen table mess (<see cref="Objects.Vanilla.TableMess"/>) in the exam room,
+        /// not used yet, or a random chair when the room has no unused table mess. Table messes on tables with a free chair are preferred,
+        /// without any the chair closest to the table mess is used. The chosen table mess is added to used table messes.
         /// </summary>
         /// <returns>The chair, or <c>null</c> when there is no chair.</returns>
         public static TileObject FindTableMessChair(Room examRoom, List<TileObject> chairs, List<TileObject> usedTableMesses)
@@ -676,6 +689,16 @@ namespace ModAdvancedGameChanges.Helpers
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"exam room {examRoom.GetEntityID()}, no unused table mess, random chair");
                 return chairs[UnityEngine.Random.Range(0, chairs.Count)];
+            }
+
+            // the closest chair can belong to the neighbouring table (tables side by side have chairs in the same distance)
+            List<TileObject> tableMessesWithChair = tableMesses.FindAll(tileObject => TraineeExamHelper.FindTableChair(tileObject, chairs) != null);
+            if (tableMessesWithChair.Count > 0)
+            {
+                TileObject tableMessWithChair = tableMessesWithChair[UnityEngine.Random.Range(0, tableMessesWithChair.Count)];
+                usedTableMesses.Add(tableMessWithChair);
+
+                return TraineeExamHelper.FindTableChair(tableMessWithChair, chairs);
             }
 
             TileObject tableMess = tableMesses[UnityEngine.Random.Range(0, tableMesses.Count)];
@@ -697,6 +720,42 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// Gets parts of the table where the object lies, the part with the object is first. Office desk is a composite object from two parts.
+        /// </summary>
+        /// <returns>The parts, empty when the object is not on a table.</returns>
+        private static List<TileObject> GetTableParts(TileObject tableObject)
+        {
+            List<TileObject> tableParts = new List<TileObject>();
+
+            TileObject table = tableObject.m_state.m_attachmentParent.GetEntity();
+            if (table == null)
+            {
+                return tableParts;
+            }
+
+            tableParts.Add(table);
+
+            CompositeObject compositeObject = table.m_state.m_compositeParent.GetEntity();
+            if (compositeObject != null)
+            {
+                tableParts.AddRange(compositeObject.m_compositeObjectPersistentData.m_parts.Select(part => part.GetEntity()).Where(part => (part != null) && (part != table)));
+            }
+
+            return tableParts;
+        }
+
+        /// <summary>
+        /// Finds the chair at the table where the object lies, the object can lie on the other part of the table than the one with the chair.
+        /// </summary>
+        /// <returns>The chair, or <c>null</c> when the object is not on a table or no chair from the list is at the table.</returns>
+        private static TileObject FindTableChair(TileObject tableObject, List<TileObject> chairs)
+        {
+            return TraineeExamHelper.GetTableParts(tableObject)
+                .Select(part => EmployeeComponent.GetChairForItem(part))
+                .FirstOrDefault(chair => (chair != null) && chairs.Contains(chair));
         }
 
         /// <summary>
