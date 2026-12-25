@@ -83,11 +83,11 @@
 	<GameDBPrefabObject ID="AGC_PREFAB_ROOM_TYPE_COMMON_ROOM">
 		<AbbreviationLocID>AGC_PREFAB_ROOM_TYPE_COMMON_ROOM_ABBR</AbbreviationLocID>
 		<PrefabAssetRef>AGC_ASSET_PREFAB_ROOM_TYPE_COMMON_ROOM</PrefabAssetRef>
-		<DisplayedSizeX>8</DisplayedSizeX>
-		<DisplayedSizeY>6</DisplayedSizeY>
-		<Cost>3800</Cost>
+		<DisplayedSizeX>6</DisplayedSizeX>
+		<DisplayedSizeY>8</DisplayedSizeY>
+		<Cost>3900</Cost>
 		<IconIndex>-1</IconIndex>
-		<CustomIconAssetRef>ASSET_PREFAB_ICON_COMMON_ROOM</CustomIconAssetRef>
+		<CustomIconAssetRef>AGC_ASSET_COMMON_ROOM</CustomIconAssetRef>
 		<Tags>
 			<Tag>ui_prefab_training</Tag>
 		</Tags>
