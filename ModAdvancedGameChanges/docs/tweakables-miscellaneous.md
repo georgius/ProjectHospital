@@ -41,6 +41,7 @@ All other employees (outside the Trainee room and the Consultant room) have vani
 Every desk (computer) can be used by any of them, by one employee in each shift. In logistics view:
 - right click on an empty desk switches the staff type of the desk (doctor, nurse, lab specialist, janitor), hiring at the desk offers candidates of this type,
   an occupied desk shows the type of its owner (the switched type is not kept in saved game, after loading an empty desk shows doctor or the type of the other shift's owner),
+- an employee can be assigned or hired to a desk also when somebody else is just studying on its computer; he/she waits in the common room until the training session ends,
 - the assign button (three dots) of a desk lists employees of the department of the staff type shown on the desk in the shift,
 - an employee selected for a workspace can be placed at any desk of the room.
 

@@ -1007,6 +1007,7 @@ namespace ModAdvancedGameChanges.Lopital
 
                 // opposite shift employee can be of another type (trainee room desks are shared)
                 bool canGoToWorkplace = WorkplaceHelper.IsOppositeShiftEmployeeAway(oppositeShiftEmployee);
+                canGoToWorkplace &= !WorkplaceHelper.IsSomebodyStudyingAtWorkDesk(instance.m_entity);
 
                 canGoToWorkplace &= ((employeeComponent.GetWorkChair() != null)
                     || (instance.GetWorkDesk() != null)
