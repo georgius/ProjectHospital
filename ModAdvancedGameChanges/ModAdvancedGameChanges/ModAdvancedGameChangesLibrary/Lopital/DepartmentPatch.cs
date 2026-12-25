@@ -35,9 +35,16 @@ namespace ModAdvancedGameChanges.Lopital
                 }
             }
 
-            __result = (count == 0)
-                ? __instance.m_departmentPersistentData.m_todaysStatistics.m_averageSatisfactionPatients
-                : (float)totalSatisfaction / (100f * (float)count);
+            if (count > 0)
+            {
+                __result = (float)totalSatisfaction / (100f * (float)count);
+                return false;
+            }
+
+            // no patient is present: keep the last value of this day
+            // the value is 0 from the start of day until the first patient, in that case return NaN as vanilla does (neutral for prestige)
+            float lastSatisfaction = __instance.m_departmentPersistentData.m_todaysStatistics.m_averageSatisfactionPatients;
+            __result = (lastSatisfaction == 0f) ? float.NaN : lastSatisfaction;
 
             return false;
         }
