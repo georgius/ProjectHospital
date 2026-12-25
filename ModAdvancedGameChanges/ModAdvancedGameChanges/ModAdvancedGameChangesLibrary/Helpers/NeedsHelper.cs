@@ -1,5 +1,7 @@
 using GLib;
 using Lopital;
+using ModAdvancedGameChanges.Constants;
+using System.Collections.Generic;
 
 namespace ModAdvancedGameChanges.Helpers
 {
@@ -26,6 +28,44 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// Gets departments whose rooms and objects are preferred as own by the character: the specified department and also emergency
+        /// for employees working in clinic office of specialized department, when patients of the department wait in emergency
+        /// (their offices are in the area of emergency, the rest of their department can be far away). The closer one is used.
+        /// </summary>
+        /// <param name="department">The department of the character. Another department (e.g. in trainee exam) is not extended.</param>
+        public static List<Department> GetOwnDepartments(Entity character, Department department)
+        {
+            List<Department> result = new List<Department>() { department };
+            EmployeeComponent employeeComponent = character.GetComponent<EmployeeComponent>();
+
+            if ((employeeComponent == null)
+                || (department == null)
+                || (employeeComponent.m_state.m_department.GetEntity() != department)
+                || (!SpecializedClinicHelper.IsWaitingInEmergency(department)))
+            {
+                return result;
+            }
+
+            Room homeRoom = employeeComponent.m_state.m_homeRoom.GetEntity();
+
+            if ((homeRoom == null)
+                || (!homeRoom.m_roomPersistentData.m_roomType.Entry.AcceptsOutpatients)
+                || (homeRoom.m_roomPersistentData.m_department.GetEntity() != department))
+            {
+                return result;
+            }
+
+            Department emergency = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.Emergency));
+
+            if ((emergency != null) && (!emergency.IsClosed()))
+            {
+                result.Add(emergency);
+            }
+
+            return result;
         }
     }
 }

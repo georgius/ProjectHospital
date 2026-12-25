@@ -494,7 +494,22 @@ namespace ModAdvancedGameChanges.Lopital
 
         public static Vector3i GetRandomFreePlaceInRoomTypePreferDepartment(WalkComponent walkComponent, string roomType, Department department, AccessRights accessRights)
         {
-            Vector3i position = MapScriptInterfacePatch.GetRandomFreePlaceInRoomTypeInDepartment(walkComponent, roomType, department, accessRights);
+            Vector3i currentPosition = new Vector3i(walkComponent.GetCurrentTile().m_x, walkComponent.GetCurrentTile().m_y, walkComponent.GetFloorIndex());
+            Vector3i position = Vector3i.ZERO_VECTOR;
+
+            // the closest place in own departments
+            foreach (Department ownDepartment in NeedsHelper.GetOwnDepartments(walkComponent.m_entity, department))
+            {
+                Vector3i temp = MapScriptInterfacePatch.GetRandomFreePlaceInRoomTypeInDepartment(walkComponent, roomType, ownDepartment, accessRights);
+
+                if ((temp != Vector3i.ZERO_VECTOR)
+                    && ((position == Vector3i.ZERO_VECTOR)
+                        || ((temp - currentPosition).LengthSquaredWithPenalty() < (position - currentPosition).LengthSquaredWithPenalty())))
+                {
+                    position = temp;
+                }
+            }
+
             position = (position != Vector3i.ZERO_VECTOR) ? position : MapScriptInterfacePatch.GetRandomFreePlaceInRoomTypeAnywhere(walkComponent, roomType, accessRights);
 
             return position;

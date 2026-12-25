@@ -4,6 +4,7 @@ using Lopital;
 using ModAdvancedGameChanges.Constants;
 using ModAdvancedGameChanges.Helpers;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 
@@ -94,7 +95,7 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         /// <summary>
-        /// Finds the closest free toilet: in preferred department on the same floor, then in any department on the same floor,
+        /// Finds the closest free toilet: in preferred department (see also <see cref="NeedsHelper.GetOwnDepartments"/>) on the same floor, then in any department on the same floor,
         /// then in any department on any floor (closest floor first). Toilets of other closed departments are not used.
         /// </summary>
         private static TileObject FindToilet(Entity character, Department preferredDepartment, GameDBProcedure procedure)
@@ -107,6 +108,8 @@ namespace ModAdvancedGameChanges.Lopital
             string[] roomTags = procedure?.RequiredRoomTags ?? new string[] { };
             AccessRights accessRights = (character.GetComponent<BehaviorPatient>() != null) ? AccessRights.PATIENT : AccessRights.STAFF_ONLY;
 
+            List<Department> ownDepartments = NeedsHelper.GetOwnDepartments(character, preferredDepartment);
+
             return Hospital.Instance.m_departments
                 .Where(d => (d == preferredDepartment) || (!d.IsClosed()))
                 .Select(d => new
@@ -116,7 +119,7 @@ namespace ModAdvancedGameChanges.Lopital
                 })
                 .Where(t => t.Toilet != null)
                 .OrderBy(t => Math.Abs(t.Toilet.GetFloorIndex() - floorIndex))
-                .ThenBy(t => ((t.Department == preferredDepartment) && (t.Toilet.GetFloorIndex() == floorIndex)) ? 0 : 1)
+                .ThenBy(t => (ownDepartments.Contains(t.Department) && (t.Toilet.GetFloorIndex() == floorIndex)) ? 0 : 1)
                 .ThenBy(t => (t.Toilet.GetDefaultUseTile() - position).LengthSquared())
                 .Select(t => t.Toilet)
                 .FirstOrDefault();

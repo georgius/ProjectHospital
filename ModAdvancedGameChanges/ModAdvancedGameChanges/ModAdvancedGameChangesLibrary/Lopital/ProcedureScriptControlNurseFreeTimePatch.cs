@@ -3,6 +3,7 @@ using HarmonyLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
 using ModAdvancedGameChanges.Helpers;
+using System.Collections.Generic;
 
 namespace ModAdvancedGameChanges.Lopital
 {
@@ -625,7 +626,8 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         /// <summary>
-        /// Finds the closest free object for free time: in common room of employee's department, then (only when fulfilling needs)
+        /// Finds the closest free object for free time: in common room of employee's department
+        /// (or emergency when it is closer, see <see cref="NeedsHelper.GetOwnDepartments"/>), then (only when fulfilling needs)
         /// in employee's own workroom, then in common room of any department.
         /// </summary>
         private static TileObject FindClosestFreeObject(ProcedureScriptControlNurseFreeTime instance, string tag)
@@ -640,7 +642,7 @@ namespace ModAdvancedGameChanges.Lopital
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, searching in common room in department '{department.m_departmentPersistentData.m_departmentType.Entry.DatabaseID}' for '{tag}'");
 
-            TileObject result = ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObjectInCommonRoom(mainCharacter, department, tag);
+            TileObject result = ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObjectInCommonRooms(mainCharacter, NeedsHelper.GetOwnDepartments(mainCharacter, department), tag);
 
             if ((result == null) && ProcedureScriptControlNurseFreeTimePatch.IsFulfillingNeeds(mainCharacter))
             {
@@ -651,24 +653,32 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, searching in any common room for '{tag}'");
 
-                WalkComponent walkComponent = mainCharacter.GetComponent<WalkComponent>();
-                Vector3i currentPosition = new Vector3i(walkComponent.GetCurrentTile().m_x, walkComponent.GetCurrentTile().m_y, walkComponent.GetFloorIndex());
-                float resultDistance = float.MaxValue;
+                result = ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObjectInCommonRooms(mainCharacter, Hospital.Instance.m_departments, tag);
+            }
 
-                foreach (var dpt in Hospital.Instance.m_departments)
+            return result;
+        }
+
+        private static TileObject FindClosestFreeObjectInCommonRooms(Entity character, IEnumerable<Department> departments, string tag)
+        {
+            WalkComponent walkComponent = character.GetComponent<WalkComponent>();
+            Vector3i currentPosition = new Vector3i(walkComponent.GetCurrentTile().m_x, walkComponent.GetCurrentTile().m_y, walkComponent.GetFloorIndex());
+            TileObject result = null;
+            float resultDistance = float.MaxValue;
+
+            foreach (Department department in departments)
+            {
+                TileObject temp = ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObjectInCommonRoom(character, department, tag);
+
+                if (temp != null)
                 {
-                    TileObject temp = ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObjectInCommonRoom(mainCharacter, dpt, tag);
+                    Vector3i tempPosition = new Vector3i(temp.GetDefaultUseTile().m_x, temp.GetDefaultUseTile().m_y, temp.GetFloorIndex());
+                    float distance = (currentPosition - tempPosition).LengthSquaredWithPenalty();
 
-                    if (temp != null)
+                    if (distance <= resultDistance)
                     {
-                        Vector3i tempPosition = new Vector3i(temp.GetDefaultUseTile().m_x, temp.GetDefaultUseTile().m_y, temp.GetFloorIndex());
-                        float distance = (currentPosition - tempPosition).LengthSquaredWithPenalty();
-
-                        if (distance <= resultDistance)
-                        {
-                            result = temp;
-                            resultDistance = distance;
-                        }
+                        result = temp;
+                        resultDistance = distance;
                     }
                 }
             }
@@ -728,13 +738,22 @@ namespace ModAdvancedGameChanges.Lopital
 
         /// <summary>
         /// Finds TV for the resting employee. In own workroom only TV in the same room is used, not TV in the distant common room.
+        /// In common room of emergency used as own (see <see cref="NeedsHelper.GetOwnDepartments"/>) TV of emergency is used.
         /// </summary>
         private static TileObject FindTelevision(Entity character)
         {
             WalkComponent walkComponent = character.GetComponent<WalkComponent>();
+            Department department = character.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity();
+            Department roomDepartment = MapScriptInterface.Instance.GetRoomAt(walkComponent)?.m_roomPersistentData.m_department.GetEntity();
+
+            if ((roomDepartment != null) && NeedsHelper.GetOwnDepartments(character, department).Contains(roomDepartment))
+            {
+                department = roomDepartment;
+            }
+
             TileObject television = MapScriptInterface.Instance.FindClosestObjectWithTag(
                 walkComponent.GetCurrentTile(), walkComponent.GetFloorIndex(),
-                character.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity(),
+                department,
                 Tags.Vanilla.Television, AccessRights.STAFF, null, false, true, false, false);
 
             if ((television != null)
