@@ -217,6 +217,13 @@ namespace ModAdvancedGameChanges .Lopital
 
                 Hospital.Instance.m_floors[homeRoom.GetFloorIndex()].ValidateRooms();
             }
+
+            // vanilla AddToHospital sets also the supervisor, the mod's AddToHospital patches don't
+            // (without it only employees hired before the chief doctor was chosen would have a supervisor)
+            if (employeeComponent != null)
+            {
+                employeeComponent.CheckChiefNodiagnoseDepartment(__state.GetComponent<BehaviorJanitor>() != null);
+            }
         }
 
         private static bool RequiresBiochemistry(GameDBDepartment gameDBDepartment)
