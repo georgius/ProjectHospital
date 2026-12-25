@@ -730,7 +730,9 @@ namespace ModAdvancedGameChanges .Lopital
                 // allow original method to run
                 return true;
             }
-            
+
+            WorkplaceHelper.AssignMissingSupervisor(__instance);
+
             if (__instance.m_state.m_department.GetEntity().GetDepartmentType() == Database.Instance.GetEntry<GameDBDepartment>(Departments.Mod.TrainingDepartment))
             {
                 // employee is in training department
