@@ -60,6 +60,8 @@ Anyone can work in the consultant room, no specialization is required.
 
 Doctors of *Training department* (trainees, consultants, chief) have no patients, so the character panel shows *None* in *Last 20 patients* and *Previous day*, the same as for nurses, lab specialists and janitors.
 
+The prestige of *Training department* depends on the satisfaction of its staff only (the same as in *Radiology*) and counts in the hospital prestige.
+
 ### Insurance company
 Insurance company **TraineeCare** rewards building of *Training department* and passed trainee exams. It sends no patients and has no requirements, the contract can be signed at any time.
 The objectives are completed one after another, only with signed contract (rooms built and exams passed before signing count too):
