@@ -100,9 +100,9 @@
 	<GameDBPrefabObject ID="AGC_PREFAB_ROOM_TYPE_EXAM_ROOM">
 		<AbbreviationLocID>AGC_PREFAB_ROOM_TYPE_EXAM_ROOM_ABBR</AbbreviationLocID>
 		<PrefabAssetRef>AGC_ASSET_PREFAB_ROOM_TYPE_EXAM_ROOM</PrefabAssetRef>
-		<DisplayedSizeX>9</DisplayedSizeX>
-		<DisplayedSizeY>8</DisplayedSizeY>
-		<Cost>8600</Cost>
+		<DisplayedSizeX>6</DisplayedSizeX>
+		<DisplayedSizeY>12</DisplayedSizeY>
+		<Cost>7400</Cost>
 		<IconIndex>-1</IconIndex>
 		<CustomIconAssetRef>AGC_ASSET_EXAM_ROOM</CustomIconAssetRef>
 		<Tags>
