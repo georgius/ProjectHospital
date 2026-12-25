@@ -49,6 +49,11 @@
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
+				<LocID>AGC_OPTION_LIGHTS_NIGHT</LocID>
+				<Text>[AGC] Night lights in public areas</Text>
+			</GameDBLocalizedString>
+			
+			<GameDBLocalizedString>
 				<LocID>AGC_OPTION_PATIENTS_ONLY_EMERGENCY</LocID>
 				<Text>[AGC] Patients go through emergency (requires restart)</Text>
 			</GameDBLocalizedString>
