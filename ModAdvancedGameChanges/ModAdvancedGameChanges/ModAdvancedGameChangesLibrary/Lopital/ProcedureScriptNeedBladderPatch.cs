@@ -167,6 +167,8 @@ namespace ModAdvancedGameChanges.Lopital
                 }
                 else
                 {
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, going to toilet, {NeedsHelper.GetPlaceDescription(result)}");
+
                     // do not reserve object (wc), just go to room
                     Room room = MapScriptInterface.Instance.GetRoomAt(result);
                     Vector2i position = MapScriptInterface.Instance.GetRandomFreePosition(room, (patient != null) ? AccessRights.PATIENT : AccessRights.STAFF_ONLY);

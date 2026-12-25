@@ -31,6 +31,22 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Gets description of the object for debug output: object, room, department of the room and floor.
+        /// </summary>
+        public static string GetPlaceDescription(TileObject tileObject)
+        {
+            if (tileObject == null)
+            {
+                return "NULL";
+            }
+
+            Room room = MapScriptInterface.Instance.GetRoomAt(tileObject.m_state.m_position, tileObject.GetFloorIndex());
+            Department department = (room != null) ? room.m_roomPersistentData.m_department.GetEntity() : tileObject.m_state.m_department.GetEntity();
+
+            return $"object {tileObject.m_state.m_gameDBObject.Entry?.DatabaseID.ToString() ?? "NULL"}, room {room?.m_roomPersistentData.m_roomType.Entry.DatabaseID.ToString() ?? "NULL"}, department {department?.GetDepartmentType().DatabaseID.ToString() ?? "NULL"}, floor {tileObject.GetFloorIndex()}";
+        }
+
+        /// <summary>
         /// Gets departments whose rooms and objects are preferred as own by the character: the specified department and also emergency
         /// for employees working in clinic office of specialized department, when patients of the department wait in emergency
         /// (their offices are in the area of emergency, the rest of their department can be far away). The closer one is used.

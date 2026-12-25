@@ -656,6 +656,11 @@ namespace ModAdvancedGameChanges.Lopital
                 result = ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObjectInCommonRooms(mainCharacter, Hospital.Instance.m_departments, tag);
             }
 
+            if (result != null)
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, found '{tag}', {NeedsHelper.GetPlaceDescription(result)}");
+            }
+
             return result;
         }
 

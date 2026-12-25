@@ -2,6 +2,7 @@
 using HarmonyLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
+using ModAdvancedGameChanges.Helpers;
 using UnityEngine;
 
 namespace ModAdvancedGameChanges.Lopital
@@ -62,6 +63,8 @@ namespace ModAdvancedGameChanges.Lopital
         public static void UpdateStateSearchingRoom(ProcedureScriptNeedHunger instance)
         {
             Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, going to food, {NeedsHelper.GetPlaceDescription(instance.GetEquipment(0))}");
 
             mainCharacter.GetComponent<WalkComponent>().SetDestination(instance.GetEquipment(0).GetDefaultUsePosition(), instance.GetEquipment(0).GetFloorIndex(), MovementType.WALKING);
 
