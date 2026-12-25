@@ -5,6 +5,7 @@ using ModAdvancedGameChanges.Lopital;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace ModAdvancedGameChanges.Helpers
 {
@@ -657,8 +658,9 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Finds the chair closest to a randomly chosen table mess (<see cref="Objects.Vanilla.TableMess"/>) in the exam room,
-        /// not used yet, or a random chair when the room has no unused table mess. The chosen table mess is added to used table messes.
+        /// Finds the chair at the table with a randomly chosen table mess (<see cref="Objects.Vanilla.TableMess"/>) in the exam room,
+        /// not used yet, or a random chair when the room has no unused table mess. Table messes on tables with a free chair are preferred,
+        /// without any the chair closest to the table mess is used. The chosen table mess is added to used table messes.
         /// </summary>
         /// <returns>The chair, or <c>null</c> when there is no chair.</returns>
         public static TileObject FindTableMessChair(Room examRoom, List<TileObject> chairs, List<TileObject> usedTableMesses)
@@ -676,6 +678,16 @@ namespace ModAdvancedGameChanges.Helpers
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"exam room {examRoom.GetEntityID()}, no unused table mess, random chair");
                 return chairs[UnityEngine.Random.Range(0, chairs.Count)];
+            }
+
+            // the closest chair can belong to the neighbouring table (tables side by side have chairs in the same distance)
+            List<TileObject> tableMessesWithChair = tableMesses.FindAll(tileObject => TraineeExamHelper.FindTableChair(tileObject, chairs) != null);
+            if (tableMessesWithChair.Count > 0)
+            {
+                TileObject tableMessWithChair = tableMessesWithChair[UnityEngine.Random.Range(0, tableMessesWithChair.Count)];
+                usedTableMesses.Add(tableMessWithChair);
+
+                return TraineeExamHelper.FindTableChair(tableMessWithChair, chairs);
             }
 
             TileObject tableMess = tableMesses[UnityEngine.Random.Range(0, tableMesses.Count)];
@@ -697,6 +709,29 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// Finds the chair at the table where the object lies. Office desk is a composite object from two parts,
+        /// the object can lie on the other part than the one with the chair.
+        /// </summary>
+        /// <returns>The chair, or <c>null</c> when the object is not on a table or no chair from the list is at the table.</returns>
+        private static TileObject FindTableChair(TileObject tableObject, List<TileObject> chairs)
+        {
+            TileObject table = tableObject.m_state.m_attachmentParent.GetEntity();
+            if (table == null)
+            {
+                return null;
+            }
+
+            List<TileObject> tableParts = new List<TileObject>() { table };
+            CompositeObject compositeObject = table.m_state.m_compositeParent.GetEntity();
+            if (compositeObject != null)
+            {
+                tableParts.AddRange(compositeObject.m_compositeObjectPersistentData.m_parts.Select(part => part.GetEntity()).Where(part => (part != null) && (part != table)));
+            }
+
+            return tableParts.Select(part => EmployeeComponent.GetChairForItem(part)).FirstOrDefault(chair => (chair != null) && chairs.Contains(chair));
         }
 
         /// <summary>

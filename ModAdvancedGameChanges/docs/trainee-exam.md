@@ -122,8 +122,8 @@ The game clears them at the start of the day for employees at home, otherwise at
 
 Seating:
 - the **committee chairman** (see [Committee](#committee), or the pedestrian replacing him/her) takes the chair at the table with a computer and a printer (the free chair closest to a computer and a printer in the room),
-- the **trainee** takes the free chair closest to a *table mess* decoration (`OBJECT_DLC_TABLE_MESS`); with more table messes one of them is chosen randomly, without any table mess the trainee takes a random free chair,
-- the **consultant** (see [Committee](#committee), or the pedestrian replacing him/her) takes the free chair closest to another table mess, chosen the same way (a random free chair when no other table mess is left),
+- the **trainee** takes the free chair at the table with a *table mess* decoration (`OBJECT_DLC_TABLE_MESS`), or the closest free chair when there is no free chair at such table; with more table messes one of them is chosen randomly, without any table mess the trainee takes a random free chair,
+- the **consultant** (see [Committee](#committee), or the pedestrian replacing him/her) takes the free chair at the table with another table mess, chosen the same way (a random free chair when no other table mess is left),
 - pedestrians replace missing members in order: the chairman first, then the consultant,
 - other committee members take the free chair closest to where they are when the exam is reserved,
 - when a participant sits on a chair with a computer, the computer is turned on,
