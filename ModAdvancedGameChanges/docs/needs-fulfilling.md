@@ -38,6 +38,13 @@ The procedure is planned (the objects are reserved) and it starts when the chara
 
 Employees with *Hard worker* perk do not take free time for rest need, until the need is above `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`.
 
+## Own department
+Employees prefer toilets, food and common rooms of their own department.
+
+When option *[AGC] Patients go through emergency* is on, clinic offices of specialized departments are usually in the area of *Emergency*, while the rest of the department can be far away.
+Employees working in clinic offices of specialized departments therefore use *Emergency* as their own department too: from both departments the closer place is used.
+It does not apply to other employees of the department (e.g. in inpatient offices or on-call room), and when *Emergency* is closed.
+
 ## Need reduction
 When a need is fulfilled, it is reduced by a value specified by tweakable of the activity (e.g. `AGC_TWEAKABLE_NEED_BLADDER`),
 multiplied by a random percentage between `AGC_TWEAKABLE_FULFILL_NEEDS_REDUCTION_MINIMUM` and `AGC_TWEAKABLE_FULFILL_NEEDS_REDUCTION_MAXIMUM`.
@@ -48,7 +55,7 @@ When the need is reduced:
 
 ## Bladder
 The character goes to the closest free toilet:
-1. in his/her department on the same floor,
+1. in his/her department (see [own department](#own-department)) on the same floor,
 2. in any department on the same floor,
 3. in any department on any floor (closest floor first).
 
@@ -64,6 +71,12 @@ The patient:
 - otherwise yawns for a while, the boredom need is reduced by `AGC_TWEAKABLE_NEED_BOREDOM_YAWNING`, the patient is *Bored*.
 
 ## Hunger
+The employee looks for food (vending machine, staff lunch) in this order:
+1. cafeteria of *Administrative department* on any floor,
+2. employee's department (see [own department](#own-department)) or any cafeteria on the same floor,
+3. employee's department on any floor,
+4. any department on the same floor.
+
 ### Vending machine
 The character uses vending machine, the hunger need is reduced by `AGC_TWEAKABLE_NEED_HUNGER`.
 
@@ -99,7 +112,7 @@ Drinking coffee takes `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COFFEE_TIME_MINUTES`, the
 
 ## Rest
 The employee fulfills rest need by free time. The employee looks for a free place (a sofa or a fancy chair, for studying a bookcase) in this order:
-1. common room of employee's department,
+1. common room of employee's department (see [own department](#own-department)),
 2. employee's own workroom (e.g. on-call room with a sofa), only when the employee takes the break because of rest need,
 3. common room of any department.
 
