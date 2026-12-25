@@ -159,6 +159,32 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Checks if another employee is studying on the computer of employee's work desk. Computers which are not a work desk of anybody are used
+        /// for studying, the desk can be assigned (e.g. to a hired employee) during the training session, the owner has to wait until it ends.
+        /// </summary>
+        public static bool IsSomebodyStudyingAtWorkDesk(Entity employee)
+        {
+            EmployeeComponent employeeComponent = employee.GetComponent<EmployeeComponent>();
+            TileObject workDesk = (employeeComponent.m_state.m_workDesk != null) ? employeeComponent.m_state.m_workDesk.GetEntity() : null;
+            Entity user = workDesk?.User;
+
+            if ((user == null) || (user == employee))
+            {
+                return false;
+            }
+
+            // user without training script would block the desk forever
+            bool studying = user.GetComponent<ProcedureComponent>()?.m_state.m_currentProcedureScript.GetEntity() is DLCProcedureTraining;
+
+            if (studying)
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, {user.Name} is studying at work desk {workDesk.GetEntityID()}");
+            }
+
+            return studying;
+        }
+
+        /// <summary>
         /// Checks if the employee of the opposite shift using the same workplace is away (at home, going home, fired
         /// or in trainee exam after the end of his/her shift, he/she goes home right after the exam).
         /// The employee can be of any type (trainee room desks are shared by doctors, nurses, lab specialists and janitors).

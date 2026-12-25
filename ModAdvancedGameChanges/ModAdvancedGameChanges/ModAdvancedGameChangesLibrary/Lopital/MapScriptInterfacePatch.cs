@@ -4,6 +4,7 @@ using Lopital;
 using ModAdvancedGameChanges.Helpers;
 using System;
 using System.Collections.Generic;
+using System.Reflection.Emit;
 
 namespace ModAdvancedGameChanges.Lopital
 {
@@ -14,11 +15,26 @@ namespace ModAdvancedGameChanges.Lopital
         // when the room at the position accepts outpatients or belongs to radiology and already has an employee in the shift:
         //   if (room != null && (room.AcceptsOutpatients || room.department == DPT_RADIOLOGY) && room.GetEmployeeCount(shift) > 0) => NOTIF_ROOM_FULL
         // The radiology on-call room has a workspace for each lab specialist.
+        // Vanilla also skips desks with a computer used by anybody (entity.User == null), so an employee hired to a desk in the trainee room
+        // where somebody was just studying got the closest other desk. Only the owner of the desk in the shift is important.
         [HarmonyTranspiler]
         [HarmonyPatch(typeof(MapScriptInterface), nameof(MapScriptInterface.FindClosestWorkspace))]
         public static IEnumerable<CodeInstruction> FindClosestWorkspaceTranspiler(IEnumerable<CodeInstruction> instructions)
         {
+            instructions = new CodeMatcher(instructions)
+                .MatchStartForward(
+                    new CodeMatch(OpCodes.Callvirt, AccessTools.PropertyGetter(typeof(TileObject), nameof(TileObject.User))),
+                    new CodeMatch(instruction => (instruction.opcode == OpCodes.Brtrue) || (instruction.opcode == OpCodes.Brtrue_S)))
+                .ThrowIfInvalid("MapScriptInterface.FindClosestWorkspace: check of desk user not found")
+                .SetInstruction(new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(MapScriptInterfacePatch), nameof(GetUserBlockingWorkspace))))
+                .InstructionEnumeration();
+
             return RadiologyOnCallRoomHelper.SkipRadiologyOnCallRoomInSingleEmployeeCheck(instructions, "MapScriptInterface.FindClosestWorkspace");
+        }
+
+        public static Entity GetUserBlockingWorkspace(TileObject desk)
+        {
+            return ViewSettingsPatch.m_enabled ? null : desk.User;
         }
 
         [HarmonyPrefix]
