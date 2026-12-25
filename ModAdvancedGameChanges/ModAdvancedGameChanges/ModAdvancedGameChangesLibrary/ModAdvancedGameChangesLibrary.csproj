@@ -71,6 +71,7 @@
     <Compile Include="Helpers\LabResultsHelper.cs" />
     <Compile Include="Helpers\NextDepartmentHelper.cs" />
     <Compile Include="Helpers\ObservationHelper.cs" />
+    <Compile Include="Helpers\RoomLightsHelper.cs" />
     <Compile Include="Helpers\SpecialistHelper.cs" />
     <Compile Include="Helpers\SpecializedClinicHelper.cs" />
     <Compile Include="Helpers\ConsultantSkillHelper.cs" />

@@ -49,6 +49,21 @@
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
+				<LocID>AGC_OPTION_LIGHTS_PUBLIC_AREAS</LocID>
+				<Text>[AGC] Keep lights on in public areas</Text>
+			</GameDBLocalizedString>
+			
+			<GameDBLocalizedString>
+				<LocID>AGC_OPTION_LIGHTS_RAIN</LocID>
+				<Text>[AGC] Room lights in rain</Text>
+			</GameDBLocalizedString>
+			
+			<GameDBLocalizedString>
+				<LocID>AGC_OPTION_NO_LIGHTS_DAY</LocID>
+				<Text>[AGC] No room lights in day</Text>
+			</GameDBLocalizedString>
+			
+			<GameDBLocalizedString>
 				<LocID>AGC_OPTION_PATIENTS_ONLY_EMERGENCY</LocID>
 				<Text>[AGC] Patients go through emergency (requires restart)</Text>
 			</GameDBLocalizedString>

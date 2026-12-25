@@ -121,7 +121,6 @@
 			<GameDBRequiredEquipment>    <Tag>ui_radiology_viewer</Tag>             <MinCount>1</MinCount>  </GameDBRequiredEquipment>
 			<GameDBRequiredEquipment>    <Tag>ui_pathology_viewer</Tag>             <MinCount>1</MinCount>  </GameDBRequiredEquipment>
 			<GameDBRequiredEquipment>    <Tag>ui_xray_viewer</Tag>     				<MinCount>1</MinCount>  </GameDBRequiredEquipment>
-			<GameDBRequiredEquipment>    <Tag>ui_microscope</Tag>               	<MinCount>1</MinCount>  </GameDBRequiredEquipment>
 			<GameDBRequiredEquipment>    <Tag>ui_whiteboard</Tag>          		    <MinCount>1</MinCount>    </GameDBRequiredEquipment>
 			<GameDBRequiredEquipment>    <Tag>ui_bookcase</Tag>          		    <MinCount>1</MinCount>    </GameDBRequiredEquipment>
 			<GameDBRequiredEquipment>    <Tag>ui_beamer</Tag>            	    <MinCount>1</MinCount>     </GameDBRequiredEquipment>

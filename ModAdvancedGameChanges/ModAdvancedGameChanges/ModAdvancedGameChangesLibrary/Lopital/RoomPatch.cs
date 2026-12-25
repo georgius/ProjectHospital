@@ -197,6 +197,30 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         [HarmonyPostfix]
+        [HarmonyPatch(typeof(Room), "UpdateLightFading")]
+        public static void UpdateLightFadingPostfix(Room __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            RoomLightsHelper.UpdateLights(__instance);
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(Room), nameof(Room.UpdateLightLevel))]
+        public static void UpdateLightLevelPostfix(Room __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            RoomLightsHelper.ChangeLightLevel(__instance);
+        }
+
+        [HarmonyPostfix]
         [HarmonyPatch(typeof(Room), nameof(Room.ShowsWorkloadStatistics))]
         public static void ShowsWorkloadStatisticsPostfix(Room __instance, ref bool __result)
         {

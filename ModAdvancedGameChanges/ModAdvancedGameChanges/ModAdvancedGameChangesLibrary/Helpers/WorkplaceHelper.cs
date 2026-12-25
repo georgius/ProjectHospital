@@ -109,6 +109,32 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Sets the chief doctor of the employee's department as supervisor, when the employee has no supervisor.
+        /// Existing supervisor (e.g. janitor manager, Emergency chief doctor) is not changed.
+        /// </summary>
+        public static void AssignMissingSupervisor(EmployeeComponent employeeComponent)
+        {
+            if ((employeeComponent.m_state.m_supervisor != null) && (employeeComponent.m_state.m_supervisor.GetEntity() != null))
+            {
+                return;
+            }
+
+            Department department = employeeComponent.m_state.m_department.GetEntity();
+            Entity chiefDoctor = ((department != null) && (department.m_departmentPersistentData.m_chiefDoctor != null))
+                ? department.m_departmentPersistentData.m_chiefDoctor.GetEntity()
+                : null;
+            if (chiefDoctor == null)
+            {
+                return;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employeeComponent.m_entity.Name}, missing supervisor, assigned chief {chiefDoctor.Name}");
+
+            employeeComponent.m_state.m_supervisor = chiefDoctor;
+            employeeComponent.CheckBossModifiers();
+        }
+
+        /// <summary>
         /// Checks if the employee works in a trainee room or in the consultant room of Training department.
         /// Such employee's supervisor is always the chief doctor of Training department (never janitor manager nor Emergency chief doctor).
         /// </summary>

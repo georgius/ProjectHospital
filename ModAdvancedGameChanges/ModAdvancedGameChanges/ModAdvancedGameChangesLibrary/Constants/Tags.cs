@@ -45,6 +45,7 @@
             public const string CoffeeMachine = "coffee_machine";
             public const string CommonRoom = "common_room";
             public const string Computer = "pc";
+            public const string Corridor = "corridor";
             public const string Decoration = "decoration";
             public const string DonutSnack = "ui_donut_snack";
             public const string Distraction = "distraction";
@@ -68,6 +69,7 @@
             public const string LabEquipment = "lab_eq";
             public const string LunchRoom = "lunch_room";
             public const string MealCounter = "ui_meal_counter";
+            public const string NurseReception = "nurse_reception";
             public const string Printer = "printer";
             public const string PathologyViewer = "ui_pathology_viewer";
             public const string Queue = "queue";
@@ -78,6 +80,7 @@
             public const string Sitting = "sitting";
             public const string Television = "tv_common";
             public const string Vending = "vending";
+            public const string WaitingRoom = "waiting_room";
             public const string Washing = "washing";
             public const string Whiteboard = "whiteboard";
             public const string WhiteboardUI = "ui_whiteboard";
