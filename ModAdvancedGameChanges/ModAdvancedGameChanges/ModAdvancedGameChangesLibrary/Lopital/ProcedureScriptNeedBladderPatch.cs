@@ -76,6 +76,15 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         /// <summary>
+        /// Gets the procedure with tags of toilets and their rooms. Procedures of needs have no database ID, so m_procedure of the script
+        /// is empty after loading of a saved game and no toilet would be found.
+        /// </summary>
+        private static GameDBProcedure GetProcedure()
+        {
+            return Database.Instance.GetEntry<GameDBNeed>(Needs.Vanilla.Bladder).Procedure;
+        }
+
+        /// <summary>
         /// Gets the department whose toilets are preferred: department of the exam room for exam participants,
         /// radiology for patients in radiology (their own department can be far away), otherwise department of the character.
         /// </summary>
@@ -159,7 +168,7 @@ namespace ModAdvancedGameChanges.Lopital
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, department {department.m_departmentPersistentData.m_departmentType.Entry.DatabaseID}");
 
                 TileObject result = ProcedureScriptNeedBladderPatch.FindToilet(
-                    mainCharacter, department, mainCharacter.GetComponent<ProcedureComponent>().m_state.m_currentProcedureScript.GetEntity().m_stateData.m_procedure.Entry);
+                    mainCharacter, department, ProcedureScriptNeedBladderPatch.GetProcedure());
 
                 if (result == null)
                 {
@@ -214,9 +223,7 @@ namespace ModAdvancedGameChanges.Lopital
                     {
                         BehaviorPatient patient = mainCharacter.GetComponent<BehaviorPatient>();
 
-                        GameDBProcedure procedure = (mainCharacter.GetComponent<ProcedureComponent>().m_state.m_currentProcedureScript.GetEntity().m_stateData.m_procedure.Entry != null)
-                            ? mainCharacter.GetComponent<ProcedureComponent>().m_state.m_currentProcedureScript.GetEntity().m_stateData.m_procedure.Entry
-                            : null;
+                        GameDBProcedure procedure = ProcedureScriptNeedBladderPatch.GetProcedure();
 
                         // find free toilet
                         instance.m_stateData.m_procedureScene.m_equipment[0] = MapScriptInterface.Instance.FindClosestFreeObjectWithTags(
