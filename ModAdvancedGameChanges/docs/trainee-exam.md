@@ -121,14 +121,14 @@ The numbers are counts of employees with these satisfaction modifiers (no effect
 The game clears them at the start of the day for employees at home, otherwise at the start of employee's next shift.
 
 Seating:
-- the **committee chairman** (see [Committee](#committee), or the pedestrian replacing him/her) takes the chair at the table with a computer and a printer (the free chair closest to a computer and a printer in the room),
-- the **trainee** takes the free chair closest to a *table mess* decoration (`OBJECT_DLC_TABLE_MESS`); with more table messes one of them is chosen randomly, without any table mess the trainee takes a random free chair,
-- the **consultant** (see [Committee](#committee), or the pedestrian replacing him/her) takes the free chair closest to another table mess, chosen the same way (a random free chair when no other table mess is left),
+- the **committee chairman** (see [Committee](#committee), or the pedestrian replacing him/her) takes the free chair at the table with a printer (a table with also a computer is preferred), or the free chair closest to a computer and a printer when there is no free chair at such table,
+- the **trainee** takes the free chair at the table with a *table mess* decoration (`OBJECT_DLC_TABLE_MESS`), or the closest free chair when there is no free chair at such table; with more table messes one of them is chosen randomly, without any table mess the trainee takes a random free chair,
+- the **consultant** (see [Committee](#committee), or the pedestrian replacing him/her) takes the free chair at the table with another table mess, chosen the same way (a random free chair when no other table mess is left),
 - pedestrians replace missing members in order: the chairman first, then the consultant,
 - other committee members take the free chair closest to where they are when the exam is reserved,
 - when a participant sits on a chair with a computer, the computer is turned on,
 - when the exam is interrupted, all switchable equipment in the exam room not used by anybody is turned off: objects with a non-automatic light (computers, laptops, TVs, table lamps), X-ray, radiology and pathology viewers and beamer screens; the same happens when the exam ends,
-- if the room has no computer or no printer, the chairman also takes the closest free chair.
+- if no table with a printer has a free chair and the room has no computer or no printer, the chairman also takes the closest free chair.
 
 ## Committee
 The committee consists of:
