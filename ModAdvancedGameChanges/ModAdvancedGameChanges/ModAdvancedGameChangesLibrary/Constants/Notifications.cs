@@ -4,6 +4,7 @@
     {
         public static class Mod
         {
+            public const string AGC_NOTIF_OBSERVATION_TIME_OVER = "AGC_NOTIF_OBSERVATION_TIME_OVER";
             public const string AGC_NOTIF_TRAINEE_EXAM_READY = "AGC_NOTIF_TRAINEE_EXAM_READY";
             public const string AGC_NOTIF_TRAINEE_EXAM_STARTED = "AGC_NOTIF_TRAINEE_EXAM_STARTED";
             public const string AGC_NOTIF_TRAINEE_EXAM_FINISHED = "AGC_NOTIF_TRAINEE_EXAM_FINISHED";

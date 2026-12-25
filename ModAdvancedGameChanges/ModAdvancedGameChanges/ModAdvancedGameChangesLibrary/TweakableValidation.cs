@@ -785,6 +785,15 @@ namespace ModAdvancedGameChanges
 
             new TweakableValidation(() =>
             {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_OBSERVATION_MAXIMUM_STAY_MINUTES);
+                if ((value.Value < 0) || (value.Value > 4320))
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_OBSERVATION_MAXIMUM_STAY_MINUTES}' must be between 0 and 4320.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
                 var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_AMBIGUOUS_LEAVE_MINUTES);
                 if (value.Value < 1)
                 {

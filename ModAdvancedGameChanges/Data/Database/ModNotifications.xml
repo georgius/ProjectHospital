@@ -30,4 +30,14 @@
 		<DefaultColorRef>NOTIF_COLOR_DEFAULT</DefaultColorRef>
 	</GameDBNotification>
 
+	<!-- observation room: maximum time is over, patient is transferred to another hospital -->
+	<GameDBNotification ID="AGC_NOTIF_OBSERVATION_TIME_OVER">
+		<TextLocID>AGC_NOTIF_OBSERVATION_TIME_OVER_TEXT</TextLocID>
+		<DefaultMessageLevel>POPUP</DefaultMessageLevel>
+		<PopupButtonActionA>POPUP_HIDDEN_BUTTON</PopupButtonActionA>
+		<PopupButtonActionB>POPUP_GOTO</PopupButtonActionB>
+		<PopupButtonActionC>POPUP_OK</PopupButtonActionC>
+		<DefaultColorRef>NOTIF_COLOR_DEFAULT</DefaultColorRef>
+	</GameDBNotification>
+
 </Database>

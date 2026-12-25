@@ -10,10 +10,13 @@ namespace ModAdvancedGameChanges.Helpers
     /// Clinic patients in observation room of emergency. Patients who require hospitalization go there from every clinic,
     /// patients with a high priority (hazard) symptom go there after the first examination finished by a clinic doctor.
     /// Trauma center is only for patients brought by ambulance and collapsed patients.
-    /// Next steps after observation are not changed, vanilla code is used.
+    /// Next steps after observation are not changed, vanilla code is used. Only the maximum time in observation room is added.
     /// </summary>
     public static class ObservationHelper
     {
+        private const float VanillaBlockedPatientLimitHours = 0.5f;
+        private const float TreatmentCheckIntervalHours = 0.5f;
+
         /// <summary>
         /// Checks whether the patient in doctor's office has to go to observation room and sends him/her there.
         /// Patient who requires hospitalization goes home when observation is not working, or waits for a free bed in waiting room.
@@ -140,6 +143,159 @@ namespace ModAdvancedGameChanges.Helpers
             procedureQueue.RemovePlannedTreatment(observation);
 
             return false;
+        }
+
+        /// <summary>
+        /// Counts the time since the patient arrived to the bed in observation room. When the maximum time is over,
+        /// the patient is transferred to another hospital (running examination or treatment is finished before).
+        /// Treated patients stay until they are cured. Patients controlled by player stay, the player decides.
+        /// </summary>
+        public static void UpdateStay(HospitalizationComponent hospitalization, float deltaTime)
+        {
+            HospitalizationComponentPersistentData state = hospitalization.m_state;
+            BehaviorPatient patient = hospitalization.m_entity.GetComponent<BehaviorPatient>();
+
+            if (state.m_dead)
+            {
+                // the field contains the day of death
+                return;
+            }
+
+            if (patient.m_state.m_deathTriggered && (state.m_dayDead != 0) && ObservationHelper.IsBlocked(state.m_hospitalizationState))
+            {
+                // vanilla does not check it in these states
+                MethodAccessHelper.CallMethod(hospitalization, "CheckBedCabinet", true);
+                hospitalization.m_entity.GetComponent<WalkComponent>().GetReadyToLeaveBed();
+                state.m_dayDead = 0;
+                hospitalization.Die();
+                return;
+            }
+
+            // m_dayDead is saved and vanilla uses it only for dead patients, so it keeps the arrival time in minutes (0 - not arrived).
+            // m_elapsedHospitalizationTime can not be used, vanilla resets it and does not count it during transport.
+            if (patient.m_state.m_deathTriggered || (state.m_hospitalizationTreatment.Entry != ObservationHelper.GetObservation()))
+            {
+                state.m_dayDead = 0;
+                return;
+            }
+
+            int now = (DayTime.Instance.GetDay() * 24 * 60) + (int)(DayTime.Instance.GetDayTimeHours() * 60f);
+
+            if (state.m_dayDead == 0)
+            {
+                if (state.m_hospitalizationState != HospitalizationState.InBed)
+                {
+                    // still on the way
+                    return;
+                }
+
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, arrived to observation room");
+
+                state.m_dayDead = now;
+            }
+
+            ObservationHelper.UpdateBlockedPatient(hospitalization, deltaTime);
+
+            if (patient.m_state.m_sentAway || patient.m_state.m_sentHome
+                || (patient.GetControlMode() != PatientControlMode.AI)
+                || ObservationHelper.IsBeingCured(hospitalization)
+                || ((now - state.m_dayDead) < Tweakable.Mod.ObservationMaximumStayMinutes()))
+            {
+                return;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, {now - state.m_dayDead} minutes in observation room, maximum time is over, transferring to another hospital");
+
+            NotificationManager.GetInstance().AddMessage(patient.m_entity, Notifications.Mod.AGC_NOTIF_OBSERVATION_TIME_OVER, string.Empty, string.Empty, string.Empty, 0, 0, 0, 0, null, null);
+
+            // vanilla calls the ambulance
+            patient.m_state.m_sentAway = true;
+        }
+
+        /// <summary>
+        /// Gets the time in hours after which vanilla transfers the hospitalized patient without diagnosis, treatment or working ward to another hospital.
+        /// In observation room it is replaced by the maximum time, see <see cref="UpdateStay"/>.
+        /// </summary>
+        public static float GetBlockedPatientLimitHours(HospitalizationComponent hospitalization)
+        {
+            // patient who did not arrive to bed in observation room has no arrival time, vanilla limit is needed
+            return (hospitalization.m_state.m_hospitalizationTreatment.Entry == ObservationHelper.GetObservation())
+                && (!hospitalization.m_state.m_dead)
+                && (hospitalization.m_state.m_dayDead != 0)
+                ? float.MaxValue : ObservationHelper.VanillaBlockedPatientLimitHours;
+        }
+
+        /// <summary>
+        /// Vanilla expects that the patient is in these states only for a short time: there is no collapse, no new check of treatment
+        /// and the time of hospitalization does not run. The patient is not returned to the state in bed,
+        /// because each new blocking shows a popup which pauses the game.
+        /// </summary>
+        private static void UpdateBlockedPatient(HospitalizationComponent hospitalization, float deltaTime)
+        {
+            HospitalizationComponentPersistentData state = hospitalization.m_state;
+            BehaviorPatient patient = hospitalization.m_entity.GetComponent<BehaviorPatient>();
+
+            if ((!ObservationHelper.IsBlocked(state.m_hospitalizationState)) || patient.m_state.m_sentAway || patient.m_state.m_sentHome)
+            {
+                return;
+            }
+
+            if (patient.m_state.m_collapseSymptom != null)
+            {
+                patient.SetupCollapseProcedure(false);
+            }
+            if ((patient.m_state.m_collapseProcedure != null) && patient.CanCollapse() && hospitalization.TryToCollapseInBed())
+            {
+                return;
+            }
+
+            if (state.m_hospitalizationState == HospitalizationState.BlockedByNoTreatment)
+            {
+                float interval = DayTime.Instance.IngameTimeHoursToRealTimeSeconds(ObservationHelper.TreatmentCheckIntervalHours);
+
+                if ((int)(state.m_timeInState / interval) != (int)((state.m_timeInState + deltaTime) / interval))
+                {
+                    // vanilla returns the patient to the doctor when the treatment is available
+                    hospitalization.m_entity.GetComponent<ProcedureComponent>().GetAllTreatmentsForMedicalCondition(patient.m_state.m_medicalCondition, TreatmentPlanningMode.SEQUENCE);
+                }
+            }
+            else if ((state.m_hospitalizationState == HospitalizationState.NoHospitalization) && ObservationHelper.IsBeingCured(hospitalization))
+            {
+                // there is no ward, the patient is cured in observation room
+                state.m_elapsedHospitalizationTime += deltaTime;
+
+                if (hospitalization.IsHospitalizationOver())
+                {
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, cured in observation room, no working ward");
+                }
+            }
+        }
+
+        private static bool IsBlocked(HospitalizationState state)
+        {
+            return (state == HospitalizationState.BlockedByAmbiguousResults)
+                || (state == HospitalizationState.BlockedByNoTreatment)
+                || (state == HospitalizationState.NoHospitalization);
+        }
+
+        /// <summary>
+        /// Checks whether the treatment of the main symptom started or is finished.
+        /// </summary>
+        private static bool IsBeingCured(HospitalizationComponent hospitalization)
+        {
+            BehaviorPatient patient = hospitalization.m_entity.GetComponent<BehaviorPatient>();
+
+            if (hospitalization.m_state.m_hospitalizationState != HospitalizationState.NoHospitalization)
+            {
+                return patient.MainSymptomTreated();
+            }
+
+            // nothing more is done without ward, so the patient with other planned procedures or high hazard would stay forever
+            ProcedureQueue procedureQueue = hospitalization.m_entity.GetComponent<ProcedureComponent>().m_state.m_procedureQueue;
+
+            return patient.HasBeenTreated()
+                && (procedureQueue.m_plannedTreatmentStates.Count == 0)
+                && (procedureQueue.m_plannedExaminationStates.Count == 0);
         }
 
         /// <summary>

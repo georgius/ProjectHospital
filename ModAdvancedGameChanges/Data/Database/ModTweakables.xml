@@ -399,6 +399,11 @@
 		<Value>4</Value>   
 	</GameDBTweakableFloat>
 	
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_OBSERVATION_MAXIMUM_STAY_MINUTES">
+		<!-- the maximum time (in in-game minutes) in observation room, then the patient is transferred to another hospital (0 - 4320, 1440 is 24 hours) -->
+		<Value>1440</Value>
+	</GameDBTweakableInt>
+
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_AMBIGUOUS_LEAVE_MINUTES">
 		<Value>10</Value>
 	</GameDBTweakableInt>

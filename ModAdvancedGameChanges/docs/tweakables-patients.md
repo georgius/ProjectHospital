@@ -5,6 +5,7 @@
 | AGC_TWEAKABLE_PATIENT_MAX_WAIT_TIME_HOURS_HIGH_PRIORITY_MULTIPLIER | float | 1 | > 0 | | The multiplier of vanilla `TWEAKABLE_PATIENT_MAX_WAIT_TIME_HOURS` (4 hours) for patients with high priority. The patient waiting longer than the result leaves hospital. With default values, the high priority patient waits at most 4 hours. |
 | AGC_TWEAKABLE_PATIENT_MAX_WAIT_TIME_HOURS_MEDIUM_PRIORITY_MULTIPLIER | float | 2 | > 0 | | The multiplier of vanilla `TWEAKABLE_PATIENT_MAX_WAIT_TIME_HOURS` (4 hours) for patients with medium priority. With default values, the medium priority patient waits at most 8 hours. |
 | AGC_TWEAKABLE_PATIENT_MAX_WAIT_TIME_HOURS_LOW_PRIORITY_MULTIPLIER | float | 4 | > 0 | | The multiplier of vanilla `TWEAKABLE_PATIENT_MAX_WAIT_TIME_HOURS` (4 hours) for patients with low or unknown priority. With default values, the low priority patient waits at most 16 hours. |
+| AGC_TWEAKABLE_OBSERVATION_MAXIMUM_STAY_MINUTES | int | 1440 | 0 | 4320 | The maximum time in game minutes (default 24 hours, at most 3 days) which the patient can stay in the observation room, then he/she is transferred to another hospital. See [Observation room](#observation-room). |
 | AGC_TWEAKABLE_AMBIGUOUS_LEAVE_MINUTES | int | 10 | 1 | | The time in game minutes after which the patient blocked by ambiguous results (no planned examinations or treatments and no diagnosis) is sent home. |
 | AGC_TWEAKABLE_COMPLICATED_DECISION_MINUTES | int | 3 | 1 | | The time in game minutes after which the AI decides about the patient blocked by complicated diagnosis: schedules next examination, or sends the patient home if no examination is possible. |
 
@@ -108,7 +109,17 @@ Clinic patients (of *Emergency* and of all specialized clinics) go from the doct
 
 So mostly patients with high priority are in the observation room and patients with medium, low and unknown priority in clinics.
 The trauma center is only for patients brought by ambulance and for collapsed patients. Patients controlled by player are not affected, the player decides.
-The next steps after the observation room are the same as in the vanilla game.
+
+**Maximum time.** The patient can stay in the observation room at most `AGC_TWEAKABLE_OBSERVATION_MAXIMUM_STAY_MINUTES` (default 24 hours), then an ambulance transfers him/her to another hospital.
+- The time starts when the patient arrives to the bed in the observation room and runs also during examinations and treatments outside of it. A running examination or treatment is finished before the transfer.
+- It applies to all patients in the observation room, also those brought by ambulance or collapsed. The time ends when the patient goes to a ward, trauma center or intensive care unit.
+- Treated patients (treatment of the main symptom started or finished) are not transferred, they stay until they are cured.
+- With value 0 the patient is transferred immediately after arrival.
+- The patient controlled by player stays, the player decides. When the control is returned to the hospital, the whole time since arrival counts.
+- It replaces the vanilla limit of 0.5 hour for patients without available treatment, without diagnosis or without working hospitalization in the department of the diagnosis. They stay in the bed and continue when it is solved in time (the treatment is checked every 0.5 hour). A treated patient without a working ward is cured in the observation room and goes home.
+- The vanilla limit of 0.5 hour for a broken bed or room is not changed. When *Emergency* is closed, patients are transferred at once as in the vanilla game.
+
+Other steps in and after the observation room are the same as in the vanilla game.
 
 # Treatment of the main symptom
 When the doctor cannot prescribe the treatment of the main symptom (it needs a doctor or an office of another department), the diagnosed patient goes to the department of the diagnosis. Treatments already planned by the first doctor are done there first, then the doctor plans the treatment of the main symptom. When it is not possible even there, the patient is reported as without treatment as in the vanilla game.
