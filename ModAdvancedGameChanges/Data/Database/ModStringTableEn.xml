@@ -54,6 +54,11 @@
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
+				<LocID>AGC_OPTION_NO_LIGHTS_DAY</LocID>
+				<Text>[AGC] No room lights in day</Text>
+			</GameDBLocalizedString>
+			
+			<GameDBLocalizedString>
 				<LocID>AGC_OPTION_PATIENTS_ONLY_EMERGENCY</LocID>
 				<Text>[AGC] Patients go through emergency (requires restart)</Text>
 			</GameDBLocalizedString>
