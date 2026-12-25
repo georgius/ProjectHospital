@@ -150,7 +150,7 @@
 		<AbbreviationLocID>AGC_PREFAB_ROOM_TYPE_CONSULTANT_ROOM_ABBR</AbbreviationLocID>
 		<PrefabAssetRef>AGC_ASSET_PREFAB_ROOM_TYPE_CONSULTANT_ROOM</PrefabAssetRef>
 		<DisplayedSizeX>6</DisplayedSizeX>
-		<DisplayedSizeY>6</DisplayedSizeY>
+		<DisplayedSizeY>8</DisplayedSizeY>
 		<Cost>6300</Cost>
 		<IconIndex>-1</IconIndex>
 		<CustomIconAssetRef>AGC_ASSET_CONSULTANT_ROOM</CustomIconAssetRef>
