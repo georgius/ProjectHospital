@@ -22,6 +22,9 @@ namespace ModAdvancedGameChanges
         public static readonly Dictionary<ViewSettings, GenericFlag<bool>> m_forceEmployeeLowestHireLevel = new Dictionary<ViewSettings, GenericFlag<bool>>();
         public static readonly Dictionary<ViewSettings, GenericFlag<bool>> m_labEmployeeBiochemistry = new Dictionary<ViewSettings, GenericFlag<bool>>();
         public static readonly Dictionary<ViewSettings, GenericFlag<bool>> m_limitClinicEmployeesLevel = new Dictionary<ViewSettings, GenericFlag<bool>>();
+        public static readonly Dictionary<ViewSettings, GenericFlag<bool>> m_lightsPublicAreas = new Dictionary<ViewSettings, GenericFlag<bool>>();
+        public static readonly Dictionary<ViewSettings, GenericFlag<bool>> m_lightsRain = new Dictionary<ViewSettings, GenericFlag<bool>>();
+        public static readonly Dictionary<ViewSettings, GenericFlag<bool>> m_noLightsDay = new Dictionary<ViewSettings, GenericFlag<bool>>();
         public static readonly Dictionary<ViewSettings, GenericFlag<bool>> m_patientsThroughEmergency = new Dictionary<ViewSettings, GenericFlag<bool>>();
         public static readonly Dictionary<ViewSettings, GenericFlag<bool>> m_realisticLabTests = new Dictionary<ViewSettings, GenericFlag<bool>>();
         public static readonly Dictionary<ViewSettings, GenericFlag<bool>> m_staffLunchNight = new Dictionary<ViewSettings, GenericFlag<bool>>();
@@ -55,6 +58,9 @@ namespace ModAdvancedGameChanges
                         ViewSettingsPatch.m_labEmployeeBiochemistry.Add(__instance, new GenericFlag<bool>("AGC_OPTION_LAB_EMPLOYEE_BIOCHEMISTRY", true));
                         // the key is older than the limit of all employees, it is kept because of saved settings
                         ViewSettingsPatch.m_limitClinicEmployeesLevel.Add(__instance, new GenericFlag<bool>("AGC_OPTION_LIMIT_CLINIC_DOCTORS_LEVEL", true));
+                        ViewSettingsPatch.m_lightsPublicAreas.Add(__instance, new GenericFlag<bool>("AGC_OPTION_LIGHTS_PUBLIC_AREAS", true));
+                        ViewSettingsPatch.m_lightsRain.Add(__instance, new GenericFlag<bool>("AGC_OPTION_LIGHTS_RAIN", true));
+                        ViewSettingsPatch.m_noLightsDay.Add(__instance, new GenericFlag<bool>("AGC_OPTION_NO_LIGHTS_DAY", true));
                         ViewSettingsPatch.m_patientsThroughEmergency.Add(__instance, new GenericFlag<bool>("AGC_OPTION_PATIENTS_ONLY_EMERGENCY", true));
                         ViewSettingsPatch.m_realisticLabTests.Add(__instance, new GenericFlag<bool>("AGC_OPTION_REALISTIC_LAB_TESTS", true));
                         ViewSettingsPatch.m_staffLunchNight.Add(__instance, new GenericFlag<bool>("AGC_OPTION_STAFF_LUNCH_NIGHT", true));
@@ -68,6 +74,9 @@ namespace ModAdvancedGameChanges
                         boolFlags.Add(ViewSettingsPatch.m_forceEmployeeLowestHireLevel[__instance]);
                         boolFlags.Add(ViewSettingsPatch.m_labEmployeeBiochemistry[__instance]);
                         boolFlags.Add(ViewSettingsPatch.m_limitClinicEmployeesLevel[__instance]);
+                        boolFlags.Add(ViewSettingsPatch.m_lightsPublicAreas[__instance]);
+                        boolFlags.Add(ViewSettingsPatch.m_lightsRain[__instance]);
+                        boolFlags.Add(ViewSettingsPatch.m_noLightsDay[__instance]);
                         boolFlags.Add(ViewSettingsPatch.m_patientsThroughEmergency[__instance]);
                         boolFlags.Add(ViewSettingsPatch.m_realisticLabTests[__instance]);
                         boolFlags.Add(ViewSettingsPatch.m_staffShiftsEqual[__instance]);
