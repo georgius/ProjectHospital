@@ -93,7 +93,7 @@ Once per shift (so once per day) a trainee in a training workspace has a **consu
 - when no consultant is idle, a consultant in his/her own training session in the Trainee room (see above) is called (the same conditions, the highest level is chosen):
   the session is cancelled and the studied part is evaluated as a training session (see below) with the points multiplied by the studied part
   (time spent in the studying activity / session time, nothing while still going to it), then the consultant goes to the consultation; after it the consultant returns to the desk,
-- the consultant takes the chair at the table with a computer and a printer, the trainee the chair at a table mess (the same as committee chairman and trainee in the exam),
+- the consultant takes the chair at the table with a printer, the trainee the chair at a table mess (the same as committee chairman and trainee in the exam),
 - the consultation takes one training session (1 game hour) from the moment both sit: the consultant explains and the trainee asks (bubbles), the consultant turns on all beamer screens in the room,
   the computer at the consultant's chair is turned on and the consultant works on it from time to time, and the trainee uses X-ray, radiology and pathology viewers in the room
   the same way as in the [trainee exam](trainee-exam.md#exam-questions) (`AGC_TWEAKABLE_TRAINEE_EXAM_VIEWER_*` tweakables); a **janitor** consultation uses only the beamer (no computer, no viewers),
