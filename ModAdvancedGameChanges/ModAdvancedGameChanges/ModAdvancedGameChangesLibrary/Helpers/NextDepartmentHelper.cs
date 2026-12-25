@@ -56,39 +56,14 @@ namespace ModAdvancedGameChanges.Helpers
         /// </summary>
         public static bool TryToHospitalizeInObservationRoom(BehaviorPatient patient)
         {
-            HospitalizationComponent hospitalizationComponent = patient.GetComponent<HospitalizationComponent>();
-            Department emergency = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.Emergency));
-            GameDBTreatment observation = Database.Instance.GetEntry<GameDBTreatment>(Treatments.Vanilla.HospitalizationObservation);
-
-            if ((emergency == null) || emergency.IsClosed() || (observation == null)
-                || hospitalizationComponent.m_state.m_visitedEmergency
-                || (!ProcedureScene.IsProcedureAvailable(emergency.CanHospitalize(observation.Procedure))))
+            if (patient.GetComponent<HospitalizationComponent>().m_state.m_visitedEmergency || (!ObservationHelper.IsAvailable()))
             {
                 return false;
             }
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, nothing else to examine, going to observation room");
 
-            patient.UnreserveEmployees(true, false, false, true, false, false);
-
-            if (patient.m_state.m_department.GetEntity() != emergency)
-            {
-                patient.ChangeDepartment(emergency, false, false, HospitalizationLevel.NONE);
-            }
-
-            // vanilla methods, the bed was checked above
-            if (MethodAccessHelper.CallMethod<bool>(patient, "ObservationCheck", true)
-                && MethodAccessHelper.CallMethod<bool>(patient, "CheckHospitalization"))
-            {
-                return true;
-            }
-
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, hospitalization in observation room failed");
-
-            patient.m_state.m_requestedHospitalizationTreatment = null;
-            patient.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.RemovePlannedTreatment(observation);
-
-            return false;
+            return ObservationHelper.Hospitalize(patient);
         }
 
         public static bool IsClinicWorking(Department department)

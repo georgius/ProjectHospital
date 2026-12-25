@@ -93,6 +93,23 @@ The same applies to the patient whose visit takes longer than vanilla `TWEAKABLE
 Patients controlled by player get the results too, but they are called as usual and the player decides about the next step.
 When a hospitalized patient has no examination left for diagnoses of the current department, examinations of all other possible diagnoses are used.
 
+# Observation room
+Clinic patients (of *Emergency* and of all specialized clinics) go from the doctor's office to the observation room of *Emergency* in these cases:
+
+**Hospitalization is required.** The patient is diagnosed and the treatment of the main symptom (or other planned treatment) requires hospitalization.
+- When there is no free bed, the patient waits for it in the waiting room. He/she is at the end of the queue and no doctor calls him/her, the maximum waiting time applies.
+- When observation is not working (*Emergency* is closed, the observation room does not exist or is not valid, hospitalization in *Emergency* has no staff, rooms or stretchers), the patient goes home without treatment.
+
+**High priority.** The patient has a known symptom with high (the most dangerous) hazard and a doctor of any clinic finished at least one examination. The priority found only at reception is not enough.
+- When there is no free bed or observation is not working, the patient continues in the clinic and it is tried again before the next step of the doctor.
+- Planned radiology examinations are finished before.
+
+**Nothing is left to examine**, see [Clinic patients without diagnosis](#clinic-patients-without-diagnosis).
+
+So mostly patients with high priority are in the observation room and patients with medium, low and unknown priority in clinics.
+The trauma center is only for patients brought by ambulance and for collapsed patients. Patients controlled by player are not affected, the player decides.
+The next steps after the observation room are the same as in the vanilla game.
+
 # Treatment of the main symptom
 When the doctor cannot prescribe the treatment of the main symptom (it needs a doctor or an office of another department), the diagnosed patient goes to the department of the diagnosis. Treatments already planned by the first doctor are done there first, then the doctor plans the treatment of the main symptom. When it is not possible even there, the patient is reported as without treatment as in the vanilla game.
 The patient controlled by player returns to the doctor when all planned treatments are done and the main symptom is not treated or the diagnosis is not selected, and waits for the player's decision. When the player then selects the diagnosis and its main symptom is already treated, the patient leaves as treated.

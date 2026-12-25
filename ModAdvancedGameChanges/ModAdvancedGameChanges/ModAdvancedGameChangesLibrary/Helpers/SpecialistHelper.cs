@@ -147,6 +147,7 @@ namespace ModAdvancedGameChanges.Helpers
         private static bool IsWaitingForResults(BehaviorPatient patient)
         {
             return LabResultsHelper.IsWaiting(patient)
+                || ObservationHelper.IsWaitingForBed(patient)
                 || RadiologyHelper.IsRadiologyNext(patient)
                 || RadiologyReportHelper.IsWaitingForReport(patient);
         }

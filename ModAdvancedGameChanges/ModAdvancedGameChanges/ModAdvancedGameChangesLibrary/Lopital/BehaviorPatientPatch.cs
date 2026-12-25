@@ -1219,6 +1219,12 @@ namespace ModAdvancedGameChanges.Lopital
                         return false;
                     }
 
+                    if (ObservationHelper.TryToLeaveClinic(__instance))
+                    {
+                        // patient goes to observation room, waits for a bed in waiting room or goes home
+                        return false;
+                    }
+
                     if (BehaviorPatientPatch.IsDoctorNeeded(__instance) && BehaviorPatientPatch.ReleaseDoctorWithCriticalNeed(__instance))
                     {
                         // doctor has to fulfill critical need, patient goes to waiting room
@@ -1386,6 +1392,12 @@ namespace ModAdvancedGameChanges.Lopital
                 }
                 else
                 {
+                    if (ObservationHelper.TryToLeaveClinic(__instance))
+                    {
+                        // patient goes to observation room, waits for a bed in waiting room or goes home
+                        return false;
+                    }
+
                     if (BehaviorPatientPatch.ReleaseDoctorWithCriticalNeed(__instance))
                     {
                         // doctor has to fulfill critical need, patient goes to waiting room
@@ -2335,6 +2347,13 @@ namespace ModAdvancedGameChanges.Lopital
 
                         __instance.SendHome();
                         __instance.Leave(false, false, false);
+                        return false;
+                    }
+
+                    if (ObservationHelper.IsWaitingForBed(__instance))
+                    {
+                        // no doctor calls the patient, he/she goes to observation room as soon as a bed is free
+                        ObservationHelper.UpdateWaitingForBed(__instance);
                         return false;
                     }
 
