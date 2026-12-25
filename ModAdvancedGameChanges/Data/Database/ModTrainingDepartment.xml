@@ -83,7 +83,7 @@
         <PrefabTag>ui_prefab_training</PrefabTag>
         <PrefabButtonIndex>2</PrefabButtonIndex>
 		
-		<PrestigeModifierStaff>0.0</PrestigeModifierStaff>
+		<PrestigeModifierStaff>1.25</PrestigeModifierStaff>
         <PrestigeModifierPatients>0.0</PrestigeModifierPatients>
         <PrestigeModifierTreated>0.0</PrestigeModifierTreated>
         <PrestigeModifierDead>0.0</PrestigeModifierDead>
