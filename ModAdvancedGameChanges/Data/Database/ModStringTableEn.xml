@@ -49,8 +49,13 @@
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
-				<LocID>AGC_OPTION_LIGHTS_NIGHT</LocID>
-				<Text>[AGC] Night lights in public areas</Text>
+				<LocID>AGC_OPTION_LIGHTS_PUBLIC_AREAS</LocID>
+				<Text>[AGC] Keep lights on in public areas</Text>
+			</GameDBLocalizedString>
+			
+			<GameDBLocalizedString>
+				<LocID>AGC_OPTION_LIGHTS_RAIN</LocID>
+				<Text>[AGC] Room lights in rain</Text>
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
