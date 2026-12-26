@@ -43,13 +43,14 @@ namespace ModAdvancedGameChanges.Helpers
         /// after previous free time), it is reused and the character goes directly to <paramref name="sitState"/>.
         /// Otherwise the closest free rest object is chosen and the character walks to it (standing up first when sitting).
         /// </summary>
+        /// <param name="canStay">Checks if the character can rest on the object, on which it already sits. When not specified, every rest object is accepted.</param>
         /// <returns><c>false</c> when no rest object is available.</returns>
-        public static bool ChooseRestObject(ProcedureScript instance, int equipmentIndex, string goingState, string sitState, Func<ProcedureScript, string, TileObject> getClosestFreeObject)
+        public static bool ChooseRestObject(ProcedureScript instance, int equipmentIndex, string goingState, string sitState, Func<ProcedureScript, string, TileObject> getClosestFreeObject, Func<Entity, TileObject, bool> canStay = null)
         {
             Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
 
             TileObject sittingObject = ProcedureScriptHelper.GetSittingObjectWithTag(mainCharacter, Tags.Vanilla.Rest);
-            if (sittingObject != null)
+            if ((sittingObject != null) && ((canStay == null) || canStay(mainCharacter, sittingObject)))
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, already sitting on rest object, staying");
 

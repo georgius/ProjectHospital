@@ -161,7 +161,8 @@ namespace ModAdvancedGameChanges.Lopital
                 ProcedureScriptControlNurseFreeTimePatch.EQUIPMENT_SIT,
                 ProcedureScriptControlNurseFreeTimePatch.STATE_GAMER_GOING_TO_OBJECT,
                 ProcedureScriptControlNurseFreeTimePatch.STATE_GAMER_SIT_ON_REST_OBJECT,
-                ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObject))
+                ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObject,
+                ProcedureScriptControlNurseFreeTimePatch.CanRestOn))
             {
                 if (mainCharacter.GetComponent<MoodComponent>().HasSatisfactionModifier(SatisfationModifiers.Vanilla.Entertained))
                 {
@@ -260,7 +261,8 @@ namespace ModAdvancedGameChanges.Lopital
                     ProcedureScriptControlNurseFreeTimePatch.EQUIPMENT_SIT,
                     ProcedureScriptControlNurseFreeTimePatch.STATE_REST_GOING_TO_OBJECT,
                     ProcedureScriptControlNurseFreeTimePatch.STATE_REST_SIT_ON_REST_OBJECT,
-                    ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObject))
+                    ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObject,
+                    ProcedureScriptControlNurseFreeTimePatch.CanRestOn))
             {
                 if (mainCharacter.GetComponent<MoodComponent>().HasSatisfactionModifier(SatisfationModifiers.Vanilla.Entertained))
                 {
@@ -394,7 +396,8 @@ namespace ModAdvancedGameChanges.Lopital
                     ProcedureScriptControlNurseFreeTimePatch.EQUIPMENT_SIT,
                     ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_GOING_TO_REST_OBJECT,
                     ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_SIT_ON_REST_OBJECT,
-                    ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObject))
+                    ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObject,
+                    ProcedureScriptControlNurseFreeTimePatch.CanRestOn))
                 {
                     instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_BLOCKED);
                 }
@@ -546,7 +549,8 @@ namespace ModAdvancedGameChanges.Lopital
                     ProcedureScriptControlNurseFreeTimePatch.EQUIPMENT_SIT,
                     ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_GOING_TO_REST_OBJECT,
                     ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_SIT_ON_REST_OBJECT,
-                    ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObject))
+                    ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObject,
+                    ProcedureScriptControlNurseFreeTimePatch.CanRestOn))
                 {
                     instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_BLOCKED);
                 }
@@ -628,7 +632,7 @@ namespace ModAdvancedGameChanges.Lopital
         /// <summary>
         /// Finds the closest free object for free time: in common room of employee's department
         /// (or emergency when it is closer, see <see cref="NeedsHelper.GetOwnDepartments"/>), then (only when fulfilling needs)
-        /// in employee's own workroom, then in common room of any department.
+        /// in employee's own workroom (resting only on a sofa), then in common room of any department.
         /// </summary>
         private static TileObject FindClosestFreeObject(ProcedureScriptControlNurseFreeTime instance, string tag)
         {
@@ -698,6 +702,9 @@ namespace ModAdvancedGameChanges.Lopital
                 department, new string[] { tag }, AccessRights.STAFF_ONLY, Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.CommonRoom));
         }
 
+        /// <summary>
+        /// Finds the closest free object in own workroom. For resting only a sofa is accepted, not a chair (e.g. fancy chair in pharmacy).
+        /// </summary>
         private static TileObject FindClosestFreeObjectInWorkroom(Entity character, string tag)
         {
             Room workroom = character.GetComponent<EmployeeComponent>().m_state.m_homeRoom.GetEntity();
@@ -709,12 +716,23 @@ namespace ModAdvancedGameChanges.Lopital
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{character.Name}, searching in own workroom for '{tag}'");
 
+            string[] tags = (tag == Tags.Vanilla.Rest) ? new string[] { tag, Tags.Vanilla.HospitalizedPatient } : new string[] { tag };
+
             TileObject result = MapScriptInterface.Instance.FindClosestFreeObjectWithTags(
                 character, character, character.GetComponent<WalkComponent>().GetCurrentTile(), workroom,
-                new string[] { tag }, AccessRights.STAFF_ONLY, false, null, false);
+                tags, AccessRights.STAFF_ONLY, false, null, false);
 
             // vanilla returns also an object already reserved by the character, the script accepts only free objects
             return (result?.User == null) ? result : null;
+        }
+
+        /// <summary>
+        /// Checks if the employee can rest on the object, on which he/she already sits: in own workroom only on a sofa.
+        /// </summary>
+        private static bool CanRestOn(Entity character, TileObject restObject)
+        {
+            return restObject.HasTag(Tags.Vanilla.HospitalizedPatient)
+                || (!ProcedureScriptControlNurseFreeTimePatch.IsInWorkroom(character));
         }
 
         /// <summary>
