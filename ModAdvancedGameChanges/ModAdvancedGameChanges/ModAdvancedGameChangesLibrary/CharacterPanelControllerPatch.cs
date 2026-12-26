@@ -165,6 +165,11 @@ namespace ModAdvancedGameChanges
                     __instance.m_status.GetComponent<Text>().text = StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_RESERVED, new string[] { trainee.GetComponent<CharacterPersonalInfoComponent>().m_personalInfo.GetFullName() });
                 }
             }
+            else if (ConsultantActivityHelper.GetStatusText(entity) != null)
+            {
+                // consultant reading or printing (idle state)
+                __instance.m_status.GetComponent<Text>().text = ConsultantActivityHelper.GetStatusText(entity);
+            }
             else if ((entity?.GetComponent<BehaviorJanitor>() != null)
                 && (entity.GetComponent<BehaviorJanitor>().m_state.m_janitorState == BehaviorJanitorState.AdminIdle)
                 && WorkplaceHelper.IsSupervisedByTrainingChief(entity.GetComponent<EmployeeComponent>()))

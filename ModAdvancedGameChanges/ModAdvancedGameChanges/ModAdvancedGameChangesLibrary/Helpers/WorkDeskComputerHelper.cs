@@ -5,7 +5,8 @@ using ModAdvancedGameChanges.Constants;
 namespace ModAdvancedGameChanges.Helpers
 {
     /// <summary>
-    /// Computer at the work desk of doctors, nurses and lab specialists (also receptionists, pharmacists, radiology and laboratory staff):
+    /// Computer at the work desk of doctors, nurses and lab specialists (also receptionists, pharmacists, radiology and laboratory staff)
+    /// and janitors in the Consultant room:
     /// documents when working, card game or web page when idle, off when the employee leaves the room of the desk
     /// or leaves the desk for his/her own needs. It stays on while the employee works in the same room (e.g. doctor examines a patient).
     /// </summary>
@@ -43,7 +44,8 @@ namespace ModAdvancedGameChanges.Helpers
         {
             if ((employee.GetComponent<BehaviorDoctor>() == null)
                 && (employee.GetComponent<BehaviorNurse>() == null)
-                && (employee.GetComponent<BehaviorLabSpecialist>() == null))
+                && (employee.GetComponent<BehaviorLabSpecialist>() == null)
+                && (!WorkDeskComputerHelper.IsConsultantJanitor(employee)))
             {
                 return false;
             }
@@ -56,6 +58,15 @@ namespace ModAdvancedGameChanges.Helpers
                 && ((desk.GetWorkspaceOwner(Shift.DAY) == employee) || (desk.GetWorkspaceOwner(Shift.NIGHT) == employee))
                 // in trainee room the computer is on only while the employee studies on it
                 && (!WorkplaceHelper.IsInTrainingWorkspace(employeeComponent));
+        }
+
+        /// <summary>
+        /// Checks whether the employee is a janitor in the Consultant room. Other janitors (janitor manager) use the computer as in vanilla.
+        /// </summary>
+        public static bool IsConsultantJanitor(Entity employee)
+        {
+            return (employee.GetComponent<BehaviorJanitor>() != null)
+                && ConsultantTrainingHelper.IsConsultant(employee.GetComponent<EmployeeComponent>());
         }
 
         /// <summary>

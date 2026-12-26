@@ -22,15 +22,45 @@ namespace ModAdvancedGameChanges .Lopital
                 return true;
             }
 
-            if (WorkplaceHelper.IsInTrainingWorkspace(__instance.GetComponent<EmployeeComponent>()))
+            if (WorkplaceHelper.IsInTrainingWorkspace(__instance.GetComponent<EmployeeComponent>())
+                || WorkDeskComputerHelper.IsConsultantJanitor(__instance.m_entity))
             {
                 // vanilla turns on the work desk computer (frame 1);
-                // in trainee room the computer is on only while the employee studies on it
+                // in trainee room the computer is on only while the employee studies on it,
+                // in Consultant room it is controlled by UpdatePostfix
                 __instance.m_state.m_usingComputer = false;
                 return false;
             }
 
             return true;
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(BehaviorJanitor), nameof(BehaviorJanitor.Update))]
+        public static void UpdatePostfix(BehaviorJanitor __instance)
+        {
+            if ((!ViewSettingsPatch.m_enabled) || (!WorkDeskComputerHelper.IsConsultantJanitor(__instance.m_entity)))
+            {
+                return;
+            }
+
+            BehaviorJanitorState state = __instance.m_state.m_janitorState;
+            WorkDeskComputerHelper.Activity activity = WorkDeskComputerHelper.Activity.Working;
+
+            if ((state == BehaviorJanitorState.AtHome) || (state == BehaviorJanitorState.GoingHome) || (state == BehaviorJanitorState.FiredAtHome))
+            {
+                activity = WorkDeskComputerHelper.Activity.Away;
+            }
+            else if ((state == BehaviorJanitorState.FulfillingNeeds) || (state == BehaviorJanitorState.FillingFreeTime) || (state == BehaviorJanitorState.Training))
+            {
+                activity = WorkDeskComputerHelper.Activity.OwnTime;
+            }
+            else if ((state == BehaviorJanitorState.AdminIdle) && (!ConsultantActivityHelper.IsActive(__instance.m_entity)))
+            {
+                activity = WorkDeskComputerHelper.Activity.Idle;
+            }
+
+            WorkDeskComputerHelper.Update(__instance.m_entity, activity, __instance.m_state.m_timeInState);
         }
 
         [HarmonyPrefix]
@@ -203,8 +233,25 @@ namespace ModAdvancedGameChanges .Lopital
                     __instance.FreeTile();
                 }
 
+                // reading or printing in Consultant room
+                ConsultantActivityHelper.Cancel(__instance.m_entity);
+
+                bool wasIdle = __instance.m_state.m_janitorState == BehaviorJanitorState.AdminIdle;
+
                 __instance.m_state.m_janitorState = state;
                 __instance.m_state.m_timeInState = 0f;
+
+                if (wasIdle && WorkDeskComputerHelper.IsConsultantJanitor(__instance.m_entity))
+                {
+                    // the same idle activities as other consultants, phone could be in hand
+                    if (__instance.IsAtWorkplace(__instance.GetComponent<EmployeeComponent>()) && (!__instance.GetComponent<WalkComponent>().IsBusy()))
+                    {
+                        IdleAnimationHelper.Finish(__instance.m_entity, __instance.m_state.m_usingComputer);
+                    }
+
+                    IdleAnimationHelper.RemovePhone(__instance.m_entity);
+                    __instance.m_state.m_usingComputer = false;
+                }
             }
 
             return false;
@@ -467,12 +514,39 @@ namespace ModAdvancedGameChanges .Lopital
 
             __instance.m_state.m_idleTime += deltaTime;
 
+            if (ConsultantActivityHelper.IsActive(__instance.m_entity))
+            {
+                // consultant reading or printing, needs and going home cancel it (change of state)
+                if (__instance.GetComponent<WalkComponent>().IsBusy() || (!BehaviorJanitorPatch.HandleGoHomeFulfillNeeds(__instance)))
+                {
+                    ConsultantActivityHelper.Update(__instance.m_entity);
+                }
+
+                return false;
+            }
+
+            if (ConsultantActivityHelper.ReturnToDesk(__instance.m_entity))
+            {
+                return false;
+            }
+
             if (!BehaviorJanitorPatch.HandleGoHomeFulfillNeedsTraining(__instance))
             {
                 employeeComponent.FindWorkplace();
                 if (!__instance.IsAtWorkplace(employeeComponent))
                 {
                     __instance.GoToWorkPlace();
+                    return false;
+                }
+
+                if (WorkDeskComputerHelper.IsConsultantJanitor(__instance.m_entity))
+                {
+                    // janitor in Consultant room does not manage janitors, he/she has the same idle activities as other consultants
+                    if (employeeComponent.GetWorkChair() != null)
+                    {
+                        __instance.m_state.m_usingComputer = IdleAnimationHelper.Update(__instance.m_entity, __instance.m_state.m_timeInState, deltaTime, __instance.m_state.m_usingComputer);
+                    }
+
                     return false;
                 }
 

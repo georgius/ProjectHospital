@@ -150,6 +150,31 @@
 		<Value>20</Value>
 	</GameDBTweakableInt>
 
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_CONSULTANT_READING_CHANCE_PERCENT">
+		<!-- the chance in percent that idle employee in consultant room starts reading a book, when he/she changes idle activity (0 - 100, 0 = never) -->
+		<Value>40</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_CONSULTANT_PRINTING_CHANCE_PERCENT">
+		<!-- the chance in percent that idle employee in consultant room prepares and prints documents, when he/she changes idle activity (0 - 100, together with AGC_TWEAKABLE_CONSULTANT_READING_CHANCE_PERCENT at most 100, 0 = never) -->
+		<Value>20</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MINIMUM">
+		<!-- the minimum duration in game minutes of reading a book in consultant room (1 - 60) -->
+		<Value>10</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MAXIMUM">
+		<!-- the maximum duration in game minutes of reading a book in consultant room (AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MINIMUM - 60) -->
+		<Value>20</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_CONSULTANT_READING_SKILL_POINTS">
+		<!-- skill points (divided among skills as after training session) and experience points for one finished reading in consultant room (0 - no points) -->
+		<Value>3</Value>
+	</GameDBTweakableInt>
+
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS">
 		<!-- skill points of consultant specialization (and experience points) of the consultant for one finished trainee consultation (0 - no points) -->
 		<Value>50</Value>
@@ -169,6 +194,16 @@
 		<!-- ratio (0 - 1) of AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS for consultant with exam level 3 -->
 		<Value>0.66</Value>
 	</GameDBTweakableFloat>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MINIMUM">
+		<!-- the minimum duration in game minutes of one activity (beamer, book, computer, viewer) in training session, then the employee changes activity (1 - 60, 60 = one activity in the whole session) -->
+		<Value>10</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MAXIMUM">
+		<!-- the maximum duration in game minutes of one activity in training session (AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MINIMUM - 60) -->
+		<Value>20</Value>
+	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINING_EXAM_SKILL_PERCENT">
 		<!-- the percentage of training points added to the skill tested in the next trainee exam, the rest is divided equally among other skills,
