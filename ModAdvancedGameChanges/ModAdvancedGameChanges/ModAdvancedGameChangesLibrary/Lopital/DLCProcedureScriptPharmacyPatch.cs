@@ -360,12 +360,7 @@ namespace ModAdvancedGameChanges.Lopital
                 mainCharacter.GetComponent<SpeechComponent>().HideBubble();
                 instance.SwitchState(DLCProcedureScriptPharmacyPatch.STATE_PHARMACIST_QUESTION);
 
-                float actionTime = instance.GetActionTime(
-                    pharmacist,
-                    (int)DayTime.Instance.IngameTimeHoursToRealTimeSeconds(((float)Tweakable.Mod.PharmacyPharmacistQuestionMinutes()) / 60f),
-                    pharmacist.GetComponent<EmployeeComponent>().GetSkillLevel(Skills.Vanilla.DLC_SKILL_LAB_SPECIALIST_SPEC_PHARMACOLOGY));
-
-                instance.SetParam(DLCProcedureScriptPharmacyPatch.PARAM_ACTION_TIME, actionTime);
+                instance.SetQuestionActionTime(pharmacist);
             }
         }
 
@@ -408,12 +403,7 @@ namespace ModAdvancedGameChanges.Lopital
                     mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Answer, -1f);
                     instance.SwitchState(DLCProcedureScriptPharmacyPatch.STATE_CUSTOMER_PAY_FOR_DRUGS);
 
-                    float actionTime = instance.GetActionTime(
-                        pharmacist,
-                        (int)DayTime.Instance.IngameTimeHoursToRealTimeSeconds(((float)Tweakable.Mod.PharmacyPharmacistQuestionMinutes()) / 60f),
-                        pharmacist.GetComponent<EmployeeComponent>().GetSkillLevel(Skills.Vanilla.DLC_SKILL_LAB_SPECIALIST_SPEC_PHARMACOLOGY));
-
-                    instance.SetParam(DLCProcedureScriptPharmacyPatch.PARAM_ACTION_TIME, actionTime);
+                    instance.SetQuestionActionTime(pharmacist);
                 }
             }
         }
@@ -509,8 +499,9 @@ namespace ModAdvancedGameChanges.Lopital
                 mainCharacter.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Happy, 5f);
 
                 instance.SetParam(DLCProcedureScriptPharmacyPatch.PARAM_BUY_RESTRICTED_ITEMS, instance.GetParam(DLCProcedureScriptPharmacyPatch.PARAM_BUY_RESTRICTED_ITEMS) - 1f);
-                
+
                 instance.SwitchState(DLCProcedureScriptPharmacyPatch.STATE_PHARMACIST_QUESTION);
+                instance.SetQuestionActionTime(pharmacist);
             }
         }
 
@@ -520,6 +511,19 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 instance.Leave(true);
             }
+        }
+
+        /// <summary>
+        /// Calculates the time of the pharmacist question. It has to be called for each question, the parameter is shared with searching for a drug.
+        /// </summary>
+        private static void SetQuestionActionTime(this DLCProcedureScriptPharmacy instance, Entity pharmacist)
+        {
+            float actionTime = instance.GetActionTime(
+                pharmacist,
+                (int)DayTime.Instance.IngameTimeHoursToRealTimeSeconds(((float)Tweakable.Mod.PharmacyPharmacistQuestionMinutes()) / 60f),
+                pharmacist.GetComponent<EmployeeComponent>().GetSkillLevel(Skills.Vanilla.DLC_SKILL_LAB_SPECIALIST_SPEC_PHARMACOLOGY));
+
+            instance.SetParam(DLCProcedureScriptPharmacyPatch.PARAM_ACTION_TIME, actionTime);
         }
 
         public static Entity GetAssignedPharmacist(this Entity mainCharacter)
