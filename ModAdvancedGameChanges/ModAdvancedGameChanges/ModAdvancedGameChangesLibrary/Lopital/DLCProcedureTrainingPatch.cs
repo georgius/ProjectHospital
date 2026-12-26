@@ -60,10 +60,10 @@ namespace ModAdvancedGameChanges
 
             if ((employeeComponent == null)
                 || (room == null)
-                || (!room.m_roomPersistentData.m_roomType.Entry.HasTag(Tags.Mod.TraineeWorkspace))
-                || (mainCharacter.GetComponent<BehaviorJanitor>() != null)
-                || (employeeComponent.m_state.m_trainingData.previousActivity == DLCProcedureTrainingPatch.ActivityViewer)
-                || (UnityEngine.Random.Range(0, DLCProcedureTrainingPatch.ActivityCount) != 0))
+                || (!DLCProcedureTrainingPatch.CanStudyOnViewer(mainCharacter, room))
+                || ((!DLCProcedureTrainingPatch.m_viewerRequired)
+                    && ((employeeComponent.m_state.m_trainingData.previousActivity == DLCProcedureTrainingPatch.ActivityViewer)
+                        || (UnityEngine.Random.Range(0, DLCProcedureTrainingPatch.ActivityCount) != 0))))
             {
                 // janitors don't use viewers, vanilla activities
                 return true;
@@ -96,7 +96,7 @@ namespace ModAdvancedGameChanges
 
         /// <summary>
         /// Studying on a viewer (see <see cref="SelectActivityPrefix"/>): the viewer group is turned on while used,
-        /// the session takes the same time as vanilla activities.
+        /// the activity takes the same time as vanilla activities (see <see cref="ScriptUpdatePrefix"/>).
         /// </summary>
         [HarmonyPostfix]
         [HarmonyPatch(typeof(DLCProcedureTraining), nameof(DLCProcedureTraining.ScriptUpdate))]
@@ -152,29 +152,259 @@ namespace ModAdvancedGameChanges
         }
 
         /// <summary>
-        /// Cancels running training session (e.g. consultant called to trainee consultation), the same way as vanilla ends the session:
-        /// used object is released, beamer screen and viewer turned off (when not used by another), rest need restored, script switched to idle
-        /// and the procedure slot of the employee released at once.
+        /// Training session (1 hour) consists of more activities: after random AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MINIMUM - MAXIMUM minutes
+        /// the employee changes activity (when another one is free), the session ends after the whole studied time (without walking).
+        /// Vanilla (and the viewer) ends the activity by STUDY_SESSION_HOURS, so it is set to duration of the current activity while the script is updated
+        /// and set back in <see cref="ScriptUpdateFinalizer"/>; the last activity is ended by vanilla.
         /// </summary>
-        /// <returns>Studied part of the session (0 - 1): time in studying activity / session time, 0 when still going to the activity.</returns>
-        public static float CancelSession(DLCProcedureTraining script)
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(DLCProcedureTraining), nameof(DLCProcedureTraining.ScriptUpdate))]
+        public static void ScriptUpdatePrefix(DLCProcedureTraining __instance, float deltaTime)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            ProcedureScene scene = __instance.m_stateData.m_procedureScene;
+            Entity mainCharacter = scene.MainCharacter;
+            ProcedureComponent procedureComponent = mainCharacter?.GetComponent<ProcedureComponent>();
+
+            if ((procedureComponent == null) || (procedureComponent.m_state.m_currentProcedureScript.GetEntity() != __instance))
+            {
+                // broken script, solved by vanilla
+                return;
+            }
+
+            // vanilla adds the time before it is checked
+            float elapsedHours = DayTime.Instance.RealTimeSecondsToIngameTimeHours(__instance.m_stateData.m_timeInState + deltaTime);
+            float remainingHours = DLCProcedureTrainingPatch.SessionHours - __instance.GetParam(DLCProcedureTrainingPatch.ParamStudiedHours);
+
+            if (__instance.m_stateData.m_state == DLCProcedureTrainingPatch.StateChangingActivity)
+            {
+                DLCProcedureTrainingPatch.UpdateChangingActivity(__instance, elapsedHours >= remainingHours);
+                return;
+            }
+
+            int activity = DLCProcedureTrainingPatch.GetStudiedActivity(__instance);
+            if (activity == DLCProcedureTrainingPatch.ActivityNone)
+            {
+                // going to activity
+                return;
+            }
+
+            float activityHours = __instance.GetParam(DLCProcedureTrainingPatch.ParamActivityHours);
+            if (activityHours <= 0f)
+            {
+                activityHours = DLCProcedureTrainingPatch.GetRandomActivityHours(remainingHours);
+                __instance.SetParam(DLCProcedureTrainingPatch.ParamActivityHours, activityHours);
+            }
+
+            // tolerance: the last activity takes the whole remaining time, small rounding error is not another activity
+            if ((elapsedHours > activityHours) && (activityHours < (remainingHours - DLCProcedureTrainingPatch.HoursTolerance)))
+            {
+                if (DLCProcedureTrainingPatch.FindFreeActivities(__instance).Exists(freeActivity => freeActivity != activity))
+                {
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, changing activity {activity} after {elapsedHours.ToString(System.Globalization.CultureInfo.InvariantCulture)} hours");
+
+                    DLCProcedureTrainingPatch.StopActivity(__instance);
+
+                    // the finished activity is not chosen again (it is not set when all places were occupied at the start)
+                    mainCharacter.GetComponent<EmployeeComponent>().m_state.m_trainingData.previousActivity = activity;
+
+                    __instance.SetParam(DLCProcedureTrainingPatch.ParamStudiedHours, DLCProcedureTrainingPatch.SessionHours - remainingHours + elapsedHours);
+                    __instance.SetParam(DLCProcedureTrainingPatch.ParamActivityHours, 0f);
+                    __instance.SwitchState(DLCProcedureTrainingPatch.StateChangingActivity);
+                    return;
+                }
+
+                // no other place is free, the employee continues and tries it again later
+                activityHours = elapsedHours + DLCProcedureTrainingPatch.GetRandomActivityHours(remainingHours - elapsedHours);
+                __instance.SetParam(DLCProcedureTrainingPatch.ParamActivityHours, activityHours);
+            }
+
+            DLCProcedureTraining.STUDY_SESSION_HOURS = activityHours;
+        }
+
+        /// <summary>
+        /// Sets the vanilla duration of session back (it is static, used also elsewhere), runs also after an exception.
+        /// </summary>
+        [HarmonyFinalizer]
+        [HarmonyPatch(typeof(DLCProcedureTraining), nameof(DLCProcedureTraining.ScriptUpdate))]
+        public static void ScriptUpdateFinalizer()
+        {
+            DLCProcedureTraining.STUDY_SESSION_HOURS = DLCProcedureTrainingPatch.SessionHours;
+        }
+
+        /// <summary>
+        /// Waits until the used object is released (end animation), then releases the old place and goes to another activity.
+        /// </summary>
+        private static void UpdateChangingActivity(DLCProcedureTraining script, bool sessionFinished)
+        {
+            Entity mainCharacter = script.m_stateData.m_procedureScene.MainCharacter;
+
+            if (sessionFinished || (script.m_stateData.m_procedureScene.m_room.GetEntity() == null))
+            {
+                script.SwitchState(DLCProcedureTrainingPatch.StateFinal);
+                return;
+            }
+
+            if (mainCharacter.GetComponent<UseComponent>().IsBusy() || mainCharacter.GetComponent<WalkComponent>().IsBusy())
+            {
+                return;
+            }
+
+            DLCProcedureTrainingPatch.ReleaseUsedObjects(script);
+
+            int previousActivity = mainCharacter.GetComponent<EmployeeComponent>().m_state.m_trainingData.previousActivity;
+            List<int> activities = DLCProcedureTrainingPatch.FindFreeActivities(script);
+            if (activities.Count == 0)
+            {
+                // everything was occupied in the meantime, waiting (it is counted as studying, so the session always ends)
+                return;
+            }
+
+            // vanilla selection fails without any free place for vanilla activity
+            bool vanillaFree = activities.Exists(activity => activity != DLCProcedureTrainingPatch.ActivityViewer);
+            bool anotherVanillaFree = activities.Exists(activity => (activity != DLCProcedureTrainingPatch.ActivityViewer) && (activity != previousActivity));
+            bool viewerFree = activities.Contains(DLCProcedureTrainingPatch.ActivityViewer);
+
+            // time of waiting
+            float waitingHours = DayTime.Instance.RealTimeSecondsToIngameTimeHours(script.m_stateData.m_timeInState);
+            script.SetParam(DLCProcedureTrainingPatch.ParamStudiedHours, script.GetParam(DLCProcedureTrainingPatch.ParamStudiedHours) + waitingHours);
+
+            DLCProcedureTrainingPatch.m_viewerRequired = (!vanillaFree)
+                || (viewerFree && (!anotherVanillaFree) && (previousActivity != DLCProcedureTrainingPatch.ActivityViewer));
+            try
+            {
+                script.SelectActivity();
+            }
+            finally
+            {
+                DLCProcedureTrainingPatch.m_viewerRequired = false;
+            }
+        }
+
+        /// <summary>
+        /// Gets activities (beamer, book, computer, viewer) with a free place for the employee,
+        /// the same conditions as in vanilla SelectActivity and <see cref="SelectActivityPrefix"/>.
+        /// </summary>
+        private static List<int> FindFreeActivities(DLCProcedureTraining script)
+        {
+            Entity mainCharacter = script.m_stateData.m_procedureScene.MainCharacter;
+            Room room = script.m_stateData.m_procedureScene.m_room.GetEntity();
+            List<int> activities = new List<int>();
+
+            if (room == null)
+            {
+                return activities;
+            }
+
+            object[] noReservedChair = new object[] { null };
+
+            if (script.CallMethod<object>("GetBestBeamerChair", noReservedChair) != null)
+            {
+                activities.Add(DLCProcedureTraining.ACTIVITY_BEAMER);
+            }
+
+            if (MapScriptInterface.Instance.FindAllObjectWithTags(room, new string[] { Tags.Vanilla.Bookcase }, AccessRights.STAFF, true).Exists(DLCProcedureTrainingPatch.IsFree)
+                && (script.CallMethod<TileObject>("GetReadingChair", noReservedChair) != null))
+            {
+                activities.Add(DLCProcedureTraining.ACTIVITY_BOOK);
+            }
+
+            List<TileObject> computers = MapScriptInterface.Instance.FindAllObjectWithTags(room, new string[] { Tags.Vanilla.Computer }, AccessRights.STAFF, true)
+                .FindAll(computer => DLCProcedureTrainingPatch.IsFree(computer) && DLCProcedureTrainingPatch.IsFree(EmployeeComponent.GetChairForItem(computer)));
+            if (DLCProcedureTrainingPatch.FilterStudyComputers(script, computers).Count > 0)
+            {
+                activities.Add(DLCProcedureTraining.ACTIVITY_PC);
+            }
+
+            if (DLCProcedureTrainingPatch.CanStudyOnViewer(mainCharacter, room) && (TraineeExamHelper.FindFreeViewers(room).Count > 0))
+            {
+                activities.Add(DLCProcedureTrainingPatch.ActivityViewer);
+            }
+
+            return activities;
+        }
+
+        /// <summary>
+        /// Gets the activity by state of the script, <see cref="ActivityNone"/> when the employee is not studying (e.g. still going to the place).
+        /// </summary>
+        private static int GetStudiedActivity(DLCProcedureTraining script)
+        {
+            switch (script.m_stateData.m_state)
+            {
+                case DLCProcedureTraining.STATE_STAFF_WATCHING_BEAMER:
+                    return DLCProcedureTraining.ACTIVITY_BEAMER;
+                case DLCProcedureTrainingPatch.StateStudyingWithBook:
+                    return DLCProcedureTraining.ACTIVITY_BOOK;
+                case DLCProcedureTraining.STATE_STAFF_STUDYING_PC:
+                    return DLCProcedureTraining.ACTIVITY_PC;
+                case DLCProcedureTrainingPatch.StateUsingViewer:
+                    return DLCProcedureTrainingPatch.ActivityViewer;
+                default:
+                    return DLCProcedureTrainingPatch.ActivityNone;
+            }
+        }
+
+        /// <summary>
+        /// Gets random duration of the next activity in hours. The last activity takes the whole remaining time,
+        /// so that no activity is shorter than the minimum.
+        /// </summary>
+        private static float GetRandomActivityHours(float remainingHours)
+        {
+            float minimumHours = Tweakable.Mod.TrainingActivityMinutesMinimum() / 60f;
+            float maximumHours = Tweakable.Mod.TrainingActivityMinutesMaximum() / 60f;
+
+            if (remainingHours <= maximumHours)
+            {
+                return remainingHours;
+            }
+
+            return UnityEngine.Mathf.Max(minimumHours, UnityEngine.Mathf.Min(UnityEngine.Random.Range(minimumHours, maximumHours), remainingHours - minimumHours));
+        }
+
+        /// <summary>
+        /// Releases objects of the finished activity and clears equipment slots, otherwise the next release would take
+        /// the objects from somebody else. The chair the employee still sits on is released by standing up.
+        /// </summary>
+        private static void ReleaseUsedObjects(DLCProcedureTraining script)
+        {
+            EntityIDPointer<TileObject>[] equipment = script.m_stateData.m_procedureScene.m_equipment;
+            Entity mainCharacter = script.m_stateData.m_procedureScene.MainCharacter;
+            WalkComponent walkComponent = mainCharacter.GetComponent<WalkComponent>();
+
+            for (int i = 0; i < equipment.Length; i++)
+            {
+                TileObject tileObject = equipment[i].GetEntity();
+                if (tileObject != null)
+                {
+                    if (tileObject.Owner == mainCharacter)
+                    {
+                        tileObject.Owner = null;
+                    }
+
+                    if ((tileObject.User == mainCharacter) && (!walkComponent.IsSittingOn(tileObject)))
+                    {
+                        tileObject.User = null;
+                    }
+                }
+
+                equipment[i] = new EntityIDPointer<TileObject>(null);
+            }
+        }
+
+        /// <summary>
+        /// Stops the current activity: used object is interrupted, beamer screen and viewer turned off (when not used by another).
+        /// Objects stay reserved.
+        /// </summary>
+        private static void StopActivity(DLCProcedureTraining script)
         {
             ProcedureScene scene = script.m_stateData.m_procedureScene;
             Entity mainCharacter = scene.MainCharacter;
             Room room = scene.m_room.GetEntity();
             string state = script.m_stateData.m_state;
-
-            float fraction = 0f;
-            switch (state)
-            {
-                case DLCProcedureTraining.STATE_STAFF_WATCHING_BEAMER:
-                case DLCProcedureTraining.STATE_STAFF_STUDYING_PC:
-                case DLCProcedureTrainingPatch.StateStudyingWithBook:
-                case DLCProcedureTrainingPatch.StateUsingViewer:
-                    // vanilla resets time in state when the activity starts, so it is the studied time
-                    fraction = UnityEngine.Mathf.Clamp01(DayTime.Instance.RealTimeSecondsToIngameTimeHours(script.m_stateData.m_timeInState) / DLCProcedureTraining.STUDY_SESSION_HOURS);
-                    break;
-            }
 
             switch (state)
             {
@@ -205,6 +435,37 @@ namespace ModAdvancedGameChanges
             }
 
             mainCharacter.GetComponent<SpeechComponent>()?.HideBubble();
+        }
+
+        /// <summary>
+        /// Cancels running training session (e.g. consultant called to trainee consultation), the same way as vanilla ends the session:
+        /// used object is released, beamer screen and viewer turned off (when not used by another), rest need restored, script switched to idle
+        /// and the procedure slot of the employee released at once.
+        /// </summary>
+        /// <returns>Studied part of the session (0 - 1): time in all studying activities / session time, 0 when still going to the first activity.</returns>
+        public static float CancelSession(DLCProcedureTraining script)
+        {
+            ProcedureScene scene = script.m_stateData.m_procedureScene;
+            Entity mainCharacter = scene.MainCharacter;
+            string state = script.m_stateData.m_state;
+
+            // finished activities
+            float studiedHours = script.GetParam(DLCProcedureTrainingPatch.ParamStudiedHours);
+            switch (state)
+            {
+                case DLCProcedureTraining.STATE_STAFF_WATCHING_BEAMER:
+                case DLCProcedureTraining.STATE_STAFF_STUDYING_PC:
+                case DLCProcedureTrainingPatch.StateStudyingWithBook:
+                case DLCProcedureTrainingPatch.StateUsingViewer:
+                case DLCProcedureTrainingPatch.StateChangingActivity:
+                    // vanilla resets time in state when the activity starts, so it is the studied time
+                    studiedHours += DayTime.Instance.RealTimeSecondsToIngameTimeHours(script.m_stateData.m_timeInState);
+                    break;
+            }
+
+            float fraction = UnityEngine.Mathf.Clamp01(studiedHours / DLCProcedureTrainingPatch.SessionHours);
+
+            DLCProcedureTrainingPatch.StopActivity(script);
 
             // vanilla final state: release used objects, restore rest need, switch to idle
             script.CallMethod("ClearUsedObjects");
@@ -245,6 +506,33 @@ namespace ModAdvancedGameChanges
             return false;
         }
 
+        /// <summary>
+        /// Viewers are only in trainee room, janitors do not use them.
+        /// </summary>
+        private static bool CanStudyOnViewer(Entity employee, Room room)
+        {
+            return room.m_roomPersistentData.m_roomType.Entry.HasTag(Tags.Mod.TraineeWorkspace)
+                && (employee.GetComponent<BehaviorJanitor>() == null);
+        }
+
+        private static bool IsFree(TileObject tileObject)
+        {
+            return (tileObject != null) && (tileObject.Owner == null) && (tileObject.User == null);
+        }
+
+        // vanilla duration of session (DLCProcedureTraining.STUDY_SESSION_HOURS)
+        private const float SessionHours = 1f;
+        private const float HoursTolerance = 0.001f;
+
+        // script parameters (saved with the game, vanilla uses 0 - 4)
+        private const int ParamStudiedHours = 10;
+        private const int ParamActivityHours = 11;
+
+        // viewer has to be selected by SelectActivityPrefix, nothing else is free
+        private static bool m_viewerRequired = false;
+
+        private const int ActivityNone = 0;
+
         // training activity: studying on a viewer (vanilla: 1 beamer, 2 book, 3 computer)
         private const int ActivityViewer = 4;
         private const int ActivityCount = 4;
@@ -257,6 +545,7 @@ namespace ModAdvancedGameChanges
         // script states (saved with the game)
         private const string StateGoingToViewer = "AGC_GOING_TO_VIEWER";
         private const string StateUsingViewer = "AGC_STUDYING_VIEWER";
+        private const string StateChangingActivity = "AGC_CHANGING_ACTIVITY";
         private const string StateFinal = "FINAL_STATE";
 
         // vanilla state without public constant

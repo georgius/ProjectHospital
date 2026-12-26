@@ -642,6 +642,16 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_RATIO(examLevel)).Value;
             }
 
+            public static int TrainingActivityMinutesMinimum()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MINIMUM).Value;
+            }
+
+            public static int TrainingActivityMinutesMaximum()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MAXIMUM).Value;
+            }
+
             public static int TrainingExamSkillPercent()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINING_EXAM_SKILL_PERCENT).Value;

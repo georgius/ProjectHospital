@@ -38,6 +38,7 @@
             public const string ThermalCycler = "pcr";
             public const string MedicalFridge = "medical_fridge";
             public const string BeamerScreen = "ui_beamer_screen";
+            public const string Bookcase = "ui_bookcase";
             public const string Cafeteria = "cafeteria";
             public const string CafeteriaBoard = "ui_cafeteria_board";
             public const string ChairOffice = "ui_chair_office";

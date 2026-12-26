@@ -182,6 +182,8 @@
             /// <summary>Exam levels of consultant with reduced consultation points (1 - 3).</summary>
             public const int ConsultationConsultantReducedLevels = 3;
 
+            public const string AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MINIMUM = "AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MINIMUM";
+            public const string AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MAXIMUM = "AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MAXIMUM";
             public const string AGC_TWEAKABLE_TRAINING_EXAM_SKILL_PERCENT = "AGC_TWEAKABLE_TRAINING_EXAM_SKILL_PERCENT";
             public const string AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS = "AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS";
 

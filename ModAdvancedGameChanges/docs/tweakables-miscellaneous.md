@@ -24,6 +24,8 @@ The tweakable `AGC_TWEAKABLE_ENABLE_EXTRA_LEVELING_PERCENT` is described in [Non
 | AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_1_RATIO | float | 0.33 | 0 | 1 | The ratio of `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS` the consultant with exam level 1 gets (exam levels 4 and 5 get full points). See [Consultation](#consultation). |
 | AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_2_RATIO | float | 0.5 | 0 | 1 | The ratio of `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS` the consultant with exam level 2 gets. |
 | AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_3_RATIO | float | 0.66 | 0 | 1 | The ratio of `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS` the consultant with exam level 3 gets. |
+| AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MINIMUM | int | 10 | 1 | 60 | The minimum duration in game minutes of one activity in a training session (also in vanilla paid training), 60 = one activity in the whole session. See [Activities](#activities). |
+| AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MAXIMUM | int | 20 | AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MINIMUM | 60 | The maximum duration in game minutes of one activity in a training session. See [Activities](#activities). |
 | AGC_TWEAKABLE_TRAINING_EXAM_SKILL_PERCENT | int | 70 | 0 | 100 | The percentage of training points, which are added to the skill tested in the next trainee exam, when no trained skill is selected. The rest is divided equally among other skills. See [Training](#training). |
 | AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS | int | 10 | 1 | | The base value of skill points for trainees in *Training department*, added after each training session. See [Training](#training). |
 
@@ -93,7 +95,7 @@ Once per shift (so once per day) a trainee in a training workspace has a **consu
   not in training, without own pending or scheduled exam and not needed in an exam committee; with more free consultants the one with the highest level is chosen,
 - when no consultant is idle, a consultant in his/her own training session in the Trainee room (see above) is called (the same conditions, the highest level is chosen):
   the session is cancelled and the studied part is evaluated as a training session (see below) with the points multiplied by the studied part
-  (time spent in the studying activity / session time, nothing while still going to it), then the consultant goes to the consultation; after it the consultant returns to the desk,
+  (time spent in all studying activities of the session / session time, nothing while still going to the first one), then the consultant goes to the consultation; after it the consultant returns to the desk,
 - the consultant takes the chair at the table with a printer, the trainee the chair at a table mess (the same as committee chairman and trainee in the exam),
 - the consultation takes one training session (1 game hour) from the moment both sit: the consultant explains and the trainee asks (bubbles), the consultant turns on all beamer screens in the room,
   the computer at the consultant's chair is turned on and the consultant works on it from time to time, and the trainee uses X-ray, radiology and pathology viewers in the room
@@ -148,3 +150,13 @@ When a training session of an employee in training workspace or Consultant room 
    the level or the specialization is applied after passing the exam, see [Trainee exam](trainee-exam.md#level-up-after-exam).
 
 With default value, the trainee gets on average 15 skill points per session without supervisor, and about 37 skill points per session with supervisor with skill level 5.
+
+### Activities
+A training session takes 1 game hour of studying (as in vanilla), but the employee does not spend it with one activity. After a random time between `AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MINIMUM` and `AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MAXIMUM` game minutes
+he/she changes to another one (beamer, book, computer, viewer), e.g. 15 minutes computer, 12 minutes book, 18 minutes beamer and 15 minutes X-ray viewer:
+- the same activity is not chosen twice in a row when a place for another one is free,
+- when no place for another activity is free, the employee continues with the current one and tries it again after the next random time,
+- the last activity takes the whole remaining time, when it is not longer than the maximum; no activity is planned shorter than the minimum, except the rest of the session when both values are close to each other,
+- walking between activities is not counted in the hour, so the session takes a little longer; points, price and count of hours do not change.
+
+It applies to trainees, consultants and also to vanilla paid training. A trainee consultation is not affected.

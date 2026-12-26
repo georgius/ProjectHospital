@@ -705,6 +705,31 @@ namespace ModAdvancedGameChanges
 
             new TweakableValidation(() =>
             {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MINIMUM);
+                if (value.Value < 1)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MINIMUM}' must be greater than 0.");
+                }
+                if (value.Value > 60)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MINIMUM}' must be less than or equal to 60.");
+                }
+            }),
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MAXIMUM);
+                if (value.Value < Tweakable.Mod.TrainingActivityMinutesMinimum())
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MAXIMUM}' must be greater than or equal to {Tweakable.Mod.TrainingActivityMinutesMinimum().ToString(CultureInfo.InvariantCulture)}.");
+                }
+                if (value.Value > 60)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MAXIMUM}' must be less than or equal to 60.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
                 var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINING_EXAM_SKILL_PERCENT);
                 if (value.Value < 0)
                 {
