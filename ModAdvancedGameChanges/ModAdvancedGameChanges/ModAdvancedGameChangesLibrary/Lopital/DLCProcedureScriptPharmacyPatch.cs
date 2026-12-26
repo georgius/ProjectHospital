@@ -133,6 +133,12 @@ namespace ModAdvancedGameChanges.Lopital
                 case DLCProcedureScriptPharmacyPatch.STATE_PHARMACIST_GOING_TO_WORKPLACE:
                     DLCProcedureScriptPharmacyPatch.UpdateStatePharmacistGoingToWorkplace(__instance);
                     break;
+                case DLCProcedureScriptPharmacyPatch.STATE_PHARMACIST_FULFILLING_NEEDS:
+                    DLCProcedureScriptPharmacyPatch.UpdateStatePharmacistFulfillingNeeds(__instance);
+                    break;
+                case DLCProcedureScriptPharmacyPatch.STATE_PHARMACIST_RETURNING_FROM_NEEDS:
+                    DLCProcedureScriptPharmacyPatch.UpdateStatePharmacistReturningFromNeeds(__instance);
+                    break;
                 case DLCProcedureScriptPharmacyPatch.STATE_CUSTOMER_PAY_FOR_DRUGS:
                     DLCProcedureScriptPharmacyPatch.UpdateStateCustomerPayForDrugs(__instance);
                     break;
@@ -500,6 +506,61 @@ namespace ModAdvancedGameChanges.Lopital
 
                 instance.SetParam(DLCProcedureScriptPharmacyPatch.PARAM_BUY_RESTRICTED_ITEMS, instance.GetParam(DLCProcedureScriptPharmacyPatch.PARAM_BUY_RESTRICTED_ITEMS) - 1f);
 
+                if ((instance.GetParam(DLCProcedureScriptPharmacyPatch.PARAM_BUY_RESTRICTED_ITEMS) > 0f)
+                    && instance.TryToFulfillCriticalNeed(pharmacist, 0))
+                {
+                    // customer waits at the counter, needs before the payment are fulfilled before the report
+                    instance.SwitchState(DLCProcedureScriptPharmacyPatch.STATE_PHARMACIST_FULFILLING_NEEDS);
+                    return;
+                }
+
+                instance.SwitchState(DLCProcedureScriptPharmacyPatch.STATE_PHARMACIST_QUESTION);
+                instance.SetQuestionActionTime(pharmacist);
+            }
+        }
+
+        /// <summary>
+        /// Plans the next critical need of the pharmacist between two drugs, each need only once in one break. No need is started when the shift is over:
+        /// the pharmacist goes home after the customer and the next shift waits for the workplace.
+        /// </summary>
+        private static bool TryToFulfillCriticalNeed(this DLCProcedureScriptPharmacy instance, Entity pharmacist, int finishedNeeds)
+        {
+            if (BehaviorLabSpecialistPatch.IsShiftOver(pharmacist.GetComponent<EmployeeComponent>())
+                || (!ReportHelper.PlanNextCriticalNeed(pharmacist, ref finishedNeeds, "between drugs")))
+            {
+                return false;
+            }
+
+            instance.SetParam(DLCProcedureScriptPharmacyPatch.PARAM_FINISHED_NEEDS, finishedNeeds);
+            return true;
+        }
+
+        public static void UpdateStatePharmacistFulfillingNeeds(DLCProcedureScriptPharmacy instance)
+        {
+            Entity pharmacist = instance.m_stateData.m_procedureScene.MainCharacter.GetAssignedPharmacist();
+
+            // need procedure is running in the procedure slot of the pharmacist
+            if (pharmacist.GetComponent<ProcedureComponent>().IsBusy()
+                || instance.TryToFulfillCriticalNeed(pharmacist, (int)instance.GetParam(DLCProcedureScriptPharmacyPatch.PARAM_FINISHED_NEEDS)))
+            {
+                return;
+            }
+
+            pharmacist.GetComponent<WalkComponent>().GoSit(pharmacist.GetComponent<EmployeeComponent>().GetWorkChair(), MovementType.WALKING);
+            instance.SwitchState(DLCProcedureScriptPharmacyPatch.STATE_PHARMACIST_RETURNING_FROM_NEEDS);
+        }
+
+        public static void UpdateStatePharmacistReturningFromNeeds(DLCProcedureScriptPharmacy instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+            Entity pharmacist = mainCharacter.GetAssignedPharmacist();
+
+            if (!pharmacist.GetComponent<WalkComponent>().IsBusy())
+            {
+                pharmacist.GetComponent<AnimModelComponent>().SetDirection(pharmacist.GetComponent<BehaviorLabSpecialist>().GetInteractionOrientationSelf(mainCharacter));
+                pharmacist.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Question, -1f);
+                pharmacist.GetComponent<SpeechComponent>().PlayDialogue(Dialogues.Vanilla.StaffStatement);
+
                 instance.SwitchState(DLCProcedureScriptPharmacyPatch.STATE_PHARMACIST_QUESTION);
                 instance.SetQuestionActionTime(pharmacist);
             }
@@ -714,6 +775,8 @@ namespace ModAdvancedGameChanges.Lopital
         public const string STATE_PHARMACIST_SEARCHING_DRUG_SHELF = "STATE_PHARMACIST_SEARCHING_DRUG_SHELF";
         public const string STATE_PHARMACIST_USING_DRUG_SHELF = "STATE_PHARMACIST_USING_DRUG_SHELF";
         public const string STATE_PHARMACIST_GOING_TO_WORKPLACE = "STATE_PHARMACIST_GOING_TO_WORKPLACE";
+        public const string STATE_PHARMACIST_FULFILLING_NEEDS = "STATE_PHARMACIST_FULFILLING_NEEDS";
+        public const string STATE_PHARMACIST_RETURNING_FROM_NEEDS = "STATE_PHARMACIST_RETURNING_FROM_NEEDS";
         public const string STATE_CUSTOMER_PAY_FOR_DRUGS = "STATE_CUSTOMER_PAY_FOR_DRUGS";
 
         public const int PARAM_PAY = 0;
@@ -721,5 +784,7 @@ namespace ModAdvancedGameChanges.Lopital
         public const int PARAM_MAX_WAIT_TIME = 2;
         public const int PARAM_BUY_RESTRICTED_ITEMS = 3;
         public const int PARAM_ACTION_TIME = 4;
+        // bit for each need, for which the need procedure was already started in the current break
+        public const int PARAM_FINISHED_NEEDS = 5;
     }
 }

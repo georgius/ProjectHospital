@@ -40,6 +40,7 @@
 
                 public static class PharmacyReport
                 {
+                    public const string AGC_EMPLOYEE_STATE_PHARMACY_NEEDS_BETWEEN_DRUGS = "AGC_EMPLOYEE_STATE_PHARMACY_NEEDS_BETWEEN_DRUGS";
                     public const string AGC_EMPLOYEE_STATE_PHARMACY_REPORT = "AGC_EMPLOYEE_STATE_PHARMACY_REPORT";
                     public const string AGC_EMPLOYEE_STATE_PHARMACY_REPORT_PATIENT = "AGC_EMPLOYEE_STATE_PHARMACY_REPORT_PATIENT";
                     public const string AGC_EMPLOYEE_STATE_PHARMACY_REPORT_NEEDS = "AGC_EMPLOYEE_STATE_PHARMACY_REPORT_NEEDS";

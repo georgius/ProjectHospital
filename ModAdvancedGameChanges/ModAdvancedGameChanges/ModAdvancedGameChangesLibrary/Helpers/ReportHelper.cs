@@ -3,6 +3,7 @@ using Lopital;
 using ModAdvancedGameChanges.Lopital;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace ModAdvancedGameChanges.Helpers
 {
@@ -98,8 +99,9 @@ namespace ModAdvancedGameChanges.Helpers
         /// <summary>
         /// Plans the need procedure of the employee, see <see cref="StartPlannedNeedProcedures"/>.
         /// </summary>
+        /// <param name="reason">When the need is fulfilled, only for the log.</param>
         /// <returns><c>false</c> when the need can not be fulfilled now.</returns>
-        public static bool PlanNeedProcedure(Entity employee, Need need)
+        private static bool PlanNeedProcedure(Entity employee, Need need, string reason)
         {
             GameDBProcedure procedure = need.m_gameDBNeed.Entry.Procedure;
 
@@ -111,10 +113,36 @@ namespace ModAdvancedGameChanges.Helpers
                 return false;
             }
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, fulfilling critical need {need.m_gameDBNeed.Entry.DatabaseID} before report, need value {need.m_currentValue.ToString(CultureInfo.InvariantCulture)}");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, fulfilling critical need {need.m_gameDBNeed.Entry.DatabaseID} {reason}, need value {need.m_currentValue.ToString(CultureInfo.InvariantCulture)}");
 
             ReportHelper.m_plannedNeedProcedures.Add(new PlannedNeedProcedure() { Employee = employee, Procedure = procedure });
             return true;
+        }
+
+        /// <summary>
+        /// Plans the highest critical need of the employee, which was not fulfilled yet. The employee has to be overridden by script.
+        /// </summary>
+        /// <param name="finishedNeeds">Bit for each need, for which the need procedure was already started.</param>
+        /// <param name="reason">When the need is fulfilled, only for the log.</param>
+        /// <returns><c>false</c> when there is no other critical need, which can be fulfilled now.</returns>
+        public static bool PlanNextCriticalNeed(Entity employee, ref int finishedNeeds, string reason)
+        {
+            List<Need> needs = employee.GetComponent<MoodComponent>().m_state.m_needs;
+
+            foreach (Need need in needs.OrderByDescending(n => n.m_currentValue))
+            {
+                int needFlag = 1 << needs.IndexOf(need);
+
+                if ((need.m_currentValue >= Tweakable.Mod.FulfillNeedsThresholdCritical())
+                    && ((finishedNeeds & needFlag) == 0)
+                    && ReportHelper.PlanNeedProcedure(employee, need, reason))
+                {
+                    finishedNeeds |= needFlag;
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

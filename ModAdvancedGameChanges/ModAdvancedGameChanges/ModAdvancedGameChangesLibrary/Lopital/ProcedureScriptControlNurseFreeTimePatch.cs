@@ -726,6 +726,7 @@ namespace ModAdvancedGameChanges.Lopital
                 || (character.GetComponent<BehaviorNurse>()?.m_state.m_nurseState == NurseState.FulfillingNeeds)
                 || (character.GetComponent<BehaviorLabSpecialist>()?.m_state.m_labSpecialistState == LabSpecialistState.FulfillingNeeds)
                 || (ReportHelper.GetReport(character) != null)
+                || PharmacyHelper.IsFulfillingNeedsBetweenDrugs(character)
                 || (character.GetComponent<BehaviorJanitor>()?.m_state.m_janitorState == BehaviorJanitorState.FulfillingNeeds);
         }
 
