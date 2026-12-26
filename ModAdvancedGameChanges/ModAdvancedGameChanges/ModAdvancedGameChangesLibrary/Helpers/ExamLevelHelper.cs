@@ -161,6 +161,76 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Random luck of trainee for the whole exam: from -AGC_TWEAKABLE_TRAINEE_EXAM_LUCK_PERCENT to +AGC_TWEAKABLE_TRAINEE_EXAM_LUCK_PERCENT as ratio (10 % = 0.1).
+        /// </summary>
+        public static float GetRandomExamLuck()
+        {
+            float maximumLuck = Tweakable.Mod.TraineeExamLuckPercent() / 100f;
+            return UnityEngine.Random.Range(-maximumLuck, maximumLuck);
+        }
+
+        /// <summary>
+        /// Adds trainee's luck to the exam skill ratio (see <see cref="GetExamSkillRatio"/>), the result is 0 - 1.
+        /// The trainee with skill level at the target or above (ratio 1) has no bad luck.
+        /// </summary>
+        public static float ApplyExamLuck(float skillRatio, float luck)
+        {
+            return (skillRatio >= 1f) ? 1f : UnityEngine.Mathf.Clamp01(skillRatio + luck);
+        }
+
+        /// <summary>
+        /// Probability (0 - 100 %) that the employee passes the next trainee exam, by the level of the tested skill and the range of luck
+        /// (see <see cref="GetRandomExamLuck"/>), random rounding of points is not included.
+        /// </summary>
+        public static float GetExamPassProbabilityPercent(EmployeeComponent instance)
+        {
+            float skillRatio = ExamLevelHelper.GetExamSkillRatio(instance);
+            float maximumLuck = Tweakable.Mod.TraineeExamLuckPercent() / 100f;
+            // luck needed to pass
+            float neededLuck = (Tweakable.Mod.TraineeExamPassPercent() / 100f) - skillRatio;
+
+            if (skillRatio >= 1f)
+            {
+                // no bad luck
+                return 100f;
+            }
+
+            if (maximumLuck <= 0f)
+            {
+                return (neededLuck <= 0f) ? 100f : 0f;
+            }
+
+            return UnityEngine.Mathf.Clamp01((maximumLuck - neededLuck) / (2f * maximumLuck)) * 100f;
+        }
+
+        /// <summary>
+        /// Checks if the employee has at least AGC_TWEAKABLE_TRAINEE_EXAM_MINIMUM_PASS_PROBABILITY_PERCENT probability to pass the next trainee exam.
+        /// </summary>
+        public static bool IsExamPassProbable(EmployeeComponent instance)
+        {
+            // tolerance for rounding of float numbers
+            return (ExamLevelHelper.GetExamPassProbabilityPercent(instance) + 0.01f) >= Tweakable.Mod.TraineeExamMinimumPassProbabilityPercent();
+        }
+
+        /// <summary>
+        /// Minimum level of the tested skill, with which the next trainee exam is planned (inverse of <see cref="GetExamPassProbabilityPercent"/>
+        /// for AGC_TWEAKABLE_TRAINEE_EXAM_MINIMUM_PASS_PROBABILITY_PERCENT), at most the target skill level.
+        /// </summary>
+        public static float GetExamMinimumSkillLevel(int examLevel)
+        {
+            float minimumProbability = Tweakable.Mod.TraineeExamMinimumPassProbabilityPercent() / 100f;
+            if (minimumProbability <= 0f)
+            {
+                return Skills.SkillLevelMinimum;
+            }
+
+            float maximumLuck = Tweakable.Mod.TraineeExamLuckPercent() / 100f;
+            float skillRatio = UnityEngine.Mathf.Clamp01((Tweakable.Mod.TraineeExamPassPercent() / 100f) + (maximumLuck * ((2f * minimumProbability) - 1f)));
+
+            return Skills.SkillLevelMinimum + (skillRatio * (examLevel - Skills.SkillLevelMinimum));
+        }
+
+        /// <summary>
         /// Next exam level, which can be reached with trainee exam, or 0 when the employee is on maximum level.
         /// </summary>
         public static int GetNextExamLevel(EmployeeComponent instance)

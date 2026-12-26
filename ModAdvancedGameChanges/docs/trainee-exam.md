@@ -39,7 +39,7 @@ The values can be changed in `ModSatisfactionModifiers.xml`.
   (nurse, lab specialist or janitor with specialization or with points at least `LEVEL_POINTS_1` on first level has exam level 2,
   with points at least `LEVEL_POINTS_3` on second level has exam level 4),
 - the employee gains points as usual, but the level and specializations do not change; the points never exceed the points of the next exam level (points above it are lost), so no level is skipped before passing the exam; the same limit applies always, also without open *Training department* and on maximum level (a clinic employee on allowed level does not gain points at all and never takes an exam),
-- when the points are enough for the next exam level, the exam is pending,
+- when the points are enough for the next exam level and the employee has enough probability to pass (see [Minimum probability to pass](#minimum-probability-to-pass)), the exam is pending,
 - after a passed exam (any result except *failed*, see [Evaluation](#evaluation)) the employee gets the next exam level (one level per exam):
   - real level (doctors, exam level 3 and 5 of other employees): the level up is applied the same way as without exam (points are reset to 0, the level up notification is shown),
   - second specialization of doctor (exam level 4) is random from second specializations of doctor's department; a department without them (e.g. *Training department*) uses the department of doctor's first specialization, or *Emergency* department,
@@ -75,7 +75,7 @@ After a failed exam the employee cannot take the exam for 7 game days, shown in 
 (satisfaction modifiers `AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_7` till `AGC_SAT_MOD_TRAINEE_EXAM_RETAKE_DAYS_1`, kept with saved game).
 The failed exam disappoints the employee: the satisfaction is -14 on the first day (7 remaining days) and improves by 2 each day (-2 on the last day),
 the values can be changed in `ModSatisfactionModifiers.xml`.
-The remaining days are counted down at the start of each day, after the last day the exam is pending again (the employee keeps the points)
+The remaining days are counted down at the start of each day, after the last day the exam is pending again (the employee keeps the points), when the employee has enough [probability to pass](#minimum-probability-to-pass),
 and scheduled for the next shift.
 
 The scheduled exam is taken also when it was interrupted (see [Interruption](#interruption)):
@@ -86,6 +86,29 @@ The scheduled exam is taken also when it was interrupted (see [Interruption](#in
   then he/she returns to work. Without any exam room the employee keeps working.
 
 The employee is called trainee in the exam, also when he/she is not in *Training department*.
+
+## Minimum probability to pass
+The exam is not planned (not pending, no notification) until the probability to pass it is at least `AGC_TWEAKABLE_TRAINEE_EXAM_MINIMUM_PASS_PROBABILITY_PERCENT` (default 25 %, 0 = always planned).
+The employee works and trains as usual meanwhile, keeps the points (points above the next exam level are lost) and improves the skills.
+The probability is checked when the employee gains experience points, when the shift changes and after the last day of waiting for retake.
+
+The probability is calculated from the skill ratio of the tested skill (see [Evaluation](#evaluation)), `AGC_TWEAKABLE_TRAINEE_EXAM_PASS_PERCENT` and `AGC_TWEAKABLE_TRAINEE_EXAM_LUCK_PERCENT`:
+(skill ratio + luck − pass) / (2 × luck), limited to 0 - 100 %. It is 100 % with the tested skill at the target level or above.
+Without luck (0) it is 100 % with skill ratio at least `AGC_TWEAKABLE_TRAINEE_EXAM_PASS_PERCENT`, otherwise 0 %. Random rounding of points is not included.
+
+With default values the exam is planned from this level of the tested skill (the skill panel shows skill level 1 - 5 as 0 - 100 %):
+
+| Exam level | Minimum skill level | In skill panel |
+| :-- | :-- | :-- |
+| 2 | 1.70 | 18 % |
+| 3 | 2.40 | 35 % |
+| 4 | 3.10 | 53 % |
+| 5 | 3.80 | 70 % |
+
+An employee with enough points, but without enough skill, has the last line in the satisfaction tooltip *not enough skill for trainee exam: \<skill\> \<level\> %, minimum \<minimum\> %*
+(the tested skill in percent as in the skill panel). It is calculated when the tooltip is shown, it is not shown while waiting for the retake after a failed exam.
+
+An exam already scheduled in an older saved game is taken regardless of the probability.
 
 ## Waiting at workplace
 The trainee returns to his/her workplace and waits there until a free exam room and the whole committee are available.
@@ -249,11 +272,16 @@ Training without a selected skill prefers the tested skill (see [Training](tweak
 The target skill level is the exam level (e.g. 2.0 for exam level 2). The **skill ratio** is (skill level − 1) / (exam level − 1),
 from 0 (skill level 1.0) to 1 (skill level at the target or above).
 
-After each exam question every committee member (chief, consultant and pedestrians) gives the trainee `AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS` × skill ratio points,
-randomly rounded down or up (e.g. 3.4 gives 3 points with 60 % chance and 4 points with 40 % chance), so the expected exam result is the skill ratio
+The trainee has **luck** for the whole exam: a random value from -`AGC_TWEAKABLE_TRAINEE_EXAM_LUCK_PERCENT` to +`AGC_TWEAKABLE_TRAINEE_EXAM_LUCK_PERCENT` (default 10 %),
+chosen when the exam room and the committee are reserved, and added to the skill ratio (the result is limited to 0 - 1).
+A trainee with the skill level at the target or above has no bad luck, the skill ratio stays 1.
+The luck is kept with saved game, an exam started again after an interruption has new luck.
+
+After each exam question every committee member (chief, consultant and pedestrians) gives the trainee `AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS` × skill ratio (with luck) points,
+randomly rounded down or up (e.g. 3.4 gives 3 points with 60 % chance and 4 points with 40 % chance), so the expected exam result is the skill ratio with luck
 (see [Miscellaneous tweakables](tweakables-miscellaneous.md)). Breaks give no points.
 
-The skill level needed for the result with default percentages:
+The skill level needed for the result with default percentages and neutral luck:
 
 | Exam level | Passed (75 %) | *magna cum laude* (85 %) | *summa cum laude* (95 %) |
 | :-- | :-- | :-- | :-- |
@@ -261,6 +289,15 @@ The skill level needed for the result with default percentages:
 | 3 | 2.50 | 2.70 | 2.90 |
 | 4 | 3.25 | 3.55 | 3.85 |
 | 5 | 4.00 | 4.40 | 4.80 |
+
+The skill level needed for the chance to pass with default percentages and luck 10 % (approximately, without rounding of points):
+
+| Exam level | 0 % | 25 % | 50 % | 75 % | 100 % |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| 2 | 1.65 | 1.70 | 1.75 | 1.80 | 1.85 |
+| 3 | 2.30 | 2.40 | 2.50 | 2.60 | 2.70 |
+| 4 | 2.95 | 3.10 | 3.25 | 3.40 | 3.55 |
+| 5 | 3.60 | 3.80 | 4.00 | 4.20 | 4.40 |
 
 The maximum points of the exam are exam questions × 4 committee members × `AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS`,
 with default values 20 × 4 × 5 = 400 points for first specialization and 40 × 4 × 5 = 800 points for second specialization.
@@ -312,6 +349,6 @@ After a failed exam, *Ready for exam* is shown again when the exam is pending ag
 The trainee's rating is the gained exam points in percent of the maximum points of finished exam questions (see [Evaluation](#evaluation)), *-* before the first question is finished.
 
 ## Saved game
-The pending and scheduled exam, the committee marks of chiefs and consultants, the exam state (including count of finished exam questions, gained exam points and trainee's use of a viewer), the reserved exam room and the committee are kept with saved game.
+The pending and scheduled exam, the committee marks of chiefs and consultants, the exam state (including count of finished exam questions, gained exam points, luck and trainee's use of a viewer), the reserved exam room and the committee are kept with saved game.
 Working on computer is not kept, after loading the game committee members start working on computer again randomly.
 A chief in training waiting for the exam is not kept, after loading the game he/she takes one more training session and then waits again.

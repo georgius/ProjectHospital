@@ -168,6 +168,7 @@
     <Compile Include="ModAdvancedGameChanges.cs" />
     <Compile Include="ObjectMoverPatch.cs" />
     <Compile Include="PatientsTablePatch.cs" />
+    <Compile Include="PersonalInfoPanelControllerPatch.cs" />
     <Compile Include="PopupPanelControllerPatch.cs" />
     <Compile Include="SelectSpecializationFloatingControllerPatch.cs" />
     <Compile Include="Constants\Perks.cs" />

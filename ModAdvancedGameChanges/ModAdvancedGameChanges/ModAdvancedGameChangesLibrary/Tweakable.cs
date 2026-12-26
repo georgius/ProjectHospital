@@ -609,6 +609,16 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS).Value;
             }
 
+            public static int TraineeExamLuckPercent()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_LUCK_PERCENT).Value;
+            }
+
+            public static int TraineeExamMinimumPassProbabilityPercent()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_MINIMUM_PASS_PROBABILITY_PERCENT).Value;
+            }
+
             public static int TraineeExamPassPercent()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINEE_EXAM_PASS_PERCENT).Value;

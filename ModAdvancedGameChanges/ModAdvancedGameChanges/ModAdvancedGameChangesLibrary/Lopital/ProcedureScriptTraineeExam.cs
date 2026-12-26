@@ -449,22 +449,24 @@ namespace ModAdvancedGameChanges.Lopital
                 int finishedQuestions = (int)this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_FINISHED_QUESTIONS];
                 int questionsCount = this.GetExamQuestionsCount();
 
-                // each committee member gives the trainee points by trainee's exam skill ratio (see ExamLevelHelper.GetExamSkillRatio),
+                // each committee member gives the trainee points by trainee's exam skill ratio with luck (see ExamLevelHelper.GetExamSkillRatio, ExamLevelHelper.ApplyExamLuck),
                 // AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS x ratio rounded randomly down or up (the expected value is exactly the ratio of maximum points)
                 int maximumQuestionPoints = Tweakable.Mod.TraineeExamQuestionPoints();
                 EmployeeComponent employeeComponent = mainCharacter.GetComponent<EmployeeComponent>();
                 int examLevel = ExamLevelHelper.GetNextExamLevel(employeeComponent);
                 Skill examSkill = ExamLevelHelper.GetExamSkill(employeeComponent, examLevel);
                 float skillRatio = ExamLevelHelper.GetExamSkillRatio(employeeComponent);
+                float luck = this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_EXAM_LUCK];
+                float pointsRatio = ExamLevelHelper.ApplyExamLuck(skillRatio, luck);
                 int questionPoints = 0;
                 for (int i = 0; i < TraineeExamHelper.CommitteeSize; i++)
                 {
-                    int memberPoints = UnityEngine.Mathf.FloorToInt((maximumQuestionPoints * skillRatio) + UnityEngine.Random.value);
+                    int memberPoints = UnityEngine.Mathf.FloorToInt((maximumQuestionPoints * pointsRatio) + UnityEngine.Random.value);
                     questionPoints += UnityEngine.Mathf.Clamp(memberPoints, 0, maximumQuestionPoints);
                 }
                 this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_EXAM_POINTS] += questionPoints;
 
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, exam question {finishedQuestions.ToString(CultureInfo.InvariantCulture)} of {questionsCount.ToString(CultureInfo.InvariantCulture)} finished, exam level {examLevel.ToString(CultureInfo.InvariantCulture)}, tested skill {examSkill?.m_gameDBSkill.Entry.DatabaseID.ToString() ?? "none"}, skill level {(examSkill?.m_level ?? 0f).ToString(CultureInfo.InvariantCulture)}, skill ratio {skillRatio.ToString(CultureInfo.InvariantCulture)}, question points {questionPoints.ToString(CultureInfo.InvariantCulture)}, exam points {((int)this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_EXAM_POINTS]).ToString(CultureInfo.InvariantCulture)}");
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, exam question {finishedQuestions.ToString(CultureInfo.InvariantCulture)} of {questionsCount.ToString(CultureInfo.InvariantCulture)} finished, exam level {examLevel.ToString(CultureInfo.InvariantCulture)}, tested skill {examSkill?.m_gameDBSkill.Entry.DatabaseID.ToString() ?? "none"}, skill level {(examSkill?.m_level ?? 0f).ToString(CultureInfo.InvariantCulture)}, skill ratio {skillRatio.ToString(CultureInfo.InvariantCulture)}, luck {luck.ToString(CultureInfo.InvariantCulture)}, points ratio {pointsRatio.ToString(CultureInfo.InvariantCulture)}, question points {questionPoints.ToString(CultureInfo.InvariantCulture)}, exam points {((int)this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_EXAM_POINTS]).ToString(CultureInfo.InvariantCulture)}");
 
                 if (finishedQuestions >= questionsCount)
                 {
@@ -1026,6 +1028,7 @@ namespace ModAdvancedGameChanges.Lopital
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_CONSULTANT] = participants.IndexOf(consultant) + 1;
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_FINISHED_QUESTIONS] = 0f;
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_EXAM_POINTS] = 0f;
+            this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_EXAM_LUCK] = ExamLevelHelper.GetRandomExamLuck();
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_TRAINEE_ACTIVITY] = ProcedureScriptTraineeExam.ACTIVITY_NONE;
             this.m_stateData.m_params[ProcedureScriptTraineeExam.PARAM_BEAMER_ON] = 0f;
 
@@ -1274,6 +1277,7 @@ namespace ModAdvancedGameChanges.Lopital
         private const int PARAM_TRAINEE_ACTIVITY_MINUTES = 7;
         private const int PARAM_BEAMER_ON = 8;
         private const int PARAM_EXAM_POINTS = 9;
+        private const int PARAM_EXAM_LUCK = 10;
 
         // trainee's activity (saved in PARAM_TRAINEE_ACTIVITY)
 

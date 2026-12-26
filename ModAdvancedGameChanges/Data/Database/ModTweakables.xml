@@ -270,8 +270,18 @@
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS">
-		<!-- the maximum points given by each exam committee member to trainee after each exam question, each member gives this value x skill ratio of trainee (0 - 1, tested skill level to exam level), randomly rounded down or up (at least 1) -->
+		<!-- the maximum points given by each exam committee member to trainee after each exam question, each member gives this value x skill ratio of trainee with luck (0 - 1, tested skill level to exam level), randomly rounded down or up (at least 1) -->
 		<Value>5</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_LUCK_PERCENT">
+		<!-- the maximum luck of trainee in percent, random from -value to +value for the whole exam, added to skill ratio of trainee; no effect on trainee with tested skill at exam level or above (0 - 100, 0 = no luck) -->
+		<Value>10</Value>
+	</GameDBTweakableInt>
+
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_MINIMUM_PASS_PROBABILITY_PERCENT">
+		<!-- the minimum probability in percent to pass trainee exam (by tested skill level and AGC_TWEAKABLE_TRAINEE_EXAM_LUCK_PERCENT), the exam is not planned until it is reached (0 - 100, 0 = always planned) -->
+		<Value>25</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_PASS_PERCENT">

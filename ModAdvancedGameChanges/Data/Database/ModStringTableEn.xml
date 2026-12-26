@@ -245,6 +245,10 @@
 				<Text>waiting for trainee exam</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_TRAINEE_EXAM_NOT_ENOUGH_SKILL</LocID>
+				<Text>not enough skill for trainee exam: {1} {2} %, minimum {3} %</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_SAT_MOD_TRAINEE_EXAM_SCHEDULED</LocID>
 				<Text>trainee exam scheduled</Text>
 			</GameDBLocalizedString>

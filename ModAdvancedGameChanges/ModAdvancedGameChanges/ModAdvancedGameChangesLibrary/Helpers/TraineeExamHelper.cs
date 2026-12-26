@@ -112,6 +112,13 @@ namespace ModAdvancedGameChanges.Helpers
                 return;
             }
 
+            if (!ExamLevelHelper.IsExamPassProbable(employeeComponent))
+            {
+                // pending exam from older saved game (or changed tweakables), the exam is pending again with better skill (see SetExamPending)
+                TraineeExamHelper.ClearExamPending(character);
+                return;
+            }
+
             moodComponent.RemoveSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamPending);
             if (!moodComponent.HasSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamScheduled))
             {
@@ -172,8 +179,17 @@ namespace ModAdvancedGameChanges.Helpers
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"shift changed to {currentShift}, scheduling pending trainee exams");
 
+                bool levelUpAfterExam = EmployeeComponentPatch.IsLevelUpAfterExam();
+
                 foreach (Entity character in Hospital.Instance.m_characters)
                 {
+                    EmployeeComponent employeeComponent = character.GetComponent<EmployeeComponent>();
+                    if (levelUpAfterExam && (employeeComponent != null) && EmployeeComponentPatch.IsLevelUpReady(employeeComponent))
+                    {
+                        // the tested skill can reach the minimum probability to pass without gaining experience points
+                        TraineeExamHelper.SetExamPending(character);
+                    }
+
                     TraineeExamHelper.ScheduleExamOffShift(character, currentShift);
                 }
             }
@@ -484,6 +500,11 @@ namespace ModAdvancedGameChanges.Helpers
             }
         }
 
+        /// <summary>
+        /// Sets trainee exam of employee with enough points as pending. The exam is not pending while the employee waits for retake
+        /// or while the probability to pass is too low (see <see cref="ExamLevelHelper.IsExamPassProbable"/>): the employee works and trains as usual,
+        /// it is checked again with each gained experience points and when the shift changes.
+        /// </summary>
         public static void SetExamPending(Entity character)
         {
             MoodComponent moodComponent = character.GetComponent<MoodComponent>();
@@ -496,6 +517,13 @@ namespace ModAdvancedGameChanges.Helpers
 
             if ((moodComponent != null) && (!TraineeExamHelper.IsExamPending(character)))
             {
+                EmployeeComponent employeeComponent = character.GetComponent<EmployeeComponent>();
+                if (!ExamLevelHelper.IsExamPassProbable(employeeComponent))
+                {
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{character.Name}, trainee exam not pending, probability to pass {ExamLevelHelper.GetExamPassProbabilityPercent(employeeComponent).ToString(CultureInfo.InvariantCulture)} %, minimum {Tweakable.Mod.TraineeExamMinimumPassProbabilityPercent().ToString(CultureInfo.InvariantCulture)} %");
+                    return;
+                }
+
                 moodComponent.AddSatisfactionModifier(SatisfationModifiers.Mod.TraineeExamPending);
 
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{character.Name}, trainee exam pending");
@@ -509,6 +537,49 @@ namespace ModAdvancedGameChanges.Helpers
                     TraineeExamHelper.ScheduleExamOffShift(character, DayTime.Instance.GetShift());
                 }
             }
+        }
+
+        /// <summary>
+        /// Text for employee's satisfaction tooltip, when the employee has enough points for the next exam level, but the exam is not planned,
+        /// because the probability to pass is too low (see <see cref="SetExamPending"/>): the tested skill, its level and the minimum level
+        /// in percent (the same way as in the skill panel, skill level 1 - 5 is 0 - 100 %).
+        /// </summary>
+        /// <returns>The text, or <c>null</c> when the exam is not blocked by the skill.</returns>
+        public static string GetNotEnoughSkillText(Entity character)
+        {
+            EmployeeComponent employeeComponent = character.GetComponent<EmployeeComponent>();
+
+            if ((employeeComponent == null)
+                || (!EmployeeComponentPatch.IsLevelUpAfterExam())
+                || (!EmployeeComponentPatch.IsLevelUpReady(employeeComponent))
+                || TraineeExamHelper.IsExamPending(character)
+                || (TraineeExamHelper.GetExamRetakeDays(character) > 0)
+                || ExamLevelHelper.IsExamPassProbable(employeeComponent))
+            {
+                return null;
+            }
+
+            int examLevel = ExamLevelHelper.GetNextExamLevel(employeeComponent);
+            Skill skill = ExamLevelHelper.GetExamSkill(employeeComponent, examLevel);
+            if (skill == null)
+            {
+                return null;
+            }
+
+            float skillRange = Skills.SkillLevelMaximum - Skills.SkillLevelMinimum;
+            // small tolerance for rounding of float numbers
+            int minimumPercent = UnityEngine.Mathf.CeilToInt(((ExamLevelHelper.GetExamMinimumSkillLevel(examLevel) - Skills.SkillLevelMinimum) * 100f / skillRange) - 0.01f);
+            // rounded as in the skill panel, but always less than the minimum
+            int skillPercent = UnityEngine.Mathf.Max(0, UnityEngine.Mathf.Min(minimumPercent - 1, (int)(0.5f + ((skill.m_level - Skills.SkillLevelMinimum) * 100f / skillRange))));
+
+            return StringTable.GetInstance().GetLocalizedText(
+                Localizations.Mod.Scripts.TraineeExam.AGC_TRAINEE_EXAM_NOT_ENOUGH_SKILL,
+                new string[]
+                {
+                    StringTable.GetInstance().GetLocalizedText(skill.m_gameDBSkill.Entry),
+                    skillPercent.ToString(CultureInfo.InvariantCulture),
+                    minimumPercent.ToString(CultureInfo.InvariantCulture)
+                });
         }
 
         public static void ClearExamPending(Entity character)
