@@ -222,36 +222,26 @@ namespace ModAdvancedGameChanges.Lopital
             List<Need> needs = employee.GetComponent<MoodComponent>().m_state.m_needs;
             int finishedNeeds = (int)this.m_stateData.m_params[ProcedureScriptReport.PARAM_FINISHED_NEEDS];
 
-            bool shiftOver = BehaviorLabSpecialistPatch.IsShiftOver(employee.GetComponent<EmployeeComponent>());
-
-            foreach (Need need in needs.OrderByDescending(n => n.m_currentValue))
+            if (this.AreNeedsFirst())
             {
-                if (!this.AreNeedsFirst())
+                if (!BehaviorLabSpecialistPatch.IsShiftOver(employee.GetComponent<EmployeeComponent>()))
                 {
-                    break;
-                }
-
-                if (shiftOver)
-                {
-                    if ((need.m_currentValue >= Tweakable.Mod.FulfillNeedsThresholdCritical()) && ((finishedNeeds & (1 << needs.IndexOf(need))) == 0))
+                    if (ReportHelper.PlanNextCriticalNeed(employee, ref finishedNeeds, "before report"))
                     {
-                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, shift is over, skipping critical need {need.m_gameDBNeed.Entry.DatabaseID}, need value {need.m_currentValue.ToString(CultureInfo.InvariantCulture)}");
+                        this.m_stateData.m_params[ProcedureScriptReport.PARAM_FINISHED_NEEDS] = finishedNeeds;
+                        return;
                     }
-
-                    continue;
                 }
-
-                int needFlag = 1 << needs.IndexOf(need);
-
-                if ((need.m_currentValue < Tweakable.Mod.FulfillNeedsThresholdCritical())
-                    || ((finishedNeeds & needFlag) != 0)
-                    || (!ReportHelper.PlanNeedProcedure(employee, need)))
+                else
                 {
-                    continue;
+                    foreach (Need need in needs.OrderByDescending(n => n.m_currentValue))
+                    {
+                        if ((need.m_currentValue >= Tweakable.Mod.FulfillNeedsThresholdCritical()) && ((finishedNeeds & (1 << needs.IndexOf(need))) == 0))
+                        {
+                            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, shift is over, skipping critical need {need.m_gameDBNeed.Entry.DatabaseID}, need value {need.m_currentValue.ToString(CultureInfo.InvariantCulture)}");
+                        }
+                    }
                 }
-
-                this.m_stateData.m_params[ProcedureScriptReport.PARAM_FINISHED_NEEDS] = finishedNeeds | needFlag;
-                return;
             }
 
             // selected after needs, own desk can be changed by player meanwhile

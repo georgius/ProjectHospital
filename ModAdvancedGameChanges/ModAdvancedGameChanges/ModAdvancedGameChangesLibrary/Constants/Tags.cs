@@ -58,6 +58,10 @@
             public const string Education = "education";
             public const string FruitSnack = "ui_fruit_snack";
             public const string InternalMedicineOffice = "internal_medicine_office";
+            /// <summary>
+            /// Object, on which a patient can lie. Together with <see cref="Rest"/> only sofas (not fancy chair).
+            /// </summary>
+            public const string HospitalizedPatient = "hospitalized_patient";
             public const string Inventory = "inventory";
             public const string Juice = "ui_juice";
             public const string LabSpecialistWorkspace = "lab_specialist_workspace";

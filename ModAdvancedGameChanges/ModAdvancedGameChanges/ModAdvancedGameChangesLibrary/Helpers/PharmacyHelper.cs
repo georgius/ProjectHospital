@@ -33,6 +33,25 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Checks whether the pharmacist has a break for critical needs between two drugs of the served customer (or is returning from it).
+        /// </summary>
+        public static bool IsFulfillingNeedsBetweenDrugs(Entity employee)
+        {
+            foreach (ProcedureScript script in ProcedureManager.GetInstance().m_scriptEntities)
+            {
+                if ((script is DLCProcedureScriptPharmacy)
+                    && ((script.m_stateData.m_state == DLCProcedureScriptPharmacyPatch.STATE_PHARMACIST_FULFILLING_NEEDS)
+                        || (script.m_stateData.m_state == DLCProcedureScriptPharmacyPatch.STATE_PHARMACIST_RETURNING_FROM_NEEDS))
+                    && (script.m_stateData.m_procedureScene.MainCharacter.GetAssignedPharmacist() == employee))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// Checks whether a pharmacist of the current shift is in the hospital (not commuting, going home, at home or in training).
         /// </summary>
         public static bool HasPharmacistInHospital(Department department)
