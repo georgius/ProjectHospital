@@ -73,7 +73,7 @@ namespace ModAdvancedGameChanges.Lopital
             }
             else if (state == LabSpecialistState.Idle)
             {
-                // consultant reading or printing uses the computer for work
+                // lab specialist reading or printing uses the computer for work
                 activity = ConsultantActivityHelper.IsActive(__instance.m_entity) ? WorkDeskComputerHelper.Activity.Working : WorkDeskComputerHelper.Activity.Idle;
             }
 
@@ -299,7 +299,7 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, switching state from {__instance.m_state.m_labSpecialistState} to {state}");
 
-                // reading or printing in Consultant room
+                // reading or printing in Consultant room or on-call room
                 ConsultantActivityHelper.Cancel(__instance.m_entity);
 
                 bool wasIdle = __instance.m_state.m_labSpecialistState == LabSpecialistState.Idle;
@@ -780,8 +780,13 @@ namespace ModAdvancedGameChanges.Lopital
 
             if (ConsultantActivityHelper.IsActive(__instance.m_entity))
             {
-                // consultant reading or printing, needs and going home cancel it (change of state)
-                if (__instance.GetComponent<WalkComponent>().IsBusy() || (!BehaviorLabSpecialistPatch.HandleGoHomeFulfillNeeds(__instance)))
+                // reading or printing; needs, going home and laboratory work cancel it (change of state)
+                if (__instance.GetComponent<WalkComponent>().IsBusy()
+                    || ((!BehaviorLabSpecialistPatch.HandleGoHomeFulfillNeeds(__instance))
+                        && (!(ConsultantActivityHelper.CanBeInterrupted(__instance.m_entity)
+                            && LaboratoryHelper.IsLaboratorySpecialist(__instance)
+                            && BehaviorLabSpecialistPatch.IsTimeToSelectSample(__instance, deltaTime)
+                            && BehaviorLabSpecialistPatch.TryGoForLaboratoryWork(__instance)))))
                 {
                     ConsultantActivityHelper.Update(__instance.m_entity);
                 }
@@ -817,8 +822,7 @@ namespace ModAdvancedGameChanges.Lopital
                 if (LaboratoryHelper.IsLaboratorySpecialist(__instance) && (!__instance.GetComponent<WalkComponent>().IsBusy())
                     && BehaviorLabSpecialistPatch.IsTimeToSelectSample(__instance, deltaTime))
                 {
-                    // tests have priority, samples are collected when no test can be started or continued now
-                    if (LabTestingHelper.TryGoForTest(__instance) || BehaviorLabSpecialistPatch.TryGoForSample(__instance))
+                    if (BehaviorLabSpecialistPatch.TryGoForLaboratoryWork(__instance))
                     {
                         return false;
                     }
@@ -1041,6 +1045,14 @@ namespace ModAdvancedGameChanges.Lopital
 
             return (previousTime <= 0f)
                 || (Mathf.FloorToInt(previousTime / BehaviorLabSpecialistPatch.SelectSampleInterval) != Mathf.FloorToInt(instance.m_state.m_timeInState / BehaviorLabSpecialistPatch.SelectSampleInterval));
+        }
+
+        /// <summary>
+        /// Sends the lab specialist to a test or for a sample. Tests have priority, samples are collected when no test can be started or continued now.
+        /// </summary>
+        private static bool TryGoForLaboratoryWork(BehaviorLabSpecialist instance)
+        {
+            return LabTestingHelper.TryGoForTest(instance) || BehaviorLabSpecialistPatch.TryGoForSample(instance);
         }
 
         /// <summary>

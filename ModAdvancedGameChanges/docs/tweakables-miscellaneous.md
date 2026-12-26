@@ -20,11 +20,11 @@ The tweakable `AGC_TWEAKABLE_ENABLE_EXTRA_LEVELING_PERCENT` is described in [Non
 | AGC_TWEAKABLE_TRAINEE_EXAM_MAGNA_CUM_LAUDE_PERCENT | int | 85 | AGC_TWEAKABLE_TRAINEE_EXAM_PASS_PERCENT | 100 | The percentage of maximum exam points required to pass trainee exam *magna cum laude*. See [Trainee exam](trainee-exam.md#evaluation). |
 | AGC_TWEAKABLE_TRAINEE_EXAM_SUMMA_CUM_LAUDE_PERCENT | int | 95 | AGC_TWEAKABLE_TRAINEE_EXAM_MAGNA_CUM_LAUDE_PERCENT | 100 | The percentage of maximum exam points required to pass trainee exam *summa cum laude*. See [Trainee exam](trainee-exam.md#evaluation). |
 | AGC_TWEAKABLE_CONSULTANT_IDLE_MINUTES_BEFORE_TRAINING | int | 20 | 1 | 720 | The game minutes, which an employee in Consultant room is idle at the desk before going to one training session in the Trainee room. See [Training](#training). |
-| AGC_TWEAKABLE_CONSULTANT_READING_CHANCE_PERCENT | int | 40 | 0 | 100 | The chance in percent that an idle employee in Consultant room starts reading a book when he/she changes idle activity, 0 = never. See [Reading and printing](#reading-and-printing). |
-| AGC_TWEAKABLE_CONSULTANT_PRINTING_CHANCE_PERCENT | int | 20 | 0 | 100 - AGC_TWEAKABLE_CONSULTANT_READING_CHANCE_PERCENT | The chance in percent that an idle employee in Consultant room prepares and prints documents when he/she changes idle activity, 0 = never. |
-| AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MINIMUM | int | 10 | 1 | 60 | The minimum duration in game minutes of reading a book in Consultant room. |
-| AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MAXIMUM | int | 20 | AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MINIMUM | 60 | The maximum duration in game minutes of reading a book in Consultant room. |
-| AGC_TWEAKABLE_CONSULTANT_READING_SKILL_POINTS | int | 3 | 0 | | The skill points (divided among skills as after a training session) and the same experience points for one finished reading in Consultant room, 0 = no points. |
+| AGC_TWEAKABLE_CONSULTANT_READING_CHANCE_PERCENT | int | 40 | 0 | 100 | The chance in percent that an idle employee in Consultant room or lab specialist in On-call room of *Radiology* or *Medical laboratories* starts reading a book when he/she changes idle activity, 0 = never. See [Reading and printing](#reading-and-printing). |
+| AGC_TWEAKABLE_CONSULTANT_PRINTING_CHANCE_PERCENT | int | 20 | 0 | 100 - AGC_TWEAKABLE_CONSULTANT_READING_CHANCE_PERCENT | The chance in percent that an idle employee in Consultant room or lab specialist in On-call room of *Radiology* or *Medical laboratories* prepares and prints documents when he/she changes idle activity, 0 = never. |
+| AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MINIMUM | int | 10 | 1 | 60 | The minimum duration in game minutes of reading a book in Consultant room or On-call room. |
+| AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MAXIMUM | int | 20 | AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MINIMUM | 60 | The maximum duration in game minutes of reading a book in Consultant room or On-call room. |
+| AGC_TWEAKABLE_CONSULTANT_READING_SKILL_POINTS | int | 3 | 0 | | The skill points (divided among skills as after a training session) and the same experience points for one finished reading in Consultant room or On-call room, 0 = no points. |
 | AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS | int | 50 | 0 | | The skill points of Consultant specialization (and the same experience points) the consultant gets for one finished trainee consultation, 0 = no points. See [Consultation](#consultation). |
 | AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_1_RATIO | float | 0.33 | 0 | 1 | The ratio of `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS` the consultant with exam level 1 gets (exam levels 4 and 5 get full points). See [Consultation](#consultation). |
 | AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_2_RATIO | float | 0.5 | 0 | 1 | The ratio of `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS` the consultant with exam level 2 gets. |
@@ -80,6 +80,8 @@ An idle employee in the Consultant room (doctor, nurse, lab specialist, janitor)
 Reading and printing belong to the idle time before own training session, but the session starts only after they are finished.
 The employee can be called to a consultation at any time. Reading and printing are ended early (without points) also by employee's needs, end of shift, trainee exam (own or as committee member) and training selected by the player.
 The status is *Reading a book* or *Preparing and printing documents*. A running activity continues after loading a saved game (the time of reading is chosen again, the time already read counts; writing of documents before printing is lost).
+
+Idle lab specialists in the On-call rooms of *Radiology* and *Medical laboratories* read and print in the same way, with the same tweakables, see [Reading and printing in on-call rooms](tweakables-lab-specialists.md#reading-and-printing-in-on-call-rooms).
 
 ### Insurance company
 Insurance company **TraineeCare** rewards building of *Training department* and passed trainee exams. It sends no patients and has no requirements, the contract can be signed at any time.

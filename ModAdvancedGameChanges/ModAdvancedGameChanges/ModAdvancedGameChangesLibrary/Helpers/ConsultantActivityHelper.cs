@@ -8,11 +8,13 @@ using System.Globalization;
 namespace ModAdvancedGameChanges.Helpers
 {
     /// <summary>
-    /// Activities of idle employees (doctors, nurses, lab specialists, janitors) in the Consultant room:
+    /// Activities of idle employees (doctors, nurses, lab specialists, janitors) in the Consultant room
+    /// and of idle lab specialists in on-call rooms of radiology and medical laboratories:
     /// - reading: takes a book from a bookcase (bookshelf when no bookcase is free) and reads it on a sofa, or at own desk when no sofa is free,
     /// - printing: works on documents at own computer, then takes them from a printer.
-    /// The behavior stays in idle state, so the consultant can be called at any time: every change of the state cancels the activity
-    /// (<see cref="Cancel"/> is called from SwitchState prefixes).
+    /// The behavior stays in idle state, so the employee can be called at any time: every change of the state cancels the activity
+    /// (<see cref="Cancel"/> is called from SwitchState prefixes). Lab specialists of medical laboratories look for samples and tests
+    /// also during the activity (see <see cref="CanBeInterrupted"/>).
     /// </summary>
     /// <remarks>
     /// Activities are not saved. After loading a saved game the activity is recognized by the used object, seat and animation, which are saved
@@ -58,6 +60,37 @@ namespace ModAdvancedGameChanges.Helpers
         private const float WritingMinutesMaximum = 5f;
 
         /// <summary>
+        /// Checks if the employee uses bookcases, sofas and printers of his/her workroom, when he/she is idle:
+        /// everybody in the Consultant room, lab specialists in on-call rooms of radiology and medical laboratories.
+        /// </summary>
+        private static bool HasActivities(EmployeeComponent employeeComponent)
+        {
+            return ConsultantTrainingHelper.IsConsultant(employeeComponent)
+                || ConsultantActivityHelper.IsOnCallLabSpecialist(employeeComponent);
+        }
+
+        private static bool IsOnCallLabSpecialist(EmployeeComponent employeeComponent)
+        {
+            BehaviorLabSpecialist labSpecialist = employeeComponent.m_entity.GetComponent<BehaviorLabSpecialist>();
+
+            return (labSpecialist != null)
+                && (LaboratoryHelper.IsLaboratorySpecialist(labSpecialist)
+                    || RadiologyOnCallRoomHelper.IsRadiologyOnCallRoom(employeeComponent.GetHomeRoomType()));
+        }
+
+        /// <summary>
+        /// Checks if other work can be started now instead of the activity: the employee is sitting (reading, writing of documents).
+        /// Taking of a book or documents takes only a moment, it is finished first.
+        /// </summary>
+        public static bool CanBeInterrupted(Entity employee)
+        {
+            Activity activity;
+            return ConsultantActivityHelper.m_activities.TryGetValue(employee, out activity)
+                && ((activity.m_phase == Phase.WritingDocuments) || (activity.m_phase == Phase.Reading))
+                && (!employee.GetComponent<WalkComponent>().IsBusy());
+        }
+
+        /// <summary>
         /// Checks if the consultant is reading or printing (including walking).
         /// </summary>
         public static bool IsActive(Entity consultant)
@@ -86,13 +119,13 @@ namespace ModAdvancedGameChanges.Helpers
         /// <summary>
         /// Randomly chooses an activity for the employee sitting idle at own desk. Nothing is started nor reserved.
         /// </summary>
-        /// <returns><see cref="ActivityType.None"/> for other employees than consultants, when the consultant is needed elsewhere,
+        /// <returns><see cref="ActivityType.None"/> for employees without activities, when the employee is needed elsewhere,
         /// or when the equipment is not free.</returns>
         public static ActivityType Choose(Entity employee)
         {
             EmployeeComponent employeeComponent = employee.GetComponent<EmployeeComponent>();
 
-            if ((!ConsultantTrainingHelper.IsConsultant(employeeComponent))
+            if ((!ConsultantActivityHelper.HasActivities(employeeComponent))
                 || employee.GetComponent<ProcedureComponent>().IsBusy()
                 || ConsultantActivityHelper.IsNeededAtDesk(employee)
                 || TraineeExamHelper.IsShiftOver(employee)
@@ -150,7 +183,7 @@ namespace ModAdvancedGameChanges.Helpers
                     + (UnityEngine.Random.Range(ConsultantActivityHelper.WritingMinutesMinimum, ConsultantActivityHelper.WritingMinutesMaximum) / 60f)
             };
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{consultant.Name}, consultant preparing documents for printing");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{consultant.Name}, preparing documents for printing");
         }
 
         /// <summary>
@@ -235,7 +268,7 @@ namespace ModAdvancedGameChanges.Helpers
 
                     int minutes = UnityEngine.Random.Range(Tweakable.Mod.ConsultantReadingMinutesMinimum(), Tweakable.Mod.ConsultantReadingMinutesMaximum() + 1);
 
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{consultant.Name}, consultant reading on {activity.m_seat.m_state.m_gameDBObject.Entry.DatabaseID} for {minutes.ToString(CultureInfo.InvariantCulture)} minutes");
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{consultant.Name}, reading on {activity.m_seat.m_state.m_gameDBObject.Entry.DatabaseID} for {minutes.ToString(CultureInfo.InvariantCulture)} minutes");
 
                     consultant.GetComponent<AnimModelComponent>().PlayAnimation(Animations.Vanilla.SitReadIdle, true);
                     activity.m_end = ConsultantActivityHelper.GetNow() + (minutes / 60f);
@@ -273,7 +306,7 @@ namespace ModAdvancedGameChanges.Helpers
 
             ConsultantActivityHelper.m_activities.Remove(employee);
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, consultant activity {activity.m_type} cancelled");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, activity {activity.m_type} cancelled");
 
             ConsultantActivityHelper.Release(employee, activity);
 
@@ -288,7 +321,8 @@ namespace ModAdvancedGameChanges.Helpers
 
         /// <summary>
         /// Continues the activity of idle consultant after loading saved game. When it is not possible and the consultant is not at the desk,
-        /// he/she is sent back to it.
+        /// he/she is sent back to it. Lab specialists of on-call rooms are not sent back here: idle away from the desk is normal for them
+        /// (next patient, sample or test is selected first), they return in BehaviorLabSpecialistPatch.UpdateStateIdlePrefix.
         /// </summary>
         /// <returns><c>true</c> when the activity continues or the consultant started walking.</returns>
         public static bool ReturnToDesk(Entity employee)
@@ -297,7 +331,7 @@ namespace ModAdvancedGameChanges.Helpers
             WalkComponent walkComponent = employee.GetComponent<WalkComponent>();
             UseComponent useComponent = employee.GetComponent<UseComponent>();
 
-            if ((!ConsultantTrainingHelper.IsConsultant(employeeComponent)) || employee.GetComponent<ProcedureComponent>().IsBusy())
+            if ((!ConsultantActivityHelper.HasActivities(employeeComponent)) || employee.GetComponent<ProcedureComponent>().IsBusy())
             {
                 return false;
             }
@@ -307,7 +341,7 @@ namespace ModAdvancedGameChanges.Helpers
                 return true;
             }
 
-            if (walkComponent.IsBusy() || useComponent.IsUsing())
+            if (walkComponent.IsBusy() || useComponent.IsUsing() || ConsultantActivityHelper.IsOnCallLabSpecialist(employeeComponent))
             {
                 return false;
             }
@@ -385,7 +419,7 @@ namespace ModAdvancedGameChanges.Helpers
 
             ConsultantActivityHelper.m_activities[consultant] = activity;
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{consultant.Name}, consultant activity {activity.m_type} continues after loading, {activity.m_phase}");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{consultant.Name}, activity {activity.m_type} continues after loading, {activity.m_phase}");
 
             return true;
         }
@@ -401,7 +435,7 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Finds the closest free printer in the Consultant room of the employee.
+        /// Finds the closest free printer in the workroom of the employee.
         /// </summary>
         public static TileObject FindFreePrinter(Entity employee)
         {
@@ -409,7 +443,7 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Finds the closest free bookcase in the Consultant room, a bookshelf only when no bookcase is free.
+        /// Finds the closest free bookcase in the workroom, a bookshelf only when no bookcase is free.
         /// </summary>
         private static TileObject FindFreeBookcase(Entity employee)
         {
@@ -476,7 +510,7 @@ namespace ModAdvancedGameChanges.Helpers
                 return;
             }
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{consultant.Name}, consultant going to {tileObject.m_state.m_gameDBObject.Entry.DatabaseID}");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{consultant.Name}, going to {tileObject.m_state.m_gameDBObject.Entry.DatabaseID}");
 
             activity.m_object = tileObject;
             activity.m_phase = Phase.GoingToObject;
@@ -492,7 +526,7 @@ namespace ModAdvancedGameChanges.Helpers
             ConsultantActivityHelper.m_activities.Remove(consultant);
             ConsultantActivityHelper.m_lastEnds[consultant] = ConsultantActivityHelper.GetNow();
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{consultant.Name}, consultant activity {activity.m_type} ended, {reason}");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{consultant.Name}, activity {activity.m_type} ended, {reason}");
 
             ConsultantActivityHelper.Release(consultant, activity);
 

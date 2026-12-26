@@ -151,27 +151,27 @@
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_CONSULTANT_READING_CHANCE_PERCENT">
-		<!-- the chance in percent that idle employee in consultant room starts reading a book, when he/she changes idle activity (0 - 100, 0 = never) -->
+		<!-- the chance in percent that idle employee in consultant room (or lab specialist in on-call room of radiology or medical laboratories) starts reading a book, when he/she changes idle activity (0 - 100, 0 = never) -->
 		<Value>40</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_CONSULTANT_PRINTING_CHANCE_PERCENT">
-		<!-- the chance in percent that idle employee in consultant room prepares and prints documents, when he/she changes idle activity (0 - 100, together with AGC_TWEAKABLE_CONSULTANT_READING_CHANCE_PERCENT at most 100, 0 = never) -->
+		<!-- the chance in percent that idle employee in consultant room (or lab specialist in on-call room of radiology or medical laboratories) prepares and prints documents, when he/she changes idle activity (0 - 100, together with AGC_TWEAKABLE_CONSULTANT_READING_CHANCE_PERCENT at most 100, 0 = never) -->
 		<Value>20</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MINIMUM">
-		<!-- the minimum duration in game minutes of reading a book in consultant room (1 - 60) -->
+		<!-- the minimum duration in game minutes of reading a book in consultant room or on-call room (1 - 60) -->
 		<Value>10</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MAXIMUM">
-		<!-- the maximum duration in game minutes of reading a book in consultant room (AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MINIMUM - 60) -->
+		<!-- the maximum duration in game minutes of reading a book in consultant room or on-call room (AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MINIMUM - 60) -->
 		<Value>20</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_CONSULTANT_READING_SKILL_POINTS">
-		<!-- skill points (divided among skills as after training session) and experience points for one finished reading in consultant room (0 - no points) -->
+		<!-- skill points (divided among skills as after training session) and experience points for one finished reading in consultant room or on-call room (0 - no points) -->
 		<Value>3</Value>
 	</GameDBTweakableInt>
 

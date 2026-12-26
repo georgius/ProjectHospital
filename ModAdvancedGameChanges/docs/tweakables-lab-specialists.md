@@ -67,6 +67,12 @@ The skill is improved by:
 
 The skill makes writing of [radiology reports](#radiology-reports), [lab test reports](#lab-test-reports) and [reports of dispensed drugs](pharmacy-behavior.md#report-of-dispensed-drugs) in the pharmacy faster.
 
+# Reading and printing in on-call rooms
+An idle lab specialist in the *On-call room* of *Radiology* or *Medical laboratories* reads books (with small skill and experience points) and prints documents in the same way as consultants, see [Reading and printing](tweakables-miscellaneous.md#reading-and-printing). The same tweakables `AGC_TWEAKABLE_CONSULTANT_READING_...` and `AGC_TWEAKABLE_CONSULTANT_PRINTING_CHANCE_PERCENT` are used.
+
+- A bookcase (or bookshelf) is necessary for reading, it is not required equipment of the room. The room template has everything.
+- Work has priority. A lab specialist who is reading or writing documents is free: a patient of *Radiology* can be called, and samples and tests of *Medical laboratories* are taken at once. The activity ends without points. Only walking to the bookcase, sofa or printer and using it is finished first.
+
 # Radiology reports
 After each examination done by a lab specialist of *Radiology* department (X-ray, CT, MRI, angiography, USG, elastography, ECG, echo, ...) the patient leaves and the lab specialist writes a report at his/her own desk in the *Radiology on-call room*. The examination room is free right after the examination, another lab specialist can examine the next patient there. The status of the lab specialist shows *Writing report* with the name of the examination and of the patient.
 
