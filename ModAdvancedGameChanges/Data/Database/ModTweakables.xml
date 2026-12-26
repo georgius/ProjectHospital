@@ -270,7 +270,7 @@
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAINEE_EXAM_QUESTION_POINTS">
-		<!-- the maximum points given by each exam committee member to trainee after each exam question, each member gives random points from 0 to this value (at least 1) -->
+		<!-- the maximum points given by each exam committee member to trainee after each exam question, each member gives this value x skill ratio of trainee (0 - 1, tested skill level to exam level), randomly rounded down or up (at least 1) -->
 		<Value>5</Value>
 	</GameDBTweakableInt>
 
