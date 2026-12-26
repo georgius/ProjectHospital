@@ -727,19 +727,6 @@ namespace ModAdvancedGameChanges
 
             new TweakableValidation(() =>
             {
-                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINING_SESSION_MINUTES);
-                if (value.Value < 1)
-                {
-                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINING_SESSION_MINUTES}' must be greater than 0.");
-                }
-                if (value.Value > 240)
-                {
-                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_TRAINING_SESSION_MINUTES}' must be less than or equal to 240 (4 hours).");
-                }
-            }),
-
-            new TweakableValidation(() =>
-            {
                 var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_VENDING_PAYMENT_EMPLOYEE_MINIMUM);
                 if (value.Value < 0)
                 {

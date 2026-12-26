@@ -26,7 +26,6 @@ The tweakable `AGC_TWEAKABLE_ENABLE_EXTRA_LEVELING_PERCENT` is described in [Non
 | AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_3_RATIO | float | 0.66 | 0 | 1 | The ratio of `AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS` the consultant with exam level 3 gets. |
 | AGC_TWEAKABLE_TRAINING_EXAM_SKILL_PERCENT | int | 70 | 0 | 100 | The percentage of training points, which are added to the skill tested in the next trainee exam, when no trained skill is selected. The rest is divided equally among other skills. See [Training](#training). |
 | AGC_TWEAKABLE_TRAINING_HOUR_SKILL_POINTS | int | 10 | 1 | | The base value of skill points for trainees in *Training department*, added after each training session. See [Training](#training). |
-| AGC_TWEAKABLE_TRAINING_SESSION_MINUTES | int | 15 | 1 | 240 | The duration of one training session in game minutes. See [Training](#training). |
 
 ## Vanilla tweakables
 The mod changes these vanilla tweakables:
