@@ -110,6 +110,19 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Keeps counting of the idle time while the consultant is reading or printing (see <see cref="ConsultantActivityHelper"/>).
+        /// </summary>
+        /// <param name="hours">Additional time, in which the consultant does not have to be seen idle (way back to the desk).</param>
+        public static void KeepIdleTime(Entity consultant, float hours)
+        {
+            IdleTime idleTime;
+            if (ConsultantTrainingHelper.m_idleTimes.TryGetValue(consultant, out idleTime))
+            {
+                idleTime.m_lastSeen = (DayTime.Instance.GetDay() * 24f) + DayTime.Instance.GetDayTimeHours() + hours;
+            }
+        }
+
+        /// <summary>
         /// Cancels consultant's own training session, when the consultant is called to trainee consultation:
         /// the studied part of the session is evaluated (points multiplied by the studied part), training is cleared.
         /// The caller overrides the consultant by the consultation script.

@@ -42,8 +42,7 @@ namespace ModAdvancedGameChanges.Helpers
             {
                 if (timeInState > IdleAnimationHelper.MinutesToSeconds(IdleAnimationHelper.StartMinutes))
                 {
-                    IdleAnimationHelper.Start(character, IdleAnimationHelper.ChooseActivity(null));
-                    return true;
+                    return IdleAnimationHelper.StartNext(character, null);
                 }
 
                 if (IdleAnimationHelper.IsFinished(animModelComponent))
@@ -57,8 +56,7 @@ namespace ModAdvancedGameChanges.Helpers
 
             if (IdleAnimationHelper.IsFinished(animModelComponent))
             {
-                IdleAnimationHelper.Start(character, IdleAnimationHelper.ChooseActivity(null));
-                return true;
+                return IdleAnimationHelper.StartNext(character, null);
             }
 
             Activity activity = IdleAnimationHelper.GetActivity(animModelComponent);
@@ -68,8 +66,7 @@ namespace ModAdvancedGameChanges.Helpers
             if ((animModelComponent.m_state.m_animationTime > IdleAnimationHelper.MinutesToSeconds(minimumMinutes))
                 && (UnityEngine.Random.value < (deltaTime / IdleAnimationHelper.MinutesToSeconds(averageMinutes))))
             {
-                IdleAnimationHelper.QueueEnd(animModelComponent, activity);
-                IdleAnimationHelper.Start(character, IdleAnimationHelper.ChooseActivity(activity));
+                return IdleAnimationHelper.StartNext(character, activity);
             }
 
             return true;
@@ -106,6 +103,46 @@ namespace ModAdvancedGameChanges.Helpers
             {
                 propComponent.m_state.m_prop = null;
             }
+        }
+
+        /// <summary>
+        /// Starts the next activity. An employee in the Consultant room can also go for a book or print documents (see <see cref="ConsultantActivityHelper"/>).
+        /// </summary>
+        /// <param name="previous">The running activity, <c>null</c> when there is none.</param>
+        /// <returns>The new value of <c>m_isBrowsing</c>.</returns>
+        private static bool StartNext(Entity character, Activity? previous)
+        {
+            ConsultantActivityHelper.ActivityType consultantActivity = ConsultantActivityHelper.Choose(character);
+
+            if (consultantActivity == ConsultantActivityHelper.ActivityType.Reading)
+            {
+                IdleAnimationHelper.RemovePhone(character);
+                ConsultantActivityHelper.StartReading(character);
+                return false;
+            }
+
+            bool printing = consultantActivity == ConsultantActivityHelper.ActivityType.Printing;
+
+            if (previous.HasValue && (!(printing && (previous.Value == Activity.Type))))
+            {
+                IdleAnimationHelper.QueueEnd(character.GetComponent<AnimModelComponent>(), previous.Value);
+            }
+
+            if (printing)
+            {
+                if (previous != Activity.Type)
+                {
+                    IdleAnimationHelper.Start(character, Activity.Type);
+                }
+
+                ConsultantActivityHelper.StartPrinting(character);
+            }
+            else
+            {
+                IdleAnimationHelper.Start(character, IdleAnimationHelper.ChooseActivity(previous));
+            }
+
+            return true;
         }
 
         private static void Start(Entity character, Activity activity)

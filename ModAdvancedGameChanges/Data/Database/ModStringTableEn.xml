@@ -457,6 +457,18 @@
 				<Text>Consultation: going to exam room</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_CONSULTANT_READING</LocID>
+				<Text>Reading a book</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_CONSULTANT_PRINTING</LocID>
+				<Text>Preparing and printing documents</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_CONSULTATION_PRINTING</LocID>
+				<Text>Consultation: printing materials</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_CONSULTATION_WAITING</LocID>
 				<Text>Consultation: waiting for consultant - {1}</Text>
 			</GameDBLocalizedString>

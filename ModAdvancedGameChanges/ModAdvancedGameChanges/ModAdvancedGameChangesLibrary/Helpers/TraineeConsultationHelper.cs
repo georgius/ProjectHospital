@@ -138,7 +138,8 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Checks if the consultant is free for consultation: idle at the desk (no patient, no procedure, not walking, not reserved),
+        /// Checks if the consultant is free for consultation: idle at the desk (no patient, no procedure, not walking, not reserved)
+        /// or reading or printing (see <see cref="ConsultantActivityHelper"/>),
         /// in his/her shift, without critical need, not in training, not in trainee exam (own or committee) and not in another consultation.
         /// </summary>
         public static bool IsConsultantFree(Entity consultant)
@@ -151,7 +152,8 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             return (!consultant.GetComponent<ProcedureComponent>().IsBusy())
-                && (!consultant.GetComponent<WalkComponent>().IsBusy())
+                // consultant reading or printing can be called also while walking in the room
+                && (ConsultantActivityHelper.IsActive(consultant) || (!consultant.GetComponent<WalkComponent>().IsBusy()))
                 && (!employeeComponent.ShouldGoToTraining())
                 && TraineeConsultationHelper.IsConsultantAvailable(consultant);
         }

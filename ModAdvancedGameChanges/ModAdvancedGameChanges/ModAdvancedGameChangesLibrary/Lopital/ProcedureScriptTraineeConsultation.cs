@@ -93,7 +93,11 @@ namespace ModAdvancedGameChanges.Lopital
             switch (this.m_stateData.m_state)
             {
                 case ProcedureScriptTraineeConsultation.STATE_GOING_TO_ROOM:
-                    return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeConsultation.AGC_EMPLOYEE_STATE_CONSULTATION_GOING, new string[0]);
+                    return StringTable.GetInstance().GetLocalizedText(
+                        this.IsPrinting()
+                            ? Localizations.Mod.Scripts.TraineeConsultation.AGC_EMPLOYEE_STATE_CONSULTATION_PRINTING
+                            : Localizations.Mod.Scripts.TraineeConsultation.AGC_EMPLOYEE_STATE_CONSULTATION_GOING,
+                        new string[0]);
                 default:
                     return StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeConsultation.AGC_EMPLOYEE_STATE_CONSULTATION_CONSULTANT, new string[] { traineeName });
             }
@@ -138,13 +142,106 @@ namespace ModAdvancedGameChanges.Lopital
             scene.m_equipment[ProcedureScriptTraineeConsultation.EQUIPMENT_CONSULTANT_CHAIR] = new EntityIDPointer<TileObject>(consultantChair);
 
             mainCharacter.GetComponent<WalkComponent>().GoSit(traineeChair, MovementType.WALKING);
-            consultant.GetComponent<WalkComponent>().GoSit(consultantChair, MovementType.WALKING);
 
             this.m_stateData.m_params[ProcedureScriptTraineeConsultation.PARAM_BUBBLE_TIME] = 0f;
             this.m_stateData.m_params[ProcedureScriptTraineeConsultation.PARAM_TRAINEE_ACTIVITY] = ProcedureScriptTraineeConsultation.ACTIVITY_NONE;
             this.m_stateData.m_params[ProcedureScriptTraineeConsultation.PARAM_BEAMER_ON] = 0f;
 
             this.SetOwnerOfEquipment();
+
+            // after the owner is set, the printer is not part of the exam room
+            if (!this.TryStartPrinting(consultant, consultantChair))
+            {
+                consultant.GetComponent<WalkComponent>().GoSit(consultantChair, MovementType.WALKING);
+            }
+        }
+
+        private bool IsPrinting()
+        {
+            return this.m_stateData.m_params[ProcedureScriptTraineeConsultation.PARAM_PRINTING] != ProcedureScriptTraineeConsultation.PRINTING_NONE;
+        }
+
+        /// <summary>
+        /// Before going to the exam room the consultant prints materials on a printer in the Consultant room.
+        /// </summary>
+        /// <returns><c>false</c> when no printer is free, the consultant goes directly to the exam room.</returns>
+        private bool TryStartPrinting(Entity consultant, TileObject consultantChair)
+        {
+            this.m_stateData.m_params[ProcedureScriptTraineeConsultation.PARAM_PRINTING] = ProcedureScriptTraineeConsultation.PRINTING_NONE;
+
+            TileObject printer = ConsultantActivityHelper.FindFreePrinter(consultant);
+            if (printer == null)
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{consultant.Name}, no free printer, materials are not printed");
+                return false;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{consultant.Name}, printing materials on {printer.m_state.m_gameDBObject.Entry.DatabaseID}");
+
+            this.m_stateData.m_procedureScene.m_equipment[ProcedureScriptTraineeConsultation.EQUIPMENT_PRINTER] = new EntityIDPointer<TileObject>(printer);
+            this.m_stateData.m_params[ProcedureScriptTraineeConsultation.PARAM_PRINTING] = ProcedureScriptTraineeConsultation.PRINTING_GOING;
+
+            // the chair in exam room waits for the consultant
+            consultantChair.User = consultant;
+
+            consultant.GetComponent<UseComponent>().ReserveObject(printer);
+            consultant.GetComponent<WalkComponent>().SetDestination(printer.GetDefaultUsePosition(), printer.GetFloorIndex(), MovementType.WALKING);
+
+            return true;
+        }
+
+        /// <summary>
+        /// Updates printing of materials. When the printer is not accessible or was removed, printing is skipped.
+        /// </summary>
+        private void UpdatePrinting(Entity consultant)
+        {
+            WalkComponent walkComponent = consultant.GetComponent<WalkComponent>();
+            UseComponent useComponent = consultant.GetComponent<UseComponent>();
+            TileObject printer = this.m_stateData.m_procedureScene.m_equipment[ProcedureScriptTraineeConsultation.EQUIPMENT_PRINTER].GetEntity();
+
+            if (walkComponent.IsBusy())
+            {
+                return;
+            }
+
+            if ((this.m_stateData.m_params[ProcedureScriptTraineeConsultation.PARAM_PRINTING] == ProcedureScriptTraineeConsultation.PRINTING_GOING)
+                && (printer != null)
+                && (printer.User == consultant)
+                && (useComponent.m_state.m_reservedObject.GetEntity() == printer)
+                && (walkComponent.m_state.m_walkState != WalkState.NoPath))
+            {
+                useComponent.Activate(UseComponentMode.SINGLE_USE);
+                this.m_stateData.m_params[ProcedureScriptTraineeConsultation.PARAM_PRINTING] = ProcedureScriptTraineeConsultation.PRINTING_USING;
+                return;
+            }
+
+            if ((this.m_stateData.m_params[ProcedureScriptTraineeConsultation.PARAM_PRINTING] == ProcedureScriptTraineeConsultation.PRINTING_USING) && useComponent.IsBusy())
+            {
+                return;
+            }
+
+            // printed (or skipped), the consultant is sent to the exam room by the caller
+            this.StopPrinting(consultant);
+        }
+
+        /// <summary>
+        /// Stops printing and releases the printer.
+        /// </summary>
+        private void StopPrinting(Entity consultant)
+        {
+            if (!this.IsPrinting())
+            {
+                return;
+            }
+
+            UseComponent useComponent = consultant?.GetComponent<UseComponent>();
+            if ((useComponent != null) && ((useComponent.m_state.m_reservedObject != null) || useComponent.IsUsing()))
+            {
+                useComponent.Interrupt();
+            }
+
+            this.m_stateData.m_procedureScene.m_equipment[ProcedureScriptTraineeConsultation.EQUIPMENT_PRINTER] = null;
+            this.m_stateData.m_params[ProcedureScriptTraineeConsultation.PARAM_PRINTING] = ProcedureScriptTraineeConsultation.PRINTING_NONE;
         }
 
         private static TileObject FindClosestChair(Entity character, List<TileObject> chairs)
@@ -209,6 +306,16 @@ namespace ModAdvancedGameChanges.Lopital
                 }
 
                 allSitting = false;
+
+                if ((chairIndexes[i] == ProcedureScriptTraineeConsultation.EQUIPMENT_CONSULTANT_CHAIR) && this.IsPrinting())
+                {
+                    this.UpdatePrinting(participants[i]);
+
+                    if (this.IsPrinting())
+                    {
+                        continue;
+                    }
+                }
 
                 if ((!walkComponent.IsBusy()) && (!walkComponent.IsWalkingTo(chair)) && (!walkComponent.IsSittingOn(chair)))
                 {
@@ -620,6 +727,13 @@ namespace ModAdvancedGameChanges.Lopital
             this.StopComputerWork();
             this.StopTraineeActivity(false);
 
+            if (this.IsPrinting())
+            {
+                // interrupted before the consultant went to the exam room
+                this.StopPrinting(this.GetConsultant());
+                ProcedureScriptHelper.ReleaseObject(this.GetConsultant(), scene.m_equipment[ProcedureScriptTraineeConsultation.EQUIPMENT_CONSULTANT_CHAIR].GetEntity());
+            }
+
             scene.MainCharacter?.GetComponent<SpeechComponent>().HideBubble();
 
             TraineeExamHelper.TurnOffRoomEquipment(scene.m_room.GetEntity());
@@ -658,6 +772,13 @@ namespace ModAdvancedGameChanges.Lopital
         private const int PARAM_TRAINEE_ACTIVITY_TIME = 2;
         private const int PARAM_TRAINEE_ACTIVITY_MINUTES = 3;
         private const int PARAM_BEAMER_ON = 4;
+        private const int PARAM_PRINTING = 5;
+
+        // printing of materials by consultant (saved in PARAM_PRINTING)
+
+        private const float PRINTING_NONE = 0f;
+        private const float PRINTING_GOING = 1f;
+        private const float PRINTING_USING = 2f;
 
         // trainee's activity (saved in PARAM_TRAINEE_ACTIVITY)
 
@@ -671,6 +792,7 @@ namespace ModAdvancedGameChanges.Lopital
         private const int EQUIPMENT_TRAINEE_CHAIR = 0;
         private const int EQUIPMENT_CONSULTANT_CHAIR = 1;
         private const int EQUIPMENT_TRAINEE_VIEWER = 2;
+        private const int EQUIPMENT_PRINTER = 3;
 
         // states (saved with the game)
 

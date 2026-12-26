@@ -73,7 +73,8 @@ namespace ModAdvancedGameChanges.Lopital
             }
             else if (state == LabSpecialistState.Idle)
             {
-                activity = WorkDeskComputerHelper.Activity.Idle;
+                // consultant reading or printing uses the computer for work
+                activity = ConsultantActivityHelper.IsActive(__instance.m_entity) ? WorkDeskComputerHelper.Activity.Working : WorkDeskComputerHelper.Activity.Idle;
             }
 
             WorkDeskComputerHelper.Update(__instance.m_entity, activity, __instance.m_state.m_timeInState);
@@ -297,6 +298,9 @@ namespace ModAdvancedGameChanges.Lopital
             if (__instance.m_state.m_labSpecialistState != state)
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, switching state from {__instance.m_state.m_labSpecialistState} to {state}");
+
+                // reading or printing in Consultant room
+                ConsultantActivityHelper.Cancel(__instance.m_entity);
 
                 bool wasIdle = __instance.m_state.m_labSpecialistState == LabSpecialistState.Idle;
 
@@ -770,6 +774,22 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             if (deltaTime <= 0f)
+            {
+                return false;
+            }
+
+            if (ConsultantActivityHelper.IsActive(__instance.m_entity))
+            {
+                // consultant reading or printing, needs and going home cancel it (change of state)
+                if (__instance.GetComponent<WalkComponent>().IsBusy() || (!BehaviorLabSpecialistPatch.HandleGoHomeFulfillNeeds(__instance)))
+                {
+                    ConsultantActivityHelper.Update(__instance.m_entity);
+                }
+
+                return false;
+            }
+
+            if (ConsultantActivityHelper.ReturnToDesk(__instance.m_entity))
             {
                 return false;
             }

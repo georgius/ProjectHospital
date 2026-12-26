@@ -39,6 +39,10 @@
             public const string MedicalFridge = "medical_fridge";
             public const string BeamerScreen = "ui_beamer_screen";
             public const string Bookcase = "ui_bookcase";
+            /// <summary>
+            /// Small bookcase on a wall, it has also <see cref="Bookcase"/>.
+            /// </summary>
+            public const string Bookshelf = "bookshelf";
             public const string Cafeteria = "cafeteria";
             public const string CafeteriaBoard = "ui_cafeteria_board";
             public const string ChairOffice = "ui_chair_office";
@@ -76,6 +80,10 @@
             public const string MealCounter = "ui_meal_counter";
             public const string NurseReception = "nurse_reception";
             public const string Printer = "printer";
+            /// <summary>
+            /// All printers (<see cref="Printer"/> is only the small one).
+            /// </summary>
+            public const string PrinterUse = "printer_use";
             public const string PathologyViewer = "ui_pathology_viewer";
             public const string Queue = "queue";
             public const string QueueMonitor = "queue_next";

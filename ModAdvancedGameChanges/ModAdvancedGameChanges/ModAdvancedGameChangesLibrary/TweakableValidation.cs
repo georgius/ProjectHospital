@@ -686,6 +686,67 @@ namespace ModAdvancedGameChanges
 
             new TweakableValidation(() =>
             {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_READING_CHANCE_PERCENT);
+                if (value.Value < 0)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_READING_CHANCE_PERCENT}' must be greater than or equal to 0.");
+                }
+                if (value.Value > 100)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_READING_CHANCE_PERCENT}' must be less than or equal to 100.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_PRINTING_CHANCE_PERCENT);
+                if (value.Value < 0)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_PRINTING_CHANCE_PERCENT}' must be greater than or equal to 0.");
+                }
+                if (value.Value > (100 - Tweakable.Mod.ConsultantReadingChancePercent()))
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_PRINTING_CHANCE_PERCENT}' must be less than or equal to {(100 - Tweakable.Mod.ConsultantReadingChancePercent()).ToString(CultureInfo.InvariantCulture)} (100 minus chance of reading).");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MINIMUM);
+                if (value.Value < 1)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MINIMUM}' must be greater than or equal to 1.");
+                }
+                if (value.Value > 60)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MINIMUM}' must be less than or equal to 60.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MAXIMUM);
+                if (value.Value < Tweakable.Mod.ConsultantReadingMinutesMinimum())
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MAXIMUM}' must be greater than or equal to {Tweakable.Mod.ConsultantReadingMinutesMinimum().ToString(CultureInfo.InvariantCulture)}.");
+                }
+                if (value.Value > 60)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MAXIMUM}' must be less than or equal to 60.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_READING_SKILL_POINTS);
+                if (value.Value < 0)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_READING_SKILL_POINTS}' must be greater than or equal to 0.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
                 var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS);
                 if (value.Value < 0)
                 {
