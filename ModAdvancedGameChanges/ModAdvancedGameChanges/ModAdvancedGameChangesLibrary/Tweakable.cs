@@ -629,6 +629,31 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_IDLE_MINUTES_BEFORE_TRAINING).Value;
             }
 
+            public static int ConsultantReadingChancePercent()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_READING_CHANCE_PERCENT).Value;
+            }
+
+            public static int ConsultantPrintingChancePercent()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_PRINTING_CHANCE_PERCENT).Value;
+            }
+
+            public static int ConsultantReadingMinutesMinimum()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MINIMUM).Value;
+            }
+
+            public static int ConsultantReadingMinutesMaximum()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MAXIMUM).Value;
+            }
+
+            public static int ConsultantReadingSkillPoints()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_READING_SKILL_POINTS).Value;
+            }
+
             public static int ConsultationConsultantSkillPoints()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS).Value;
@@ -645,6 +670,16 @@ namespace ModAdvancedGameChanges
                 }
 
                 return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTATION_CONSULTANT_LEVEL_RATIO(examLevel)).Value;
+            }
+
+            public static int TrainingActivityMinutesMinimum()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MINIMUM).Value;
+            }
+
+            public static int TrainingActivityMinutesMaximum()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_TRAINING_ACTIVITY_MINUTES_MAXIMUM).Value;
             }
 
             public static int TrainingExamSkillPercent()

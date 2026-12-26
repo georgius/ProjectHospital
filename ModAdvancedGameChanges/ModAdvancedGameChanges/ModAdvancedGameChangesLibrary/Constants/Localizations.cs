@@ -87,8 +87,15 @@
                     public const string AGC_TRAINEE_EXAM_RESULT_SUMMA_CUM_LAUDE = "AGC_TRAINEE_EXAM_RESULT_SUMMA_CUM_LAUDE";
                 }
 
+                public static class ConsultantActivity
+                {
+                    public const string AGC_EMPLOYEE_STATE_CONSULTANT_READING = "AGC_EMPLOYEE_STATE_CONSULTANT_READING";
+                    public const string AGC_EMPLOYEE_STATE_CONSULTANT_PRINTING = "AGC_EMPLOYEE_STATE_CONSULTANT_PRINTING";
+                }
+
                 public static class TraineeConsultation
                 {
+                    public const string AGC_EMPLOYEE_STATE_CONSULTATION_PRINTING = "AGC_EMPLOYEE_STATE_CONSULTATION_PRINTING";
                     public const string AGC_EMPLOYEE_STATE_CONSULTATION_GOING = "AGC_EMPLOYEE_STATE_CONSULTATION_GOING";
                     public const string AGC_EMPLOYEE_STATE_CONSULTATION_WAITING = "AGC_EMPLOYEE_STATE_CONSULTATION_WAITING";
                     public const string AGC_EMPLOYEE_STATE_CONSULTATION_TRAINEE = "AGC_EMPLOYEE_STATE_CONSULTATION_TRAINEE";
