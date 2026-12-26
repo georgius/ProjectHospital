@@ -89,21 +89,13 @@
 		<Type>PREFAB</Type>
 		<File>MOD_ROOT/Prefabs/agc_prefab_consultant_room_nw.xml</File>
 	</GameDBAsset>
-	<GameDBAsset ID="AGC_ASSET_PREFAB_ROOM_TYPE_RADIOLOGY_ON_CALL_ROOM_SMALL">
+	<GameDBAsset ID="AGC_ASSET_PREFAB_ROOM_TYPE_RADIOLOGY_ON_CALL_ROOM">
 		<Type>PREFAB</Type>
-		<File>MOD_ROOT/Prefabs/agc_prefab_radiology_on_call_room_small_nw.xml</File>
+		<File>MOD_ROOT/Prefabs/agc_prefab_radiology_on_call_room_nw.xml</File>
 	</GameDBAsset>
-	<GameDBAsset ID="AGC_ASSET_PREFAB_ROOM_TYPE_RADIOLOGY_ON_CALL_ROOM_LARGE">
+	<GameDBAsset ID="AGC_ASSET_PREFAB_ROOM_TYPE_LABORATORY_ON_CALL_ROOM">
 		<Type>PREFAB</Type>
-		<File>MOD_ROOT/Prefabs/agc_prefab_radiology_on_call_room_large_nw.xml</File>
-	</GameDBAsset>
-	<GameDBAsset ID="AGC_ASSET_PREFAB_ROOM_TYPE_LABORATORY_ON_CALL_ROOM_SMALL">
-		<Type>PREFAB</Type>
-		<File>MOD_ROOT/Prefabs/agc_prefab_laboratory_on_call_room_small_nw.xml</File>
-	</GameDBAsset>
-	<GameDBAsset ID="AGC_ASSET_PREFAB_ROOM_TYPE_LABORATORY_ON_CALL_ROOM_LARGE">
-		<Type>PREFAB</Type>
-		<File>MOD_ROOT/Prefabs/agc_prefab_laboratory_on_call_room_large_nw.xml</File>
+		<File>MOD_ROOT/Prefabs/agc_prefab_laboratory_on_call_room_nw.xml</File>
 	</GameDBAsset>
 
 </Database>

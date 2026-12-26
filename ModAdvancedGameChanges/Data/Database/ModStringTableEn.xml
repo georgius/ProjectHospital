@@ -678,6 +678,10 @@
 				<LocID>AGC_PREFAB_ROOM_TYPE_CONSULTANT_ROOM_ABBR</LocID>
 				<Text>Consultant room</Text>
 			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_PREFAB_ROOM_TYPE_ON_CALL_ROOM_ABBR</LocID>
+				<Text>On-call room</Text>
+			</GameDBLocalizedString>
 			
 			<!-- night shift lunch -->
 			<GameDBLocalizedString>
