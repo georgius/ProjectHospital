@@ -113,7 +113,7 @@ Drinking coffee takes `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COFFEE_TIME_MINUTES`, the
 ## Rest
 The employee fulfills rest need by free time. The employee looks for a free place (a sofa or a fancy chair, for studying a bookcase) in this order:
 1. common room of employee's department (see [own department](#own-department)),
-2. employee's own workroom (e.g. on-call room with a sofa), only when the employee takes the break because of rest need,
+2. employee's own workroom, only when the employee takes the break because of rest need. Only a sofa is used for resting there (e.g. in on-call room), not a fancy chair (e.g. in pharmacy),
 3. common room of any department.
 
 While resting in own workroom, the employee is fulfilling needs and does not work, the same as in common room.

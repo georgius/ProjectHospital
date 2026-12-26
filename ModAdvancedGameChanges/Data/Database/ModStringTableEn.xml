@@ -565,6 +565,10 @@
 				<Text>Writing report of dispensed drugs</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_PHARMACY_NEEDS_BETWEEN_DRUGS</LocID>
+				<Text>Fulfilling needs, customer is waiting</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_PHARMACY_REPORT_NEEDS</LocID>
 				<Text>Fulfilling needs before report of dispensed drugs</Text>
 			</GameDBLocalizedString>

@@ -121,6 +121,12 @@ namespace ModAdvancedGameChanges
                 // lab specialist or receptionist with report (radiology, pharmacy, registration), also while fulfilling critical needs before it (need procedure takes the procedure slot)
                 __instance.m_status.GetComponent<Text>().text = ReportHelper.GetReport(entity).GetStatusText();
             }
+            else if ((entity?.GetComponent<BehaviorLabSpecialist>() != null) && PharmacyHelper.IsFulfillingNeedsBetweenDrugs(entity))
+            {
+                // the served customer waits at the counter
+                __instance.m_status.GetComponent<Text>().text = StringTable.GetInstance().GetLocalizedText(
+                    Localizations.Mod.Scripts.PharmacyReport.AGC_EMPLOYEE_STATE_PHARMACY_NEEDS_BETWEEN_DRUGS, new string[0]);
+            }
             else if ((entity?.GetComponent<EmployeeComponent>() != null)
                 && (procedureComponent != null)
                 && procedureComponent.IsBusy()

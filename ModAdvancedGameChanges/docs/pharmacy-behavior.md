@@ -24,11 +24,18 @@ The visit of pharmacy is same for patients and pedestrians:
    2. the pharmacist goes to a randomly selected free pharmacist drug shelf (if there is no free shelf, the pharmacist waits for one),
    3. the pharmacist searches the drug, it takes `AGC_TWEAKABLE_PHARMACY_PHARMACIST_SEARCH_DRUG_MINUTES`, see [Action time calculation](action-time-calculation.md),
    4. the pharmacist gets `AGC_TWEAKABLE_PHARMACY_PHARMACIST_SEARCH_DRUG_SKILL_POINTS` skill points to `DLC_SKILL_LAB_SPECIALIST_SPEC_PHARMACOLOGY` skill and to employee level, see [Non-linear skill leveling](non-linear-skill-leveling.md),
-   5. the pharmacist returns to workplace and asks the customer again (`AGC_TWEAKABLE_PHARMACY_PHARMACIST_QUESTION_MINUTES`).
+   5. the pharmacist returns to workplace and asks the customer again (`AGC_TWEAKABLE_PHARMACY_PHARMACIST_QUESTION_MINUTES`). When the customer wants another restricted drug and the pharmacist has a critical need, the pharmacist takes a [break](#break-between-drugs) first.
 7. The customer pays for all drugs, it takes `AGC_TWEAKABLE_PHARMACY_PHARMACIST_QUESTION_MINUTES`. The payment goes to the *Administrative* department.
 8. The patient goes home, the pedestrian walks away from hospital. The pharmacist writes a [report](#report-of-dispensed-drugs).
 
 The *Patients waiting for pharmacy* hospital statistic shows all customers in the pharmacy queue, including pedestrians.
+
+## Break between drugs
+When the pharmacist returns with a drug, the customer wants another restricted drug and the pharmacist has a critical need (at least `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`), he/she fulfills all critical needs, each of them once, and then continues with the same customer. Unfulfilled needs decrease the efficiency, so serving of a customer with more drugs would take many hours without it.
+
+- The customer waits at the counter, the maximum waiting time does not apply. The status of the pharmacist shows *Fulfilling needs, customer is waiting*.
+- When the shift is already over, no need is started, because the pharmacist of the next shift waits for the workplace.
+- There is no break after the last restricted drug, critical needs are fulfilled before the [report](#report-of-dispensed-drugs).
 
 ## Report of dispensed drugs
 After each customer who paid, the pharmacist writes a report at his/her own workplace in the pharmacy. The customer does not wait for it. The status of the pharmacist shows *Writing report of dispensed drugs* with the name of the customer. When the customer already left the map (pedestrians are removed after leaving), the name is not shown.
