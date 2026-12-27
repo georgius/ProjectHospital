@@ -135,6 +135,14 @@ Audiometry reveals only secondary symptoms (*Hearing problems*, *Diminished hear
 The audiometer is therefore removed from the required equipment of all clinic offices (rooms with tag `any_outpatient_office`, including DLCs and other mods), except internal medicine offices (tag `internal_medicine_office`).
 Rooms of hospitalization are not changed. Where the examination is allowed (emergency, general surgery, infectious diseases), it can still be done in a clinic office with an audiometer placed by the player.
 
+# Missing equipment of examination
+Clinic patients are examined only in the office of their doctor. After the diagnosis, examinations of symptoms not found yet are planned also when their equipment is not in the office (e.g. audiometry in *Emergency*). When such examination should start:
+- the patient goes to the department of the diagnosis, if its clinic is working and a doctor on shift has the equipment in his/her office. Other planned examinations are done there too,
+- otherwise the examination is cancelled and the visit continues. The symptom can stay undiscovered.
+
+For the patient controlled by player the examination is only cancelled, the player decides about the department. When the equipment is only used by somebody else or broken, the patient waits for it.
+The doctor does not plan examinations without equipment in his/her office for patients without diagnosis.
+
 # Radiology examinations of clinic patients
 Examinations done by lab specialists of the *Radiology* department (X-ray, CT, MRI, angiography, USG, ECG, ...) are planned only when some *Radiology* department can do them:
 - the department is not closed and has all required rooms,

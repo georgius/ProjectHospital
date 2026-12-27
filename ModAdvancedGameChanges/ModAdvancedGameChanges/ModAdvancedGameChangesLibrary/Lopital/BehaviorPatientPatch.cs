@@ -782,6 +782,12 @@ namespace ModAdvancedGameChanges.Lopital
                 {
                     procedureComponent.m_state.m_procedureQueue.m_plannedExaminationStates.Remove(plannedExamination);
                 }
+                else if ((!__instance.GetComponent<HospitalizationComponent>().IsHospitalized())
+                    && NextDepartmentHelper.IsEquipmentMissing(examination, __instance.m_state.m_doctor.GetEntity()))
+                {
+                    // would be tried again in every update and block the doctor
+                    NextDepartmentHelper.SolveMissingEquipment(__instance, examination);
+                }
             }
 
             return false;

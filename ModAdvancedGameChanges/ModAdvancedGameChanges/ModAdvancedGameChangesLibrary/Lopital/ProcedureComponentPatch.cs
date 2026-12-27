@@ -22,6 +22,7 @@ namespace ModAdvancedGameChanges.Lopital
         {
             bool hospitalized = procedureComponent.m_entity.GetComponent<HospitalizationComponent>().IsHospitalized();
             ProcedureQueue procedureQueue = procedureComponent.m_state.m_procedureQueue;
+            Entity doctor = procedureComponent.m_entity.GetComponent<BehaviorPatient>().m_state.m_doctor.GetEntity();
 
             var possibleExaminations = medicalCondition.m_possibleDiagnoses
                 .Where(pd => pd.m_diagnosis.Entry.DepartmentRef.Entry == department.GetDepartmentType())
@@ -31,6 +32,8 @@ namespace ModAdvancedGameChanges.Lopital
             List<GameDBExamination> selectableExaminations = procedureComponent.m_examinationAvailability.m_keys
                 // clinic patients can have examinations done by lab specialists only in radiology
                 .Where(e => hospitalized || (!RadiologyHelper.IsLabSpecialistExamination(e)) || RadiologyHelper.IsRadiologyExamination(e))
+                // clinic patients are examined only in the office of their doctor, vanilla checks equipment of the whole department
+                .Where(e => hospitalized || RadiologyHelper.IsRadiologyExamination(e) || (!NextDepartmentHelper.IsEquipmentMissing(e, doctor)))
                 // check alternative examinations
                 // like USG and FAST
                 .Where(e => ((e.AlternativeExaminationRef == null)

@@ -10,6 +10,7 @@ namespace ModAdvancedGameChanges.Helpers
     /// <summary>
     /// Next place for a clinic patient without diagnosis, when there is nothing else to examine in the current department:
     /// department with the most probable diagnosis, then observation room.
+    /// Also solves planned examinations of clinic patients which can not start in the office of the doctor.
     /// </summary>
     public static class NextDepartmentHelper
     {
@@ -105,6 +106,73 @@ namespace ModAdvancedGameChanges.Helpers
 
                 procedureComponent.UpdateAllExaminationsForMedicalCondition(patient.m_state.m_medicalCondition, int.MaxValue, false);
             }
+        }
+
+        /// <summary>
+        /// Checks whether some equipment of the examination is not in the office of the doctor at all (used or broken equipment is not missing).
+        /// The clinic patient is examined only in the office of his/her doctor, so such examination can never start.
+        /// </summary>
+        public static bool IsEquipmentMissing(GameDBExamination examination, Entity doctor)
+        {
+            Room office = doctor?.GetComponent<EmployeeComponent>().m_state.m_homeRoom.GetEntity();
+
+            return (office != null) && (!NextDepartmentHelper.HasEquipment(office, examination));
+        }
+
+        /// <summary>
+        /// Planned examination of the clinic patient can not start, because its equipment is not in the office of the doctor
+        /// (vanilla plans examinations of hidden symptoms after the diagnosis without checking equipment).
+        /// Diagnosed patient goes to the department of the diagnosis, when the examination can be done there. Otherwise the examination is cancelled.
+        /// For patient controlled by player the examination is only cancelled, the player decides about the department.
+        /// </summary>
+        public static void SolveMissingEquipment(BehaviorPatient patient, GameDBExamination examination)
+        {
+            Department currentDepartment = patient.m_state.m_department.GetEntity();
+            GameDBMedicalCondition diagnosis = patient.m_state.m_medicalCondition.m_diagnosedMedicalCondition.Entry;
+            Department department = ((diagnosis != null) && (patient.GetControlMode() == PatientControlMode.AI))
+                ? MapScriptInterface.Instance.GetDepartmentOfType(diagnosis.DepartmentRef.Entry)
+                : null;
+
+            if ((department != null) && (department != currentDepartment) && NextDepartmentHelper.CanExamineInClinic(department, examination))
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, missing equipment for {examination.DatabaseID} in "
+                    + $"{currentDepartment.GetDepartmentType().DatabaseID}, going to {department.GetDepartmentType().DatabaseID}");
+
+                // planned examinations stay in the queue
+                patient.UnreserveEmployees(true, false, false, true, false, false);
+                patient.ChangeDepartment(department, false, false, HospitalizationLevel.NONE);
+
+                return;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, missing equipment for {examination.DatabaseID} in "
+                + $"{currentDepartment.GetDepartmentType().DatabaseID}, examination cancelled");
+
+            patient.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.RemovePlannedExamination(examination);
+        }
+
+        /// <summary>
+        /// Checks whether the department has a working clinic with a doctor on shift, who has all equipment of the examination in his/her office.
+        /// </summary>
+        private static bool CanExamineInClinic(Department department, GameDBExamination examination)
+        {
+            return NextDepartmentHelper.IsClinicWorking(department)
+                && department.m_departmentPersistentData.m_doctors
+                    .Select(d => d.GetEntity()?.GetComponent<EmployeeComponent>())
+                    .Where(e => (e != null) && (e.m_state.m_shift == DayTime.Instance.GetShift()) && (!e.IsFired()))
+                    .Select(e => e.m_state.m_homeRoom.GetEntity())
+                    .Any(r => (r != null)
+                        && r.m_roomPersistentData.m_roomType.Entry.AcceptsOutpatients
+                        && (r.m_roomPersistentData.m_valid == RoomValidity.OK)
+                        && ((examination.Procedure.RequiredRoomTags == null) || r.m_roomPersistentData.m_roomType.Entry.HasAnyTag(examination.Procedure.RequiredRoomTags))
+                        && NextDepartmentHelper.HasEquipment(r, examination));
+        }
+
+        private static bool HasEquipment(Room room, GameDBExamination examination)
+        {
+            return (examination.Procedure.RequiredEquipment == null)
+                || examination.Procedure.RequiredEquipment.All(
+                    re => MapScriptInterface.Instance.FindClosestObjectWithTags(room.m_roomPersistentData.m_positionBottom, room, new string[] { re.Tag }) != null);
         }
     }
 }
