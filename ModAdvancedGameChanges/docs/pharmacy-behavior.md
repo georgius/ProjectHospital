@@ -21,7 +21,7 @@ The visit of pharmacy is same for patients and pedestrians:
    If the pharmacist has the *People person* perk, the perk is revealed. The perks of patient are revealed too.
 6. For each restricted drug:
    1. the customer asks for the drug (shows prescription or pills),
-   2. the pharmacist goes to a randomly selected free pharmacist drug shelf (if there is no free shelf, the pharmacist waits for one),
+   2. the pharmacist goes to a randomly selected one of the `AGC_TWEAKABLE_PHARMACY_PHARMACIST_CLOSEST_DRUG_SHELVES_COUNT` (default 4) free pharmacist drug shelves closest to him/her (if there are fewer free shelves, one of them; if there is no free shelf, the pharmacist waits for one),
    3. the pharmacist searches the drug, it takes `AGC_TWEAKABLE_PHARMACY_PHARMACIST_SEARCH_DRUG_MINUTES`, see [Action time calculation](action-time-calculation.md),
    4. the pharmacist gets `AGC_TWEAKABLE_PHARMACY_PHARMACIST_SEARCH_DRUG_SKILL_POINTS` skill points to `DLC_SKILL_LAB_SPECIALIST_SPEC_PHARMACOLOGY` skill and to employee level, see [Non-linear skill leveling](non-linear-skill-leveling.md),
    5. the pharmacist returns to workplace and asks the customer again (`AGC_TWEAKABLE_PHARMACY_PHARMACIST_QUESTION_MINUTES`). When the customer wants another restricted drug and the pharmacist has a critical need, the pharmacist takes a [break](#break-between-drugs) first.

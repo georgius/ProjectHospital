@@ -423,12 +423,18 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 Room currentRoom = MapScriptInterface.Instance.GetRoomAt(pharmacist.GetComponent<WalkComponent>());
 
-                var freeDrugShelfs = MapScriptInterface.Instance.FindAllObjectWithTags(currentRoom, new string[] { Tags.Vanilla.DrugShelfPharmacist }, AccessRights.STAFF, false)
-                    .Where(ds => ds.m_state.m_user == null);
+                Vector2i pharmacistPosition = pharmacist.GetComponent<WalkComponent>().GetCurrentTile();
 
-                if (freeDrugShelfs.Any())
+                // choose randomly only from the closest free drug shelves, not to walk through the whole pharmacy
+                List<TileObject> closestDrugShelves = MapScriptInterface.Instance.FindAllObjectWithTags(currentRoom, new string[] { Tags.Vanilla.DrugShelfPharmacist }, AccessRights.STAFF, false)
+                    .Where(ds => ds.m_state.m_user == null)
+                    .OrderBy(ds => (ds.GetDefaultUseTile() - pharmacistPosition).LengthSquared())
+                    .Take(Tweakable.Mod.PharmacyPharmacistClosestDrugShelvesCount())
+                    .ToList();
+
+                if (closestDrugShelves.Count > 0)
                 {
-                    TileObject drugShelf = freeDrugShelfs.ElementAt(UnityEngine.Random.Range(0, freeDrugShelfs.Count()));
+                    TileObject drugShelf = closestDrugShelves[UnityEngine.Random.Range(0, closestDrugShelves.Count)];
 
                     instance.m_stateData.m_procedureScene.m_equipment[0] = drugShelf;
                     pharmacist.GetComponent<UseComponent>().ReserveObject(instance.GetEquipment(0));

@@ -47,7 +47,7 @@ The lab specialists are also affected by these tweakables described elsewhere:
 | Tweakables | Described in |
 | :-- | :-- |
 | AGC_TWEAKABLE_LAB_SPECIALIST_LEVEL_POINTS_1 - AGC_TWEAKABLE_LAB_SPECIALIST_LEVEL_POINTS_4 | [Non-linear employee leveling](non-linear-employee-leveling.md) - points needed for lab specialists' employee levels. |
-| AGC_TWEAKABLE_PHARMACY_PHARMACIST_QUESTION_MINUTES, AGC_TWEAKABLE_PHARMACY_PHARMACIST_SEARCH_DRUG_MINUTES, AGC_TWEAKABLE_PHARMACY_PHARMACIST_SEARCH_DRUG_SKILL_POINTS, AGC_TWEAKABLE_PHARMACY_REPORT_MINUTES | [Pharmacy tweakables](tweakables-pharmacy.md) - pharmacists (lab specialists in pharmacy) serving customers, see also [Pharmacy behavior](pharmacy-behavior.md). |
+| AGC_TWEAKABLE_PHARMACY_PHARMACIST_QUESTION_MINUTES, AGC_TWEAKABLE_PHARMACY_PHARMACIST_CLOSEST_DRUG_SHELVES_COUNT, AGC_TWEAKABLE_PHARMACY_PHARMACIST_SEARCH_DRUG_MINUTES, AGC_TWEAKABLE_PHARMACY_PHARMACIST_SEARCH_DRUG_SKILL_POINTS, AGC_TWEAKABLE_PHARMACY_REPORT_MINUTES | [Pharmacy tweakables](tweakables-pharmacy.md) - pharmacists (lab specialists in pharmacy) serving customers, see also [Pharmacy behavior](pharmacy-behavior.md). |
 | AGC_TWEAKABLE_FULFILL_NEEDS_\*, AGC_TWEAKABLE_NEED_\* | [Needs tweakables](tweakables-needs.md) - needs, free time and lunch of all employees, see also [Needs fulfilling](needs-fulfilling.md). Studying in free time adds skill points to SKILL_LAB_SPECIALIST_QUALIF_SCIENCE_EDUCATION skill. |
 | AGC_TWEAKABLE_SKILL_RATIO_MINIMUM, AGC_TWEAKABLE_EFFICIENCY_\* | [Action time calculation](action-time-calculation.md) - action time of all employees. |
 

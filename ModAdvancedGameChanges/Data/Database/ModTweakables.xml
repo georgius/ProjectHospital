@@ -500,6 +500,10 @@
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_PHARMACY_PHARMACIST_QUESTION_MINUTES">
 		<Value>1</Value>
 	</GameDBTweakableInt>
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_PHARMACY_PHARMACIST_CLOSEST_DRUG_SHELVES_COUNT">
+		<!-- the pharmacist randomly chooses one of this count of the closest free pharmacist drug shelves (1 - 20, 1 - always the closest one) -->
+		<Value>4</Value>
+	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_PHARMACY_PHARMACIST_SEARCH_DRUG_MINUTES">
 		<Value>5</Value>
 	</GameDBTweakableInt>

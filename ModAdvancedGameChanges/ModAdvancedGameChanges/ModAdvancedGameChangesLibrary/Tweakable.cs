@@ -512,6 +512,14 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_PHARMACY_PHARMACIST_QUESTION_MINUTES).Value;
             }
 
+            /// <summary>
+            /// Gets the count of the closest free drug shelves, from which the pharmacist randomly chooses one (1 - 20).
+            /// </summary>
+            public static int PharmacyPharmacistClosestDrugShelvesCount()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_PHARMACY_PHARMACIST_CLOSEST_DRUG_SHELVES_COUNT).Value;
+            }
+
             public static int PharmacyPharmacistSearchDrugMinutes()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_PHARMACY_PHARMACIST_SEARCH_DRUG_MINUTES).Value;
