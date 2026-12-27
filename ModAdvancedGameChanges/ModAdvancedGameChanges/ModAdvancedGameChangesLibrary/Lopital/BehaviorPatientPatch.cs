@@ -1093,6 +1093,7 @@ namespace ModAdvancedGameChanges.Lopital
                     __instance.UpdateStateBeingExamined();
                     break;
                 case PatientState.GoingToTreatment:
+                    __instance.UpdateStateGoingToTreatment();
                     break;
                 case PatientState.BeingTreated:
                     __instance.UpdateStateBeingTreated();
@@ -1104,6 +1105,15 @@ namespace ModAdvancedGameChanges.Lopital
                     __instance.UpdateStateBlockedByComplicatedDiagnosis();
                     break;
                 case PatientState.BlockedByNoTreatment:
+                    if (ObservationHelper.IsWaitingForBed(__instance))
+                    {
+                        // vanilla would send the patient directly to ward
+                        ObservationHelper.TryToLeaveClinic(__instance);
+                    }
+                    else
+                    {
+                        __instance.UpdateStateBlockedByNoTreatment();
+                    }
                     break;
                 case PatientState.GoingToPharmacy:
                     break;
@@ -1407,6 +1417,15 @@ namespace ModAdvancedGameChanges.Lopital
                     if (BehaviorPatientPatch.ReleaseDoctorWithCriticalNeed(__instance))
                     {
                         // doctor has to fulfill critical need, patient goes to waiting room
+                        return false;
+                    }
+
+                    if (!BehaviorPatientPatch.IsWithDoctor(__instance))
+                    {
+                        // previous treatment was in another room and the doctor was released, he/she can have another patient
+                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, next treatment planned, patient is not with doctor, going to waiting room");
+
+                        __instance.GoToWaitingRoom();
                         return false;
                     }
 
@@ -2495,19 +2514,41 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         /// <summary>
-        /// The doctor writes a report and the treated patient leaves.
+        /// Checks whether the patient is in the office of his/her doctor and the doctor has no other patient.
+        /// It is not true after a treatment in another room, the doctor is released when such treatment starts.
+        /// </summary>
+        private static bool IsWithDoctor(BehaviorPatient instance)
+        {
+            Entity doctor = (instance.m_state.m_doctor != null) ? instance.m_state.m_doctor.GetEntity() : null;
+            Room homeRoom = doctor?.GetComponent<EmployeeComponent>().m_state.m_homeRoom.GetEntity();
+
+            if ((homeRoom == null) || (MapScriptInterface.Instance.GetRoomAt(instance.GetComponent<WalkComponent>()) != homeRoom))
+            {
+                return false;
+            }
+
+            Entity currentPatient = doctor.GetComponent<BehaviorDoctor>().CurrentPatient;
+
+            return (currentPatient == null) || (currentPatient == instance.m_entity);
+        }
+
+        /// <summary>
+        /// The doctor writes a report (only when the patient is with him/her) and the treated patient leaves.
         /// </summary>
         private static void FinishTreatment(BehaviorPatient instance)
         {
-            // doctor have to fill report
-            var doctor = instance.m_state.m_doctor.GetEntity();
-            var doctorEmployeeComponent = doctor.GetComponent<EmployeeComponent>();
-            var doctorProcedureComponent = doctor.GetComponent<ProcedureComponent>();
-            var fillingReportProcedure = Database.Instance.GetEntry<GameDBProcedure>(Procedures.Vanilla.DoctorFillingReports);
-
-            if (doctorProcedureComponent.GetProcedureAvailabilty(fillingReportProcedure, doctor, doctorEmployeeComponent.m_state.m_department.GetEntity(), AccessRights.STAFF, EquipmentListRules.ONLY_FREE_SAME_FLOOR_PREFER_DPT) == ProcedureSceneAvailability.AVAILABLE)
+            if (BehaviorPatientPatch.IsWithDoctor(instance))
             {
-                doctorProcedureComponent.StartProcedure(fillingReportProcedure, doctor, doctorEmployeeComponent.m_state.m_department.GetEntity(), AccessRights.STAFF, EquipmentListRules.ONLY_FREE_SAME_FLOOR_PREFER_DPT);
+                // doctor have to fill report
+                var doctor = instance.m_state.m_doctor.GetEntity();
+                var doctorEmployeeComponent = doctor.GetComponent<EmployeeComponent>();
+                var doctorProcedureComponent = doctor.GetComponent<ProcedureComponent>();
+                var fillingReportProcedure = Database.Instance.GetEntry<GameDBProcedure>(Procedures.Vanilla.DoctorFillingReports);
+
+                if (doctorProcedureComponent.GetProcedureAvailabilty(fillingReportProcedure, doctor, doctorEmployeeComponent.m_state.m_department.GetEntity(), AccessRights.STAFF, EquipmentListRules.ONLY_FREE_SAME_FLOOR_PREFER_DPT) == ProcedureSceneAvailability.AVAILABLE)
+                {
+                    doctorProcedureComponent.StartProcedure(fillingReportProcedure, doctor, doctorEmployeeComponent.m_state.m_department.GetEntity(), AccessRights.STAFF, EquipmentListRules.ONLY_FREE_SAME_FLOOR_PREFER_DPT);
+                }
             }
 
             instance.SendHome();
@@ -3090,6 +3131,11 @@ namespace ModAdvancedGameChanges.Lopital
             MethodAccessHelper.CallMethod(instance, "UpdateStateBlockedByComplicatedDiagnosis");
         }
 
+        public static void UpdateStateBlockedByNoTreatment(this BehaviorPatient instance)
+        {
+            MethodAccessHelper.CallMethod(instance, "UpdateStateBlockedByNoTreatment");
+        }
+
         public static void UpdateStateExaminedAtReception(this BehaviorPatient instance)
         {
             MethodAccessHelper.CallMethod(instance, "UpdateStateExaminedAtReception");
@@ -3123,6 +3169,11 @@ namespace ModAdvancedGameChanges.Lopital
         public static void UpdateStateGoingToReceptionist(this BehaviorPatient instance)
         {
             MethodAccessHelper.CallMethod(instance, "UpdateStateGoingToReceptionist");
+        }
+
+        public static void UpdateStateGoingToTreatment(this BehaviorPatient instance)
+        {
+            MethodAccessHelper.CallMethod(instance, "UpdateStateGoingToTreatment");
         }
 
         public static void UpdateStateGoingToWaitingRoom(this BehaviorPatient instance)
