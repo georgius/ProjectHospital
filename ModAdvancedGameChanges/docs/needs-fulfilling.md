@@ -119,6 +119,9 @@ The employee fulfills rest need by free time. The employee looks for a free plac
 While resting in own workroom, the employee is fulfilling needs and does not work, the same as in common room.
 
 The free time is also used when the employee has nothing to do, then only common rooms are used.
+Such free time ends early (the rest need is reduced only by the finished part of the rest):
+- when the shift of the employee is over, he/she goes home,
+- when the employee waits for the workplace used by the opposite shift and the workplace becomes free, he/she goes to work.
 
 The free time activity is one of:
 - **resting** - watching TV or resting on a sofa,

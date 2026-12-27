@@ -29,6 +29,7 @@ namespace ModAdvancedGameChanges.Lopital
             __instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_EDUCATION_OBJECT_NOT_FOUND, 0f);
             __instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_REST_NEED, rest.m_currentValue);
             __instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_REST_PERK, ProcedureScriptControlNurseFreeTimePatch.REST_PERK_NONE);
+            __instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_WAITING_FOR_WORKPLACE, ProcedureScriptControlNurseFreeTimePatch.IsWaitingForWorkplace(mainCharacter) ? 1f : 0f);
 
             if (mainCharacter.GetComponent<PerkComponent>().m_perkSet.HasPerk(Perks.Vanilla.Scholar))
             {
@@ -85,6 +86,11 @@ namespace ModAdvancedGameChanges.Lopital
 
             __instance.m_stateData.m_timeInState += deltaTime;
 
+            if (ProcedureScriptControlNurseFreeTimePatch.TryToInterrupt(__instance))
+            {
+                return false;
+            }
+
             switch (__instance.m_stateData.m_state)
             {
                 // common rest
@@ -138,6 +144,9 @@ namespace ModAdvancedGameChanges.Lopital
                 // generic
                 case ProcedureScriptControlNurseFreeTimePatch.STATE_STANDING_UP:
                     ProcedureScriptControlNurseFreeTimePatch.UpdateStateStandingUp(__instance);
+                    break;
+                case ProcedureScriptControlNurseFreeTimePatch.STATE_INTERRUPTED:
+                    ProcedureScriptControlNurseFreeTimePatch.UpdateStateInterrupted(__instance);
                     break;
                 case ProcedureScriptControlNurseFreeTimePatch.STATE_WANDERING:
                     ProcedureScriptControlNurseFreeTimePatch.UpdateStateWandering(__instance);
@@ -624,6 +633,116 @@ namespace ModAdvancedGameChanges.Lopital
             }
         }
 
+        /// <summary>
+        /// Ends the free time of the employee without work, when his/her shift is over (goes home) or when the employee of the opposite shift
+        /// released the shared workplace (goes to work). Free time because of rest need is never interrupted.
+        /// </summary>
+        /// <returns><c>true</c> when the free time was interrupted in this update.</returns>
+        private static bool TryToInterrupt(ProcedureScriptControlNurseFreeTime instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+
+            if ((!EmployeeSatisfactionHelper.IsFillingFreeTime(mainCharacter))
+                || ProcedureScriptControlNurseFreeTimePatch.IsFulfillingNeeds(mainCharacter)
+                || (!ProcedureScriptControlNurseFreeTimePatch.IsInterruptNeeded(instance, mainCharacter)))
+            {
+                return false;
+            }
+
+            WalkComponent walkComponent = mainCharacter.GetComponent<WalkComponent>();
+
+            switch (instance.m_stateData.m_state)
+            {
+                case ProcedureScriptControlNurseFreeTimePatch.STATE_REST_GOING_TO_OBJECT:
+                case ProcedureScriptControlNurseFreeTimePatch.STATE_REST_BLOCKED:
+                case ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_GOING_TO_EDUCATION_OBJECT:
+                case ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_GOING_TO_REST_OBJECT:
+                case ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_BLOCKED:
+                case ProcedureScriptControlNurseFreeTimePatch.STATE_GAMER_GOING_TO_OBJECT:
+                case ProcedureScriptControlNurseFreeTimePatch.STATE_GAMER_BLOCKED:
+                case ProcedureScriptControlNurseFreeTimePatch.STATE_WANDERING:
+                case ProcedureScriptControlNurseFreeTimePatch.STATE_STANDING:
+                    // nothing is reserved in these states
+                    if (walkComponent.IsWalking())
+                    {
+                        walkComponent.Stop();
+                    }
+                    else if (walkComponent.IsBusy())
+                    {
+                        // standing up, looking for path or changing floor, wait
+                        return false;
+                    }
+
+                    mainCharacter.GetComponent<SpeechComponent>().HideBubble();
+                    instance.SwitchState(ProcedureScriptControlNurseFreeTime.STATE_IDLE);
+                    break;
+
+                case ProcedureScriptControlNurseFreeTimePatch.STATE_REST_RESTING:
+                case ProcedureScriptControlNurseFreeTimePatch.STATE_SCHOLAR_RESTING:
+                case ProcedureScriptControlNurseFreeTimePatch.STATE_GAMER_RESTING:
+                    {
+                        // the rest need is reduced only by the finished part of the rest
+                        float duration = DayTime.Instance.IngameTimeHoursToRealTimeSeconds(Tweakable.Mod.NeedRestMinutes() / 60f);
+                        float finishedPart = (duration > 0f) ? UnityEngine.Mathf.Clamp01(instance.m_stateData.m_timeInState / duration) : 1f;
+
+                        instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_NEED_REDUCTION,
+                            instance.GetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_NEED_REDUCTION) * finishedPart);
+
+                        mainCharacter.GetComponent<PropComponent>().m_state.m_prop = null;
+                        mainCharacter.GetComponent<SpeechComponent>().HideBubble();
+
+                        if (walkComponent.IsSitting())
+                        {
+                            walkComponent.StandUp();
+                        }
+                        instance.SwitchState(ProcedureScriptControlNurseFreeTimePatch.STATE_INTERRUPTED);
+                    }
+                    break;
+
+                default:
+                    // short states (sitting down, standing up, using education object), wait for the next state
+                    return false;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, free time interrupted, shift over: {TraineeExamHelper.IsShiftOver(mainCharacter)}");
+
+            return true;
+        }
+
+        private static bool IsInterruptNeeded(ProcedureScriptControlNurseFreeTime instance, Entity character)
+        {
+            if (TraineeExamHelper.IsShiftOver(character))
+            {
+                return true;
+            }
+
+            // only when the workplace was occupied at the start of the free time, otherwise the employee has free time for another reason
+            // (e.g. janitor without work) and the free time would be started and interrupted again and again
+            return (instance.GetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_WAITING_FOR_WORKPLACE) == 1f)
+                && (!ProcedureScriptControlNurseFreeTimePatch.IsWaitingForWorkplace(character));
+        }
+
+        /// <summary>
+        /// Checks if the workplace of the employee is still occupied by the employee of the opposite shift.
+        /// </summary>
+        private static bool IsWaitingForWorkplace(Entity character)
+        {
+            return !WorkplaceHelper.IsOppositeShiftEmployeeAway(character.GetComponent<EmployeeComponent>().GetOppositeShiftEmployee());
+        }
+
+        public static void UpdateStateInterrupted(ProcedureScriptControlNurseFreeTime instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+
+            if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
+            {
+                mainCharacter.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.REST_REDUCED, instance.GetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_NEED_REDUCTION)));
+
+                ProcedureScriptHelper.ReleaseObject(mainCharacter, instance.GetEquipment(ProcedureScriptControlNurseFreeTimePatch.EQUIPMENT_SIT));
+                instance.SwitchState(ProcedureScriptControlNurseFreeTime.STATE_IDLE);
+            }
+        }
+
         private static TileObject FindClosestFreeObject(ProcedureScript instance, string tag)
         {
             return ProcedureScriptControlNurseFreeTimePatch.FindClosestFreeObject(instance as ProcedureScriptControlNurseFreeTime, tag);
@@ -808,6 +927,7 @@ namespace ModAdvancedGameChanges.Lopital
         public const string STATE_SCHOLAR_RESTING = "STATE_SCHOLAR_RESTING";
 
         public const string STATE_STANDING_UP = "STATE_STANDING_UP";
+        public const string STATE_INTERRUPTED = "STATE_INTERRUPTED";
         public const string STATE_WANDERING = "STATE_WANDERING";
         public const string STATE_STANDING = "STATE_STANDING";
 
@@ -815,6 +935,7 @@ namespace ModAdvancedGameChanges.Lopital
         public const int PARAM_EDUCATION_OBJECT_NOT_FOUND = 1;
         public const int PARAM_REST_NEED = 2;
         public const int PARAM_REST_PERK = 3;
+        public const int PARAM_WAITING_FOR_WORKPLACE = 4;
 
         public const float REST_PERK_NONE = 0f;
         public const float REST_PERK_SCHOLAR = 1f;

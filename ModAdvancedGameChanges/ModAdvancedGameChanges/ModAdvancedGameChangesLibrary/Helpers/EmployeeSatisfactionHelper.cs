@@ -79,7 +79,10 @@ namespace ModAdvancedGameChanges.Helpers
             return (homeRoom != null) && (MapScriptInterface.Instance.GetRoomAt(character.GetComponent<WalkComponent>()) == homeRoom);
         }
 
-        private static bool IsFillingFreeTime(Entity character)
+        /// <summary>
+        /// Checks if the employee has nothing to do and is filling free time (not fulfilling a need).
+        /// </summary>
+        public static bool IsFillingFreeTime(Entity character)
         {
             return (character.GetComponent<BehaviorDoctor>()?.m_state.m_doctorState == DoctorState.FillingFreeTime)
                 || (character.GetComponent<BehaviorNurse>()?.m_state.m_nurseState == NurseState.FillingFreeTime)
