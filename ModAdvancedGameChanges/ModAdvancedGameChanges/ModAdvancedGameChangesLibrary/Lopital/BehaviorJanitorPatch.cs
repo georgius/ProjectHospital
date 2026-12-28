@@ -1105,10 +1105,9 @@ namespace ModAdvancedGameChanges .Lopital
                 if ((need.m_currentValue > UnityEngine.Random.Range(Tweakable.Mod.FulfillNeedsThreshold(), Needs.NeedMaximum)) || (need.m_currentValue > Tweakable.Mod.FulfillNeedsThresholdCritical()))
                 {
                     if ((need == rest)
-                        && (need.m_currentValue <= Tweakable.Mod.FulfillNeedsThresholdCritical())
-                        && instance.GetComponent<PerkComponent>().m_perkSet.HasPerk(Perks.Vanilla.HardWorker))
+                        && (need.m_currentValue <= Tweakable.Mod.FulfillNeedsThresholdCritical()))
                     {
-                        // skip rest, hard worker does not take free time breaks
+                        // skip rest, employees rest in planned breaks (hard worker does not have them)
                         continue;
                     }
                     else if (NeedsHelper.IsWaitingForLunch(instance.m_entity, need))
@@ -1151,7 +1150,7 @@ namespace ModAdvancedGameChanges .Lopital
                 }
             }
 
-            return false;
+            return BreakHelper.TryToPlanBreak(instance.m_entity);
         }
 
         private static bool IsNeededHandleTraining(BehaviorJanitor instance)

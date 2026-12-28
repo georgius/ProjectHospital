@@ -1569,7 +1569,7 @@ namespace ModAdvancedGameChanges.Helpers
                 && (!consultant.GetComponent<WalkComponent>().IsBusy())
                 && (!TraineeExamHelper.IsShiftOver(consultant))
                 && (!TraineeExamHelper.IsNeededGoHome(consultant))
-                && (!NeedsHelper.HasCriticalNeed(consultant))
+                && (!NeedsHelper.HasCriticalNeedOrBreak(consultant))
                 && (TraineeExamHelper.GetCommitteeExam(consultant) == null)
                 && (TraineeConsultationHelper.GetConsultantConsultation(consultant) == null);
         }
@@ -1974,15 +1974,14 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             Need rest = moodComponent.GetNeed(Needs.Vanilla.Rest);
-            bool hardWorker = character.GetComponent<PerkComponent>()?.m_perkSet.HasPerk(Perks.Vanilla.HardWorker) ?? false;
 
             foreach (Need need in moodComponent.GetNeedsSortedFromMostCritical())
             {
                 if ((need.m_currentValue > UnityEngine.Random.Range(Tweakable.Mod.FulfillNeedsThreshold(), Needs.NeedMaximum)) || (need.m_currentValue > Tweakable.Mod.FulfillNeedsThresholdCritical()))
                 {
-                    if ((need == rest) && (need.m_currentValue <= Tweakable.Mod.FulfillNeedsThresholdCritical()) && hardWorker)
+                    if ((need == rest) && (need.m_currentValue <= Tweakable.Mod.FulfillNeedsThresholdCritical()))
                     {
-                        // skip rest, hard worker does not take free time breaks
+                        // skip rest, employees rest in planned breaks (hard worker does not have them)
                         continue;
                     }
 
@@ -1996,7 +1995,7 @@ namespace ModAdvancedGameChanges.Helpers
                 }
             }
 
-            return false;
+            return BreakHelper.IsBreakDue(character);
         }
     }
 }

@@ -440,6 +440,24 @@ namespace ModAdvancedGameChanges
 
             new TweakableValidation(() =>
             {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_NEED_REST_BREAKS);
+                if ((value.Value < 0) || (value.Value > 5))
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_NEED_REST_BREAKS}' must be between 0 and 5.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_NEED_REST_BREAKS_MINIMUM_NEED);
+                if ((value.Value < 0f) || (value.Value > 100f))
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_NEED_REST_BREAKS_MINIMUM_NEED}' must be between 0 and 100.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
                 // nurses
                 TweakableValidation.CheckEmployeeLevelPoints(5, Tweakables.Mod.AGC_TWEAKABLE_NURSE_LEVEL_POINTS_FORMAT);
             }),

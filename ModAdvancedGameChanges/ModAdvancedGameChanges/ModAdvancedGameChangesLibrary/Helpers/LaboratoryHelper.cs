@@ -225,7 +225,7 @@ namespace ModAdvancedGameChanges.Helpers
                 .Where(ls => (ls != null)
                     && (ls != labSpecialist)
                     && LaboratoryHelper.IsFreeForSamples(ls)
-                    && (!NeedsHelper.HasCriticalNeed(ls.m_entity))
+                    && (!NeedsHelper.HasCriticalNeedOrBreak(ls.m_entity))
                     && LaboratoryHelper.IsQualified(ls, labProcedure)
                     && LabTestingHelper.HasNextStepSkill(ls, labProcedure)));
 

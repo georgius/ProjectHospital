@@ -25,6 +25,12 @@ namespace ModAdvancedGameChanges.Lopital
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, activating script {__instance.m_stateData.m_scriptName}, rest need: {rest.m_currentValue}");
 
+            if (rest.m_currentValue >= Tweakable.Mod.FulfillNeedsThresholdCritical())
+            {
+                // rest because of critical need replaces a close planned break
+                BreakHelper.SetBreakTaken(mainCharacter);
+            }
+
             __instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_NEED_REDUCTION, Tweakable.Mod.NeedRestOther());
             __instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_EDUCATION_OBJECT_NOT_FOUND, 0f);
             __instance.SetParam(ProcedureScriptControlNurseFreeTimePatch.PARAM_REST_NEED, rest.m_currentValue);

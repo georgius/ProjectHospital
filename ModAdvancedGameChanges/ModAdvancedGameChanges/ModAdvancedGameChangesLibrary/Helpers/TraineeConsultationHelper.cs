@@ -189,7 +189,7 @@ namespace ModAdvancedGameChanges.Helpers
                 && (!employeeComponent.IsFired())
                 && (!TraineeExamHelper.IsShiftOver(consultant))
                 && (!TraineeExamHelper.IsNeededGoHome(consultant))
-                && (!NeedsHelper.HasCriticalNeed(consultant))
+                && (!NeedsHelper.HasCriticalNeedOrBreak(consultant))
                 && (!TraineeExamHelper.IsExamPending(consultant))
                 && (!TraineeExamHelper.IsExamScheduled(consultant))
                 && (!TraineeExamHelper.IsChiefHeld(consultant))

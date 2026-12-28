@@ -428,6 +428,12 @@
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_REST_WORKROOM_PERCENT">
 		<Value>70</Value>
 	</GameDBTweakableFloat>
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_NEED_REST_BREAKS">
+		<Value>2</Value>
+	</GameDBTweakableInt>
+	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_REST_BREAKS_MINIMUM_NEED">
+		<Value>20</Value>
+	</GameDBTweakableFloat>
 	
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_VENDING_PAYMENT_PATIENT_MINIMUM">
 		<Value>5</Value>

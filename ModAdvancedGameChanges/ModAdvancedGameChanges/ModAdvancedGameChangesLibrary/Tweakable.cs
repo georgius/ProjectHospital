@@ -417,6 +417,16 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_NEED_REST_OTHER).Value;
             }
 
+            public static int NeedRestBreaks()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_NEED_REST_BREAKS).Value;
+            }
+
+            public static float NeedRestBreaksMinimumNeed()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_NEED_REST_BREAKS_MINIMUM_NEED).Value;
+            }
+
             public static float NeedRestWorkroomPercent()
             {
                 return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_NEED_REST_WORKROOM_PERCENT).Value;

@@ -443,7 +443,7 @@ namespace ModAdvancedGameChanges.Helpers
                 && (behavior.CurrentPatient == null)
                 && (employeeComponent.m_state.m_reservedByPatient == null)
                 && string.IsNullOrEmpty(employeeComponent.m_state.m_reservedForProcedureLocID)
-                && (!NeedsHelper.HasCriticalNeed(labSpecialist));
+                && (!NeedsHelper.HasCriticalNeedOrBreak(labSpecialist));
         }
     }
 }

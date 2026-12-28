@@ -37,7 +37,7 @@ The procedure is planned (the objects are reserved) and it starts when the chara
   - a **nurse** or **lab specialist** with such need is not chosen for a new patient (receptionist, treatment, pharmacist), the patient is served by another free one
     or waits in the queue; they do not keep a clinic patient across procedures, so a patient never has to be released.
 
-Employees with *Hard worker* perk do not take free time for rest need, until the need is above `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`.
+Rest need is different: employees rest in [planned breaks](#planned-breaks), or when the rest need is above `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`. Employees with *Hard worker* perk do not have planned breaks.
 
 ## Own department
 Employees prefer toilets and common rooms (also for staff lunch) of their own department.
@@ -139,6 +139,16 @@ The employee fulfills rest need by free time. The employee looks for a free plac
 
 While resting in own workroom, the employee is fulfilling needs and does not work, the same as in common room.
 
+### Planned breaks
+Each employee without *Hard worker* perk has `AGC_TWEAKABLE_NEED_REST_BREAKS` breaks in a shift (default 2), evenly spaced in the working time. For example with 12 hour shifts the day shift (7:00 - 19:00) has breaks at 11:00 and 15:00, the night shift at 23:00 and 3:00.
+- Employees of the same department, profession and shift have the breaks shifted by up to 1 hour before or after this time (less with more breaks), so they do not leave all at once.
+- When a break is due, the employee finishes the current work (e.g. the patient) and is not free for the next one. Other needs are fulfilled first.
+- The break is skipped when the rest need is below `AGC_TWEAKABLE_NEED_REST_BREAKS_MINIMUM_NEED` (default 20) at that time, e.g. soon after lunch. The next break is not affected.
+- A missed break is taken later, but two breaks are never taken one after another.
+- Rest because of critical rest need replaces a planned break which is close to it. Lunch does not replace a break.
+- Taken breaks are not saved. After loading a saved game, breaks which should have already started are skipped.
+
+### Free time without work
 The free time is also used when the employee has nothing to do, then only common rooms are used.
 Such free time ends early (the rest need is reduced only by the finished part of the rest):
 - when the shift of the employee is over, he/she goes home,

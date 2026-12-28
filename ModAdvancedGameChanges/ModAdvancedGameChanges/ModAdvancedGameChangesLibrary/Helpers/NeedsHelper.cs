@@ -40,6 +40,14 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Checks if the employee has a critical need or a planned break is due, such employee is not free for new work.
+        /// </summary>
+        public static bool HasCriticalNeedOrBreak(Entity employee)
+        {
+            return NeedsHelper.HasCriticalNeed(employee) || BreakHelper.IsBreakDue(employee);
+        }
+
+        /// <summary>
         /// Gets needs of the employee in the order in which they are fulfilled: critical bladder, critical hunger, critical rest,
         /// then other needs from the highest one.
         /// </summary>

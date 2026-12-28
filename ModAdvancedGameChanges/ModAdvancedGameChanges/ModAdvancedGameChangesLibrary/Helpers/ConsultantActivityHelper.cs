@@ -129,7 +129,7 @@ namespace ModAdvancedGameChanges.Helpers
                 || employee.GetComponent<ProcedureComponent>().IsBusy()
                 || ConsultantActivityHelper.IsNeededAtDesk(employee)
                 || TraineeExamHelper.IsShiftOver(employee)
-                || NeedsHelper.HasCriticalNeed(employee))
+                || NeedsHelper.HasCriticalNeedOrBreak(employee))
             {
                 return ActivityType.None;
             }
