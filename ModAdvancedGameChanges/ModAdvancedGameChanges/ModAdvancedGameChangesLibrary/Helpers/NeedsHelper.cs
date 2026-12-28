@@ -1,6 +1,7 @@
 using GLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
+using ModAdvancedGameChanges.Lopital;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -10,6 +11,11 @@ namespace ModAdvancedGameChanges.Helpers
 {
     public static class NeedsHelper
     {
+        /// <summary>
+        /// The state of finished vanilla procedure scripts.
+        /// </summary>
+        private const string StateIdle = "IDLE";
+
         /// <summary>
         /// Checks if the employee has a critical need (any need at least AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL),
         /// such employee is not free for patients and fulfills the need as soon as he/she is idle.
@@ -31,6 +37,118 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// Checks if the hungry employee waits for staff lunch instead of taking a snack: it is lunch time of the running shift
+        /// and too many employees of the department are at lunch (see <see cref="IsLunchLimitReached"/>). Employee with critical hunger does not wait.
+        /// </summary>
+        public static bool IsWaitingForLunch(Entity employee, Need need)
+        {
+            EmployeeComponent employeeComponent = employee.GetComponent<EmployeeComponent>();
+
+            if ((employeeComponent == null)
+                || (need != employee.GetComponent<MoodComponent>().GetNeed(Needs.Vanilla.HungerStaff))
+                || (need.m_currentValue > Tweakable.Mod.FulfillNeedsThresholdCritical())
+                || (DayTime.Instance.GetShift() != employeeComponent.m_state.m_shift)
+                || NeedsHelper.HadLunch(employee))
+            {
+                return false;
+            }
+
+            bool dayShift = employeeComponent.m_state.m_shift == Shift.DAY;
+
+            if ((!dayShift) && (!ViewSettingsPatch.m_staffLunchNight[SettingsManager.Instance.m_viewSettings].m_value))
+            {
+                return false;
+            }
+
+            GameDBSchedule lunch = Database.Instance.GetEntry<GameDBSchedule>(dayShift ? Schedules.Vanilla.SCHEDULE_STAFF_LUNCH : Schedules.Mod.SCHEDULE_STAFF_LUNCH_NIGHT);
+            float hoursToLunch = lunch.StartTime - DayTime.Instance.GetDayTimeHours();
+
+            if ((!dayShift) && (hoursToLunch < -12f))
+            {
+                // before midnight, the night lunch is after midnight
+                hoursToLunch += 24f;
+            }
+
+            return (hoursToLunch <= 0f) && NeedsHelper.IsLunchLimitReached(employee);
+        }
+
+        /// <summary>
+        /// Checks if the maximum of employees of the same department and shift is at staff lunch (also when it is only planned).
+        /// The maximum is AGC_TWEAKABLE_NEED_HUNGER_LUNCH_MAXIMUM_EMPLOYEES_PERCENT of them, at least one employee.
+        /// </summary>
+        public static bool IsLunchLimitReached(Entity employee)
+        {
+            EmployeeComponent employeeComponent = employee.GetComponent<EmployeeComponent>();
+            DepartmentPersistentData department = employeeComponent.m_state.m_department.GetEntity()?.m_departmentPersistentData;
+
+            if (department == null)
+            {
+                return false;
+            }
+
+            int employees = 0;
+            int atLunch = 0;
+
+            foreach (List<EntityIDPointer<Entity>> list in new List<EntityIDPointer<Entity>>[] { department.m_doctors, department.m_nurses, department.m_labSpecialists, department.m_civilianEmployees })
+            {
+                foreach (EntityIDPointer<Entity> pointer in list)
+                {
+                    Entity other = pointer.GetEntity();
+                    EmployeeComponent otherEmployee = other?.GetComponent<EmployeeComponent>();
+
+                    if ((otherEmployee == null) || (otherEmployee.m_state.m_shift != employeeComponent.m_state.m_shift) || otherEmployee.IsFired())
+                    {
+                        continue;
+                    }
+
+                    employees++;
+
+                    ProcedureComponent procedureComponent = other.GetComponent<ProcedureComponent>();
+
+                    if ((procedureComponent != null) && procedureComponent.IsBusy()
+                        && (procedureComponent.m_state.m_currentProcedureScript.GetEntity() is ProcedureScriptStaffLunch))
+                    {
+                        atLunch++;
+                    }
+                }
+            }
+
+            return atLunch >= Math.Max(1, (int)(employees * Tweakable.Mod.NeedHungerLunchMaximumEmployeesPercent() / 100f));
+        }
+
+        private static bool HadLunch(Entity employee)
+        {
+            return (employee.GetComponent<BehaviorDoctor>()?.m_state.m_hadLunch ?? false)
+                || (employee.GetComponent<BehaviorNurse>()?.m_state.m_hadLunch ?? false)
+                || (employee.GetComponent<BehaviorLabSpecialist>()?.m_state.m_hadLunch ?? false)
+                || (employee.GetComponent<BehaviorJanitor>()?.m_state.m_hadLunch ?? false);
+        }
+
+        /// <summary>
+        /// Cancels the planned procedure of a need which did not start yet, when the employee goes home. Otherwise the reserved object
+        /// (e.g. toilet) is blocked until the next shift, when the employee fulfills the need which is no longer needed.
+        /// The game releases the objects and removes the script in the next update of <see cref="ProcedureComponent"/>.
+        /// </summary>
+        public static void CancelPlannedNeed(Entity employee)
+        {
+            ProcedureComponent procedureComponent = employee.GetComponent<ProcedureComponent>();
+
+            if (!procedureComponent.IsBusy())
+            {
+                return;
+            }
+
+            ProcedureScript script = procedureComponent.m_state.m_currentProcedureScript.GetEntity();
+
+            if (script.m_stateData.m_state == ProcedureScriptPatch.STATE_RESERVED)
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, planned procedure {script.m_stateData.m_scriptName} cancelled");
+
+                script.SwitchState(NeedsHelper.StateIdle);
+            }
         }
 
         /// <summary>
@@ -168,11 +286,13 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Checks if the character pays for the food outside of staff lunch: vending machines and everything in cafeteria. Water is free.
+        /// Checks if the character pays for the food outside of staff lunch: vending machines, snacks (sandwich, fruit, donut)
+        /// and juice in cafeteria. Water is free. Snacks do not have the vending tag, it is removed by ViewSettingsPatch.FixVendingMachines().
         /// </summary>
         public static bool IsPaidFood(TileObject tileObject)
         {
-            return tileObject.HasTag(Tags.Vanilla.Vending) || (tileObject.HasTag(Tags.Vanilla.Juice) && NeedsHelper.IsCafeteria(MapScriptInterface.Instance.GetRoomAt(tileObject.m_state.m_position, tileObject.GetFloorIndex())));
+            return tileObject.HasTag(Tags.Vanilla.Vending) || tileObject.HasTag(Tags.Vanilla.Snacks)
+                || (tileObject.HasTag(Tags.Vanilla.Juice) && NeedsHelper.IsCafeteria(MapScriptInterface.Instance.GetRoomAt(tileObject.m_state.m_position, tileObject.GetFloorIndex())));
         }
 
         /// <summary>

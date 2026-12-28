@@ -1,8 +1,14 @@
 ﻿<Database>
     
+	<!-- day shift lunch, changed vanilla schedule (13 - 14) -->
+    <GameDBSchedule ID="SCHEDULE_STAFF_LUNCH">
+		<StartTime>12</StartTime>
+		<EndTime>14</EndTime>
+	</GameDBSchedule>
+
 	<!-- night shift lunch -->
     <GameDBSchedule ID="SCHEDULE_STAFF_LUNCH_NIGHT">
-		<StartTime>1</StartTime>
+		<StartTime>0</StartTime>
 		<EndTime>2</EndTime>
 	</GameDBSchedule>
 

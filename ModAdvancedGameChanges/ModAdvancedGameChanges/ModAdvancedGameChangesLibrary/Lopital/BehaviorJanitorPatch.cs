@@ -1116,12 +1116,18 @@ namespace ModAdvancedGameChanges .Lopital
                         // skip rest, hard worker does not take free time breaks
                         continue;
                     }
+                    else if (NeedsHelper.IsWaitingForLunch(instance.m_entity, need))
+                    {
+                        // skip snack, wait for lunch
+                        continue;
+                    }
                     else if (need == hunger)
                     {
                         // check if janitor should go to lunch
                         if ((!instance.m_state.m_hadLunch)
                             && ((DayTime.Instance.IsScheduledActionTime(Schedules.Vanilla.SCHEDULE_STAFF_LUNCH, true) && (DayTime.Instance.GetShift() == Shift.DAY) && (employeeComponent.m_state.m_shift == Shift.DAY) && (DayTime.Instance.GetDayTimeHours() < shift.EndTime)) ||
-                            (DayTime.Instance.IsScheduledActionTime(Schedules.Mod.SCHEDULE_STAFF_LUNCH_NIGHT, true) && (DayTime.Instance.GetShift() == Shift.NIGHT) && (employeeComponent.m_state.m_shift == Shift.NIGHT) && (DayTime.Instance.GetDayTimeHours() < shift.EndTime) && ViewSettingsPatch.m_staffLunchNight[SettingsManager.Instance.m_viewSettings].m_value)))
+                            (DayTime.Instance.IsScheduledActionTime(Schedules.Mod.SCHEDULE_STAFF_LUNCH_NIGHT, true) && (DayTime.Instance.GetShift() == Shift.NIGHT) && (employeeComponent.m_state.m_shift == Shift.NIGHT) && (DayTime.Instance.GetDayTimeHours() < shift.EndTime) && ViewSettingsPatch.m_staffLunchNight[SettingsManager.Instance.m_viewSettings].m_value))
+                            && (!NeedsHelper.IsLunchLimitReached(instance.m_entity)))
                         {
                             GameDBProcedure staffLunchProcedure = Database.Instance.GetEntry<GameDBProcedure>(Procedures.Vanilla.StaffLunch);
 
@@ -1332,6 +1338,7 @@ namespace ModAdvancedGameChanges .Lopital
                 instance.m_state.m_finished = true;
                 instance.SwitchState(BehaviorJanitorState.GoingHome);
 
+                NeedsHelper.CancelPlannedNeed(instance.m_entity);
                 WorkplaceHelper.TurnOffWorkDesk(employeeComponent);
 
                 instance.m_state.m_hadLunch = false;

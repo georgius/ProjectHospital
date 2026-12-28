@@ -1986,6 +1986,12 @@ namespace ModAdvancedGameChanges.Helpers
                         continue;
                     }
 
+                    if (NeedsHelper.IsWaitingForLunch(character, need))
+                    {
+                        // skip snack, wait for lunch
+                        continue;
+                    }
+
                     return true;
                 }
             }

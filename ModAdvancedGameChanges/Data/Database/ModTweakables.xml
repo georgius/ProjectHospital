@@ -351,7 +351,7 @@
 	</GameDBTweakableFloat>
 	
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_BLADDER">
-		<Value>70</Value>
+		<Value>100</Value>
 	</GameDBTweakableFloat>
 	
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_BOREDOM_USING_OBJECT">
@@ -384,6 +384,9 @@
 	</GameDBTweakableFloat>
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COFFEE_TIME_MINUTES">
 		<Value>10</Value>
+	</GameDBTweakableFloat>
+	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_HUNGER_LUNCH_MAXIMUM_EMPLOYEES_PERCENT">
+		<Value>33</Value>
 	</GameDBTweakableFloat>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_MEAL_MINIMUM">
 		<Value>5</Value>

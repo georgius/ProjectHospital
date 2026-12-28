@@ -92,6 +92,10 @@
             public const string Rest = "rest";
             public const string Sitting = "sitting";
             /// <summary>
+            /// Snacks in cafeteria: sandwich, fruit, donut.
+            /// </summary>
+            public const string Snacks = "ui_snacks";
+            /// <summary>
             /// Objects from which employees take food for staff lunch: fridge, meal counter.
             /// </summary>
             public const string StaffLunch = "staff_lunch";

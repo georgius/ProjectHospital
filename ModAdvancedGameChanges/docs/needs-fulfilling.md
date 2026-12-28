@@ -21,7 +21,8 @@ The needs are checked from the most critical one. A character goes to fulfill a 
 
 and the procedure fulfilling the need is available (e.g. there is a free toilet).
 
-The procedure is planned (the objects are reserved) and it starts when the character has nothing else to do:
+The procedure is planned (the objects are reserved) and it starts when the character has nothing else to do
+(when an employee goes home before it starts, the plan is cancelled and the objects are free for others):
 - **patients** check their needs when they are idle or waiting standing in waiting room,
 - **employees** check their needs when they are free, before going to workplace or training. An employee with any need at or above `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL` is not free for work.
   - a **doctor** with such need does not continue with the current patient: between procedures in doctor's office (examinations, treatments)
@@ -84,7 +85,7 @@ Water dispenser is free. The price is the same for vending machine and snack in 
 The payment is income (food category) of the department where the vending machine is placed, or of *Administrative department* for snack in cafeteria.
 
 ### Staff lunch
-The employee goes to lunch once per shift, when hungry at the staff lunch time (day shift after 13:00, night shift after 1:00, until the end of the shift). The night shift lunch can be disabled by option *[AGC] Night shift staff lunch*.
+The employee goes to lunch once per shift, when hungry at the staff lunch time (day shift after 12:00, night shift after 0:00, until the end of the shift). The night shift lunch can be disabled by option *[AGC] Night shift staff lunch*.
 The employee looks for a place for lunch in this order:
 1. cafeteria on the same floor,
 2. cafeteria on any floor (closest floor first),
@@ -92,6 +93,9 @@ The employee looks for a place for lunch in this order:
 4. common room of employee's department on any floor (closest floor first),
 5. any common room (closest floor first),
 6. if lunch is not possible, the closest vending machine, water dispenser or snack in cafeteria. It does not count as lunch, the employee can have lunch later.
+
+Only `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_MAXIMUM_EMPLOYEES_PERCENT` of employees of the same department and shift (at least one) can be at lunch at the same time.
+Others work and wait for their turn, only an employee with hunger need above `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL` takes a snack or water meanwhile and has lunch later.
 
 Cafeteria without any chair is skipped. If the meal counter or fridge is just used by somebody else, the employee goes there anyway and waits in the room, because it is blocked only for a few minutes.
 
