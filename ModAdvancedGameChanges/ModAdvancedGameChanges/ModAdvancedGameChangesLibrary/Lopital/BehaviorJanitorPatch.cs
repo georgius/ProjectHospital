@@ -1095,17 +1095,12 @@ namespace ModAdvancedGameChanges .Lopital
                 return true;
             }
 
-            EmployeeComponent employeeComponent = instance.GetComponent<EmployeeComponent>();
-            GameDBSchedule shift = (employeeComponent.m_state.m_shift == Shift.DAY) ?
-                Database.Instance.GetEntry<GameDBSchedule>(Schedules.Vanilla.SCHEDULE_OPENING_HOURS_STAFF) :
-                Database.Instance.GetEntry<GameDBSchedule>(Schedules.Vanilla.SCHEDULE_OPENING_HOURS_STAFF_NIGHT);
-
             Need hunger = instance.GetComponent<MoodComponent>().GetNeed(Needs.Vanilla.HungerStaff);
             Need rest = instance.GetComponent<MoodComponent>().GetNeed(Needs.Vanilla.Rest);
 
-            List<Need> needsSortedFromMostCritical = instance.GetComponent<MoodComponent>().GetNeedsSortedFromMostCritical();
+            List<Need> needsInOrder = NeedsHelper.GetNeedsInOrder(instance.m_entity);
 
-            foreach (Need need in needsSortedFromMostCritical)
+            foreach (Need need in needsInOrder)
             {
                 if ((need.m_currentValue > UnityEngine.Random.Range(Tweakable.Mod.FulfillNeedsThreshold(), Needs.NeedMaximum)) || (need.m_currentValue > Tweakable.Mod.FulfillNeedsThresholdCritical()))
                 {
@@ -1121,13 +1116,10 @@ namespace ModAdvancedGameChanges .Lopital
                         // skip snack, wait for lunch
                         continue;
                     }
-                    else if (need == hunger)
+                    else if ((need == hunger) || ((need == rest) && NeedsHelper.ShouldGoToLunchInsteadOfRest(instance.m_entity)))
                     {
                         // check if janitor should go to lunch
-                        if ((!instance.m_state.m_hadLunch)
-                            && ((DayTime.Instance.IsScheduledActionTime(Schedules.Vanilla.SCHEDULE_STAFF_LUNCH, true) && (DayTime.Instance.GetShift() == Shift.DAY) && (employeeComponent.m_state.m_shift == Shift.DAY) && (DayTime.Instance.GetDayTimeHours() < shift.EndTime)) ||
-                            (DayTime.Instance.IsScheduledActionTime(Schedules.Mod.SCHEDULE_STAFF_LUNCH_NIGHT, true) && (DayTime.Instance.GetShift() == Shift.NIGHT) && (employeeComponent.m_state.m_shift == Shift.NIGHT) && (DayTime.Instance.GetDayTimeHours() < shift.EndTime) && ViewSettingsPatch.m_staffLunchNight[SettingsManager.Instance.m_viewSettings].m_value))
-                            && (!NeedsHelper.IsLunchLimitReached(instance.m_entity)))
+                        if (NeedsHelper.ShouldGoToLunch(instance.m_entity))
                         {
                             GameDBProcedure staffLunchProcedure = Database.Instance.GetEntry<GameDBProcedure>(Procedures.Vanilla.StaffLunch);
 

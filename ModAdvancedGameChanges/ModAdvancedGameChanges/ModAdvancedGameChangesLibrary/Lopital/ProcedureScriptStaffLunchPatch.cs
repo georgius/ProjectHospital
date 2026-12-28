@@ -319,6 +319,7 @@ namespace ModAdvancedGameChanges.Lopital
                 }
 
                 mainCharacter.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.HUNGER_REDUCED, Tweakable.Mod.NeedHungerLunchCommonRoom()));
+                mainCharacter.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.REST_REDUCED, Tweakable.Mod.NeedRestLunchCommonRoom()));
                 mainCharacter.GetComponent<MoodComponent>().AddSatisfactionModifier(SatisfationModifiers.Vanilla.HadLunch);
                 mainCharacter.GetComponent<AnimModelComponent>().QueueAnimation(Animations.Vanilla.SitAndEatOut, false, true);
 

@@ -46,6 +46,16 @@ namespace ModAdvancedGameChanges.Lopital
             this.Reserve();
         }
 
+        protected override bool IsHandedOverWhenHungry()
+        {
+            return true;
+        }
+
+        protected override Entity FindNextWriter()
+        {
+            return RadiologyReportHelper.FindFreeWriter();
+        }
+
         protected override int GetBaseMinutes()
         {
             return Tweakable.Mod.RadiologyReportMinutes();

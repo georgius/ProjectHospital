@@ -15,7 +15,7 @@ The needs have values from 0 (fulfilled) to 100 (critical) and grow over time:
 The mod doubles the growth of rest need compared to the vanilla game.
 
 ## When characters go to fulfill needs
-The needs are checked from the most critical one. A character goes to fulfill a need when:
+The needs are checked from the highest one. When an employee has more critical needs (at least `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`), they are fulfilled in this order: bladder, hunger, rest. A character goes to fulfill a need when:
 - the need is above a random value between `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD` and 100, or
 - the need is above `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`,
 
@@ -95,13 +95,21 @@ The employee looks for a place for lunch in this order:
 6. if lunch is not possible, the closest vending machine, water dispenser or snack in cafeteria. It does not count as lunch, the employee can have lunch later.
 
 Only `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_MAXIMUM_EMPLOYEES_PERCENT` of employees of the same department and shift (at least one) can be at lunch at the same time.
-Others work and wait for their turn, only an employee with hunger need above `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL` takes a snack or water meanwhile and has lunch later.
+Others work and wait for their turn.
+
+An employee with **critical hunger** (at least `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`) works slowly, so he/she always goes to lunch and not only for a snack. The staff lunch time, the maximum of employees at lunch and previous lunch in the same shift are ignored. Only the option *[AGC] Night shift staff lunch* is respected.
+- A patient of a clinic doctor and a customer of a pharmacist return to the queue.
+- The report of dispensed drugs is skipped, see [Pharmacy](pharmacy-behavior.md#report-of-dispensed-drugs).
+- The report of a radiology examination or lab test is written by any other free lab specialist of the department, see [Radiology reports](tweakables-lab-specialists.md#radiology-reports) and [Lab test reports](tweakables-lab-specialists.md#lab-test-reports).
+
+An employee with **critical rest need**, who is also hungry (hunger need at least `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD`) at the staff lunch time and did not have lunch yet, goes to lunch instead of resting, because the lunch reduces both needs. The maximum of employees at lunch is respected, when it is reached, the employee rests. Reports are skipped or left for others in the same way as with critical hunger.
 
 Cafeteria without any chair is skipped. If the meal counter or fridge is just used by somebody else, the employee goes there anyway and waits in the room, because it is blocked only for a few minutes.
 
 The eating takes `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_EATING_TIME_MINUTES` (twice as long for employees with *Hedonist* perk), then the employee *Had lunch* and:
 - in cafeteria the hunger need is reduced by `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_CAFETERIA` and the rest need by `AGC_TWEAKABLE_NEED_REST_LUNCH_CAFETERIA`,
-- in common room the hunger need is reduced by `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COMMON_ROOM`, or only by `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COMMON_ROOM_STANDING` when eating standing (it takes only about 2 minutes).
+- in common room the hunger need is reduced by `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COMMON_ROOM` and the rest need by `AGC_TWEAKABLE_NEED_REST_LUNCH_COMMON_ROOM`,
+- when eating standing in common room (it takes only about 2 minutes), the hunger need is reduced only by `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COMMON_ROOM_STANDING` and the rest need is not reduced.
 
 In **cafeteria** the employee:
 1. looks at cafeteria board (skipped, if there is no board),

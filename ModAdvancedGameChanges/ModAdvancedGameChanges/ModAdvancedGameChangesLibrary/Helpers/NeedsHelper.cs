@@ -40,28 +40,106 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Gets needs of the employee in the order in which they are fulfilled: critical bladder, critical hunger, critical rest,
+        /// then other needs from the highest one.
+        /// </summary>
+        public static List<Need> GetNeedsInOrder(Entity employee)
+        {
+            MoodComponent moodComponent = employee.GetComponent<MoodComponent>();
+            List<Need> criticalOrder = new List<Need>()
+            {
+                moodComponent.GetNeed(Needs.Vanilla.Bladder),
+                moodComponent.GetNeed(Needs.Vanilla.HungerStaff),
+                moodComponent.GetNeed(Needs.Vanilla.Rest)
+            };
+
+            // stable sort, needs which are not critical stay sorted by value
+            return moodComponent.GetNeedsSortedFromMostCritical()
+                .OrderBy(n => ((n.m_currentValue >= Tweakable.Mod.FulfillNeedsThresholdCritical()) && criticalOrder.Contains(n))
+                    ? criticalOrder.IndexOf(n)
+                    : criticalOrder.Count)
+                .ToList();
+        }
+
+        /// <summary>
+        /// Checks if the employee has critical hunger, which decreases the efficiency. Such employee goes to staff lunch at any time.
+        /// </summary>
+        public static bool HasCriticalHunger(Entity employee)
+        {
+            Need hunger = employee.GetComponent<MoodComponent>().GetNeed(Needs.Vanilla.HungerStaff);
+
+            return (hunger != null) && (hunger.m_currentValue >= Tweakable.Mod.FulfillNeedsThresholdCritical());
+        }
+
+        /// <summary>
+        /// Checks if the hungry employee goes to staff lunch, otherwise he/she takes a snack.
+        /// Lunch hours, the maximum of employees at lunch and previous lunch are ignored when the hunger is critical.
+        /// </summary>
+        public static bool ShouldGoToLunch(Entity employee)
+        {
+            if (NeedsHelper.HasCriticalHunger(employee))
+            {
+                return NeedsHelper.IsLunchEnabled(employee);
+            }
+
+            return NeedsHelper.IsLunchTime(employee) && (!NeedsHelper.IsLunchLimitReached(employee));
+        }
+
+        /// <summary>
+        /// Checks if the employee with critical rest need goes to staff lunch instead of resting: he/she is also hungry at the lunch time
+        /// and would go to lunch soon after the rest. The lunch reduces both needs.
+        /// </summary>
+        public static bool ShouldGoToLunchInsteadOfRest(Entity employee)
+        {
+            MoodComponent moodComponent = employee.GetComponent<MoodComponent>();
+            Need rest = moodComponent.GetNeed(Needs.Vanilla.Rest);
+            Need hunger = moodComponent.GetNeed(Needs.Vanilla.HungerStaff);
+
+            return (rest != null)
+                && (hunger != null)
+                && (rest.m_currentValue >= Tweakable.Mod.FulfillNeedsThresholdCritical())
+                && (hunger.m_currentValue >= Tweakable.Mod.FulfillNeedsThreshold())
+                && NeedsHelper.IsLunchTime(employee)
+                && (!NeedsHelper.IsLunchLimitReached(employee));
+        }
+
+        /// <summary>
+        /// Checks the option which disables lunch of the night shift.
+        /// </summary>
+        private static bool IsLunchEnabled(Entity employee)
+        {
+            return (employee.GetComponent<EmployeeComponent>().m_state.m_shift == Shift.DAY)
+                || ViewSettingsPatch.m_staffLunchNight[SettingsManager.Instance.m_viewSettings].m_value;
+        }
+
+        /// <summary>
         /// Checks if the hungry employee waits for staff lunch instead of taking a snack: it is lunch time of the running shift
         /// and too many employees of the department are at lunch (see <see cref="IsLunchLimitReached"/>). Employee with critical hunger does not wait.
         /// </summary>
         public static bool IsWaitingForLunch(Entity employee, Need need)
         {
+            return (need == employee.GetComponent<MoodComponent>().GetNeed(Needs.Vanilla.HungerStaff))
+                && (!NeedsHelper.HasCriticalHunger(employee))
+                && NeedsHelper.IsLunchTime(employee)
+                && NeedsHelper.IsLunchLimitReached(employee);
+        }
+
+        /// <summary>
+        /// Checks if it is lunch time of the running shift of the employee and the employee did not have lunch yet.
+        /// </summary>
+        private static bool IsLunchTime(Entity employee)
+        {
             EmployeeComponent employeeComponent = employee.GetComponent<EmployeeComponent>();
 
             if ((employeeComponent == null)
-                || (need != employee.GetComponent<MoodComponent>().GetNeed(Needs.Vanilla.HungerStaff))
-                || (need.m_currentValue > Tweakable.Mod.FulfillNeedsThresholdCritical())
                 || (DayTime.Instance.GetShift() != employeeComponent.m_state.m_shift)
-                || NeedsHelper.HadLunch(employee))
+                || NeedsHelper.HadLunch(employee)
+                || (!NeedsHelper.IsLunchEnabled(employee)))
             {
                 return false;
             }
 
             bool dayShift = employeeComponent.m_state.m_shift == Shift.DAY;
-
-            if ((!dayShift) && (!ViewSettingsPatch.m_staffLunchNight[SettingsManager.Instance.m_viewSettings].m_value))
-            {
-                return false;
-            }
 
             GameDBSchedule lunch = Database.Instance.GetEntry<GameDBSchedule>(dayShift ? Schedules.Vanilla.SCHEDULE_STAFF_LUNCH : Schedules.Mod.SCHEDULE_STAFF_LUNCH_NIGHT);
             float hoursToLunch = lunch.StartTime - DayTime.Instance.GetDayTimeHours();
@@ -72,14 +150,14 @@ namespace ModAdvancedGameChanges.Helpers
                 hoursToLunch += 24f;
             }
 
-            return (hoursToLunch <= 0f) && NeedsHelper.IsLunchLimitReached(employee);
+            return hoursToLunch <= 0f;
         }
 
         /// <summary>
         /// Checks if the maximum of employees of the same department and shift is at staff lunch (also when it is only planned).
         /// The maximum is AGC_TWEAKABLE_NEED_HUNGER_LUNCH_MAXIMUM_EMPLOYEES_PERCENT of them, at least one employee.
         /// </summary>
-        public static bool IsLunchLimitReached(Entity employee)
+        private static bool IsLunchLimitReached(Entity employee)
         {
             EmployeeComponent employeeComponent = employee.GetComponent<EmployeeComponent>();
             DepartmentPersistentData department = employeeComponent.m_state.m_department.GetEntity()?.m_departmentPersistentData;

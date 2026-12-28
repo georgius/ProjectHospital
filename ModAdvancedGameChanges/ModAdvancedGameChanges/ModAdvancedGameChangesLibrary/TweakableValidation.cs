@@ -305,6 +305,14 @@ namespace ModAdvancedGameChanges
             }),
             new TweakableValidation(() =>
             {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_NEED_REST_LUNCH_COMMON_ROOM);
+                if (value.Value < 0f)
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_NEED_REST_LUNCH_COMMON_ROOM}' must be greater than or equal to 0.");
+                }
+            }),
+            new TweakableValidation(() =>
+            {
                 var value = TweakableValidation.EnsureExists<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_NEED_HUNGER_LUNCH_EATING_TIME_MINUTES);
                 if (value.Value < 0f)
                 {

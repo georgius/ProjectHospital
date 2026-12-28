@@ -945,7 +945,7 @@ namespace ModAdvancedGameChanges.Helpers
             Need bladder = moodComponent.GetNeed(Needs.Vanilla.Bladder);
             Need hunger = moodComponent.GetNeed(Needs.Vanilla.HungerStaff);
 
-            foreach (Need need in moodComponent.GetNeedsSortedFromMostCritical())
+            foreach (Need need in NeedsHelper.GetNeedsInOrder(participant))
             {
                 GameDBProcedure procedure = need.m_gameDBNeed.Entry.Procedure;
 

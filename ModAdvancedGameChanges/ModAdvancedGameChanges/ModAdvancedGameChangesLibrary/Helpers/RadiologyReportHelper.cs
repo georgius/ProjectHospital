@@ -125,6 +125,30 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Checks whether any report waits for a lab specialist, because its author went to lunch with critical hunger.
+        /// </summary>
+        public static bool IsAnyReportWaitingForWriter()
+        {
+            return ProcedureManager.GetInstance().m_scriptEntities
+                .OfType<ProcedureScriptRadiologyReport>()
+                .Any(r => r.IsWaitingForWriter());
+        }
+
+        /// <summary>
+        /// Finds a free lab specialist of radiology for the waiting report, <c>null</c> when there is nobody.
+        /// </summary>
+        public static Entity FindFreeWriter()
+        {
+            return Hospital.Instance.m_departments
+                .Where(d => RadiologyHelper.IsRadiologyDepartment(d))
+                .SelectMany(d => d.m_departmentPersistentData.m_labSpecialists)
+                .Select(ls => ls.GetEntity()?.GetComponent<BehaviorLabSpecialist>())
+                .Where(ls => (ls != null) && ls.IsFree() && (!BehaviorLabSpecialistPatch.IsNeededHandleGoHome(ls)))
+                .Select(ls => ls.m_entity)
+                .FirstOrDefault();
+        }
+
+        /// <summary>
         /// Checks whether the patient waits for a report of his/her radiology examination.
         /// </summary>
         public static bool IsWaitingForReport(BehaviorPatient patient)

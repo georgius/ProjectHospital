@@ -120,7 +120,7 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Plans the highest critical need of the employee, which was not fulfilled yet. The employee has to be overridden by script.
+        /// Plans the first critical need of the employee (see <see cref="NeedsHelper.GetNeedsInOrder"/>), which was not fulfilled yet. The employee has to be overridden by script.
         /// </summary>
         /// <param name="finishedNeeds">Bit for each need, for which the need procedure was already started.</param>
         /// <param name="reason">When the need is fulfilled, only for the log.</param>
@@ -129,7 +129,7 @@ namespace ModAdvancedGameChanges.Helpers
         {
             List<Need> needs = employee.GetComponent<MoodComponent>().m_state.m_needs;
 
-            foreach (Need need in needs.OrderByDescending(n => n.m_currentValue))
+            foreach (Need need in NeedsHelper.GetNeedsInOrder(employee))
             {
                 int needFlag = 1 << needs.IndexOf(need);
 

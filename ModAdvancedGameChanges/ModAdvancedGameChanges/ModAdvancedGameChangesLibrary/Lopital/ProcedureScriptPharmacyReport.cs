@@ -22,6 +22,14 @@ namespace ModAdvancedGameChanges.Lopital
                     Localizations.Mod.Scripts.PharmacyReport.AGC_EMPLOYEE_STATE_PHARMACY_REPORT_PATIENT);
         }
 
+        /// <summary>
+        /// Nothing depends on the report, the customer is already served.
+        /// </summary>
+        protected override bool IsSkippedWhenHungry()
+        {
+            return true;
+        }
+
         protected override int GetBaseMinutes()
         {
             return Tweakable.Mod.PharmacyReportMinutes();

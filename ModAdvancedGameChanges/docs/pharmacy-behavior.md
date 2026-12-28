@@ -54,6 +54,7 @@ After each customer who paid, the pharmacist writes a report at his/her own work
 
 - The pharmacist serves the next customer when the report is finished, the other customers wait in the queue (or go to another free pharmacist).
 - When the pharmacist has a critical need (at least `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`), he/she fulfills all critical needs first, each of them once. The status shows *Fulfilling needs before report of dispensed drugs*. When the shift is already over, the needs are skipped and the pharmacist writes the report right away, because the pharmacist of the next shift waits for the workplace.
+- When the hunger is critical, the report is skipped (without skill points) and the pharmacist goes to [staff lunch](needs-fulfilling.md#staff-lunch) at once.
 - The pharmacist does not go home until the report is finished, also after the end of the shift or when dismissed.
 - When the report is finished, the pharmacist gets `AGC_TWEAKABLE_PHARMACY_PHARMACIST_DOCUMENTATION_SKILL_POINTS` *Documentation* skill points.
 - There is no report after a customer who left without payment.

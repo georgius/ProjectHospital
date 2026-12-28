@@ -19,7 +19,7 @@ The penalties of needs to employee efficiency are described in [Action time calc
 
 | Tweakable | Type | Default | Minimum | Maximum | Description |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| AGC_TWEAKABLE_NEED_BLADDER | float | 100 | 0 | | The value by which the bladder need is reduced after using toilet. |
+| AGC_TWEAKABLE_NEED_BLADDER | float | 150 | 0 | | The value by which the bladder need is reduced after using toilet. |
 
 ## Boredom
 
@@ -46,10 +46,11 @@ The penalties of needs to employee efficiency are described in [Action time calc
 | AGC_TWEAKABLE_NEED_HUNGER_LUNCH_CAFETERIA | float | 160 | 0 | | The value by which the hunger need of employee is reduced after eating lunch in cafeteria. |
 | AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COMMON_ROOM | float | 80 | 0 | | The value by which the hunger need of employee is reduced after eating lunch in common room on a chair. |
 | AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COMMON_ROOM_STANDING | float | 50 | 0 | | The value by which the hunger need of employee is reduced after eating lunch in common room standing, when there is no free chair. |
-| AGC_TWEAKABLE_NEED_REST_LUNCH_CAFETERIA | float | 20 | 0 | | The value by which the rest need of employee is reduced after eating lunch in cafeteria (drinking coffee after lunch reduces it further). |
+| AGC_TWEAKABLE_NEED_REST_LUNCH_CAFETERIA | float | 80 | 0 | | The value by which the rest need of employee is reduced after eating lunch in cafeteria (drinking coffee after lunch reduces it further). |
+| AGC_TWEAKABLE_NEED_REST_LUNCH_COMMON_ROOM | float | 60 | 0 | | The value by which the rest need of employee is reduced after eating lunch in common room on a chair (drinking coffee after lunch reduces it further). |
 | AGC_TWEAKABLE_NEED_HUNGER_LUNCH_EATING_TIME_MINUTES | float | 20 | 0 | | The time in game minutes of eating lunch. Employees with *Hedonist* perk eat twice as long. |
 | AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COFFEE_TIME_MINUTES | float | 10 | 0 | | The time in game minutes of drinking coffee after lunch. Drinking coffee reduces rest need by `AGC_TWEAKABLE_NEED_REST_OTHER`. |
-| AGC_TWEAKABLE_NEED_HUNGER_LUNCH_MAXIMUM_EMPLOYEES_PERCENT | float | 33 | 0 | 100 | The maximum percentage of employees of the same department and shift, who can be at staff lunch at the same time (rounded down, at least one employee). 100 means no limit. |
+| AGC_TWEAKABLE_NEED_HUNGER_LUNCH_MAXIMUM_EMPLOYEES_PERCENT | float | 33 | 0 | 100 | The maximum percentage of employees of the same department and shift, who can be at staff lunch at the same time (rounded down, at least one employee). 100 means no limit. Employees with critical hunger go to lunch over the limit. |
 | AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_MEAL_MINIMUM | int | 5 | 0 | | The minimum payment of employee for meal. |
 | AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_MEAL_MAXIMUM | int | 10 | AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_MEAL_MINIMUM | | The maximum payment of employee for meal. |
 | AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_SNACK_MINIMUM | int | 2 | 0 | | The minimum payment of employee for snack. |
@@ -64,6 +65,6 @@ The penalties of needs to employee efficiency are described in [Action time calc
 | Tweakable | Type | Default | Minimum | Maximum | Description |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | AGC_TWEAKABLE_NEED_REST_MINUTES | float | 20 | 0 | | The time in game minutes of employee's free time activity (resting, studying, playing games). |
-| AGC_TWEAKABLE_NEED_REST_PREFERRED | float | 70 | 0 | | The value by which the rest need is reduced after preferred free time activity: studying for employees with *Scholar* perk, playing games for employees with *Gamer* perk, resting for other employees. |
+| AGC_TWEAKABLE_NEED_REST_PREFERRED | float | 100 | 0 | | The value by which the rest need is reduced after preferred free time activity: studying for employees with *Scholar* perk, playing games for employees with *Gamer* perk, resting for other employees. |
 | AGC_TWEAKABLE_NEED_REST_OTHER | float | 50 | 0 | | The value by which the rest need is reduced after other free time activity, after drinking coffee at lunch and at the end of trainee exam break (see [Trainee exam](trainee-exam.md#exam-questions)). |
 | AGC_TWEAKABLE_NEED_REST_WORKROOM_PERCENT | float | 70 | 0 | 100 | The percentage of the rest need reduction, when the employee takes the break in own workroom instead of common room (see [Rest](needs-fulfilling.md#rest)). 70 means 70 % of the usual reduction, 100 means no penalty. |

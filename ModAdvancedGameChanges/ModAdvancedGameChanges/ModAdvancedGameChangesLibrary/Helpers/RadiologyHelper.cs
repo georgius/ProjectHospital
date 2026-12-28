@@ -420,6 +420,12 @@ namespace ModAdvancedGameChanges.Helpers
         /// </summary>
         private static bool IsLabSpecialistFree(Entity labSpecialist, Entity patient, bool inExaminationRoom)
         {
+            if (RadiologyReportHelper.IsAnyReportWaitingForWriter())
+            {
+                // the first free lab specialist writes the waiting report, its patient already waits longer
+                return false;
+            }
+
             BehaviorLabSpecialist behavior = labSpecialist.GetComponent<BehaviorLabSpecialist>();
 
             if (behavior.IsFree(patient))

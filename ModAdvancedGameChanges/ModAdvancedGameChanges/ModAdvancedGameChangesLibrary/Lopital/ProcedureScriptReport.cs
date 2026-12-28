@@ -143,6 +143,38 @@ namespace ModAdvancedGameChanges.Lopital
             return true;
         }
 
+        /// <summary>
+        /// Checks whether the report is not written when the employee goes to staff lunch at once (critical hunger, or critical rest need of hungry employee).
+        /// </summary>
+        protected virtual bool IsSkippedWhenHungry()
+        {
+            return false;
+        }
+
+        /// <summary>
+        /// Checks whether the report is left for somebody else when the employee goes to staff lunch at once (critical hunger, or critical rest need of hungry employee).
+        /// </summary>
+        protected virtual bool IsHandedOverWhenHungry()
+        {
+            return false;
+        }
+
+        /// <summary>
+        /// Finds a free employee who takes over the waiting report, <c>null</c> when there is nobody.
+        /// </summary>
+        protected virtual Entity FindNextWriter()
+        {
+            return null;
+        }
+
+        /// <summary>
+        /// Checks whether the report waits until somebody takes it over, it has no main character.
+        /// </summary>
+        public bool IsWaitingForWriter()
+        {
+            return this.m_stateData.m_state == ProcedureScriptReport.STATE_WAITING_FOR_WRITER;
+        }
+
         protected bool IsFulfillingNeeds()
         {
             return this.m_stateData.m_state == ProcedureScriptReport.STATE_FULFILLING_NEEDS;
@@ -162,6 +194,12 @@ namespace ModAdvancedGameChanges.Lopital
 
             if (this.IsIdle())
             {
+                return;
+            }
+
+            if (this.IsWaitingForWriter())
+            {
+                this.UpdateStateWaitingForWriter();
                 return;
             }
 
@@ -219,6 +257,23 @@ namespace ModAdvancedGameChanges.Lopital
             // the slot is empty after need procedure
             procedureComponent.m_state.m_currentProcedureScript = this;
 
+            if (NeedsHelper.HasCriticalHunger(employee) || NeedsHelper.ShouldGoToLunchInsteadOfRest(employee))
+            {
+                if (this.IsSkippedWhenHungry())
+                {
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, going to lunch, report skipped");
+
+                    this.Finish(true, false);
+                    return;
+                }
+
+                if (this.IsHandedOverWhenHungry() && (!BehaviorLabSpecialistPatch.IsShiftOver(employee.GetComponent<EmployeeComponent>())))
+                {
+                    this.HandOver(employee);
+                    return;
+                }
+            }
+
             List<Need> needs = employee.GetComponent<MoodComponent>().m_state.m_needs;
             int finishedNeeds = (int)this.m_stateData.m_params[ProcedureScriptReport.PARAM_FINISHED_NEEDS];
 
@@ -251,6 +306,49 @@ namespace ModAdvancedGameChanges.Lopital
             scene.m_equipment[ProcedureScriptReport.EQUIPMENT_CHAIR] = new EntityIDPointer<TileObject>((desk != null) ? EmployeeComponent.GetChairForItem(desk) : null);
 
             this.SwitchState(ProcedureScriptReport.STATE_GOING_TO_DESK);
+        }
+
+        /// <summary>
+        /// Releases the employee, the report waits for another one (or for the same one after lunch).
+        /// </summary>
+        private void HandOver(Entity employee)
+        {
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, going to lunch, report of {this.GetSubject()} waits for another employee");
+
+            employee.GetComponent<ProcedureComponent>().m_state.m_currentProcedureScript = null;
+            this.m_stateData.m_procedureScene.m_patient = null;
+            this.SwitchState(ProcedureScriptReport.STATE_WAITING_FOR_WRITER);
+
+            this.SendMessage(employee, new Message(Messages.TECHNOLOGIST_FINISHED_PROCEDURE));
+        }
+
+        private void UpdateStateWaitingForWriter()
+        {
+            if (this.GetPatient() == null)
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"report of {this.GetSubject()} cancelled, patient does not exist");
+
+                // the script belongs to nobody, procedure manager removes it
+                this.SwitchState(ProcedureScriptReport.STATE_IDLE);
+                return;
+            }
+
+            Entity employee = this.FindNextWriter();
+
+            if (employee == null)
+            {
+                return;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, takes over report of {this.GetSubject()}");
+
+            this.m_stateData.m_procedureScene.m_patient = employee;
+            this.m_stateData.m_params[ProcedureScriptReport.PARAM_FINISHED_NEEDS] = 0f;
+            this.m_stateData.m_params[ProcedureScriptReport.PARAM_WALKING_STARTED] = 0f;
+            employee.GetComponent<ProcedureComponent>().m_state.m_currentProcedureScript = this;
+
+            this.Reserve();
+            this.SwitchState(ProcedureScriptReport.STATE_FULFILLING_NEEDS);
         }
 
         private void UpdateStateGoingToDesk()
@@ -470,6 +568,7 @@ namespace ModAdvancedGameChanges.Lopital
         private const int EQUIPMENT_CHAIR = 1;
 
         public const string STATE_FULFILLING_NEEDS = "FULFILLING_NEEDS";
+        public const string STATE_WAITING_FOR_WRITER = "WAITING_FOR_WRITER";
         public const string STATE_GOING_TO_DESK = "GOING_TO_DESK";
         public const string STATE_WRITING_REPORT = "WRITING_REPORT";
         public const string STATE_IDLE = "IDLE";

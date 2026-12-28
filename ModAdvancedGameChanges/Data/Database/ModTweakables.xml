@@ -351,7 +351,7 @@
 	</GameDBTweakableFloat>
 	
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_BLADDER">
-		<Value>100</Value>
+		<Value>150</Value>
 	</GameDBTweakableFloat>
 	
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_BOREDOM_USING_OBJECT">
@@ -377,7 +377,10 @@
 		<Value>50</Value>
 	</GameDBTweakableFloat>
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_REST_LUNCH_CAFETERIA">
-		<Value>20</Value>
+		<Value>80</Value>
+	</GameDBTweakableFloat>
+	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_REST_LUNCH_COMMON_ROOM">
+		<Value>60</Value>
 	</GameDBTweakableFloat>
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_HUNGER_LUNCH_EATING_TIME_MINUTES">
 		<Value>20</Value>
@@ -417,7 +420,7 @@
 		<Value>20</Value>
 	</GameDBTweakableFloat>
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_REST_PREFERRED">
-		<Value>70</Value>
+		<Value>100</Value>
 	</GameDBTweakableFloat>
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_REST_OTHER">
 		<Value>50</Value>
