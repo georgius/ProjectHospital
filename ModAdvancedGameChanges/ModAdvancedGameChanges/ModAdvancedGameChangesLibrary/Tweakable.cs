@@ -432,6 +432,16 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_NURSE_RECEPTION_REGISTRATION_DOCUMENTATION_SKILL_POINTS).Value;
             }
 
+            public static int InsuranceMobilePatientsRewardPercent()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_INSURANCE_MOBILE_PATIENTS_REWARD_PERCENT).Value;
+            }
+
+            public static int InsuranceImmobilePatientsRewardPercent()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_INSURANCE_IMMOBILE_PATIENTS_REWARD_PERCENT).Value;
+            }
+
             public static int PatientArrivalDayShiftStartPercent()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_PATIENT_ARRIVAL_DAY_SHIFT_START_PERCENT).Value;

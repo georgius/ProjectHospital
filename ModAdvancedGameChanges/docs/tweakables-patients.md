@@ -2,6 +2,8 @@
 
 | Tweakable | Type | Default | Minimum | Maximum | Description |
 | :-- | :-- | :-- | :-- | :-- | :-- |
+| AGC_TWEAKABLE_INSURANCE_MOBILE_PATIENTS_REWARD_PERCENT | int | 150 | 10 | 1000 | The percent of the original count of mobile patients from insurance companies, from the start of contract and in rewards (100 = vanilla). See [Patient counts of insurance companies](#patient-counts-of-insurance-companies). |
+| AGC_TWEAKABLE_INSURANCE_IMMOBILE_PATIENTS_REWARD_PERCENT | int | 150 | 10 | 1000 | The percent of the original count of immobile patients from insurance companies, from the start of contract and in rewards (100 = vanilla). |
 | AGC_TWEAKABLE_PATIENT_ARRIVAL_DAY_SHIFT_START_PERCENT | int | 35 | 0 | 100 | The percent of walk-in patients who come in the first hour of day shift. See [Arrival of patients](#arrival-of-patients). |
 | AGC_TWEAKABLE_PATIENT_ARRIVAL_DAY_SHIFT_PERCENT | int | 30 | 0 | 100 | The percent of walk-in patients who come evenly spaced through the whole day shift. |
 | AGC_TWEAKABLE_PATIENT_ARRIVAL_NIGHT_SHIFT_START_PERCENT | int | 20 | 0 | 100 | The percent of walk-in patients who come in the first hour of night shift. |
@@ -29,6 +31,16 @@ The night clinic works when both *Emergency* and the department to which the pat
 When *Emergency* has no clinic doctor in night shift, the hospital is open for patients only in opening hours (8:00 - 18:00), so the day groups are limited to them: the first group comes at 8:00 - 9:00, the second one at 8:00 - 18:00.
 
 Immobile patients, patients returning on another day and patients of events are not affected. When the option is turned off, the vanilla arrival times are used.
+
+# Patient counts of insurance companies
+Every insurance company sends some patients per day from the start of the contract, and some of its objectives are rewarded by more patients. Both counts are multiplied by `AGC_TWEAKABLE_INSURANCE_MOBILE_PATIENTS_REWARD_PERCENT` (mobile patients)
+and `AGC_TWEAKABLE_INSURANCE_IMMOBILE_PATIENTS_REWARD_PERCENT` (immobile patients), e.g. with default 150 % the reward of 20 patients per day is changed to 30.
+The result is rounded to the nearest number and it is at least 1. The new counts are shown in the list of insurance companies and in the objectives. All insurance companies are changed, including DLCs, campaigns and other mods.
+
+- The count from the start of the contract is changed also for contracts in saved games, when patients for the next day are generated.
+- The daily increase of patients (only in the challenge scenario) is not changed.
+- The reward which sets the patient count is stored in the saved game when the objective is completed. Rewards received before the change of tweakable keep their count until the next such reward of the insurance company.
+- The final count of patients is still changed by hospital prestige and events, as in vanilla.
 
 # Patients go through emergency
 When the option **[AGC] Patients go through emergency** is turned on (default), all walk-in patients generated for the day come to *Emergency* first. No one comes directly to a specialized department with a referral,

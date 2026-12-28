@@ -154,6 +154,7 @@ namespace ModAdvancedGameChanges
                 ViewSettingsPatch.RemoveAudiometersFromClinicOffices();
                 DepartmentLaboratoriesHelper.RemoveWaitingRoom();
                 DepartmentLaboratoriesHelper.MoveLabSpecialistsToOnCallRoom();
+                PatientRewardHelper.ChangeRewards();
 
                 if (ViewSettingsPatch.m_patientsThroughEmergency[__instance].m_value)
                 {

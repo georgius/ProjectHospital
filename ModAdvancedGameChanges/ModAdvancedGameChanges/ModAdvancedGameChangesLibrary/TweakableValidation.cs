@@ -893,6 +893,23 @@ namespace ModAdvancedGameChanges
                 }
             }),
 
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_INSURANCE_MOBILE_PATIENTS_REWARD_PERCENT);
+                if ((value.Value < 10) || (value.Value > 1000))
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_INSURANCE_MOBILE_PATIENTS_REWARD_PERCENT}' must be between 10 and 1000.");
+                }
+            }),
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_INSURANCE_IMMOBILE_PATIENTS_REWARD_PERCENT);
+                if ((value.Value < 10) || (value.Value > 1000))
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_INSURANCE_IMMOBILE_PATIENTS_REWARD_PERCENT}' must be between 10 and 1000.");
+                }
+            }),
+
             new TweakableValidation(() => TweakableValidation.CheckPercentSum(
                 Tweakables.Mod.AGC_TWEAKABLE_PATIENT_ARRIVAL_DAY_SHIFT_START_PERCENT,
                 Tweakables.Mod.AGC_TWEAKABLE_PATIENT_ARRIVAL_DAY_SHIFT_PERCENT,

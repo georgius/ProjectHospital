@@ -428,6 +428,14 @@
 		<Value>5</Value>
 	</GameDBTweakableInt>
 	
+	<!-- patient counts of insurance companies (from the start of contract and in rewards) in percent of the original count (10 - 1000, 100 is vanilla) -->
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_INSURANCE_MOBILE_PATIENTS_REWARD_PERCENT">
+		<Value>150</Value>
+	</GameDBTweakableInt>
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_INSURANCE_IMMOBILE_PATIENTS_REWARD_PERCENT">
+		<Value>150</Value>
+	</GameDBTweakableInt>
+	
 	<!-- arrival of walk-in patients in percent (0 - 100), the sum of all four values must be 100 -->
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_PATIENT_ARRIVAL_DAY_SHIFT_START_PERCENT">
 		<!-- the first hour of day shift -->
