@@ -86,12 +86,26 @@ namespace ModAdvancedGameChanges.Helpers
             if (LabTestingHelper.IsLastStepFinished(sample))
             {
                 // only the report is missing, it can be always written: at own desk when there is no free one in the laboratory
-                return laboratory != null;
+                return (laboratory != null) && (!LabTestingHelper.IsLastStepBeingLeft(labSpecialist, sample));
             }
 
             storage = LabTestingHelper.GetFreeStorage(labSpecialist, sample, laboratory);
 
             return (storage != null) && LabTestingHelper.IsEquipmentAvailable(labSpecialist, sample, laboratory);
+        }
+
+        /// <summary>
+        /// Checks whether other lab specialist is still at the equipment of the last step. The sample is switched to the next step when the time of the step is over,
+        /// but the lab specialist finishes work at the equipment a while later and then writes the report (or unassigns the test, see <see cref="UpdateStoppedUsingEquipment"/>).
+        /// </summary>
+        private static bool IsLastStepBeingLeft(BehaviorLabSpecialist labSpecialist, LabProcedure sample)
+        {
+            return labSpecialist.GetDepartment().m_departmentPersistentData.m_labSpecialists
+                .Select(ls => ls.GetEntity()?.GetComponent<BehaviorLabSpecialist>())
+                .Any(ls => (ls != null)
+                    && (ls != labSpecialist)
+                    && ((ls.m_state.m_labSpecialistState == LabSpecialistState.UsingEquipment) || (ls.m_state.m_labSpecialistState == LabSpecialistState.StoppedUsingEquipment))
+                    && (ls.m_state.m_currentLabProcedure.GetEntity() == sample));
         }
 
         /// <summary>
