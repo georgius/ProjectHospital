@@ -702,6 +702,15 @@ namespace ModAdvancedGameChanges.Lopital
 
                         return false;
                     }
+
+                    if (__instance.m_state.m_nurseState == NurseState.Training)
+                    {
+                        // employee is already at workplace (e.g. trainee exam rescheduled while waiting at own desk), so nobody changed the state,
+                        // the finished training would be evaluated again in every update
+                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, training finished at workplace");
+
+                        __instance.SwitchState(NurseState.GoingToWorkplace);
+                    }
                 }
             }
 
