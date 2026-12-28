@@ -64,7 +64,7 @@ namespace ModAdvancedGameChanges.Lopital
         {
             Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, going to food, {NeedsHelper.GetPlaceDescription(instance.GetEquipment(0))}");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, going to food, {NeedsHelper.GetPlaceDescription(instance.GetEquipment(0))}, {NeedsHelper.GetDistanceDescription(mainCharacter, instance.GetEquipment(0))}");
 
             mainCharacter.GetComponent<WalkComponent>().SetDestination(instance.GetEquipment(0).GetDefaultUsePosition(), instance.GetEquipment(0).GetFloorIndex(), MovementType.WALKING);
 
@@ -148,8 +148,9 @@ namespace ModAdvancedGameChanges.Lopital
             if (!mainCharacter.GetComponent<UseComponent>().IsBusy())
             {
                 // payment
-                if (instance.GetEquipment(0).HasTag(Tags.Vanilla.Vending))
+                if (NeedsHelper.IsPaidFood(instance.GetEquipment(0)))
                 {
+                    Department department = NeedsHelper.GetFoodPaymentDepartment(instance.GetEquipment(0));
                     BehaviorPatient patient = mainCharacter.GetComponent<BehaviorPatient>();
                     EmployeeComponent employee = mainCharacter.GetComponent<EmployeeComponent>();
 
@@ -162,12 +163,14 @@ namespace ModAdvancedGameChanges.Lopital
                         if ((patient != null) && patient.ShouldPatientPay())
                         {
                             patient.m_state.m_moneySpent += payment;
-                            patient.m_state.m_department.GetEntity().Pay(payment, PaymentCategory.FOOD, mainCharacter);
+                            department.Pay(payment, PaymentCategory.FOOD, mainCharacter);
+                            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, paid {payment} for food, income of department {department.GetDepartmentType().DatabaseID}");
                         }
 
                         if (employee != null)
                         {
-                            employee.m_state.m_department.GetEntity().Pay(payment, PaymentCategory.FOOD, mainCharacter);
+                            department.Pay(payment, PaymentCategory.FOOD, mainCharacter);
+                            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, paid {payment} for food, income of department {department.GetDepartmentType().DatabaseID}");
                         }
 
                         if (SettingsManager.Instance.m_gameSettings.m_showPaymentsInGame.m_value)
@@ -178,7 +181,7 @@ namespace ModAdvancedGameChanges.Lopital
                 }
 
                 // free reserved object
-                instance.GetEquipment(0).User = null;
+                ProcedureScriptHelper.ReleaseObject(mainCharacter, instance.GetEquipment(0));
 
                 if (mainCharacter.GetComponent<PerkComponent>().m_perkSet.HasHiddenPerk(Perks.Vanilla.Spartan))
                 {

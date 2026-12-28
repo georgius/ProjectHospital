@@ -91,6 +91,10 @@
             public const string Refreshments = "ui_refreshments";
             public const string Rest = "rest";
             public const string Sitting = "sitting";
+            /// <summary>
+            /// Objects from which employees take food for staff lunch: fridge, meal counter.
+            /// </summary>
+            public const string StaffLunch = "staff_lunch";
             public const string Television = "tv_common";
             public const string Vending = "vending";
             public const string WaitingRoom = "waiting_room";

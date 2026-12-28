@@ -1,6 +1,7 @@
 using GLib;
 using HarmonyLib;
 using Lopital;
+using System.Collections.Generic;
 
 namespace ModAdvancedGameChanges.Lopital
 {
@@ -39,6 +40,30 @@ namespace ModAdvancedGameChanges.Lopital
             WalkComponentPatch.ReleaseObjectToSitOn(__instance, objectToSitOn);
 
             return true;
+        }
+
+        // Vanilla clears User of the chair after standing up, also when the chair is already reserved by somebody else.
+        // The chair would look free and another character would sit on it at the same time.
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(WalkComponent), "UpdateStandingUp")]
+        public static void UpdateStandingUpPrefix(WalkComponent __instance, out KeyValuePair<TileObject, Entity> __state)
+        {
+            TileObject chair = __instance.m_state.m_objectSittingOn.GetEntity();
+            Entity user = chair?.User;
+
+            __state = (ViewSettingsPatch.m_enabled && (user != null) && (user != __instance.m_entity))
+                ? new KeyValuePair<TileObject, Entity>(chair, user)
+                : new KeyValuePair<TileObject, Entity>(null, null);
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(WalkComponent), "UpdateStandingUp")]
+        public static void UpdateStandingUpPostfix(KeyValuePair<TileObject, Entity> __state)
+        {
+            if ((__state.Key != null) && (__state.Key.User == null))
+            {
+                __state.Key.User = __state.Value;
+            }
         }
 
         private static void ReleaseObjectToSitOn(WalkComponent instance, TileObject keepObject)

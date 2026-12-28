@@ -32,6 +32,9 @@ namespace ModAdvancedGameChanges.Lopital
                 __instance.SetParam(ProcedureScriptStaffLunchPatch.PARAM_EATING_TIME, __instance.GetParam(ProcedureScriptStaffLunchPatch.PARAM_EATING_TIME) * 2);
             }
 
+            // fridge or meal counter is blocked only when the employee takes food from it, not while walking there
+            __instance.ResetOwnerOfEquipment();
+
             __instance.SwitchState(ProcedureScriptStaffLunchPatch.STATE_SEARCHING_ROOM);
 
             return false;
@@ -107,17 +110,26 @@ namespace ModAdvancedGameChanges.Lopital
                 case ProcedureScriptStaffLunchPatch.STATE_CAFETERIA_USING_BOARD:
                     ProcedureScriptStaffLunchPatch.UpdateStateCafeteriaUsingBoard(__instance);
                     break;
+                case ProcedureScriptStaffLunchPatch.STATE_CAFETERIA_SEARCHING_MEAL_COUNTER:
+                    ProcedureScriptStaffLunchPatch.UpdateStateCafeteriaSearchingMealCounter(__instance);
+                    break;
                 case ProcedureScriptStaffLunchPatch.STATE_CAFETERIA_GOING_TO_MEAL_COUNTER:
                     ProcedureScriptStaffLunchPatch.UpdateStateCafeteriaGoingToMealCounter(__instance);
                     break;
                 case ProcedureScriptStaffLunchPatch.STATE_CAFETERIA_USING_MEAL_COUNTER:
                     ProcedureScriptStaffLunchPatch.UpdateStateCafeteriaUsingMealCounter(__instance);
                     break;
+                case ProcedureScriptStaffLunchPatch.STATE_CAFETERIA_SEARCHING_CHAIR:
+                    ProcedureScriptStaffLunchPatch.UpdateStateCafeteriaSearchingChair(__instance);
+                    break;
                 case ProcedureScriptStaffLunchPatch.STATE_CAFETERIA_GOING_TO_CHAIR:
                     ProcedureScriptStaffLunchPatch.UpdateStateCafeteriaGoingToChair(__instance);
                     break;
                 case ProcedureScriptStaffLunchPatch.STATE_CAFETERIA_EATING:
                     ProcedureScriptStaffLunchPatch.UpdateStateCafeteriaEating(__instance);
+                    break;
+                case ProcedureScriptStaffLunchPatch.STATE_CAFETERIA_EATING_FINISHING:
+                    ProcedureScriptStaffLunchPatch.UpdateStateCafeteriaEatingFinishing(__instance);
                     break;
                 case ProcedureScriptStaffLunchPatch.STATE_CAFETERIA_EATING_FINISHED:
                     ProcedureScriptStaffLunchPatch.UpdateStateCafeteriaEatingFinished(__instance);
@@ -177,7 +189,7 @@ namespace ModAdvancedGameChanges.Lopital
 
             if ((room != null) && (room.m_roomPersistentData.m_roomType.Entry.HasTag(Tags.Vanilla.Cafeteria)))
             {
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, cafeteria, {NeedsHelper.GetPlaceDescription(instance.GetEquipment(0))}");
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, cafeteria, {NeedsHelper.GetPlaceDescription(instance.GetEquipment(0))}, {NeedsHelper.GetDistanceDescription(mainCharacter, instance.GetEquipment(0))}");
 
                 mainCharacter.GetComponent<WalkComponent>().SetDestination(instance.GetEquipment(0).GetDefaultUsePosition(), instance.GetEquipment(0).GetFloorIndex(), MovementType.WALKING);
 
@@ -185,7 +197,7 @@ namespace ModAdvancedGameChanges.Lopital
             }
             else
             {
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, common room, {NeedsHelper.GetPlaceDescription(instance.GetEquipment(0))}");
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, common room, {NeedsHelper.GetPlaceDescription(instance.GetEquipment(0))}, {NeedsHelper.GetDistanceDescription(mainCharacter, instance.GetEquipment(0))}");
 
                 mainCharacter.GetComponent<WalkComponent>().SetDestination(instance.GetEquipment(0).GetDefaultUsePosition(), instance.GetEquipment(0).GetFloorIndex(), MovementType.WALKING);
 
@@ -211,13 +223,27 @@ namespace ModAdvancedGameChanges.Lopital
             }
             else
             {
-                if (instance.GetEquipment(0).User == null)
-                {
-                    mainCharacter.GetComponent<UseComponent>().ReserveObject(instance.GetEquipment(0));
-                    instance.GetEquipment(0).User = mainCharacter;
+                Room currentRoom = MapScriptInterface.Instance.GetRoomAt(mainCharacter.GetComponent<WalkComponent>());
 
-                    instance.MoveCharacter(mainCharacter, instance.GetEquipment(0).GetDefaultUsePosition(), instance.GetEquipment(0).GetFloorIndex());
+                TileObject fridge = MapScriptInterface.Instance.FindClosestFreeObjectWithTag(
+                    mainCharacter, mainCharacter, mainCharacter.GetComponent<WalkComponent>().GetCurrentTile(), currentRoom,
+                    Tags.Vanilla.StaffLunch, AccessRights.STAFF_ONLY, false, null, false);
+
+                if (fridge != null)
+                {
+                    // reserve fridge
+                    instance.m_stateData.m_procedureScene.m_equipment[0] = fridge;
+                    mainCharacter.GetComponent<UseComponent>().ReserveObject(fridge);
+
+                    instance.MoveCharacter(mainCharacter, fridge.GetDefaultUsePosition(), fridge.GetFloorIndex());
                     instance.SwitchState(ProcedureScriptStaffLunchPatch.STATE_COMMON_ROOM_GOING_TO_FRIDGE);
+                }
+                else if (!NeedsHelper.IsAnyObjectInUse(currentRoom, Tags.Vanilla.StaffLunch))
+                {
+                    // nothing to wait for
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, no fridge in room, lunch cancelled");
+
+                    instance.SwitchState(ProcedureScriptStaffLunch.STATE_IDLE);
                 }
             }
         }
@@ -248,13 +274,14 @@ namespace ModAdvancedGameChanges.Lopital
                 if (chair != null)
                 {
                     // free reserved object
-                    instance.GetEquipment(0).User = null;
+                    ProcedureScriptHelper.ReleaseObject(mainCharacter, instance.GetEquipment(0));
 
                     // reserve chair
                     instance.m_stateData.m_procedureScene.m_equipment[0] = chair;
                     instance.GetEquipment(0).User = mainCharacter;
 
                     mainCharacter.GetComponent<WalkComponent>().GoSit(chair, MovementType.WALKING);
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, taking chair {chair.m_state.m_position.m_x}:{chair.m_state.m_position.m_y}, {NeedsHelper.GetPlaceDescription(chair)}");
                     instance.SwitchState(ProcedureScriptStaffLunchPatch.STATE_COMMON_ROOM_GOING_TO_CHAIR);
                 }
                 else
@@ -291,7 +318,7 @@ namespace ModAdvancedGameChanges.Lopital
                     mainCharacter.GetComponent<PerkComponent>().RevealPerk(Perks.Vanilla.Hedonist, mainCharacter.GetComponent<Behavior>().IsBookmarked());
                 }
 
-                mainCharacter.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.HUNGER_REDUCED, Tweakable.Mod.NeedHungerLunch()));
+                mainCharacter.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.HUNGER_REDUCED, Tweakable.Mod.NeedHungerLunchCommonRoom()));
                 mainCharacter.GetComponent<MoodComponent>().AddSatisfactionModifier(SatisfationModifiers.Vanilla.HadLunch);
                 mainCharacter.GetComponent<AnimModelComponent>().QueueAnimation(Animations.Vanilla.SitAndEatOut, false, true);
 
@@ -338,11 +365,11 @@ namespace ModAdvancedGameChanges.Lopital
             if (mainCharacter.GetComponent<AnimModelComponent>().IsIdle())
             {
                 // free reserved object (fridge)
-                instance.GetEquipment(0).User = null;
+                ProcedureScriptHelper.ReleaseObject(mainCharacter, instance.GetEquipment(0));
 
                 instance.m_stateData.m_procedureScene.m_equipment[0] = null;
 
-                mainCharacter.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.HUNGER_REDUCED, 100f));
+                mainCharacter.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.HUNGER_REDUCED, Tweakable.Mod.NeedHungerLunchCommonRoomStanding()));
                 mainCharacter.GetComponent<MoodComponent>().AddSatisfactionModifier(SatisfationModifiers.Vanilla.HadLunchStanding);
 
                 if (mainCharacter.GetComponent<BehaviorDoctor>() != null)
@@ -376,10 +403,7 @@ namespace ModAdvancedGameChanges.Lopital
             if (mainCharacter.GetComponent<AnimModelComponent>().IsIdle() && (!mainCharacter.GetComponent<WalkComponent>().IsBusy()))
             {
                 // free reserved object (chair), if necessary
-                if (instance.GetEquipment(0) != null)
-                {
-                    instance.GetEquipment(0).User = null;
-                }
+                ProcedureScriptHelper.ReleaseObject(mainCharacter, instance.GetEquipment(0));
 
                 Room currentRoom = MapScriptInterface.Instance.GetRoomAt(mainCharacter.GetComponent<WalkComponent>());
 
@@ -422,7 +446,7 @@ namespace ModAdvancedGameChanges.Lopital
             if (!mainCharacter.GetComponent<UseComponent>().IsBusy())
             {
                 // free reserved object (coffee maker)
-                instance.GetEquipment(0).User = null;
+                ProcedureScriptHelper.ReleaseObject(mainCharacter, instance.GetEquipment(0));
 
                 Room currentRoom = MapScriptInterface.Instance.GetRoomAt(mainCharacter.GetComponent<WalkComponent>());
 
@@ -492,7 +516,7 @@ namespace ModAdvancedGameChanges.Lopital
             if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
             {
                 // free reserved object (sofa)
-                instance.GetEquipment(0).User = null;
+                ProcedureScriptHelper.ReleaseObject(mainCharacter, instance.GetEquipment(0));
 
                 instance.SwitchState(ProcedureScriptStaffLunch.STATE_IDLE);
             }
@@ -531,6 +555,13 @@ namespace ModAdvancedGameChanges.Lopital
 
                     instance.SwitchState(ProcedureScriptStaffLunchPatch.STATE_CAFETERIA_GOING_TO_BOARD);
                 }
+                else if (!NeedsHelper.IsAnyObjectInUse(currentRoom, Tags.Vanilla.CafeteriaBoard))
+                {
+                    // board is optional equipment, skip it
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, no cafeteria board");
+
+                    instance.SwitchState(ProcedureScriptStaffLunchPatch.STATE_CAFETERIA_SEARCHING_MEAL_COUNTER);
+                }
             }
         }
 
@@ -552,26 +583,38 @@ namespace ModAdvancedGameChanges.Lopital
 
             if (!mainCharacter.GetComponent<UseComponent>().IsBusy())
             {
-                Room currentRoom = MapScriptInterface.Instance.GetRoomAt(mainCharacter.GetComponent<WalkComponent>());
+                // free reserved object (cafeteria board)
+                ProcedureScriptHelper.ReleaseObject(mainCharacter, instance.GetEquipment(0));
 
-                TileObject mealCounter = MapScriptInterface.Instance.FindClosestFreeObjectWithTag(
-                    mainCharacter, mainCharacter, mainCharacter.GetComponent<WalkComponent>().GetCurrentTile(), currentRoom,
-                    Tags.Vanilla.MealCounter, AccessRights.STAFF_ONLY, false, null, false);
+                instance.SwitchState(ProcedureScriptStaffLunchPatch.STATE_CAFETERIA_SEARCHING_MEAL_COUNTER);
+            }
+        }
 
-                if (mealCounter != null)
-                {
-                    // free reserved object (cafeteria board)
-                    instance.GetEquipment(0).User = null;
+        public static void UpdateStateCafeteriaSearchingMealCounter(ProcedureScriptStaffLunch instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
 
-                    // reserve meal counter
-                    instance.m_stateData.m_procedureScene.m_equipment[0] = mealCounter;
-                    instance.GetEquipment(0).User = mainCharacter;
+            Room currentRoom = MapScriptInterface.Instance.GetRoomAt(mainCharacter.GetComponent<WalkComponent>());
 
-                    mainCharacter.GetComponent<UseComponent>().ReserveObject(mealCounter);
-                    mainCharacter.GetComponent<WalkComponent>().SetDestination(instance.GetEquipment(0).GetDefaultUsePosition(), instance.GetEquipment(0).GetFloorIndex(), MovementType.WALKING);
+            TileObject mealCounter = MapScriptInterface.Instance.FindClosestFreeObjectWithTag(
+                mainCharacter, mainCharacter, mainCharacter.GetComponent<WalkComponent>().GetCurrentTile(), currentRoom,
+                Tags.Vanilla.MealCounter, AccessRights.STAFF_ONLY, false, null, false);
 
-                    instance.SwitchState(ProcedureScriptStaffLunchPatch.STATE_CAFETERIA_GOING_TO_MEAL_COUNTER);
-                }
+            if (mealCounter != null)
+            {
+                // reserve meal counter
+                instance.m_stateData.m_procedureScene.m_equipment[0] = mealCounter;
+                mainCharacter.GetComponent<UseComponent>().ReserveObject(mealCounter);
+                mainCharacter.GetComponent<WalkComponent>().SetDestination(mealCounter.GetDefaultUsePosition(), mealCounter.GetFloorIndex(), MovementType.WALKING);
+
+                instance.SwitchState(ProcedureScriptStaffLunchPatch.STATE_CAFETERIA_GOING_TO_MEAL_COUNTER);
+            }
+            else if (!NeedsHelper.IsAnyObjectInUse(currentRoom, Tags.Vanilla.MealCounter))
+            {
+                // nothing to wait for
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, no meal counter in room, lunch cancelled");
+
+                instance.SwitchState(ProcedureScriptStaffLunch.STATE_IDLE);
             }
         }
 
@@ -593,29 +636,45 @@ namespace ModAdvancedGameChanges.Lopital
 
             if (!mainCharacter.GetComponent<UseComponent>().IsBusy())
             {
-                // free reserved object (meal counter)
-                instance.GetEquipment(0).User = null;
+                // free reserved object (meal counter), do not block it while waiting for chair
+                ProcedureScriptHelper.ReleaseObject(mainCharacter, instance.GetEquipment(0));
 
+                // the state is left immediately, the meal is charged only once
                 instance.SetParam(
                     ProcedureScriptStaffLunchPatch.PARAM_PAY,
                     instance.GetParam(ProcedureScriptStaffLunchPatch.PARAM_PAY) + UnityEngine.Random.Range(Tweakable.Mod.NeedHungerLunchPaymentMealMinimum(), Tweakable.Mod.NeedHungerLunchPaymentMealMaximum() + 1));
 
-                Room currentRoom = MapScriptInterface.Instance.GetRoomAt(mainCharacter.GetComponent<WalkComponent>());
+                instance.SwitchState(ProcedureScriptStaffLunchPatch.STATE_CAFETERIA_SEARCHING_CHAIR);
+            }
+        }
 
-                TileObject chair = MapScriptInterface.Instance.FindClosestFreeObjectWithTag(
-                    mainCharacter, mainCharacter, mainCharacter.GetComponent<WalkComponent>().GetCurrentTile(), currentRoom,
-                    Tags.Vanilla.Sitting, AccessRights.STAFF_ONLY, false, null, false);
+        public static void UpdateStateCafeteriaSearchingChair(ProcedureScriptStaffLunch instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
 
-                if (chair != null)
-                {
-                    // reserve chair
-                    instance.m_stateData.m_procedureScene.m_equipment[0] = chair;
-                    instance.GetEquipment(0).User = mainCharacter;
+            Room currentRoom = MapScriptInterface.Instance.GetRoomAt(mainCharacter.GetComponent<WalkComponent>());
 
-                    mainCharacter.GetComponent<WalkComponent>().GoSit(chair, MovementType.WALKING);
+            TileObject chair = MapScriptInterface.Instance.FindClosestFreeObjectWithTag(
+                mainCharacter, mainCharacter, mainCharacter.GetComponent<WalkComponent>().GetCurrentTile(), currentRoom,
+                Tags.Vanilla.Sitting, AccessRights.STAFF_ONLY, false, null, false);
 
-                    instance.SwitchState(ProcedureScriptStaffLunchPatch.STATE_CAFETERIA_GOING_TO_CHAIR);
-                }
+            if (chair != null)
+            {
+                // reserve chair
+                instance.m_stateData.m_procedureScene.m_equipment[0] = chair;
+                instance.GetEquipment(0).User = mainCharacter;
+
+                mainCharacter.GetComponent<WalkComponent>().GoSit(chair, MovementType.WALKING);
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, taking chair {chair.m_state.m_position.m_x}:{chair.m_state.m_position.m_y}, {NeedsHelper.GetPlaceDescription(chair)}");
+
+                instance.SwitchState(ProcedureScriptStaffLunchPatch.STATE_CAFETERIA_GOING_TO_CHAIR);
+            }
+            else if (!NeedsHelper.IsAnyObjectInUse(currentRoom, Tags.Vanilla.Sitting))
+            {
+                // nothing to wait for
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, no chair in room, lunch cancelled");
+
+                instance.SwitchState(ProcedureScriptStaffLunch.STATE_IDLE);
             }
         }
 
@@ -643,7 +702,8 @@ namespace ModAdvancedGameChanges.Lopital
                     mainCharacter.GetComponent<PerkComponent>().RevealPerk(Perks.Vanilla.Hedonist, mainCharacter.GetComponent<Behavior>().IsBookmarked());
                 }
 
-                mainCharacter.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.HUNGER_REDUCED, Tweakable.Mod.NeedHungerLunch()));
+                mainCharacter.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.HUNGER_REDUCED, Tweakable.Mod.NeedHungerLunchCafeteria()));
+                mainCharacter.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.REST_REDUCED, Tweakable.Mod.NeedRestLunchCafeteria()));
                 mainCharacter.GetComponent<MoodComponent>().AddSatisfactionModifier(SatisfationModifiers.Vanilla.HadLunch);
                 mainCharacter.GetComponent<AnimModelComponent>().QueueAnimation(Animations.Vanilla.SitAndEatOut, false, true);
 
@@ -667,6 +727,22 @@ namespace ModAdvancedGameChanges.Lopital
                     mainCharacter.GetComponent<BehaviorJanitor>().m_state.m_hadLunch = true;
                 }
 
+                instance.SwitchState(ProcedureScriptStaffLunchPatch.STATE_CAFETERIA_EATING_FINISHING);
+            }
+        }
+
+        public static void UpdateStateCafeteriaEatingFinishing(ProcedureScriptStaffLunch instance)
+        {
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+
+            if (mainCharacter.GetComponent<AnimModelComponent>().IsIdle())
+            {
+                // the chair is freed after the employee stands up, otherwise somebody else would sit on it at the same time
+                if (mainCharacter.GetComponent<WalkComponent>().IsSitting())
+                {
+                    mainCharacter.GetComponent<WalkComponent>().StandUp();
+                }
+
                 instance.SwitchState(ProcedureScriptStaffLunchPatch.STATE_CAFETERIA_EATING_FINISHED);
             }
         }
@@ -678,7 +754,7 @@ namespace ModAdvancedGameChanges.Lopital
             if (mainCharacter.GetComponent<AnimModelComponent>().IsIdle() && (!mainCharacter.GetComponent<WalkComponent>().IsBusy()))
             {
                 // free reserved object (chair)
-                instance.GetEquipment(0).User = null;
+                ProcedureScriptHelper.ReleaseObject(mainCharacter, instance.GetEquipment(0));
 
                 Room currentRoom = MapScriptInterface.Instance.GetRoomAt(mainCharacter.GetComponent<WalkComponent>());
 
@@ -723,7 +799,7 @@ namespace ModAdvancedGameChanges.Lopital
             if (!mainCharacter.GetComponent<UseComponent>().IsBusy())
             {
                 // free reserved object (snack)
-                instance.GetEquipment(0).User = null;
+                ProcedureScriptHelper.ReleaseObject(mainCharacter, instance.GetEquipment(0));
 
                 instance.SetParam(
                     ProcedureScriptStaffLunchPatch.PARAM_PAY,
@@ -779,7 +855,7 @@ namespace ModAdvancedGameChanges.Lopital
             if (!mainCharacter.GetComponent<UseComponent>().IsBusy())
             {
                 // free reserved object (juice)
-                instance.GetEquipment(0).User = null;
+                ProcedureScriptHelper.ReleaseObject(mainCharacter, instance.GetEquipment(0));
 
                 instance.SetParam(
                     ProcedureScriptStaffLunchPatch.PARAM_PAY,
@@ -833,7 +909,7 @@ namespace ModAdvancedGameChanges.Lopital
             if (!mainCharacter.GetComponent<UseComponent>().IsBusy())
             {
                 // free reserved object (coffee maker)
-                instance.GetEquipment(0).User = null;
+                ProcedureScriptHelper.ReleaseObject(mainCharacter, instance.GetEquipment(0));
 
                 instance.SetParam(
                     ProcedureScriptStaffLunchPatch.PARAM_PAY, 
@@ -907,7 +983,7 @@ namespace ModAdvancedGameChanges.Lopital
             if (!mainCharacter.GetComponent<WalkComponent>().IsBusy())
             {
                 // free reserved object (sofa)
-                instance.GetEquipment(0).User = null;
+                ProcedureScriptHelper.ReleaseObject(mainCharacter, instance.GetEquipment(0));
 
                 instance.SwitchState(ProcedureScriptStaffLunchPatch.STATE_CAFETERIA_PAY);
             }
@@ -924,7 +1000,11 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 if (employee != null)
                 {
-                    employee.m_state.m_department.GetEntity().Pay(payment, PaymentCategory.FOOD, mainCharacter);
+                    Department department = NeedsHelper.GetFoodPaymentDepartment(MapScriptInterface.Instance.GetRoomAt(mainCharacter.GetComponent<WalkComponent>()))
+                        ?? employee.m_state.m_department.GetEntity();
+
+                    department.Pay(payment, PaymentCategory.FOOD, mainCharacter);
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, paid {payment} for food, income of department {department.GetDepartmentType().DatabaseID}");
                 }
 
                 if (SettingsManager.Instance.m_gameSettings.m_showPaymentsInGame.m_value)
@@ -959,10 +1039,13 @@ namespace ModAdvancedGameChanges.Lopital
         public const string STATE_CAFETERIA_GOING_TO_ROOM = "STATE_CAFETERIA_GOING_TO_ROOM";
         public const string STATE_CAFETERIA_GOING_TO_BOARD = "STATE_CAFETERIA_GOING_TO_BOARD";
         public const string STATE_CAFETERIA_USING_BOARD = "STATE_CAFETERIA_USING_BOARD";
+        public const string STATE_CAFETERIA_SEARCHING_MEAL_COUNTER = "STATE_CAFETERIA_SEARCHING_MEAL_COUNTER";
         public const string STATE_CAFETERIA_GOING_TO_MEAL_COUNTER = "STATE_CAFETERIA_GOING_TO_MEAL_COUNTER";
         public const string STATE_CAFETERIA_USING_MEAL_COUNTER = "STATE_CAFETERIA_USING_MEAL_COUNTER";
+        public const string STATE_CAFETERIA_SEARCHING_CHAIR = "STATE_CAFETERIA_SEARCHING_CHAIR";
         public const string STATE_CAFETERIA_GOING_TO_CHAIR = "STATE_CAFETERIA_GOING_TO_CHAIR";
         public const string STATE_CAFETERIA_EATING = "STATE_CAFETERIA_EATING";
+        public const string STATE_CAFETERIA_EATING_FINISHING = "STATE_CAFETERIA_EATING_FINISHING";
         public const string STATE_CAFETERIA_EATING_FINISHED = "STATE_CAFETERIA_EATING_FINISHED";
         public const string STATE_CAFETERIA_GOING_TO_SNACK = "STATE_CAFETERIA_GOING_TO_SNACK";
         public const string STATE_CAFETERIA_USING_SNACK = "STATE_CAFETERIA_USING_SNACK";

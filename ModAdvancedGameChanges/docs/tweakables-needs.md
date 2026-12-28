@@ -33,17 +33,20 @@ The penalties of needs to employee efficiency are described in [Action time calc
 
 | Tweakable | Type | Default | Minimum | Maximum | Description |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| AGC_TWEAKABLE_NEED_HUNGER | float | 70 | 0 | | The value by which the hunger need is reduced after using vending machine. |
+| AGC_TWEAKABLE_NEED_HUNGER | float | 40 | 0 | | The value by which the hunger need is reduced after using vending machine, water dispenser or snack in cafeteria (outside of staff lunch). |
 | AGC_TWEAKABLE_VENDING_PAYMENT_PATIENT_MINIMUM | int | 5 | 0 | | The minimum payment of patient for using vending machine. |
 | AGC_TWEAKABLE_VENDING_PAYMENT_PATIENT_MAXIMUM | int | 10 | AGC_TWEAKABLE_VENDING_PAYMENT_PATIENT_MINIMUM | | The maximum payment of patient for using vending machine. |
-| AGC_TWEAKABLE_VENDING_PAYMENT_EMPLOYEE_MINIMUM | int | 2 | 0 | | The minimum payment of employee for using vending machine. |
-| AGC_TWEAKABLE_VENDING_PAYMENT_EMPLOYEE_MAXIMUM | int | 5 | AGC_TWEAKABLE_VENDING_PAYMENT_EMPLOYEE_MINIMUM | | The maximum payment of employee for using vending machine. |
+| AGC_TWEAKABLE_VENDING_PAYMENT_EMPLOYEE_MINIMUM | int | 2 | 0 | | The minimum payment of employee for using vending machine or snack in cafeteria (outside of staff lunch). |
+| AGC_TWEAKABLE_VENDING_PAYMENT_EMPLOYEE_MAXIMUM | int | 5 | AGC_TWEAKABLE_VENDING_PAYMENT_EMPLOYEE_MINIMUM | | The maximum payment of employee for using vending machine or snack in cafeteria (outside of staff lunch). |
 
 ## Staff lunch
 
 | Tweakable | Type | Default | Minimum | Maximum | Description |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| AGC_TWEAKABLE_NEED_HUNGER_LUNCH | float | 150 | 0 | | The value by which the hunger need of employee is reduced after eating lunch. |
+| AGC_TWEAKABLE_NEED_HUNGER_LUNCH_CAFETERIA | float | 160 | 0 | | The value by which the hunger need of employee is reduced after eating lunch in cafeteria. |
+| AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COMMON_ROOM | float | 80 | 0 | | The value by which the hunger need of employee is reduced after eating lunch in common room on a chair. |
+| AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COMMON_ROOM_STANDING | float | 50 | 0 | | The value by which the hunger need of employee is reduced after eating lunch in common room standing, when there is no free chair. |
+| AGC_TWEAKABLE_NEED_REST_LUNCH_CAFETERIA | float | 20 | 0 | | The value by which the rest need of employee is reduced after eating lunch in cafeteria (drinking coffee after lunch reduces it further). |
 | AGC_TWEAKABLE_NEED_HUNGER_LUNCH_EATING_TIME_MINUTES | float | 20 | 0 | | The time in game minutes of eating lunch. Employees with *Hedonist* perk eat twice as long. |
 | AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COFFEE_TIME_MINUTES | float | 10 | 0 | | The time in game minutes of drinking coffee after lunch. Drinking coffee reduces rest need by `AGC_TWEAKABLE_NEED_REST_OTHER`. |
 | AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_MEAL_MINIMUM | int | 5 | 0 | | The minimum payment of employee for meal. |

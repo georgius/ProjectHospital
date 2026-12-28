@@ -365,10 +365,19 @@
 	</GameDBTweakableFloat>
 	
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_HUNGER">
-		<Value>70</Value>
+		<Value>40</Value>
 	</GameDBTweakableFloat>
-	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_HUNGER_LUNCH">
-		<Value>150</Value>
+	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_HUNGER_LUNCH_CAFETERIA">
+		<Value>160</Value>
+	</GameDBTweakableFloat>
+	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COMMON_ROOM">
+		<Value>80</Value>
+	</GameDBTweakableFloat>
+	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COMMON_ROOM_STANDING">
+		<Value>50</Value>
+	</GameDBTweakableFloat>
+	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_REST_LUNCH_CAFETERIA">
+		<Value>20</Value>
 	</GameDBTweakableFloat>
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_HUNGER_LUNCH_EATING_TIME_MINUTES">
 		<Value>20</Value>

@@ -9,7 +9,7 @@ The needs have values from 0 (fulfilled) to 100 (critical) and grow over time:
 | :-- | :-- | :-- |
 | Bladder | patients, employees | using toilet |
 | Boredom | patients | using distraction object, using phone, yawning |
-| Hunger | patients, employees | using vending machine, staff lunch (employees only) |
+| Hunger | patients, employees | using vending machine or water dispenser, snack in cafeteria, staff lunch (employees only) |
 | Rest | employees | free time |
 
 The mod doubles the growth of rest need compared to the vanilla game.
@@ -39,7 +39,7 @@ The procedure is planned (the objects are reserved) and it starts when the chara
 Employees with *Hard worker* perk do not take free time for rest need, until the need is above `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`.
 
 ## Own department
-Employees prefer toilets, food and common rooms of their own department.
+Employees prefer toilets and common rooms (also for staff lunch) of their own department.
 
 When option *[AGC] Patients go through emergency* is on, clinic offices of specialized departments are usually in the area of *Emergency*, while the rest of the department can be far away.
 Employees working in clinic offices of specialized departments therefore use *Emergency* as their own department too: from both departments the closer place is used.
@@ -71,35 +71,42 @@ The patient:
 - otherwise yawns for a while, the boredom need is reduced by `AGC_TWEAKABLE_NEED_BOREDOM_YAWNING`, the patient is *Bored*.
 
 ## Hunger
-The employee looks for food (vending machine, staff lunch) in this order:
-1. cafeteria of *Administrative department* on any floor,
-2. employee's department (see [own department](#own-department)) or any cafeteria on the same floor,
-3. employee's department on any floor,
-4. any department on the same floor.
+Outside of staff lunch the employee goes to the closest free food of any department: vending machine, water dispenser or snack in cafeteria (sandwich, fruit, donut, juice).
+Food on the same floor is preferred, then food on the closest floor.
 
-### Vending machine
-The character uses vending machine, the hunger need is reduced by `AGC_TWEAKABLE_NEED_HUNGER`.
+### Vending machine, water dispenser, snack in cafeteria
+The character uses the object, the hunger need is reduced by `AGC_TWEAKABLE_NEED_HUNGER`.
 
-The character pays for vending machine:
+Water dispenser is free. The price is the same for vending machine and snack in cafeteria:
 - patient pays between `AGC_TWEAKABLE_VENDING_PAYMENT_PATIENT_MINIMUM` and `AGC_TWEAKABLE_VENDING_PAYMENT_PATIENT_MAXIMUM` (only if patient should pay),
 - employee pays between `AGC_TWEAKABLE_VENDING_PAYMENT_EMPLOYEE_MINIMUM` and `AGC_TWEAKABLE_VENDING_PAYMENT_EMPLOYEE_MAXIMUM`.
 
-The payment is income of character's department (food category).
+The payment is income (food category) of the department where the vending machine is placed, or of *Administrative department* for snack in cafeteria.
 
 ### Staff lunch
-The employee goes to lunch once per shift, when hungry at the staff lunch time. The night shift lunch can be disabled by option *[AGC] Night shift staff lunch*.
-If lunch is not possible, the employee uses vending machine.
+The employee goes to lunch once per shift, when hungry at the staff lunch time (day shift after 13:00, night shift after 1:00, until the end of the shift). The night shift lunch can be disabled by option *[AGC] Night shift staff lunch*.
+The employee looks for a place for lunch in this order:
+1. cafeteria on the same floor,
+2. cafeteria on any floor (closest floor first),
+3. common room of employee's department (see [own department](#own-department)) on the same floor,
+4. common room of employee's department on any floor (closest floor first),
+5. any common room (closest floor first),
+6. if lunch is not possible, the closest vending machine, water dispenser or snack in cafeteria. It does not count as lunch, the employee can have lunch later.
 
-The eating takes `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_EATING_TIME_MINUTES` (twice as long for employees with *Hedonist* perk), then the hunger need is reduced by `AGC_TWEAKABLE_NEED_HUNGER_LUNCH` and the employee *Had lunch*.
+Cafeteria without any chair is skipped. If the meal counter or fridge is just used by somebody else, the employee goes there anyway and waits in the room, because it is blocked only for a few minutes.
+
+The eating takes `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_EATING_TIME_MINUTES` (twice as long for employees with *Hedonist* perk), then the employee *Had lunch* and:
+- in cafeteria the hunger need is reduced by `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_CAFETERIA` and the rest need by `AGC_TWEAKABLE_NEED_REST_LUNCH_CAFETERIA`,
+- in common room the hunger need is reduced by `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COMMON_ROOM`, or only by `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COMMON_ROOM_STANDING` when eating standing (it takes only about 2 minutes).
 
 In **cafeteria** the employee:
-1. looks at cafeteria board,
+1. looks at cafeteria board (skipped, if there is no board),
 2. takes meal from meal counter (pays between `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_MEAL_MINIMUM` and `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_MEAL_MAXIMUM`),
-3. eats on a free chair,
+3. eats on a free chair (waits, if all chairs are used),
 4. takes a snack (fruit or donut) if available (pays between `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_SNACK_MINIMUM` and `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_SNACK_MAXIMUM`),
 5. takes a juice if available (pays between `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_JUICE_MINIMUM` and `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_JUICE_MAXIMUM`),
 6. takes a coffee if coffee machine is available (pays between `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_COFFEE_MINIMUM` and `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_COFFEE_MAXIMUM`) and drinks it on a sofa,
-7. pays for everything, the payment is income of employee's department (food category).
+7. pays for everything at once, the payment is income of *Administrative department* (food category), the same as for snack in cafeteria.
 
 In **common room** the employee:
 1. takes food from fridge,
@@ -107,6 +114,8 @@ In **common room** the employee:
 3. takes a coffee if coffee machine is available and drinks it on a sofa.
 
 The lunch in common room is free.
+
+Meal counter and fridge are blocked only while the employee takes food from them, others wait for a free one in the room.
 
 Drinking coffee takes `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COFFEE_TIME_MINUTES`, then the rest need is reduced by `AGC_TWEAKABLE_NEED_REST_OTHER` and the employee *Had coffee*.
 

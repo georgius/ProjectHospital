@@ -329,9 +329,24 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_NEED_HUNGER).Value;
             }
 
-            public static float NeedHungerLunch()
+            public static float NeedHungerLunchCafeteria()
             {
-                return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_NEED_HUNGER_LUNCH).Value;
+                return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_NEED_HUNGER_LUNCH_CAFETERIA).Value;
+            }
+
+            public static float NeedHungerLunchCommonRoom()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COMMON_ROOM).Value;
+            }
+
+            public static float NeedHungerLunchCommonRoomStanding()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COMMON_ROOM_STANDING).Value;
+            }
+
+            public static float NeedRestLunchCafeteria()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_NEED_REST_LUNCH_CAFETERIA).Value;
             }
 
             public static float NeedHungerLunchEatingTimeMinutes()
