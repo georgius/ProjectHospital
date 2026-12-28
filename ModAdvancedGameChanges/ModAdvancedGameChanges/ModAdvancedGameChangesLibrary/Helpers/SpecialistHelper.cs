@@ -64,54 +64,80 @@ namespace ModAdvancedGameChanges.Helpers
 
             Dictionary<uint, float> rejectedPatients = SpecialistHelper.GetRejectedPatients(doctorId, now);
 
-            foreach (Room waitingRoom in MapScriptInterface.Instance.FindValidRoomsWithType(Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.WaitingRoom), emergency))
+            foreach (BehaviorPatient patient in SpecialistHelper.GetCandidates(doctor.m_entity, emergency, department, rejectedPatients))
             {
-                waitingRoom.SortQueue(waitingRoom.m_roomPersistentData.m_characterQueue);
-
-                foreach (Entity entity in waitingRoom.m_roomPersistentData.m_characterQueue.Select(c => c.GetEntity()).ToList())
+                if (SpecializedClinicHelper.FindFreeDoctor(patient) != null)
                 {
-                    BehaviorPatient patient = entity?.GetComponent<BehaviorPatient>();
-
-                    if ((patient == null)
-                        || rejectedPatients.ContainsKey(entity.GetEntityID())
-                        || (!SpecialistHelper.IsCandidate(patient, emergency, department))
-                        || (!SpecializedClinicHelper.IsFreeClinicDoctor(doctor.m_entity, entity)))
-                    {
-                        continue;
-                    }
-
-                    if (SpecializedClinicHelper.FindFreeDoctor(patient) != null)
-                    {
-                        // doctors of emergency are free, they call patients themselves
-                        return false;
-                    }
-
-                    if (!SpecialistHelper.IsMostProbableDepartment(patient, department))
-                    {
-                        rejectedPatients[entity.GetEntityID()] = now;
-                        continue;
-                    }
-
-                    if (!NextDepartmentHelper.CanContinueInDepartment(patient, department, doctor.m_entity))
-                    {
-                        rejectedPatients[entity.GetEntityID()] = now;
-
-                        Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{doctor.m_entity.Name}, nothing to examine in {department.GetDepartmentType().DatabaseID}, patient {entity.Name} stays in emergency");
-                        continue;
-                    }
-
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{doctor.m_entity.Name}, taking patient {entity.Name} from emergency to {department.GetDepartmentType().DatabaseID}");
-
-                    SpecialistHelper.TransferWaitingPatient(patient, department);
-
-                    patient.SetDoctor(doctor.m_entity);
-                    patient.GetCalled(doctor.m_entity);
-
-                    return true;
+                    // doctors of emergency are free, they call patients themselves
+                    return false;
                 }
+
+                if (!NextDepartmentHelper.CanContinueInDepartment(patient, department, doctor.m_entity))
+                {
+                    rejectedPatients[patient.m_entity.GetEntityID()] = now;
+
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{doctor.m_entity.Name}, nothing to examine in {department.GetDepartmentType().DatabaseID}, patient {patient.m_entity.Name} stays in emergency");
+                    continue;
+                }
+
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{doctor.m_entity.Name}, taking patient {patient.m_entity.Name} from emergency to {department.GetDepartmentType().DatabaseID}");
+
+                SpecialistHelper.TransferWaitingPatient(patient, department);
+
+                patient.SetDoctor(doctor.m_entity);
+                patient.GetCalled(doctor.m_entity);
+
+                return true;
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// Gets patients of emergency who can be taken by the doctor, ordered by priority, then by probability of diagnosis of the department,
+        /// then by the other rules of the queue (progress of the visit, waiting time, see <see cref="RoomPatch.SortQueuePrefix"/>).
+        /// </summary>
+        private static List<BehaviorPatient> GetCandidates(Entity doctor, Department emergency, Department department, Dictionary<uint, float> rejectedPatients)
+        {
+            List<Room> waitingRooms = MapScriptInterface.Instance.FindValidRoomsWithType(Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.WaitingRoom), emergency).ToList();
+
+            // patients of all waiting rooms are in one queue
+            List<EntityIDPointer<Entity>> queue = waitingRooms
+                .SelectMany(r => r.m_roomPersistentData.m_characterQueue)
+                .Where(c =>
+                {
+                    BehaviorPatient patient = c.GetEntity()?.GetComponent<BehaviorPatient>();
+
+                    return (patient != null)
+                        && (!rejectedPatients.ContainsKey(patient.m_entity.GetEntityID()))
+                        && SpecialistHelper.IsCandidate(patient, emergency, department)
+                        && SpecializedClinicHelper.IsFreeClinicDoctor(doctor, patient.m_entity);
+                })
+                .ToList();
+
+            if (queue.Count == 0)
+            {
+                return new List<BehaviorPatient>();
+            }
+
+            waitingRooms[0].SortQueue(queue);
+
+            // patients can not be sent to departments without working clinic, their diagnoses are ignored
+            HashSet<GameDBDepartment> departments = new HashSet<GameDBDepartment>(Hospital.Instance.m_departments
+                .Where(d => (d == emergency) || NextDepartmentHelper.IsClinicWorking(d))
+                .Select(d => d.GetDepartmentType()));
+
+            // ordering is stable, patients with the same priority and probability stay in the order of the queue
+            return queue
+                .Select(c => c.GetEntity().GetComponent<BehaviorPatient>())
+                .Select(p => new { Patient = p, Probability = SpecialistHelper.GetDepartmentProbability(p, department, departments) })
+                .Where(p => p.Probability > 0f)
+                .OrderByDescending(p => p.Patient.m_state.m_codeBlue)
+                // unknown priority is the same as low priority
+                .ThenByDescending(p => (p.Patient.m_state.m_priority == SymptomHazard.Unknown) ? SymptomHazard.Low : p.Patient.m_state.m_priority)
+                .ThenByDescending(p => p.Probability)
+                .Select(p => p.Patient)
+                .ToList();
         }
 
         /// <summary>
@@ -176,11 +202,11 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Checks whether the patient has most probably some diagnosis of the department. Otherwise the patient would often return to emergency
-        /// after the interview. Vanilla <see cref="PossibleDiagnosis.m_probability"/> can not be used, it is an average through all diagnoses
+        /// Gets the probability (0 - 1) that the patient has some diagnosis of the department, compared with the specified departments.
+        /// Vanilla <see cref="PossibleDiagnosis.m_probability"/> can not be used, it is an average through all diagnoses
         /// evaluated before. Only known symptoms are used, because hidden symptoms are not known to be missing.
         /// </summary>
-        private static bool IsMostProbableDepartment(BehaviorPatient patient, Department department)
+        private static float GetDepartmentProbability(BehaviorPatient patient, Department department, HashSet<GameDBDepartment> departments)
         {
             MedicalCondition medicalCondition = patient.m_state.m_medicalCondition;
             List<GameDBSymptom> knownSymptoms = medicalCondition.m_symptoms
@@ -190,6 +216,7 @@ namespace ModAdvancedGameChanges.Helpers
 
             Dictionary<GameDBDepartment, float> probabilities = medicalCondition.m_possibleDiagnoses
                 .Select(pd => pd.m_diagnosis.Entry)
+                .Where(d => departments.Contains(d.DepartmentRef.Entry))
                 .GroupBy(d => d.DepartmentRef.Entry)
                 .ToDictionary(g => g.Key, g => g.Sum(d => SpecialistHelper.GetProbability(d, knownSymptoms)));
 
@@ -198,15 +225,14 @@ namespace ModAdvancedGameChanges.Helpers
 
             if ((total <= 0f) || (!probabilities.TryGetValue(department.GetDepartmentType(), out probability)))
             {
-                return false;
+                return 0f;
             }
 
-            bool result = probability >= probabilities.Values.Max();
+            probability /= total;
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, diagnosis of {department.GetDepartmentType().DatabaseID}"
-                + $" {100f * probability / total:F0} %, most probable department {result}");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, diagnosis of {department.GetDepartmentType().DatabaseID} {100f * probability:F0} %");
 
-            return result;
+            return probability;
         }
 
         /// <summary>
