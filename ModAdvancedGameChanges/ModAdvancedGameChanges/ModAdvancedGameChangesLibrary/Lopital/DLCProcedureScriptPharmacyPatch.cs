@@ -513,10 +513,11 @@ namespace ModAdvancedGameChanges.Lopital
                 instance.SetParam(DLCProcedureScriptPharmacyPatch.PARAM_BUY_RESTRICTED_ITEMS, instance.GetParam(DLCProcedureScriptPharmacyPatch.PARAM_BUY_RESTRICTED_ITEMS) - 1f);
 
                 if ((instance.GetParam(DLCProcedureScriptPharmacyPatch.PARAM_BUY_RESTRICTED_ITEMS) > 0f)
-                    && instance.TryToFulfillCriticalNeed(pharmacist, 0))
+                    && NeedsHelper.HasCriticalNeed(pharmacist)
+                    && (!BehaviorLabSpecialistPatch.IsShiftOver(pharmacist.GetComponent<EmployeeComponent>())))
                 {
-                    // customer waits at the counter, needs before the payment are fulfilled before the report
-                    instance.SwitchState(DLCProcedureScriptPharmacyPatch.STATE_PHARMACIST_FULFILLING_NEEDS);
+                    // needs before the payment are fulfilled before the report
+                    instance.ReturnToQueue(pharmacist);
                     return;
                 }
 
@@ -526,28 +527,66 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         /// <summary>
-        /// Plans the next critical need of the pharmacist between two drugs, each need only once in one break. No need is started when the shift is over:
-        /// the pharmacist goes home after the customer and the next shift waits for the workplace.
+        /// Returns the customer to the pharmacy queue between two drugs, when the pharmacist has a critical need. The pharmacist is released
+        /// and fulfills needs, the customer is served by the first free pharmacist, who brings only the remaining drugs.
+        /// The customer is before customers who were not served yet, but after customers returned before.
         /// </summary>
-        private static bool TryToFulfillCriticalNeed(this DLCProcedureScriptPharmacy instance, Entity pharmacist, int finishedNeeds)
+        private static void ReturnToQueue(this DLCProcedureScriptPharmacy instance, Entity pharmacist)
         {
-            if (BehaviorLabSpecialistPatch.IsShiftOver(pharmacist.GetComponent<EmployeeComponent>())
-                || (!ReportHelper.PlanNextCriticalNeed(pharmacist, ref finishedNeeds, "between drugs")))
+            Entity mainCharacter = instance.m_stateData.m_procedureScene.MainCharacter;
+            Room currentRoom = MapScriptInterface.Instance.GetRoomAt(mainCharacter.GetComponent<WalkComponent>());
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter.Name}, pharmacist {pharmacist.Name} has critical need, returning to queue, remaining drugs {instance.GetParam(DLCProcedureScriptPharmacyPatch.PARAM_BUY_RESTRICTED_ITEMS)}");
+
+            pharmacist.GetComponent<BehaviorLabSpecialist>().CurrentPatient = null;
+            pharmacist.GetComponent<EmployeeComponent>().SetReserved(string.Empty, null);
+            pharmacist.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.CANCEL_OVERRIDE_BY_PROCEDURE_SCRIPT));
+            instance.m_stateData.m_procedureScene.m_labSpecialist = null;
+
+            instance.SetParam(DLCProcedureScriptPharmacyPatch.PARAM_RETURNED_TO_QUEUE, 1f);
+
+            currentRoom.EnqueueCharacter(mainCharacter, false);
+
+            foreach (List<EntityIDPointer<Entity>> queue in new List<EntityIDPointer<Entity>>[]
+                {
+                    currentRoom.m_roomPersistentData.m_characterQueue,
+                    currentRoom.m_roomPersistentData.m_characterQueueLab,
+                    currentRoom.m_roomPersistentData.m_characterQueueUnits
+                })
             {
-                return false;
+                if (queue.Remove(mainCharacter))
+                {
+                    int index = 0;
+                    while ((index < queue.Count) && DLCProcedureScriptPharmacyPatch.IsReturnedToQueue(queue[index].GetEntity()))
+                    {
+                        index++;
+                    }
+
+                    queue.Insert(index, mainCharacter);
+                }
             }
 
-            instance.SetParam(DLCProcedureScriptPharmacyPatch.PARAM_FINISHED_NEEDS, finishedNeeds);
-            return true;
+            instance.SwitchState(DLCProcedureScriptPharmacyPatch.STATE_CUSTOMER_WAITING);
         }
 
+        private static bool IsReturnedToQueue(Entity customer)
+        {
+            return ProcedureManager.GetInstance().m_scriptEntities
+                .Any(s => (s is DLCProcedureScriptPharmacy)
+                    && (s.m_stateData.m_procedureScene.MainCharacter == customer)
+                    && (s.m_stateData.m_params[DLCProcedureScriptPharmacyPatch.PARAM_RETURNED_TO_QUEUE] > 0f));
+        }
+
+        /// <summary>
+        /// The customer waits at the counter while the pharmacist fulfills needs. Not used anymore (see <see cref="ReturnToQueue"/>),
+        /// only finishes the break from a game saved with older version of the mod.
+        /// </summary>
         public static void UpdateStatePharmacistFulfillingNeeds(DLCProcedureScriptPharmacy instance)
         {
             Entity pharmacist = instance.m_stateData.m_procedureScene.MainCharacter.GetAssignedPharmacist();
 
             // need procedure is running in the procedure slot of the pharmacist
-            if (pharmacist.GetComponent<ProcedureComponent>().IsBusy()
-                || instance.TryToFulfillCriticalNeed(pharmacist, (int)instance.GetParam(DLCProcedureScriptPharmacyPatch.PARAM_FINISHED_NEEDS)))
+            if (pharmacist.GetComponent<ProcedureComponent>().IsBusy())
             {
                 return;
             }
@@ -781,6 +820,7 @@ namespace ModAdvancedGameChanges.Lopital
         public const string STATE_PHARMACIST_SEARCHING_DRUG_SHELF = "STATE_PHARMACIST_SEARCHING_DRUG_SHELF";
         public const string STATE_PHARMACIST_USING_DRUG_SHELF = "STATE_PHARMACIST_USING_DRUG_SHELF";
         public const string STATE_PHARMACIST_GOING_TO_WORKPLACE = "STATE_PHARMACIST_GOING_TO_WORKPLACE";
+        // not used anymore, only for saved games
         public const string STATE_PHARMACIST_FULFILLING_NEEDS = "STATE_PHARMACIST_FULFILLING_NEEDS";
         public const string STATE_PHARMACIST_RETURNING_FROM_NEEDS = "STATE_PHARMACIST_RETURNING_FROM_NEEDS";
         public const string STATE_CUSTOMER_PAY_FOR_DRUGS = "STATE_CUSTOMER_PAY_FOR_DRUGS";
@@ -790,7 +830,7 @@ namespace ModAdvancedGameChanges.Lopital
         public const int PARAM_MAX_WAIT_TIME = 2;
         public const int PARAM_BUY_RESTRICTED_ITEMS = 3;
         public const int PARAM_ACTION_TIME = 4;
-        // bit for each need, for which the need procedure was already started in the current break
-        public const int PARAM_FINISHED_NEEDS = 5;
+        // 5 was used by older version of the mod, it can be set in saved games
+        public const int PARAM_RETURNED_TO_QUEUE = 6;
     }
 }
