@@ -893,6 +893,12 @@ namespace ModAdvancedGameChanges
                 }
             }),
 
+            new TweakableValidation(() => TweakableValidation.CheckPercentSum(
+                Tweakables.Mod.AGC_TWEAKABLE_PATIENT_ARRIVAL_DAY_SHIFT_START_PERCENT,
+                Tweakables.Mod.AGC_TWEAKABLE_PATIENT_ARRIVAL_DAY_SHIFT_PERCENT,
+                Tweakables.Mod.AGC_TWEAKABLE_PATIENT_ARRIVAL_NIGHT_SHIFT_START_PERCENT,
+                Tweakables.Mod.AGC_TWEAKABLE_PATIENT_ARRIVAL_NIGHT_SHIFT_PERCENT)),
+
             new TweakableValidation(() =>
             {
                 var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_OBSERVATION_MAXIMUM_STAY_MINUTES);
@@ -1460,6 +1466,30 @@ namespace ModAdvancedGameChanges
                 }
             })
         };
+
+        /// <summary>
+        /// Checks that every tweakable is between 0 and 100 and that their sum is 100.
+        /// </summary>
+        private static void CheckPercentSum(params string[] tweakables)
+        {
+            int sum = 0;
+
+            foreach (var tweakable in tweakables)
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(tweakable);
+                if ((value.Value < 0) || (value.Value > 100))
+                {
+                    throw new Exception($"The tweakable '{tweakable}' must be between 0 and 100.");
+                }
+
+                sum += value.Value;
+            }
+
+            if (sum != 100)
+            {
+                throw new Exception($"The sum of tweakables '{string.Join("', '", tweakables)}' must be 100, but it is {sum.ToString(CultureInfo.InvariantCulture)}.");
+            }
+        }
 
         private static void CheckEmployeeLevelPoints(int levels, string format)
         {

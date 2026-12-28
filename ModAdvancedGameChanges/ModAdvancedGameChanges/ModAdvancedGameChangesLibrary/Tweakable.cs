@@ -432,6 +432,26 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_NURSE_RECEPTION_REGISTRATION_DOCUMENTATION_SKILL_POINTS).Value;
             }
 
+            public static int PatientArrivalDayShiftStartPercent()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_PATIENT_ARRIVAL_DAY_SHIFT_START_PERCENT).Value;
+            }
+
+            public static int PatientArrivalDayShiftPercent()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_PATIENT_ARRIVAL_DAY_SHIFT_PERCENT).Value;
+            }
+
+            public static int PatientArrivalNightShiftStartPercent()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_PATIENT_ARRIVAL_NIGHT_SHIFT_START_PERCENT).Value;
+            }
+
+            public static int PatientArrivalNightShiftPercent()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_PATIENT_ARRIVAL_NIGHT_SHIFT_PERCENT).Value;
+            }
+
             public static float PatientMaxWaitTimeHoursHighPriorityMultiplier()
             {
                 return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_PATIENT_MAX_WAIT_TIME_HOURS_HIGH_PRIORITY_MULTIPLIER).Value;

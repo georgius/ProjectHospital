@@ -75,6 +75,21 @@ namespace ModAdvancedGameChanges.Lopital
 
             return true;
         }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(InsuranceCompany), "GetVisitTime")]
+        public static bool GetVisitTimePrefix(float patientIndex, float totalPatients, bool smoothDistribution, Department department, ref float __result)
+        {
+            // smooth distribution is used for immobile patients
+            if ((!ViewSettingsPatch.m_enabled) || smoothDistribution || (!ViewSettingsPatch.m_patientsArrivalByShifts[SettingsManager.Instance.m_viewSettings].m_value))
+            {
+                // allow original method to run
+                return true;
+            }
+
+            __result = PatientArrivalHelper.GetVisitTime(patientIndex, totalPatients, department);
+            return false;
+        }
     }
 
     public static class InsuranceCompanyExtensions

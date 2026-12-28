@@ -9,6 +9,7 @@
 
         public static class Vanilla
         {
+            public const string SCHEDULE_OPENING_HOURS_PATIENTS = "SCHEDULE_OPENING_HOURS_PATIENTS";
             public const string SCHEDULE_OPENING_HOURS_STAFF = "SCHEDULE_OPENING_HOURS_STAFF";
             public const string SCHEDULE_OPENING_HOURS_STAFF_NIGHT = "SCHEDULE_OPENING_HOURS_STAFF_NIGHT";
 

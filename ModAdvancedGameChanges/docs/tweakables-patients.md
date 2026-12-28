@@ -2,12 +2,33 @@
 
 | Tweakable | Type | Default | Minimum | Maximum | Description |
 | :-- | :-- | :-- | :-- | :-- | :-- |
+| AGC_TWEAKABLE_PATIENT_ARRIVAL_DAY_SHIFT_START_PERCENT | int | 35 | 0 | 100 | The percent of walk-in patients who come in the first hour of day shift. See [Arrival of patients](#arrival-of-patients). |
+| AGC_TWEAKABLE_PATIENT_ARRIVAL_DAY_SHIFT_PERCENT | int | 30 | 0 | 100 | The percent of walk-in patients who come evenly spaced through the whole day shift. |
+| AGC_TWEAKABLE_PATIENT_ARRIVAL_NIGHT_SHIFT_START_PERCENT | int | 20 | 0 | 100 | The percent of walk-in patients who come in the first hour of night shift. |
+| AGC_TWEAKABLE_PATIENT_ARRIVAL_NIGHT_SHIFT_PERCENT | int | 15 | 0 | 100 | The percent of walk-in patients who come evenly spaced through the whole night shift. |
 | AGC_TWEAKABLE_PATIENT_MAX_WAIT_TIME_HOURS_HIGH_PRIORITY_MULTIPLIER | float | 1 | > 0 | | The multiplier of vanilla `TWEAKABLE_PATIENT_MAX_WAIT_TIME_HOURS` (4 hours) for patients with high priority. The patient waiting longer than the result leaves hospital. With default values, the high priority patient waits at most 4 hours. |
 | AGC_TWEAKABLE_PATIENT_MAX_WAIT_TIME_HOURS_MEDIUM_PRIORITY_MULTIPLIER | float | 2 | > 0 | | The multiplier of vanilla `TWEAKABLE_PATIENT_MAX_WAIT_TIME_HOURS` (4 hours) for patients with medium priority. With default values, the medium priority patient waits at most 8 hours. |
 | AGC_TWEAKABLE_PATIENT_MAX_WAIT_TIME_HOURS_LOW_PRIORITY_MULTIPLIER | float | 4 | > 0 | | The multiplier of vanilla `TWEAKABLE_PATIENT_MAX_WAIT_TIME_HOURS` (4 hours) for patients with low or unknown priority. With default values, the low priority patient waits at most 16 hours. |
 | AGC_TWEAKABLE_OBSERVATION_MAXIMUM_STAY_MINUTES | int | 1440 | 0 | 4320 | The maximum time in game minutes (default 24 hours, at most 3 days) which the patient can stay in the observation room, then he/she is transferred to another hospital. See [Observation room](#observation-room). |
 | AGC_TWEAKABLE_AMBIGUOUS_LEAVE_MINUTES | int | 10 | 1 | | The time in game minutes after which the patient blocked by ambiguous results (no planned examinations or treatments and no diagnosis) is sent home. |
 | AGC_TWEAKABLE_COMPLICATED_DECISION_MINUTES | int | 3 | 1 | | The time in game minutes after which the AI decides about the patient blocked by complicated diagnosis: schedules next examination, or sends the patient home if no examination is possible. |
+
+# Arrival of patients
+When the option **[AGC] Patients arrive by staff shifts** is turned on (default), walk-in patients of each insurance company are split into four groups:
+
+| Group | Default | Without night clinic |
+| :-- | :-- | :-- |
+| first hour of day shift | 35 % | 55 % |
+| whole day shift, evenly spaced | 30 % | 45 % |
+| first hour of night shift | 20 % | - |
+| whole night shift, evenly spaced | 15 % | - |
+
+The percents are set by `AGC_TWEAKABLE_PATIENT_ARRIVAL_*_PERCENT` tweakables. **Their sum must be 100**, otherwise the whole mod is disabled (see [Changing tweakables](tweakables.md#changing-tweakables)).
+
+The night clinic works when both *Emergency* and the department to which the patient comes have a clinic doctor in night shift. Without it, patients of night groups come in the day groups.
+When *Emergency* has no clinic doctor in night shift, the hospital is open for patients only in opening hours (8:00 - 18:00), so the day groups are limited to them: the first group comes at 8:00 - 9:00, the second one at 8:00 - 18:00.
+
+Immobile patients, patients returning on another day and patients of events are not affected. When the option is turned off, the vanilla arrival times are used.
 
 # Patients go through emergency
 When the option **[AGC] Patients go through emergency** is turned on (default), all walk-in patients generated for the day come to *Emergency* first. No one comes directly to a specialized department with a referral,

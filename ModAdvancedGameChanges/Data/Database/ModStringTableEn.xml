@@ -64,6 +64,11 @@
 			</GameDBLocalizedString>
 			
 			<GameDBLocalizedString>
+				<LocID>AGC_OPTION_PATIENTS_ARRIVAL_BY_SHIFTS</LocID>
+				<Text>[AGC] Patients arrive by staff shifts</Text>
+			</GameDBLocalizedString>
+			
+			<GameDBLocalizedString>
 				<LocID>AGC_OPTION_PATIENTS_ONLY_EMERGENCY</LocID>
 				<Text>[AGC] Patients go through emergency (requires restart)</Text>
 			</GameDBLocalizedString>

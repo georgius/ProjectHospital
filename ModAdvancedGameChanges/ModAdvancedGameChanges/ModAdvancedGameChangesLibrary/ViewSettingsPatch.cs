@@ -25,6 +25,7 @@ namespace ModAdvancedGameChanges
         public static readonly Dictionary<ViewSettings, GenericFlag<bool>> m_lightsPublicAreas = new Dictionary<ViewSettings, GenericFlag<bool>>();
         public static readonly Dictionary<ViewSettings, GenericFlag<bool>> m_lightsRain = new Dictionary<ViewSettings, GenericFlag<bool>>();
         public static readonly Dictionary<ViewSettings, GenericFlag<bool>> m_noLightsDay = new Dictionary<ViewSettings, GenericFlag<bool>>();
+        public static readonly Dictionary<ViewSettings, GenericFlag<bool>> m_patientsArrivalByShifts = new Dictionary<ViewSettings, GenericFlag<bool>>();
         public static readonly Dictionary<ViewSettings, GenericFlag<bool>> m_patientsThroughEmergency = new Dictionary<ViewSettings, GenericFlag<bool>>();
         public static readonly Dictionary<ViewSettings, GenericFlag<bool>> m_realisticLabTests = new Dictionary<ViewSettings, GenericFlag<bool>>();
         public static readonly Dictionary<ViewSettings, GenericFlag<bool>> m_staffLunchNight = new Dictionary<ViewSettings, GenericFlag<bool>>();
@@ -61,6 +62,7 @@ namespace ModAdvancedGameChanges
                         ViewSettingsPatch.m_lightsPublicAreas.Add(__instance, new GenericFlag<bool>("AGC_OPTION_LIGHTS_PUBLIC_AREAS", true));
                         ViewSettingsPatch.m_lightsRain.Add(__instance, new GenericFlag<bool>("AGC_OPTION_LIGHTS_RAIN", true));
                         ViewSettingsPatch.m_noLightsDay.Add(__instance, new GenericFlag<bool>("AGC_OPTION_NO_LIGHTS_DAY", true));
+                        ViewSettingsPatch.m_patientsArrivalByShifts.Add(__instance, new GenericFlag<bool>("AGC_OPTION_PATIENTS_ARRIVAL_BY_SHIFTS", true));
                         ViewSettingsPatch.m_patientsThroughEmergency.Add(__instance, new GenericFlag<bool>("AGC_OPTION_PATIENTS_ONLY_EMERGENCY", true));
                         ViewSettingsPatch.m_realisticLabTests.Add(__instance, new GenericFlag<bool>("AGC_OPTION_REALISTIC_LAB_TESTS", true));
                         ViewSettingsPatch.m_staffLunchNight.Add(__instance, new GenericFlag<bool>("AGC_OPTION_STAFF_LUNCH_NIGHT", true));
@@ -77,6 +79,7 @@ namespace ModAdvancedGameChanges
                         boolFlags.Add(ViewSettingsPatch.m_lightsPublicAreas[__instance]);
                         boolFlags.Add(ViewSettingsPatch.m_lightsRain[__instance]);
                         boolFlags.Add(ViewSettingsPatch.m_noLightsDay[__instance]);
+                        boolFlags.Add(ViewSettingsPatch.m_patientsArrivalByShifts[__instance]);
                         boolFlags.Add(ViewSettingsPatch.m_patientsThroughEmergency[__instance]);
                         boolFlags.Add(ViewSettingsPatch.m_realisticLabTests[__instance]);
                         boolFlags.Add(ViewSettingsPatch.m_staffShiftsEqual[__instance]);
