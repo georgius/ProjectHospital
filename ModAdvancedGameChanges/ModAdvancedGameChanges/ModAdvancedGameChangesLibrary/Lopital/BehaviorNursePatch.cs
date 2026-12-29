@@ -194,6 +194,13 @@ namespace ModAdvancedGameChanges.Lopital
                 return true;
             }
 
+            // doctors in on-call rooms and nurses in nurse stations do not work for now
+            if (OnCallRoomHelper.IsWithoutWork(__instance.m_entity))
+            {
+                __result = false;
+                return false;
+            }
+
             // nurse is possibly free when:
             // - is idle
 

@@ -113,6 +113,14 @@ namespace ModAdvancedGameChanges
     [HarmonyPatch(typeof(LogisticsUIController))]
     public static class LogisticsUIControllerPatch
     {
+        // free employee goes to the new workplace at once, also when he/she is without work because of the room
+        [HarmonyTranspiler]
+        [HarmonyPatch(typeof(LogisticsUIController), "ManageWorkplace")]
+        public static IEnumerable<CodeInstruction> ManageWorkplaceTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return OnCallRoomHelper.ReplaceIsFree(instructions, 4, "LogisticsUIController.ManageWorkplace");
+        }
+
         private static readonly FieldInfo m_workspacePanelsField = AccessTools.Field(typeof(LogisticsUIController), "m_workspacePanels");
 
         /// <summary>

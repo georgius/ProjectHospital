@@ -9,6 +9,14 @@ namespace ModAdvancedGameChanges.Lopital
     [HarmonyPatch(typeof(MoodComponent))]
     public static class MoodComponentPatch
     {
+        // free employees need rest slower, also those who are without work because of their room
+        [HarmonyTranspiler]
+        [HarmonyPatch(typeof(MoodComponent), nameof(MoodComponent.Update))]
+        public static IEnumerable<CodeInstruction> UpdateTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return OnCallRoomHelper.ReplaceIsFree(instructions, 1, "MoodComponent.Update");
+        }
+
         // satisfaction modifiers are cleared at the start of day and shift,
         // keep the markers of pending trainee exam and exam level
 

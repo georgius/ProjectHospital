@@ -11,6 +11,10 @@ The nurses' free time and lunch are described in [Needs fulfilling](needs-fulfil
 | AGC_TWEAKABLE_NURSE_RECEPTION_REGISTRATION_MINUTES | int | 2 | 1 | 60 | The base time in game minutes for receptionist to register the patient after the examination at reception, the patient waits for it in reception, changed by *Documentation* skill and efficiency. See [Reception](#reception) and [Action time calculation](action-time-calculation.md). |
 | AGC_TWEAKABLE_NURSE_RECEPTION_REGISTRATION_DOCUMENTATION_SKILL_POINTS | int | 2 | 0 | 50 | The skill points to be added to SKILL_NURSE_QUALIF_DOCUMENTATION (*Documentation*) skill for each registration, without experience points, 0 = no points. See [Documentation](#documentation). |
 
+## Nurses in nurse stations
+For now, nurses assigned to *Nurses station* of any department do no work: they come to work, sit at their desk, fulfill their needs and go home. They do not move patients, assist in surgeries or come to collapsed patients.
+See [Doctors in on-call rooms](tweakables-doctors.md#doctors-in-on-call-rooms) for details and consequences. Receptionists are not affected.
+
 ## Documentation
 Nurses have two qualifications, as other employees: *Patient care* and *Documentation* (`SKILL_NURSE_QUALIF_DOCUMENTATION`, registering patients and keeping records of nursing care), which is tested in the [trainee exam](trainee-exam.md#evaluation) for exam level 3.
 

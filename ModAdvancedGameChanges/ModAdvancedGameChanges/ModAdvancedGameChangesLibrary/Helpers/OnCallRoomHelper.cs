@@ -1,0 +1,88 @@
+using GLib;
+using HarmonyLib;
+using Lopital;
+using ModAdvancedGameChanges.Constants;
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Reflection.Emit;
+
+namespace ModAdvancedGameChanges.Helpers
+{
+    /// <summary>
+    /// Doctors in on-call rooms and nurses in nurse stations have no work for now (hospitalization is not solved yet):
+    /// they are never free for patients and procedures, so they only commute, sit at their desks and fulfill needs.
+    /// Work which already started (e.g. in a saved game) is finished.
+    /// </summary>
+    public static class OnCallRoomHelper
+    {
+        // vanilla code which does not look for staff asks if the employee is free
+        private static bool m_ignoreRoom = false;
+
+        /// <summary>
+        /// Checks whether the doctor or nurse can not be used for any work because of his/her room.
+        /// </summary>
+        public static bool IsWithoutWork(Entity employee)
+        {
+            if (OnCallRoomHelper.m_ignoreRoom)
+            {
+                return false;
+            }
+
+            GameDBRoomType homeRoomType = employee.GetComponent<EmployeeComponent>()?.GetHomeRoomType();
+
+            return (homeRoomType != null)
+                && ((homeRoomType == Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.OnCallRoom))
+                    || (homeRoomType == Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.NursesStation)));
+        }
+
+        /// <summary>
+        /// Checks whether the employee is not doing anything, employees without work because of their room are included.
+        /// </summary>
+        public static bool IsFreeInAnyRoom(Behavior behavior)
+        {
+            OnCallRoomHelper.m_ignoreRoom = true;
+
+            try
+            {
+                return behavior.IsFree();
+            }
+            finally
+            {
+                OnCallRoomHelper.m_ignoreRoom = false;
+            }
+        }
+
+        /// <summary>
+        /// Replaces all calls of <see cref="Behavior.IsFree()"/> by <see cref="IsFreeInAnyRoom"/>.
+        /// </summary>
+        public static IEnumerable<CodeInstruction> ReplaceIsFree(IEnumerable<CodeInstruction> instructions, int expectedCount, string methodName)
+        {
+            MethodInfo replacement = AccessTools.Method(typeof(OnCallRoomHelper), nameof(OnCallRoomHelper.IsFreeInAnyRoom));
+            List<CodeInstruction> result = new List<CodeInstruction>(instructions);
+            int count = 0;
+
+            foreach (CodeInstruction instruction in result)
+            {
+                MethodInfo method = instruction.operand as MethodInfo;
+
+                if ((method != null)
+                    && (method.Name == nameof(Behavior.IsFree))
+                    && (method.GetParameters().Length == 0)
+                    && typeof(Behavior).IsAssignableFrom(method.DeclaringType))
+                {
+                    instruction.opcode = OpCodes.Call;
+                    instruction.operand = replacement;
+                    count++;
+                }
+            }
+
+            if (count != expectedCount)
+            {
+                throw new InvalidOperationException($"{methodName}: {count} calls of IsFree found, expected {expectedCount}");
+            }
+
+            return result;
+        }
+    }
+}
