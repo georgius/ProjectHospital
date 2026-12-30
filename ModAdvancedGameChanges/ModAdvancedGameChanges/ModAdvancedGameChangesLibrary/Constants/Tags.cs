@@ -100,6 +100,7 @@
             /// Rooms, in which hospitalized patients get food: observation room, ward, HDU.
             /// </summary>
             public const string PatientLunch = "patient_lunch";
+            public const string PatientMedicine = "patient_medicine";
             public const string PathologyViewer = "ui_pathology_viewer";
             public const string Queue = "queue";
             public const string QueueMonitor = "queue_next";

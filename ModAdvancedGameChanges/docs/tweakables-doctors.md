@@ -11,7 +11,7 @@ The level limit of clinic employees (`AGC_TWEAKABLE_ALLOWED_CLINIC_EMPLOYEES_LEV
 | AGC_TWEAKABLE_ON_CALL_RESTING_NEED_REST_TV | float | 10 | AGC_TWEAKABLE_ON_CALL_RESTING_NEED_REST_SOFA | 100 | The reduction of rest need after resting of an idle doctor, lab specialist or nurse on a sofa in On-call room or Nurses station with TV. |
 
 ## Doctors in on-call rooms
-Hospitalization is not finished in the mod yet. For now, doctors assigned to *On-call room* of any department do no medical work: they come to work, sit at their desk or [use other equipment of the room](#idle-doctors-in-on-call-rooms), fulfill their needs and go home.
+Hospitalization is not finished in the mod yet. For now, doctors assigned to *On-call room* of any department only do the [rounds](#doctors-rounds). Otherwise they come to work, sit at their desk or [use other equipment of the room](#idle-doctors-in-on-call-rooms), fulfill their needs and go home.
 They do not examine or treat hospitalized patients, do not operate and do not come to collapsed patients. Work already in progress in a saved game is finished.
 Training selected by the player and [trainee exams](trainee-exam.md) (own exam, chief doctor in the committee) still work. The same applies to [nurses in nurse stations](tweakables-nurses.md#nurses-in-nurse-stations), who only admit hospitalized patients, bring them food and check supplies.
 
@@ -32,6 +32,16 @@ When the assigned doctor does not meet these conditions anymore (e.g. the shift 
 The player can select another doctor for the patient, the selection is kept until the selected doctor stops meeting the conditions. When nobody is available, the patient has no doctor until somebody is.
 
 Patients in observation, regular ward and HDU get the doctor after a nurse talked with them and wrote the documentation, see [Admission of hospitalized patient](tweakables-nurses.md#admission-of-hospitalized-patient).
+
+### Doctor's rounds
+Between 9:00 and 11:00 the doctor visits all his/her patients in regular wards, HDU and ICU once a day, one after another, and plans examinations for them as in the vanilla game: the ones of the department's rounds (e.g. interview, physical examination, temperature) and the ones which can uncover hidden symptoms.
+
+- The rounds start when the doctor is idle in the *On-call room*. Reading, preparing documents and resting are interrupted. A critical need, planned break, training or trainee exam goes first.
+- Patients without a doctor (e.g. not [admitted](tweakables-nurses.md#admission-of-hospitalized-patient) yet) are visited when they get one before 11:00. Rounds in progress at 11:00 are finished.
+- Patients in the observation room and trauma center, and patients controlled by the player, are not visited (as in vanilla).
+- Examinations are only planned, because hospitalized patients are not examined for now. A patient with planned examinations is not released from the hospital, so patients who are already treated are only visited and no examinations are added.
+
+The status of the doctor is *Doing patient rounds*. Rounds in progress continue after loading a saved game.
 
 ### Idle doctors in on-call rooms
 After 5 game minutes at the desk, and then at every change of idle activity, a doctor in *On-call room* can start:

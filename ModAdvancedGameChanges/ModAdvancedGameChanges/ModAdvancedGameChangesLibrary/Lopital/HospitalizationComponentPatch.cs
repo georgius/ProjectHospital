@@ -20,6 +20,7 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             NurseAdmissionHelper.Update(__instance);
+            DoctorsRoundsHelper.ReleaseAbandonedPatient(__instance);
 
             // also in pause, so a changed role is visible at once
             HospitalizedPatientDoctorHelper.Update(__instance);

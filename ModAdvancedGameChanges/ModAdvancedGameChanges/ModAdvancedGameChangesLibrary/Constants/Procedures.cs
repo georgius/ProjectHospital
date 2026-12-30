@@ -30,6 +30,8 @@
 
             public const string DoctorFillingReports = "CONTROL_PROCEDURE_DOCTOR_FILING_REPORTS";
 
+            public const string DoctorsRounds = "CONTROL_PROCEDURE_DOCTORS_ROUNDS";
+
             public const string Pharmacy = "DLC_ADMIN_CONTROL_PROCEDURE_PHARMACY";
 
             public const string StaffTraining = "DLC_ADMIN_STAFF_TRAINING";

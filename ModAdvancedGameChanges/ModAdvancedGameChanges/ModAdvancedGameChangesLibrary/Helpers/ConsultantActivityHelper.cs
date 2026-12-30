@@ -821,7 +821,7 @@ namespace ModAdvancedGameChanges.Helpers
         /// <summary>
         /// Checks if the consultant has to be at the desk: trainee exam (own or as committee member), training selected by the player, fired.
         /// </summary>
-        private static bool IsNeededAtDesk(Entity employee)
+        public static bool IsNeededAtDesk(Entity employee)
         {
             EmployeeComponent employeeComponent = employee.GetComponent<EmployeeComponent>();
 

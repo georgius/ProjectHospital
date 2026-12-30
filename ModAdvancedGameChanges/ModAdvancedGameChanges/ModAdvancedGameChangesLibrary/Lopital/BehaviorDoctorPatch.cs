@@ -733,6 +733,11 @@ namespace ModAdvancedGameChanges.Lopital
                 return false;
             }
 
+            if (DoctorsRoundsHelper.TryToStart(__instance))
+            {
+                return false;
+            }
+
             if (ConsultantActivityHelper.IsActive(__instance.m_entity))
             {
                 // consultant or doctor in on-call room reading, printing or resting, needs and going home cancel it (change of state)
@@ -783,6 +788,25 @@ namespace ModAdvancedGameChanges.Lopital
                         }
                     }
                 }
+            }
+
+            return false;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorDoctor), "UpdateStateDoctorsRounds")]
+        public static bool UpdateStateDoctorsRoundsPrefix(BehaviorDoctor __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            if (!__instance.GetComponent<ProcedureComponent>().IsBusy())
+            {
+                // idle doctor returns to the workplace, GoToWorkPlace does not change the state when the doctor is already there
+                __instance.SwitchState(DoctorState.Idle);
             }
 
             return false;
