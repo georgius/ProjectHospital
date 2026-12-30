@@ -452,6 +452,20 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Recognizes the activity of idle employee in a paused game (a game is paused after loading). Nobody is sent anywhere,
+        /// this is done by <see cref="ReturnToDesk"/> when the time runs.
+        /// </summary>
+        public static void RestoreAfterLoading(Entity employee)
+        {
+            if ((!ConsultantActivityHelper.IsActive(employee))
+                && ConsultantActivityHelper.HasActivities(employee.GetComponent<EmployeeComponent>())
+                && (!employee.GetComponent<ProcedureComponent>().IsBusy()))
+            {
+                ConsultantActivityHelper.TryRestore(employee);
+            }
+        }
+
+        /// <summary>
         /// Recognizes the activity of idle consultant by saved data: reserved or used bookcase or printer, sofa or animation of reading.
         /// </summary>
         private static bool TryRestore(Entity consultant)
@@ -513,7 +527,13 @@ namespace ModAdvancedGameChanges.Helpers
                 && (animModelComponent.m_state.m_currentAnimationID == Animations.Vanilla.SitIdle))
             {
                 // the time of resting is chosen again, the animation time is not reliable for sitting
-                activity = new Activity() { m_type = ActivityType.Resting, m_phase = Phase.GoingToSeat, m_seat = seat };
+                activity = new Activity()
+                {
+                    m_type = ActivityType.Resting,
+                    m_phase = Phase.GoingToSeat,
+                    m_seat = seat,
+                    m_television = ConsultantActivityHelper.FindTelevision(seat) != null
+                };
             }
 
             if (activity == null)

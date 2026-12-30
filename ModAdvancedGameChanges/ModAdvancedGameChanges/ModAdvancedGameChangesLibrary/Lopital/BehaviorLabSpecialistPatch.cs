@@ -774,6 +774,8 @@ namespace ModAdvancedGameChanges.Lopital
 
             if (deltaTime <= 0f)
             {
+                // loaded game is paused, the status shows the activity already before the time runs
+                ConsultantActivityHelper.RestoreAfterLoading(__instance.m_entity);
                 return false;
             }
 
