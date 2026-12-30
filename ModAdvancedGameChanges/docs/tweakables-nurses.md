@@ -10,13 +10,26 @@ The nurses' free time and lunch are described in [Needs fulfilling](needs-fulfil
 | AGC_TWEAKABLE_NURSE_RECEPTION_NEXT_QUESTION_SKILL_POINTS | int | 5 | 1 | | The skill points to be added to SKILL_NURSE_QUALIF_PATIENT_CARE skill when receptionist decides to ask next question (the patient reported a symptom and the decision succeeded). See [Reception](#reception) and [Non-linear skill leveling](non-linear-skill-leveling.md). |
 | AGC_TWEAKABLE_NURSE_RECEPTION_REGISTRATION_MINUTES | int | 2 | 1 | 60 | The base time in game minutes for receptionist to register the patient after the examination at reception, the patient waits for it in reception, changed by *Documentation* skill and efficiency. See [Reception](#reception) and [Action time calculation](action-time-calculation.md). |
 | AGC_TWEAKABLE_NURSE_RECEPTION_REGISTRATION_DOCUMENTATION_SKILL_POINTS | int | 2 | 0 | 50 | The skill points to be added to SKILL_NURSE_QUALIF_DOCUMENTATION (*Documentation*) skill for each registration, without experience points, 0 = no points. See [Documentation](#documentation). |
+| AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_INTERVAL_HOURS | int | 4 | 0 | 12 | The interval in hours of checking supplies in *Nurses station* by one nurse, starting at the start of the shift, 0 = never. See [Supply check](#supply-check). |
+| AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_RECORD_MINUTES | int | 2 | 1 | 60 | The base time in game minutes for writing the record after the supply check, changed by *Documentation* skill and efficiency. See [Action time calculation](action-time-calculation.md). |
+| AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_DOCUMENTATION_SKILL_POINTS | int | 3 | 0 | 50 | The skill points to be added to SKILL_NURSE_QUALIF_DOCUMENTATION (*Documentation*) skill for each finished supply check, without experience points, 0 = no points. |
+| AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_OPTIONAL_DOCUMENTATION_SKILL_POINTS | int | 2 | 0 | 50 | The additional *Documentation* skill points for each kind of optional furniture (scrubs shelf, warming cabinet) checked, 0 = no points. |
 
 ## Nurses in nurse stations
 For now, nurses assigned to *Nurses station* of any department do no work: they come to work, sit at their desk or use other equipment of the room, fulfill their needs and go home. They do not move patients, assist in surgeries or come to collapsed patients.
 See [Doctors in on-call rooms](tweakables-doctors.md#doctors-in-on-call-rooms) for details and consequences. Receptionists are not affected.
 
 An idle nurse reads books (with small skill and experience points), prints documents and rests on a sofa or watches TV (with a small reduction of rest need), in the same way and with the same tweakables as [idle doctors in on-call rooms](tweakables-doctors.md#idle-doctors-in-on-call-rooms).
-A bookcase, printer, sofa and TV are not required equipment of *Nurses station*, they have to be placed in the room, otherwise nurses only sit at their desks.
+A bookcase, printer, sofa and TV are not required equipment of *Nurses station*, they have to be placed in the room, otherwise nurses only sit at their desks and check supplies.
+
+### Supply check
+One nurse of each *Nurses station* checks supplies at the start of the shift and then every `AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_INTERVAL_HOURS` hours, but not in the last 2 hours of the shift:
+1. The nurse opens an equipment cabinet (required in the room, can be also mobile), then a scrubs shelf and a warming cabinet, when they are in the room and free. One piece of each kind is checked.
+2. The nurse writes a record at his/her own desk, it takes `AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_RECORD_MINUTES` / skill ratio of *Documentation* / efficiency (the same as [registration](#reception)).
+3. The nurse gets `AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_DOCUMENTATION_SKILL_POINTS` to *Documentation* skill, and `AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_OPTIONAL_DOCUMENTATION_SKILL_POINTS` for each kind of optional furniture (scrubs shelf, warming cabinet) checked.
+
+The check is started by the first nurse who is idle at the desk and changes idle activity, so it can start a few minutes later. Critical needs, planned breaks, end of shift, trainee exam and training selected by the player end the check early without points, any nurse of the station can start it again.
+The status is *Checking supplies*. Finished checks are not saved: after loading a saved game the check is done again. A nurse who was on the way to the furniture or using it when the game was saved continues.
 
 ## Documentation
 Nurses have two qualifications, as other employees: *Patient care* and *Documentation* (`SKILL_NURSE_QUALIF_DOCUMENTATION`, registering patients and keeping records of nursing care), which is tested in the [trainee exam](trainee-exam.md#evaluation) for exam level 3.
@@ -24,7 +37,7 @@ Nurses have two qualifications, as other employees: *Patient care* and *Document
 New nurses have it on a random level, between employee's level - 1 and employee's level (at least 1.0).
 Nurses from a saved game made without this qualification get it when the game is loaded, on the same random level as a new nurse of their employee level.
 
-The skill is improved by registrations at reception (`AGC_TWEAKABLE_NURSE_RECEPTION_REGISTRATION_DOCUMENTATION_SKILL_POINTS`) and by training in *Training department* (see [Training](tweakables-miscellaneous.md#training)). It makes the registration faster.
+The skill is improved by registrations at reception (`AGC_TWEAKABLE_NURSE_RECEPTION_REGISTRATION_DOCUMENTATION_SKILL_POINTS`), by [supply checks](#supply-check) in nurse stations and by training in *Training department* (see [Training](tweakables-miscellaneous.md#training)). It makes the registration and writing of records faster.
 
 ## Reception
 The receptionist examines the patient at reception:

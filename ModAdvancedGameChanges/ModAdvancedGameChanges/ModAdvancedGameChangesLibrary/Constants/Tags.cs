@@ -61,6 +61,10 @@
             public const string Eating = "eating";
             public const string Elevator = "elevator";
             public const string Education = "education";
+            /// <summary>
+            /// All equipment cabinets, also the mobile one.
+            /// </summary>
+            public const string EquipmentCabinet = "doc_equipment";
             public const string FruitSnack = "ui_fruit_snack";
             public const string InternalMedicineOffice = "internal_medicine_office";
             /// <summary>
@@ -90,6 +94,7 @@
             public const string RadiologyViewer = "radiology_viewer";
             public const string Refreshments = "ui_refreshments";
             public const string Rest = "rest";
+            public const string ScrubsShelf = "scrubs_shelf";
             public const string Sitting = "sitting";
             /// <summary>
             /// Snacks in cafeteria: sandwich, fruit, donut.
@@ -102,6 +107,7 @@
             public const string Television = "tv_common";
             public const string Vending = "vending";
             public const string WaitingRoom = "waiting_room";
+            public const string WarmingCabinet = "warming_cabinet";
             public const string Washing = "washing";
             public const string Whiteboard = "whiteboard";
             public const string WhiteboardUI = "ui_whiteboard";

@@ -12,7 +12,8 @@ namespace ModAdvancedGameChanges.Helpers
     /// and of idle lab specialists in on-call rooms of radiology and medical laboratories, doctors in on-call rooms and nurses in nurse stations:
     /// - reading: takes a book from a bookcase (bookshelf when no bookcase is free) and reads it on a sofa, or at own desk when no sofa is free,
     /// - printing: works on documents at own computer, then takes them from a printer,
-    /// - resting (only in on-call rooms and nurse stations): sits on a sofa, watches TV when there is one in the room.
+    /// - resting (only in on-call rooms and nurse stations): sits on a sofa, watches TV when there is one in the room,
+    /// - supply check (only in nurse stations, planned by <see cref="SupplyCheckHelper"/>): opens an equipment cabinet, scrubs shelf and warming cabinet, writes a record at own desk.
     /// The behavior stays in idle state, so the employee can be called at any time: every change of the state cancels the activity
     /// (<see cref="Cancel"/> is called from SwitchState prefixes). Lab specialists of medical laboratories look for samples and tests
     /// also during the activity (see <see cref="CanBeInterrupted"/>).
@@ -28,7 +29,8 @@ namespace ModAdvancedGameChanges.Helpers
             None,
             Reading,
             Printing,
-            Resting
+            Resting,
+            SupplyCheck
         }
 
         private enum Phase
@@ -38,21 +40,27 @@ namespace ModAdvancedGameChanges.Helpers
             UsingObject,
             GoingToSeat,
             Reading,
-            Resting
+            Resting,
+            WritingRecord
         }
 
         private class Activity
         {
             public ActivityType m_type;
             public Phase m_phase;
-            // bookcase or printer
+            // bookcase, printer or furniture with supplies
             public TileObject m_object;
             // sofa or own work chair
             public TileObject m_seat;
-            // end of writing, reading or resting (hours)
+            // end of writing (documents, record), reading or resting (hours)
             public float m_end;
             // resting with TV
             public bool m_television;
+            // supply check: nurse station, index of the current kind of furniture, number of already checked kinds (all and optional)
+            public Room m_room;
+            public int m_furniture;
+            public int m_checked;
+            public int m_checkedOptional;
         }
 
         private static readonly Dictionary<Entity, Activity> m_activities = new Dictionary<Entity, Activity>();
@@ -123,7 +131,7 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Gets the activity of idle employee for the computer at his/her desk: it is used for work when printing,
+        /// Gets the activity of idle employee for the computer at his/her desk: it is used for work when printing or checking supplies,
         /// it is turned off when the employee leaves the desk to read a book or to rest.
         /// </summary>
         public static WorkDeskComputerHelper.Activity GetComputerActivity(Entity employee)
@@ -134,7 +142,7 @@ namespace ModAdvancedGameChanges.Helpers
                 return WorkDeskComputerHelper.Activity.Idle;
             }
 
-            return (activity.m_type == ActivityType.Printing) ? WorkDeskComputerHelper.Activity.Working : WorkDeskComputerHelper.Activity.OwnTime;
+            return ((activity.m_type == ActivityType.Printing) || (activity.m_type == ActivityType.SupplyCheck)) ? WorkDeskComputerHelper.Activity.Working : WorkDeskComputerHelper.Activity.OwnTime;
         }
 
         /// <summary>
@@ -158,6 +166,9 @@ namespace ModAdvancedGameChanges.Helpers
                 case ActivityType.Printing:
                     status = Localizations.Mod.Scripts.ConsultantActivity.AGC_EMPLOYEE_STATE_CONSULTANT_PRINTING;
                     break;
+                case ActivityType.SupplyCheck:
+                    status = Localizations.Mod.Scripts.ConsultantActivity.AGC_EMPLOYEE_STATE_NURSE_SUPPLY_CHECK;
+                    break;
                 default:
                     status = activity.m_television
                         ? Localizations.Mod.Scripts.ConsultantActivity.AGC_EMPLOYEE_STATE_ON_CALL_WATCHING_TV
@@ -169,7 +180,7 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Randomly chooses an activity for the employee sitting idle at own desk. Nothing is started nor reserved.
+        /// Randomly chooses an activity for the employee sitting idle at own desk, planned supply check is first. Nothing is started nor reserved.
         /// </summary>
         /// <returns><see cref="ActivityType.None"/> for employees without activities, when the employee is needed elsewhere,
         /// or when the equipment is not free.</returns>
@@ -185,6 +196,12 @@ namespace ModAdvancedGameChanges.Helpers
                 || NeedsHelper.HasCriticalNeedOrBreak(employee))
             {
                 return ActivityType.None;
+            }
+
+            if (SupplyCheckHelper.IsNeeded(employeeComponent)
+                && (ConsultantActivityHelper.GetClosest(employee, ConsultantActivityHelper.FindFreeObjects(employee, SupplyCheckHelper.FurnitureTags[0])) != null))
+            {
+                return ActivityType.SupplyCheck;
             }
 
             float lastEnd;
@@ -266,6 +283,26 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Starts checking of supplies in the nurse station.
+        /// </summary>
+        public static void StartSupplyCheck(Entity nurse)
+        {
+            EmployeeComponent employeeComponent = nurse.GetComponent<EmployeeComponent>();
+            Activity activity = new Activity()
+            {
+                m_type = ActivityType.SupplyCheck,
+                m_room = employeeComponent.m_state.m_homeRoom.GetEntity(),
+                m_furniture = -1
+            };
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{nurse.Name}, checking supplies");
+
+            SupplyCheckHelper.SetStarted(employeeComponent);
+            ConsultantActivityHelper.m_activities[nurse] = activity;
+            ConsultantActivityHelper.GoToNextSupplies(nurse, activity);
+        }
+
+        /// <summary>
         /// Updates the running activity. Needs and going home are checked by the caller.
         /// </summary>
         public static void Update(Entity consultant)
@@ -289,6 +326,11 @@ namespace ModAdvancedGameChanges.Helpers
 
             if (ConsultantActivityHelper.IsNeededAtDesk(consultant))
             {
+                if (activity.m_type == ActivityType.SupplyCheck)
+                {
+                    SupplyCheckHelper.SetNotFinished(activity.m_room);
+                }
+
                 ConsultantActivityHelper.End(consultant, "needed at desk");
                 return;
             }
@@ -307,6 +349,15 @@ namespace ModAdvancedGameChanges.Helpers
                         || (useComponent.m_state.m_reservedObject == null)
                         || (useComponent.m_state.m_reservedObject.GetEntity() != activity.m_object))
                     {
+                        if (activity.m_type == ActivityType.SupplyCheck)
+                        {
+                            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{consultant.Name}, furniture not accessible, skipped");
+
+                            ConsultantActivityHelper.Release(consultant, activity);
+                            ConsultantActivityHelper.GoToNextSupplies(consultant, activity);
+                            break;
+                        }
+
                         ConsultantActivityHelper.End(consultant, "object not accessible");
                         break;
                     }
@@ -324,6 +375,14 @@ namespace ModAdvancedGameChanges.Helpers
                     if (activity.m_type == ActivityType.Printing)
                     {
                         ConsultantActivityHelper.End(consultant, "documents printed");
+                        break;
+                    }
+
+                    if (activity.m_type == ActivityType.SupplyCheck)
+                    {
+                        activity.m_checked++;
+                        activity.m_checkedOptional += (activity.m_furniture > 0) ? 1 : 0;
+                        ConsultantActivityHelper.GoToNextSupplies(consultant, activity);
                         break;
                     }
 
@@ -348,6 +407,12 @@ namespace ModAdvancedGameChanges.Helpers
                     if (activity.m_type == ActivityType.Resting)
                     {
                         ConsultantActivityHelper.SitAndRest(consultant, activity);
+                        break;
+                    }
+
+                    if (activity.m_type == ActivityType.SupplyCheck)
+                    {
+                        ConsultantActivityHelper.StartWritingRecord(consultant, activity);
                         break;
                     }
 
@@ -387,6 +452,18 @@ namespace ModAdvancedGameChanges.Helpers
                     }
                     break;
 
+                case Phase.WritingRecord:
+                    if (!walkComponent.IsSittingOn(activity.m_seat))
+                    {
+                        ConsultantActivityHelper.End(consultant, "seat removed");
+                    }
+                    else if (ConsultantActivityHelper.GetNow() >= activity.m_end)
+                    {
+                        SupplyCheckHelper.AddPoints(consultant, activity.m_checkedOptional);
+                        ConsultantActivityHelper.End(consultant, "supplies checked");
+                    }
+                    break;
+
                 default:
                     break;
             }
@@ -409,6 +486,17 @@ namespace ModAdvancedGameChanges.Helpers
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, activity {activity.m_type} cancelled");
 
             ConsultantActivityHelper.Release(employee, activity);
+
+            if (activity.m_type == ActivityType.SupplyCheck)
+            {
+                // another nurse can do it
+                SupplyCheckHelper.SetNotFinished(activity.m_room);
+            }
+
+            if ((activity.m_phase == Phase.WritingRecord) && (!employee.GetComponent<WalkComponent>().IsBusy()))
+            {
+                employee.GetComponent<AnimModelComponent>().QueueAnimation(Animations.Vanilla.SitTypeOut, false, true);
+            }
 
             if ((activity.m_phase == Phase.Reading) && (!employee.GetComponent<WalkComponent>().IsBusy()))
             {
@@ -479,7 +567,7 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Recognizes the activity of idle consultant by saved data: reserved or used bookcase or printer, sofa or animation of reading.
+        /// Recognizes the activity of idle consultant by saved data: reserved or used bookcase, printer or furniture with supplies, sofa or animation of reading.
         /// </summary>
         private static bool TryRestore(Entity consultant)
         {
@@ -505,6 +593,34 @@ namespace ModAdvancedGameChanges.Helpers
                     m_phase = (reservedObject != null) ? Phase.GoingToObject : Phase.UsingObject,
                     m_object = tileObject
                 };
+            }
+            else if (OnCallRoomHelper.IsNurseInNursesStation(employeeComponent)
+                && ConsultantActivityHelper.IsInWorkroom(employeeComponent, tileObject)
+                && (ConsultantActivityHelper.GetFurnitureIndex(tileObject) >= 0))
+            {
+                Room room = employeeComponent.m_state.m_homeRoom.GetEntity();
+                int furniture = ConsultantActivityHelper.GetFurnitureIndex(tileObject);
+
+                activity = new Activity()
+                {
+                    m_type = ActivityType.SupplyCheck,
+                    m_phase = (reservedObject != null) ? Phase.GoingToObject : Phase.UsingObject,
+                    m_object = tileObject,
+                    m_room = room,
+                    m_furniture = furniture
+                };
+
+                // furniture before the current one was already checked
+                for (int i = 0; i < furniture; i++)
+                {
+                    if (MapScriptInterface.Instance.FindAllObjectWithTags(room, new string[] { SupplyCheckHelper.FurnitureTags[i] }, AccessRights.STAFF, true).Count > 0)
+                    {
+                        activity.m_checked++;
+                        activity.m_checkedOptional += (i > 0) ? 1 : 0;
+                    }
+                }
+
+                SupplyCheckHelper.SetStarted(employeeComponent);
             }
             else if (walkComponent.IsBusy())
             {
@@ -735,6 +851,59 @@ namespace ModAdvancedGameChanges.Helpers
             consultant.GetComponent<WalkComponent>().SetDestination(tileObject.GetDefaultUsePosition(), tileObject.GetFloorIndex(), MovementType.WALKING);
         }
 
+        /// <summary>
+        /// Sends the nurse to the next kind of furniture with supplies, or to own desk to write the record when there is no other.
+        /// Furniture which is not in the room or is not free is skipped.
+        /// </summary>
+        private static void GoToNextSupplies(Entity nurse, Activity activity)
+        {
+            while (++activity.m_furniture < SupplyCheckHelper.FurnitureTags.Length)
+            {
+                TileObject tileObject = ConsultantActivityHelper.GetClosest(
+                    nurse, ConsultantActivityHelper.FindFreeObjects(nurse, SupplyCheckHelper.FurnitureTags[activity.m_furniture]));
+
+                if (tileObject != null)
+                {
+                    ConsultantActivityHelper.GoToObject(nurse, activity, tileObject);
+                    return;
+                }
+            }
+
+            // nothing is used anymore, the phase is changed before the possible end
+            activity.m_phase = Phase.GoingToSeat;
+            activity.m_seat = nurse.GetComponent<EmployeeComponent>().GetWorkChair();
+
+            if ((activity.m_checked == 0) || (activity.m_seat == null) || ((activity.m_seat.User != null) && (activity.m_seat.User != nurse)))
+            {
+                ConsultantActivityHelper.End(nurse, (activity.m_checked == 0) ? "no accessible furniture" : "no free seat");
+                return;
+            }
+
+            nurse.GetComponent<WalkComponent>().GoSit(activity.m_seat, MovementType.WALKING);
+        }
+
+        private static void StartWritingRecord(Entity nurse, Activity activity)
+        {
+            AnimModelComponent animModelComponent = nurse.GetComponent<AnimModelComponent>();
+            float hours = SupplyCheckHelper.GetWritingHours(nurse);
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{nurse.Name}, writing record for {(hours * 60f).ToString(CultureInfo.InvariantCulture)} minutes");
+
+            animModelComponent.QueueAnimation(Animations.Vanilla.SitTypeIn, false, true);
+            animModelComponent.QueueAnimation(Animations.Vanilla.SitTypeIdle, true, false);
+
+            activity.m_end = ConsultantActivityHelper.GetNow() + hours;
+            activity.m_phase = Phase.WritingRecord;
+        }
+
+        /// <summary>
+        /// Gets the index of the kind of furniture with supplies, -1 for other objects.
+        /// </summary>
+        private static int GetFurnitureIndex(TileObject tileObject)
+        {
+            return System.Array.FindIndex(SupplyCheckHelper.FurnitureTags, tag => tileObject.HasTag(tag));
+        }
+
         private static void End(Entity consultant, string reason)
         {
             Activity activity = ConsultantActivityHelper.m_activities[consultant];
@@ -749,6 +918,12 @@ namespace ModAdvancedGameChanges.Helpers
             if (activity.m_phase == Phase.Reading)
             {
                 consultant.GetComponent<AnimModelComponent>().PlayAnimation(Animations.Vanilla.SitIdle, true);
+            }
+            else if ((activity.m_phase == Phase.WritingRecord) && consultant.GetComponent<WalkComponent>().IsSittingOn(activity.m_seat))
+            {
+                // the next idle activity waits for the end of the queue
+                consultant.GetComponent<AnimModelComponent>().QueueAnimation(Animations.Vanilla.SitTypeOut, false, true);
+                consultant.GetComponent<AnimModelComponent>().QueueAnimation(Animations.Vanilla.SitIdle, true, false);
             }
 
             // the way back does not reset the idle time before own training session
