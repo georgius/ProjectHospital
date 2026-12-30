@@ -192,6 +192,16 @@ namespace ModAdvancedGameChanges.Lopital
             return HospitalizationComponentPatch.ReplaceBlockedPatientLimit(instructions, "UpdateStateUnclearDiagnose");
         }
 
+        // vanilla: needs (also food) are checked at once when the treatment can not start in this moment, e.g. right after the doctor's visit
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(HospitalizationComponent), "CheckNeeds")]
+        public static bool CheckNeedsPrefix(HospitalizationComponent __instance)
+        {
+            // allow original method to run, when the patient does not wait for treatment
+            return (!ViewSettingsPatch.m_enabled) || (!HospitalizedPatientTreatmentHelper.ShouldPostponeNeeds(__instance));
+        }
+
         // vanilla: patient eats only 5 seconds, so the food is almost not visible on the bedside cabinet
 
         [HarmonyTranspiler]

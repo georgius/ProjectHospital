@@ -156,9 +156,6 @@ namespace ModAdvancedGameChanges.Lopital
             HospitalizedPatientTreatmentHelper.PlanTreatments(patient.GetComponent<HospitalizationComponent>());
             HospitalizedPatientDiagnosisHelper.SetVisited(patient);
 
-            // the doctor can return from the way to the workplace for the treatment
-            doctor.GetComponent<BehaviorDoctor>().m_state.m_lastProcedurePatient = patient;
-
             this.Finish(true, $"result {result}");
         }
 

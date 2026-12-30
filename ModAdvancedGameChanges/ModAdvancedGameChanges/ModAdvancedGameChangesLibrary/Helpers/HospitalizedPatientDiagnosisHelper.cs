@@ -156,7 +156,7 @@ namespace ModAdvancedGameChanges.Helpers
                 || patientProcedureComponent.IsBusy()
                 || (patientProcedureComponent.m_state.m_reservedProcedureScript.GetEntity() != null)
                 || (!OnCallRoomHelper.IsDoctorInOnCallRoom(doctor.GetComponent<EmployeeComponent>()))
-                || (!HospitalizedPatientTreatmentHelper.IsAvailable(doctor, patient)))
+                || (!HospitalizedPatientTreatmentHelper.IsAvailable(doctor)))
             {
                 return false;
             }

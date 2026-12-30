@@ -27,7 +27,7 @@ Each hospitalized patient (observation, regular ward, HDU, ICU, trauma center) h
 - have the *Diagnostics / observation* role (*Surgery / trauma* for a new patient in the trauma center, as in the vanilla game),
 - be in the current shift, not fired, not in training or selected for it, and not in a [trainee exam](trainee-exam.md) (own exam or committee).
 
-The doctor with the lowest number of hospitalized patients is assigned. When there are more, the one with the lowest employee level (doctors of level 1 are included, vanilla requires level 2), then the one with the lowest experience in this level, then a random one.
+The closest doctor (by walking distance to the bed) who is free and can come at once is assigned. When more doctors are equally close, or when nobody is free, the doctor with the lowest number of hospitalized patients is assigned. When there are more, the one with the lowest employee level (doctors of level 1 are included, vanilla requires level 2), then the one with the lowest experience in this level, then a random one.
 
 When the assigned doctor does not meet these conditions anymore (e.g. the shift or role changed), each of his/her patients gets another doctor in the same way. A running examination, treatment or transport of the patient is finished first. Patients do not return to the previous doctor when he/she is available again.
 The player can select another doctor for the patient, the selection is kept until the selected doctor stops meeting the conditions. When nobody is available, the patient has no doctor until somebody is.
@@ -59,7 +59,7 @@ The assigned doctor does planned treatments of his/her patients in observation, 
 - **Prescriptions** (medicines, infusions, ...): the doctor writes them at a free mobile workstation in the patient's room or at the computer at own desk, whichever is closer to the doctor at that moment. The doctor sitting at own desk therefore writes them there, the doctor who just treated the patient uses the mobile workstation. All prescriptions planned in a row are written at once.
 - **Recommendations** (rest, diet, exercise, ...): the doctor comes to the bed and tells them to the patient.
 
-The doctor starts when he/she is idle, reading, preparing documents and resting are interrupted. A critical need, planned break, training or trainee exam goes first. A treatment which already started is finished also after the end of shift.
+The doctor starts when he/she is idle or on the way to the workplace (so after one patient he/she continues with the next one without return to the desk), reading, preparing documents and resting are interrupted. A critical need, planned break, training or trainee exam goes first. A treatment which already started is finished also after the end of shift.
 When the assigned doctor has no skill for any of the planned treatments, another available doctor of the department who has it is assigned (not when the doctor was selected by the player). When there is nobody, the treatment waits.
 
 Hospitalized patients are not examined for now, therefore for patients controlled by the hospital:

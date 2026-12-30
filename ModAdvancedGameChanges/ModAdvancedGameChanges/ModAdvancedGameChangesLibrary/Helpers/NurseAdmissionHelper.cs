@@ -65,7 +65,7 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             BehaviorPatient patient = hospitalization.m_entity.GetComponent<BehaviorPatient>();
-            Entity nurse = NurseAdmissionHelper.FindNurse(patient.GetDepartment());
+            Entity nurse = NurseAdmissionHelper.FindNurse(patient.GetDepartment(), n => hospitalization.m_state.m_bed.GetEntity());
 
             if (nurse == null)
             {
@@ -184,10 +184,11 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Finds a free nurse of nurse station with the lowest level (virtual levels included), then with the lowest experience, then a random one.
+        /// Finds the closest free nurse of nurse station. When more are equally close, the one with the lowest level (virtual levels included), then with the lowest experience, then a random one.
         /// </summary>
+        /// <param name="getTarget">Gets the object to which the nurse has to go first.</param>
         /// <param name="condition">Additional condition for the nurse, not required.</param>
-        public static Entity FindNurse(Department department, Func<Entity, bool> condition = null)
+        public static Entity FindNurse(Department department, Func<Entity, TileObject> getTarget, Func<Entity, bool> condition = null)
         {
             List<Entity> nurses = department.m_departmentPersistentData.m_nurses
                 .Select(n => n.GetEntity())
@@ -200,6 +201,8 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             int candidates = nurses.Count;
+            nurses = WorkstationHelper.SelectClosest(nurses, getTarget);
+
             Dictionary<Entity, int> levels = nurses.ToDictionary(n => n, n => ExamLevelHelper.GetExamLevel(n.GetComponent<EmployeeComponent>()));
             int level = levels.Values.Min();
             nurses = nurses.Where(n => levels[n] == level).ToList();
@@ -215,7 +218,7 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Checks if the nurse of nurse station is idle and can leave the current idle activity. Checking of supplies is finished first.
+        /// Checks if the nurse of nurse station is on the way to the workplace, or is idle and can leave the current idle activity. Checking of supplies is finished first.
         /// </summary>
         private static bool IsAvailable(Entity nurse)
         {
@@ -224,16 +227,21 @@ namespace ModAdvancedGameChanges.Helpers
 
             return (employeeComponent != null)
                 && (behaviorNurse != null)
-                && (behaviorNurse.m_state.m_nurseState == NurseState.Idle)
+                && (((behaviorNurse.m_state.m_nurseState == NurseState.Idle)
+                        && (!nurse.GetComponent<WalkComponent>().IsBusy())
+                        && OnCallRoomHelper.IsFreeInAnyRoom(behaviorNurse))
+                    // walking nurse is never free for IsFree
+                    || (OnCallRoomHelper.IsGoingToWorkplace(nurse)
+                        && (behaviorNurse.CurrentPatient == null)
+                        && (!behaviorNurse.GetReserved())
+                        && (!NeedsHelper.HasCriticalNeedOrBreak(nurse))))
                 && (employeeComponent.m_state.m_shift == DayTime.Instance.GetShift())
                 && (!employeeComponent.IsFired())
                 && OnCallRoomHelper.IsNurseInNursesStation(employeeComponent)
                 && employeeComponent.HasRole(Database.Instance.GetEntry<GameDBEmployeeRole>(EmployeeRoles.Vanilla.PatientCare))
                 && (!employeeComponent.ShouldGoToTraining())
                 && (!nurse.GetComponent<ProcedureComponent>().IsBusy())
-                && (!nurse.GetComponent<WalkComponent>().IsBusy())
-                && ((!ConsultantActivityHelper.IsActive(nurse)) || ConsultantActivityHelper.CanBeInterrupted(nurse))
-                && OnCallRoomHelper.IsFreeInAnyRoom(behaviorNurse);
+                && ((!ConsultantActivityHelper.IsActive(nurse)) || ConsultantActivityHelper.CanBeInterrupted(nurse));
         }
 
         /// <summary>

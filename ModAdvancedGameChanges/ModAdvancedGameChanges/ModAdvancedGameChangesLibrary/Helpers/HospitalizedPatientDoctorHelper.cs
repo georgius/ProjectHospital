@@ -163,12 +163,20 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Selects one of the doctors by number of patients, level and experience.
+        /// Selects the closest doctor who can come to the patient now, then by number of patients, level and experience.
+        /// When nobody is free, the distance is not important, because the doctor is somewhere else later.
         /// </summary>
         private static void AssignDoctor(BehaviorPatient patient, Department department, List<Entity> doctors)
         {
             Dictionary<Entity, int> patients = doctors.ToDictionary(d => d, d => HospitalizedPatientDoctorHelper.GetPatientsCount(d, department));
-            int count = patients.Values.Min();
+            List<Entity> freeDoctors = doctors.Where(d => HospitalizedPatientTreatmentHelper.IsAvailable(d)).ToList();
+
+            if (freeDoctors.Count > 0)
+            {
+                doctors = WorkstationHelper.SelectClosest(freeDoctors, d => patient.GetComponent<HospitalizationComponent>().m_state.m_bed.GetEntity());
+            }
+
+            int count = doctors.Min(d => patients[d]);
             doctors = doctors.Where(d => patients[d] == count).ToList();
 
             int level = doctors.Min(d => d.GetComponent<EmployeeComponent>().m_state.m_level);
@@ -181,7 +189,7 @@ namespace ModAdvancedGameChanges.Helpers
             Entity doctor = doctors[UnityEngine.Random.Range(0, doctors.Count)];
             patient.SetDoctor(doctor);
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, assigned doctor {doctor.Name}, level {level}, experience {points}, patients before {count}, candidates {patients.Count}");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, assigned doctor {doctor.Name}, level {level}, experience {points}, patients before {count}, candidates {patients.Count}, free {freeDoctors.Count}");
         }
 
         /// <summary>

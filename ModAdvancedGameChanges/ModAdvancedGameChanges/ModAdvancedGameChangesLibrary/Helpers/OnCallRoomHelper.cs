@@ -65,6 +65,19 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Checks whether the doctor or nurse only walks to the workplace (e.g. after finished work), so new work can start on the way.
+        /// The one who already sits down or stands up is asked again when it is finished.
+        /// </summary>
+        public static bool IsGoingToWorkplace(Entity employee)
+        {
+            WalkState walkState = employee.GetComponent<WalkComponent>().m_state.m_walkState;
+
+            return ((employee.GetComponent<BehaviorDoctor>()?.m_state.m_doctorState == DoctorState.GoingToWorkPlace)
+                    || (employee.GetComponent<BehaviorNurse>()?.m_state.m_nurseState == NurseState.GoingToWorkplace))
+                && ((walkState == WalkState.Idle) || (walkState == WalkState.DestinationSet) || (walkState == WalkState.Walking));
+        }
+
+        /// <summary>
         /// Checks whether the employee is not doing anything, employees without work because of their room are included.
         /// </summary>
         public static bool IsFreeInAnyRoom(Behavior behavior)

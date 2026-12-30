@@ -63,7 +63,7 @@ namespace ModAdvancedGameChanges.Helpers
                 return;
             }
 
-            Entity nurse = NurseAdmissionHelper.FindNurse(department, n => NurseFoodDeliveryHelper.FindTray(n) != null);
+            Entity nurse = NurseAdmissionHelper.FindNurse(department, n => NurseFoodDeliveryHelper.FindTray(n), n => NurseFoodDeliveryHelper.FindTray(n) != null);
 
             if (nurse == null)
             {

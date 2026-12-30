@@ -51,7 +51,7 @@ namespace ModAdvancedGameChanges.Helpers
 
             Room room = MapScriptInterface.Instance.GetRoomAt(hospitalization.m_entity.GetComponent<WalkComponent>());
             List<PlannedTreatmentState> planned = procedureComponent.m_state.m_procedureQueue.m_plannedTreatmentStates;
-            bool isAvailable = HospitalizedPatientTreatmentHelper.IsAvailable(doctor, hospitalization.m_entity);
+            bool isAvailable = HospitalizedPatientTreatmentHelper.IsAvailable(doctor);
             bool isQualified = false;
             GameDBTreatment otherDoctorTreatment = null;
 
@@ -423,17 +423,45 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Checks whether the doctor can start the treatment or diagnosis now: idle in on-call room or right after another treatment.
-        /// The doctor who already leaves the treated patient returns for the next treatment.
+        /// Checks whether the patient should wait a moment for the planned treatment before eating or getting up, because the assigned doctor
+        /// is just finishing the visit or starts to walk away. The time is limited, the treatment can be blocked by something else (e.g. equipment).
         /// </summary>
-        public static bool IsAvailable(Entity doctor, Entity patient)
+        public static bool ShouldPostponeNeeds(HospitalizationComponent hospitalization)
+        {
+            Entity doctor = hospitalization.m_entity.GetComponent<BehaviorPatient>().m_state.m_doctor.GetEntity();
+            EmployeeComponent employeeComponent = doctor?.GetComponent<EmployeeComponent>();
+            DoctorState? doctorState = doctor?.GetComponent<BehaviorDoctor>()?.m_state.m_doctorState;
+
+            if ((hospitalization.m_state.m_timeInState > HospitalizedPatientTreatmentHelper.NeedsDelaySeconds)
+                || ((doctorState != DoctorState.Idle) && (doctorState != DoctorState.GoingToWorkPlace))
+                || (!OnCallRoomHelper.IsDoctorInOnCallRoom(employeeComponent))
+                || (employeeComponent.m_state.m_shift != DayTime.Instance.GetShift())
+                || NeedsHelper.HasCriticalNeedOrBreak(doctor))
+            {
+                return false;
+            }
+
+            Room room = MapScriptInterface.Instance.GetRoomAt(hospitalization.m_entity.GetComponent<WalkComponent>());
+
+            return hospitalization.m_entity.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_plannedTreatmentStates
+                .Select(p => p.m_treatment.Entry)
+                .Any(t => (HospitalizedPatientTreatmentHelper.IsPrescription(t) || HospitalizedPatientTreatmentHelper.IsBedTreatment(t, room))
+                    && HospitalizedPatientTreatmentHelper.IsQualified(doctor, t));
+        }
+
+        // real time, about 2 game minutes; the patient tries to start the treatment at least every 0.9 s
+        private const float NeedsDelaySeconds = 5f;
+
+        /// <summary>
+        /// Checks whether the doctor can start the treatment or diagnosis now: idle in on-call room or on the way there,
+        /// so the doctor continues with the next patient or treatment without return to the workplace.
+        /// </summary>
+        public static bool IsAvailable(Entity doctor)
         {
             EmployeeComponent employeeComponent = doctor.GetComponent<EmployeeComponent>();
             BehaviorDoctor behaviorDoctor = doctor.GetComponent<BehaviorDoctor>();
-            bool isLeavingPatient = (behaviorDoctor.m_state.m_doctorState == DoctorState.GoingToWorkPlace)
-                && (behaviorDoctor.m_state.m_lastProcedurePatient.GetEntity() == patient);
 
-            return (isLeavingPatient
+            return (OnCallRoomHelper.IsGoingToWorkplace(doctor)
                     || ((behaviorDoctor.m_state.m_doctorState == DoctorState.Idle)
                         && (!doctor.GetComponent<WalkComponent>().IsBusy())
                         && ((!ConsultantActivityHelper.IsActive(doctor)) || ConsultantActivityHelper.CanBeInterrupted(doctor))))
