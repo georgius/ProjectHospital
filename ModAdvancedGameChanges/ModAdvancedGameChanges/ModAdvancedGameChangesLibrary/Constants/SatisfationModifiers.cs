@@ -25,6 +25,12 @@
             public const string PatientDoctorReleased = "AGC_SAT_MOD_PATIENT_DOCTOR_RELEASED";
 
             /// <summary>
+            /// Marker (value 0) of hospitalized patient whose admission by a nurse (talk and documentation) is finished in the current place of hospitalization,
+            /// satisfaction modifiers are saved with the game. See <see cref="Helpers.NurseAdmissionHelper"/>.
+            /// </summary>
+            public const string PatientAdmitted = "AGC_SAT_MOD_PATIENT_ADMITTED";
+
+            /// <summary>
             /// Trainee had a consultation with a consultant in this shift (satisfaction bonus). Not kept by <see cref="Lopital.MoodComponentPatch"/>,
             /// so it is cleared at the start of employee's next shift, the trainee has at most one consultation per shift (day).
             /// </summary>

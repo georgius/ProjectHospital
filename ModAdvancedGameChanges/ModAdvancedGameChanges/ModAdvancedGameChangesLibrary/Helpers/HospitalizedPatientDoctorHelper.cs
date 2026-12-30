@@ -9,6 +9,7 @@ namespace ModAdvancedGameChanges.Helpers
     /// <summary>
     /// Assignment of doctors from on-call rooms to hospitalized patients.
     /// The doctor with the lowest number of patients is assigned, then with the lowest level, then with the lowest experience, then a random one.
+    /// Patients in observation, ward and HDU get the doctor after the admission by a nurse (<see cref="NurseAdmissionHelper"/>).
     /// When the assigned doctor is not available anymore, the patient gets another one.
     /// </summary>
     public static class HospitalizedPatientDoctorHelper
@@ -54,6 +55,7 @@ namespace ModAdvancedGameChanges.Helpers
             HospitalizedPatientDoctorHelper.AssignDoctor(hospitalization, hospitalization.GetHospitalizationTreatment());
 
             if ((patient.m_state.m_doctor.GetEntity() == null)
+                && (!NurseAdmissionHelper.IsNeeded(hospitalization))
                 && (doctor.GetComponent<EmployeeComponent>().m_state.m_shift == DayTime.Instance.GetShift()))
             {
                 // vanilla notification, not used when the whole shift is missing
@@ -74,6 +76,12 @@ namespace ModAdvancedGameChanges.Helpers
 
             if ((department == null) || (patient.m_state.m_doctor.GetEntity() != null))
             {
+                return;
+            }
+
+            if (NurseAdmissionHelper.IsNeeded(hospitalization))
+            {
+                // the doctor is assigned when the nurse finishes the documentation
                 return;
             }
 

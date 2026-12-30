@@ -233,9 +233,20 @@ namespace ModAdvancedGameChanges.Lopital
                 case ProcedureScriptReport.STATE_WRITING_REPORT:
                     this.UpdateStateWritingReport();
                     break;
+                case ProcedureScriptReport.STATE_LEAVING_WORKSTATION:
+                    this.UpdateStateLeavingWorkstation();
+                    break;
                 default:
+                    this.UpdateStateBeforeReport(deltaTime);
                     break;
             }
+        }
+
+        /// <summary>
+        /// Updates other states of the script, which precede the report. The last of them switches to <see cref="STATE_FULFILLING_NEEDS"/>.
+        /// </summary>
+        protected virtual void UpdateStateBeforeReport(float deltaTime)
+        {
         }
 
         /// <summary>
@@ -303,7 +314,7 @@ namespace ModAdvancedGameChanges.Lopital
             TileObject desk = this.FindDesk(employee);
             ProcedureScene scene = this.m_stateData.m_procedureScene;
             scene.m_equipment[ProcedureScriptReport.EQUIPMENT_DESK] = new EntityIDPointer<TileObject>(desk);
-            scene.m_equipment[ProcedureScriptReport.EQUIPMENT_CHAIR] = new EntityIDPointer<TileObject>((desk != null) ? EmployeeComponent.GetChairForItem(desk) : null);
+            scene.m_equipment[ProcedureScriptReport.EQUIPMENT_CHAIR] = new EntityIDPointer<TileObject>(((desk != null) && (!ProcedureScriptReport.IsMobileWorkstation(desk))) ? EmployeeComponent.GetChairForItem(desk) : null);
 
             this.SwitchState(ProcedureScriptReport.STATE_GOING_TO_DESK);
         }
@@ -405,7 +416,49 @@ namespace ModAdvancedGameChanges.Lopital
                     this.m_stateData.m_procedureScene.MainCharacter.GetComponent<EmployeeComponent>(),
                     this.GetDocumentationSkillPoints());
 
+                TileObject desk = this.GetDesk();
+
+                if (ProcedureScriptReport.IsMobileWorkstation(desk) && this.m_stateData.m_procedureScene.MainCharacter.GetComponent<UseComponent>().IsUsing(desk))
+                {
+                    this.ReleaseWorkstation();
+                    this.SwitchState(ProcedureScriptReport.STATE_LEAVING_WORKSTATION);
+                    return;
+                }
+
                 this.Finish(true, true);
+            }
+        }
+
+        /// <summary>
+        /// Waits for the end of animation, then the employee can walk away.
+        /// </summary>
+        private void UpdateStateLeavingWorkstation()
+        {
+            if (!this.m_stateData.m_procedureScene.MainCharacter.GetComponent<UseComponent>().IsUsing())
+            {
+                this.Finish(true, true);
+            }
+        }
+
+        private static bool IsMobileWorkstation(TileObject desk)
+        {
+            return (desk != null) && desk.HasTag(Tags.Vanilla.MobileWorkstation);
+        }
+
+        /// <summary>
+        /// Releases the mobile workstation, when it is reserved or used by the employee.
+        /// </summary>
+        private void ReleaseWorkstation()
+        {
+            TileObject desk = this.GetDesk();
+            UseComponent useComponent = this.m_stateData.m_procedureScene.MainCharacter.GetComponent<UseComponent>();
+
+            // the end of use is already running after the finished report
+            if (ProcedureScriptReport.IsMobileWorkstation(desk)
+                && ((useComponent.m_state.m_reservedObject.GetEntity() == desk)
+                    || (useComponent.IsUsing(desk) && (useComponent.m_state.m_useComponentState != UseComponentState.FINISHING))))
+            {
+                useComponent.Interrupt();
             }
         }
 
@@ -416,6 +469,12 @@ namespace ModAdvancedGameChanges.Lopital
             TileObject desk = this.m_stateData.m_procedureScene.m_equipment[ProcedureScriptReport.EQUIPMENT_DESK].GetEntity();
 
             this.m_writingStarted = true;
+
+            if (ProcedureScriptReport.IsMobileWorkstation(desk))
+            {
+                this.StartUsingWorkstation(employee, afterLoad);
+                return;
+            }
 
             this.TurnOnComputer(employee, desk);
 
@@ -440,6 +499,26 @@ namespace ModAdvancedGameChanges.Lopital
                 }
 
                 animModelComponent.PlayAnimation(Animations.Vanilla.StandIdle, true);
+            }
+
+            employee.GetComponent<SoundSourceComponent>()?.PlaySoundEvent(Sounds.Vanilla.ComputerTyping, SoundEventCategory.SFX, 1f, 0f, true, false);
+        }
+
+        /// <summary>
+        /// Animations, screen and sounds of the workstation are controlled by the game, they are saved with the game.
+        /// </summary>
+        private void StartUsingWorkstation(Entity employee, bool afterLoad)
+        {
+            if (!afterLoad)
+            {
+                if (employee.GetComponent<WalkComponent>().IsBusy())
+                {
+                    // the workstation was not reached in time
+                    this.ReleaseWorkstation();
+                    return;
+                }
+
+                employee.GetComponent<UseComponent>().Activate(UseComponentMode.UNTIL_INTERRUPTED);
             }
 
             employee.GetComponent<SoundSourceComponent>()?.PlaySoundEvent(Sounds.Vanilla.ComputerTyping, SoundEventCategory.SFX, 1f, 0f, true, false);
@@ -506,7 +585,14 @@ namespace ModAdvancedGameChanges.Lopital
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, {(completed ? "finished" : "stopped")} report of {this.GetSubject()}");
 
-            this.TurnOffComputer(employee, this.GetDesk());
+            if (ProcedureScriptReport.IsMobileWorkstation(this.GetDesk()))
+            {
+                this.ReleaseWorkstation();
+            }
+            else
+            {
+                this.TurnOffComputer(employee, this.GetDesk());
+            }
 
             if (releaseEmployee)
             {
@@ -564,6 +650,9 @@ namespace ModAdvancedGameChanges.Lopital
         // bit for each need, for which the need procedure was already started
         private const int PARAM_FINISHED_NEEDS = 3;
 
+        // the first index free for derived scripts
+        protected const int PARAM_FIRST_FREE = 4;
+
         private const int EQUIPMENT_DESK = 0;
         private const int EQUIPMENT_CHAIR = 1;
 
@@ -571,6 +660,7 @@ namespace ModAdvancedGameChanges.Lopital
         public const string STATE_WAITING_FOR_WRITER = "WAITING_FOR_WRITER";
         public const string STATE_GOING_TO_DESK = "GOING_TO_DESK";
         public const string STATE_WRITING_REPORT = "WRITING_REPORT";
+        public const string STATE_LEAVING_WORKSTATION = "LEAVING_WORKSTATION";
         public const string STATE_IDLE = "IDLE";
     }
 }

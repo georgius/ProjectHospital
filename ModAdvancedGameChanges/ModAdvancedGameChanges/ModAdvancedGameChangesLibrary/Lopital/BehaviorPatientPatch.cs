@@ -609,7 +609,8 @@ namespace ModAdvancedGameChanges.Lopital
             // progress of lab tests is shown only in the patient list of medical laboratories
             __result = LaboratoryVisitorsHelper.GetStatusText(__instance)
                 ?? RadiologyCallHelper.GetStatusText(__instance) ?? RadiologyVisitorsHelper.GetStatusText(__instance)
-                ?? ReceptionRegistrationHelper.GetStatusText(__instance) ?? LabResultsHelper.GetStatusText(__instance) ?? __result;
+                ?? ReceptionRegistrationHelper.GetStatusText(__instance) ?? LabResultsHelper.GetStatusText(__instance)
+                ?? NurseAdmissionHelper.GetStatusText(__instance) ?? __result;
         }
 
         [HarmonyPrefix]

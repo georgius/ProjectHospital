@@ -13,7 +13,7 @@ The level limit of clinic employees (`AGC_TWEAKABLE_ALLOWED_CLINIC_EMPLOYEES_LEV
 ## Doctors in on-call rooms
 Hospitalization is not finished in the mod yet. For now, doctors assigned to *On-call room* of any department do no medical work: they come to work, sit at their desk or [use other equipment of the room](#idle-doctors-in-on-call-rooms), fulfill their needs and go home.
 They do not examine or treat hospitalized patients, do not operate and do not come to collapsed patients. Work already in progress in a saved game is finished.
-Training selected by the player and [trainee exams](trainee-exam.md) (own exam, chief doctor in the committee) still work. The same applies to [nurses in nurse stations](tweakables-nurses.md#nurses-in-nurse-stations).
+Training selected by the player and [trainee exams](trainee-exam.md) (own exam, chief doctor in the committee) still work. The same applies to [nurses in nurse stations](tweakables-nurses.md#nurses-in-nurse-stations), who only admit hospitalized patients.
 
 Consequences:
 - hospitalized patients are not examined or treated. In the observation room they are transferred to another hospital after the [maximum time](tweakables-patients.md#observation-room),
@@ -30,6 +30,8 @@ The doctor with the lowest number of hospitalized patients is assigned. When the
 
 When the assigned doctor does not meet these conditions anymore (e.g. the shift or role changed), each of his/her patients gets another doctor in the same way. A running examination, treatment or transport of the patient is finished first. Patients do not return to the previous doctor when he/she is available again.
 The player can select another doctor for the patient, the selection is kept until the selected doctor stops meeting the conditions. When nobody is available, the patient has no doctor until somebody is.
+
+Patients in observation, regular ward and HDU get the doctor after a nurse talked with them and wrote the documentation, see [Admission of hospitalized patient](tweakables-nurses.md#admission-of-hospitalized-patient).
 
 ### Idle doctors in on-call rooms
 After 5 game minutes at the desk, and then at every change of idle activity, a doctor in *On-call room* can start:

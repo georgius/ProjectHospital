@@ -82,6 +82,10 @@
             public const string LabEquipment = "lab_eq";
             public const string LunchRoom = "lunch_room";
             public const string MealCounter = "ui_meal_counter";
+            /// <summary>
+            /// Computer on wheels, used standing, without a chair.
+            /// </summary>
+            public const string MobileWorkstation = "mobile_workstation";
             public const string NurseReception = "nurse_reception";
             public const string Printer = "printer";
             /// <summary>

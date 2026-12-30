@@ -19,12 +19,28 @@ namespace ModAdvancedGameChanges.Lopital
                 return true;
             }
 
+            NurseAdmissionHelper.Update(__instance);
+
             // also in pause, so a changed role is visible at once
             HospitalizedPatientDoctorHelper.Update(__instance);
 
             if (deltaTime > 0f)
             {
                 ObservationHelper.UpdateStay(__instance, deltaTime);
+            }
+
+            // allow original method to run
+            return true;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(HospitalizationComponent), nameof(HospitalizationComponent.SetHospitalized))]
+        public static bool SetHospitalizedPrefix(GameDBTreatment treatment, HospitalizationComponent __instance)
+        {
+            if (ViewSettingsPatch.m_enabled && (__instance.m_state.m_hospitalizationTreatment.Entry != treatment))
+            {
+                // new place of hospitalization
+                NurseAdmissionHelper.Reset(__instance);
             }
 
             // allow original method to run

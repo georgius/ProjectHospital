@@ -4,6 +4,8 @@ namespace ModAdvancedGameChanges.Constants
     {
         public static class Vanilla
         {
+            public const string HospitalizationHighPriority = "TRT_HOSPITALIZATION_HIGH_PRIORITY";
+            public const string HospitalizationNormal = "TRT_HOSPITALIZATION_NORMAL";
             public const string HospitalizationObservation = "TRT_HOSPITALIZATION_OBSERVATION";
             public const string HospitalizationTrauma = "TRT_HOSPITALIZATION_TRAUMA";
         }

@@ -10,17 +10,38 @@ The nurses' free time and lunch are described in [Needs fulfilling](needs-fulfil
 | AGC_TWEAKABLE_NURSE_RECEPTION_NEXT_QUESTION_SKILL_POINTS | int | 5 | 1 | | The skill points to be added to SKILL_NURSE_QUALIF_PATIENT_CARE skill when receptionist decides to ask next question (the patient reported a symptom and the decision succeeded). See [Reception](#reception) and [Non-linear skill leveling](non-linear-skill-leveling.md). |
 | AGC_TWEAKABLE_NURSE_RECEPTION_REGISTRATION_MINUTES | int | 2 | 1 | 60 | The base time in game minutes for receptionist to register the patient after the examination at reception, the patient waits for it in reception, changed by *Documentation* skill and efficiency. See [Reception](#reception) and [Action time calculation](action-time-calculation.md). |
 | AGC_TWEAKABLE_NURSE_RECEPTION_REGISTRATION_DOCUMENTATION_SKILL_POINTS | int | 2 | 0 | 50 | The skill points to be added to SKILL_NURSE_QUALIF_DOCUMENTATION (*Documentation*) skill for each registration, without experience points, 0 = no points. See [Documentation](#documentation). |
+| AGC_TWEAKABLE_NURSE_ADMISSION_TALK_MINUTES | int | 3 | 1 | 60 | The base time in game minutes of the nurse's talk with a patient who came to observation, ward or HDU, changed by *Patient care* skill and efficiency. See [Admission of hospitalized patient](#admission-of-hospitalized-patient) and [Action time calculation](action-time-calculation.md). |
+| AGC_TWEAKABLE_NURSE_ADMISSION_TALK_SKILL_POINTS | int | 3 | 0 | 50 | The skill points to be added to SKILL_NURSE_QUALIF_PATIENT_CARE (*Patient care*) skill for each finished talk with an admitted patient, 0 = no points. |
+| AGC_TWEAKABLE_NURSE_ADMISSION_DOCUMENTATION_MINUTES | int | 3 | 1 | 60 | The base time in game minutes for writing the documentation after the talk, changed by *Documentation* skill and efficiency. See [Action time calculation](action-time-calculation.md). |
+| AGC_TWEAKABLE_NURSE_ADMISSION_DOCUMENTATION_SKILL_POINTS | int | 3 | 0 | 50 | The skill points to be added to SKILL_NURSE_QUALIF_DOCUMENTATION (*Documentation*) skill for each finished documentation of an admitted patient, without experience points, 0 = no points. |
 | AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_INTERVAL_HOURS | int | 4 | 0 | 12 | The interval in hours of checking supplies in *Nurses station* by one nurse, starting at the start of the shift, 0 = never. See [Supply check](#supply-check). |
 | AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_RECORD_MINUTES | int | 2 | 1 | 60 | The base time in game minutes for writing the record after the supply check, changed by *Documentation* skill and efficiency. See [Action time calculation](action-time-calculation.md). |
 | AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_DOCUMENTATION_SKILL_POINTS | int | 3 | 0 | 50 | The skill points to be added to SKILL_NURSE_QUALIF_DOCUMENTATION (*Documentation*) skill for each finished supply check, without experience points, 0 = no points. |
 | AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_OPTIONAL_DOCUMENTATION_SKILL_POINTS | int | 2 | 0 | 50 | The additional *Documentation* skill points for each kind of optional furniture (scrubs shelf, warming cabinet) checked, 0 = no points. |
 
 ## Nurses in nurse stations
-For now, nurses assigned to *Nurses station* of any department do no work: they come to work, sit at their desk or use other equipment of the room, fulfill their needs and go home. They do not move patients, assist in surgeries or come to collapsed patients.
+For now, nurses assigned to *Nurses station* of any department only [admit hospitalized patients](#admission-of-hospitalized-patient) and [check supplies](#supply-check). Otherwise they come to work, sit at their desk or use other equipment of the room, fulfill their needs and go home. They do not move patients, assist in surgeries or come to collapsed patients.
 See [Doctors in on-call rooms](tweakables-doctors.md#doctors-in-on-call-rooms) for details and consequences. Receptionists are not affected.
 
 An idle nurse reads books (with small skill and experience points), prints documents and rests on a sofa or watches TV (with a small reduction of rest need), in the same way and with the same tweakables as [idle doctors in on-call rooms](tweakables-doctors.md#idle-doctors-in-on-call-rooms).
 A bookcase, printer, sofa and TV are not required equipment of *Nurses station*, they have to be placed in the room, otherwise nurses only sit at their desks and check supplies.
+
+### Admission of hospitalized patient
+When a patient comes to a bed in the observation room, regular ward or HDU, a free nurse admits the patient:
+1. The nurse goes to the bed and talks with the patient. It takes `AGC_TWEAKABLE_NURSE_ADMISSION_TALK_MINUTES` / skill ratio of *Patient care* / efficiency. The nurse gets `AGC_TWEAKABLE_NURSE_ADMISSION_TALK_SKILL_POINTS` to *Patient care* skill.
+2. The nurse writes the documentation at a free mobile workstation in the patient's room when it is closer than his/her own desk, otherwise at his/her own desk. It takes `AGC_TWEAKABLE_NURSE_ADMISSION_DOCUMENTATION_MINUTES` / skill ratio of *Documentation* / efficiency. The nurse gets `AGC_TWEAKABLE_NURSE_ADMISSION_DOCUMENTATION_SKILL_POINTS` to *Documentation* skill.
+3. The patient gets a [doctor](tweakables-doctors.md#doctor-of-hospitalized-patient).
+
+The default 3 minutes take 15 minutes at skill level 1, 6.7 minutes at level 2 and 2.5 minutes at level 5 (with 100 % efficiency), see [Action time calculation](action-time-calculation.md).
+
+The nurse must be from the patient's department, have a desk in *Nurses station* and the *Patient care* role, be in the current shift, idle and without a critical need, planned break or training. Reading, preparing documents and resting are interrupted, a supply check is finished first.
+The nurse with the lowest level ([virtual levels](non-linear-employee-leveling.md) included) is selected, then the one with the lowest experience, then a random one. When nobody is free, the patient waits without a doctor.
+
+- The admission is done again when the patient comes to another place (e.g. from the observation room to a ward). A patient moved between a ward and HDU of the same department keeps the doctor meanwhile.
+- Patients in the trauma center and intensive care unit get the doctor at once.
+- The nurse's critical needs are fulfilled after the documentation.
+- When the admission is interrupted (e.g. the patient is transferred to another hospital), nothing is finished; a patient who stays is admitted again from the start.
+- Patients without diagnosis, treatment or working ward, whose hospitalization is blocked, do not wait for the nurse.
 
 ### Supply check
 One nurse of each *Nurses station* checks supplies at the start of the shift and then every `AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_INTERVAL_HOURS` hours, but not in the last 2 hours of the shift:
@@ -37,7 +58,7 @@ Nurses have two qualifications, as other employees: *Patient care* and *Document
 New nurses have it on a random level, between employee's level - 1 and employee's level (at least 1.0).
 Nurses from a saved game made without this qualification get it when the game is loaded, on the same random level as a new nurse of their employee level.
 
-The skill is improved by registrations at reception (`AGC_TWEAKABLE_NURSE_RECEPTION_REGISTRATION_DOCUMENTATION_SKILL_POINTS`), by [supply checks](#supply-check) in nurse stations and by training in *Training department* (see [Training](tweakables-miscellaneous.md#training)). It makes the registration and writing of records faster.
+The skill is improved by registrations at reception (`AGC_TWEAKABLE_NURSE_RECEPTION_REGISTRATION_DOCUMENTATION_SKILL_POINTS`), by [admissions of hospitalized patients](#admission-of-hospitalized-patient) and [supply checks](#supply-check) in nurse stations and by training in *Training department* (see [Training](tweakables-miscellaneous.md#training)). It makes the registration and writing of records faster.
 
 ## Reception
 The receptionist examines the patient at reception:

@@ -523,6 +523,42 @@ namespace ModAdvancedGameChanges
 
             new TweakableValidation(() =>
             {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_NURSE_ADMISSION_TALK_MINUTES);
+                if ((value.Value < 1) || (value.Value > 60))
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_NURSE_ADMISSION_TALK_MINUTES}' must be between 1 and 60.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_NURSE_ADMISSION_TALK_SKILL_POINTS);
+                if ((value.Value < 0) || (value.Value > 50))
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_NURSE_ADMISSION_TALK_SKILL_POINTS}' must be between 0 and 50.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_NURSE_ADMISSION_DOCUMENTATION_MINUTES);
+                if ((value.Value < 1) || (value.Value > 60))
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_NURSE_ADMISSION_DOCUMENTATION_MINUTES}' must be between 1 and 60.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_NURSE_ADMISSION_DOCUMENTATION_SKILL_POINTS);
+                if ((value.Value < 0) || (value.Value > 50))
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_NURSE_ADMISSION_DOCUMENTATION_SKILL_POINTS}' must be between 0 and 50.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
                 var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_INTERVAL_HOURS);
                 if ((value.Value < 0) || (value.Value > 12))
                 {

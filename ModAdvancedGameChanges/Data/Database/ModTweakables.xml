@@ -351,6 +351,22 @@
 		<!-- the documentation skill points of receptionist for each registration (0 - 50, 0 - no points) -->
 		<Value>2</Value>
 	</GameDBTweakableInt>
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_NURSE_ADMISSION_TALK_MINUTES">
+		<!-- the base time (in in-game minutes) of nurse's talk with the patient who came to observation, ward or HDU, by patient care skill (1 - 60) -->
+		<Value>3</Value>
+	</GameDBTweakableInt>
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_NURSE_ADMISSION_TALK_SKILL_POINTS">
+		<!-- the patient care skill points of nurse for each talk with the admitted patient (0 - 50, 0 - no points) -->
+		<Value>3</Value>
+	</GameDBTweakableInt>
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_NURSE_ADMISSION_DOCUMENTATION_MINUTES">
+		<!-- the base time (in in-game minutes) of writing the documentation after the talk with the admitted patient, by documentation skill (1 - 60) -->
+		<Value>3</Value>
+	</GameDBTweakableInt>
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_NURSE_ADMISSION_DOCUMENTATION_SKILL_POINTS">
+		<!-- the documentation skill points of nurse for each documentation of the admitted patient (0 - 50, 0 - no points) -->
+		<Value>3</Value>
+	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_INTERVAL_HOURS">
 		<!-- the interval in hours of checking supplies by one nurse in nurse station, the first check is at the start of the shift (0 - 12, 0 - never) -->
 		<Value>4</Value>

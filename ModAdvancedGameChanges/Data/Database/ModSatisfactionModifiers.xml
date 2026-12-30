@@ -35,6 +35,11 @@
 		<Value>0</Value>
 	</GameDBSatisfactionModifier>
 
+	<!-- marker of hospitalized patient admitted by a nurse (talk and documentation finished) in the current place, no effect on satisfaction -->
+	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_PATIENT_ADMITTED">
+		<Value>0</Value>
+	</GameDBSatisfactionModifier>
+
 	<!-- marker of exam level 1 (level reached with trainee exam), no effect on satisfaction -->
 	<GameDBSatisfactionModifier ID="AGC_SAT_MOD_EXAM_LEVEL_1">
 		<Value>0</Value>

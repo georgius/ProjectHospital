@@ -492,6 +492,46 @@
 				<Text>Watching TV</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_SAT_MOD_PATIENT_ADMITTED</LocID>
+				<Text>admitted by a nurse</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_NURSE_ADMISSION_GOING</LocID>
+				<Text>Going to new patient</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_NURSE_ADMISSION_GOING_PATIENT</LocID>
+				<Text>Going to new patient - {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_NURSE_ADMISSION_TALKING</LocID>
+				<Text>Talking with new patient</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_NURSE_ADMISSION_TALKING_PATIENT</LocID>
+				<Text>Talking with new patient - {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_NURSE_ADMISSION_DOCUMENTATION</LocID>
+				<Text>Writing documentation of new patient</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_NURSE_ADMISSION_DOCUMENTATION_PATIENT</LocID>
+				<Text>Writing documentation of new patient - {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_PATIENT_STATE_NURSE_ADMISSION_WAITING</LocID>
+				<Text>Hospitalized, waiting for a nurse</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_PATIENT_STATE_NURSE_ADMISSION_TALKING</LocID>
+				<Text>Hospitalized, talking with a nurse</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_PATIENT_STATE_NURSE_ADMISSION_DOCUMENTATION</LocID>
+				<Text>Hospitalized, waiting for documentation</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_NURSE_SUPPLY_CHECK</LocID>
 				<Text>Checking supplies</Text>
 			</GameDBLocalizedString>
