@@ -105,13 +105,18 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Checks if the employee is reading or printing (including walking), not resting.
+        /// Gets the activity of idle employee for the computer at his/her desk: it is used for work when printing,
+        /// it is turned off when the employee leaves the desk to read a book or to rest.
         /// </summary>
-        public static bool IsWorking(Entity employee)
+        public static WorkDeskComputerHelper.Activity GetComputerActivity(Entity employee)
         {
             Activity activity;
-            return ConsultantActivityHelper.m_activities.TryGetValue(employee, out activity)
-                && (activity.m_type != ActivityType.Resting);
+            if (!ConsultantActivityHelper.m_activities.TryGetValue(employee, out activity))
+            {
+                return WorkDeskComputerHelper.Activity.Idle;
+            }
+
+            return (activity.m_type == ActivityType.Printing) ? WorkDeskComputerHelper.Activity.Working : WorkDeskComputerHelper.Activity.OwnTime;
         }
 
         /// <summary>

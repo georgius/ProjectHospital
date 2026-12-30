@@ -55,9 +55,9 @@ namespace ModAdvancedGameChanges .Lopital
             {
                 activity = WorkDeskComputerHelper.Activity.OwnTime;
             }
-            else if ((state == BehaviorJanitorState.AdminIdle) && (!ConsultantActivityHelper.IsActive(__instance.m_entity)))
+            else if (state == BehaviorJanitorState.AdminIdle)
             {
-                activity = WorkDeskComputerHelper.Activity.Idle;
+                activity = ConsultantActivityHelper.GetComputerActivity(__instance.m_entity);
             }
 
             WorkDeskComputerHelper.Update(__instance.m_entity, activity, __instance.m_state.m_timeInState);

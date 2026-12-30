@@ -64,8 +64,7 @@ namespace ModAdvancedGameChanges.Lopital
             else if ((state == DoctorState.Idle) && (__instance.CurrentPatient == null) && (!__instance.GetComponent<ProcedureComponent>().IsBusy()))
             {
                 // doctor can be in idle state also between examinations of the patient
-                // consultant or doctor in on-call room reading or printing uses the computer for work
-                activity = ConsultantActivityHelper.IsWorking(__instance.m_entity) ? WorkDeskComputerHelper.Activity.Working : WorkDeskComputerHelper.Activity.Idle;
+                activity = ConsultantActivityHelper.GetComputerActivity(__instance.m_entity);
             }
 
             WorkDeskComputerHelper.Update(__instance.m_entity, activity, __instance.m_state.m_timeInState);

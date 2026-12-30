@@ -22,7 +22,7 @@ namespace ModAdvancedGameChanges.Helpers
             Away,
             /// <summary>Nothing to do.</summary>
             Idle,
-            /// <summary>Needs, free time or training.</summary>
+            /// <summary>Needs, free time, training, reading a book or resting in own workroom.</summary>
             OwnTime,
             Working
         }

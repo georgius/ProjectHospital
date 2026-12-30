@@ -63,8 +63,7 @@ namespace ModAdvancedGameChanges.Lopital
             }
             else if (state == NurseState.Idle)
             {
-                // consultant reading or printing uses the computer for work
-                activity = ConsultantActivityHelper.IsActive(__instance.m_entity) ? WorkDeskComputerHelper.Activity.Working : WorkDeskComputerHelper.Activity.Idle;
+                activity = ConsultantActivityHelper.GetComputerActivity(__instance.m_entity);
             }
 
             WorkDeskComputerHelper.Update(__instance.m_entity, activity, __instance.m_state.m_timeInState);
