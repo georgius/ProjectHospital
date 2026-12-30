@@ -19,6 +19,9 @@ namespace ModAdvancedGameChanges.Lopital
                 return true;
             }
 
+            // also in pause, so a changed role is visible at once
+            HospitalizedPatientDoctorHelper.Update(__instance);
+
             if (deltaTime > 0f)
             {
                 ObservationHelper.UpdateStay(__instance, deltaTime);
@@ -26,6 +29,20 @@ namespace ModAdvancedGameChanges.Lopital
 
             // allow original method to run
             return true;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(HospitalizationComponent), nameof(HospitalizationComponent.ReserveDoctor))]
+        public static bool ReserveDoctorPrefix(GameDBTreatment hospitalizationTreatment, HospitalizationComponent __instance)
+        {
+            if ((!ViewSettingsPatch.m_enabled) || __instance.m_state.m_dead)
+            {
+                // allow original method to run (also for doctor of dead patient in pathology)
+                return true;
+            }
+
+            HospitalizedPatientDoctorHelper.AssignDoctor(__instance, hospitalizationTreatment);
+            return false;
         }
 
         // vanilla: patient is transferred to another hospital after 0.5 hour in these states

@@ -84,6 +84,7 @@
     <Compile Include="Helpers\ConsultantTrainingHelper.cs" />
     <Compile Include="Helpers\EmployeeSatisfactionHelper.cs" />
     <Compile Include="Helpers\ExamLevelHelper.cs" />
+    <Compile Include="Helpers\HospitalizedPatientDoctorHelper.cs" />
     <Compile Include="Helpers\IdleAnimationHelper.cs" />
     <Compile Include="Helpers\LabTestReportHelper.cs" />
     <Compile Include="Helpers\MethodAccessHelper.cs" />

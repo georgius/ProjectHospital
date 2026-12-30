@@ -20,6 +20,17 @@ Consequences:
 - patients brought by ambulance stay where the ambulance left them, no nurse moves them to a bed,
 - patients do not collapse, because no nurse is free for the rescue.
 
+### Doctor of hospitalized patient
+Each hospitalized patient (observation, regular ward, HDU, ICU, trauma center) has an assigned doctor from the patient's department. The doctor must:
+- have a desk in *On-call room*,
+- have the *Diagnostics / observation* role (*Surgery / trauma* for a new patient in the trauma center, as in the vanilla game),
+- be in the current shift, not fired, not in training or selected for it, and not in a [trainee exam](trainee-exam.md) (own exam or committee).
+
+The doctor with the lowest number of hospitalized patients is assigned. When there are more, the one with the lowest employee level (doctors of level 1 are included, vanilla requires level 2), then the one with the lowest experience in this level, then a random one.
+
+When the assigned doctor does not meet these conditions anymore (e.g. the shift or role changed), each of his/her patients gets another doctor in the same way. A running examination, treatment or transport of the patient is finished first. Patients do not return to the previous doctor when he/she is available again.
+The player can select another doctor for the patient, the selection is kept until the selected doctor stops meeting the conditions. When nobody is available, the patient has no doctor until somebody is.
+
 ### Idle doctors in on-call rooms
 After 5 game minutes at the desk, and then at every change of idle activity, a doctor in *On-call room* can start:
 - **reading** a book (with small skill and experience points) or **printing** documents, in the same way and with the same tweakables as consultants, see [Reading and printing](tweakables-miscellaneous.md#reading-and-printing),
