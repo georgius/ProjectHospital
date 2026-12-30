@@ -1,6 +1,7 @@
 using GLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -31,6 +32,16 @@ namespace ModAdvancedGameChanges.Helpers
             if (doctor == null)
             {
                 HospitalizedPatientDoctorHelper.AssignDoctor(hospitalization, hospitalization.GetHospitalizationTreatment());
+                return;
+            }
+
+            if (NurseAdmissionHelper.IsNeeded(hospitalization) && (!patient.m_state.m_doctorAssignedByPlayer))
+            {
+                // the doctor stayed from the previous place (vanilla keeps him/her), another one is assigned after the admission
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, not admitted yet, doctor {doctor.Name} removed");
+
+                patient.FreeDoctor();
+                patient.SetDoctor(null);
                 return;
             }
 
@@ -85,17 +96,77 @@ namespace ModAdvancedGameChanges.Helpers
                 return;
             }
 
-            string role = HospitalizedPatientDoctorHelper.GetRequiredRole(hospitalizationTreatment);
-            List<Entity> doctors = department.m_departmentPersistentData.m_doctors
-                .Select(d => d.GetEntity())
-                .Where(d => HospitalizedPatientDoctorHelper.IsAvailable(d, department) && HospitalizedPatientDoctorHelper.HasRole(d, role))
+            List<Entity> doctors = HospitalizedPatientDoctorHelper.FindDoctors(department, hospitalizationTreatment);
+
+            if (doctors.Count > 0)
+            {
+                HospitalizedPatientDoctorHelper.AssignDoctor(patient, department, doctors);
+            }
+        }
+
+        /// <summary>
+        /// Assigns another doctor who meets the condition, because the assigned one can not do the needed procedure.
+        /// The doctor selected by the player is not changed. The current doctor stays when there is nobody else.
+        /// </summary>
+        public static bool TryToChangeDoctor(HospitalizationComponent hospitalization, Func<Entity, bool> condition, string reason)
+        {
+            BehaviorPatient patient = hospitalization.m_entity.GetComponent<BehaviorPatient>();
+            Department department = patient.GetDepartment();
+
+            if ((department == null) || patient.m_state.m_doctorAssignedByPlayer || (!HospitalizedPatientDoctorHelper.CanChangeDoctor(hospitalization)))
+            {
+                return false;
+            }
+
+            // doctor controlled by the player would cancel all planned procedures
+            List<Entity> doctors = HospitalizedPatientDoctorHelper.FindDoctors(department, hospitalization.GetHospitalizationTreatment())
+                .Where(d => (!d.GetComponent<BehaviorDoctor>().m_state.m_controlled) && condition(d))
                 .ToList();
 
             if (doctors.Count == 0)
             {
-                return;
+                return false;
             }
 
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, doctor {patient.m_state.m_doctor.GetEntity()?.Name ?? "NULL"} has no skill for {reason}, changing doctor");
+
+            patient.FreeDoctor();
+            HospitalizedPatientDoctorHelper.AssignDoctor(patient, department, doctors);
+            return true;
+        }
+
+        /// <summary>
+        /// Finds any doctor who meets the condition and can be assigned by <see cref="TryToChangeDoctor"/>, <c>null</c> when there is nobody.
+        /// </summary>
+        public static Entity FindOtherDoctor(HospitalizationComponent hospitalization, Func<Entity, bool> condition)
+        {
+            BehaviorPatient patient = hospitalization.m_entity.GetComponent<BehaviorPatient>();
+            Department department = patient.GetDepartment();
+
+            if ((department == null) || patient.m_state.m_doctorAssignedByPlayer)
+            {
+                return null;
+            }
+
+            return HospitalizedPatientDoctorHelper.FindDoctors(department, hospitalization.GetHospitalizationTreatment())
+                .FirstOrDefault(d => (!d.GetComponent<BehaviorDoctor>().m_state.m_controlled) && condition(d));
+        }
+
+        private static List<Entity> FindDoctors(Department department, GameDBTreatment hospitalizationTreatment)
+        {
+            string role = HospitalizedPatientDoctorHelper.GetRequiredRole(hospitalizationTreatment);
+
+            return department.m_departmentPersistentData.m_doctors
+                .Select(d => d.GetEntity())
+                .Where(d => HospitalizedPatientDoctorHelper.IsAvailable(d, department) && HospitalizedPatientDoctorHelper.HasRole(d, role))
+                .ToList();
+        }
+
+        /// <summary>
+        /// Selects one of the doctors by number of patients, level and experience.
+        /// </summary>
+        private static void AssignDoctor(BehaviorPatient patient, Department department, List<Entity> doctors)
+        {
             Dictionary<Entity, int> patients = doctors.ToDictionary(d => d, d => HospitalizedPatientDoctorHelper.GetPatientsCount(d, department));
             int count = patients.Values.Min();
             doctors = doctors.Where(d => patients[d] == count).ToList();

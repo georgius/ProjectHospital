@@ -63,6 +63,105 @@ namespace ModAdvancedGameChanges.Lopital
             return false;
         }
 
+        // Treatments at the bed and prescriptions are started with the assigned doctor, other treatments are left to vanilla.
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(HospitalizationComponent), nameof(HospitalizationComponent.TryToStartScheduledTreatment))]
+        public static bool TryToStartScheduledTreatmentPrefix(HospitalizationComponent __instance, ref bool __result)
+        {
+            if (ViewSettingsPatch.m_enabled && HospitalizedPatientTreatmentHelper.TryToStart(__instance))
+            {
+                __result = true;
+                return false;
+            }
+
+            // allow original method to run
+            return true;
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(HospitalizationComponent), nameof(HospitalizationComponent.TryToStartScheduledExamination))]
+        public static void TryToStartScheduledExaminationPostfix(HospitalizationComponent __instance, bool __result)
+        {
+            if (ViewSettingsPatch.m_enabled && (!__result))
+            {
+                HospitalizedPatientTreatmentHelper.CancelExaminationsOfTreatedPatient(__instance);
+            }
+        }
+
+        // vanilla: the patient is released from observation when the main symptom is treated, other known symptoms are not treated
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(HospitalizationComponent), "IsObservationOver")]
+        public static void IsObservationOverPostfix(HospitalizationComponent __instance, ref bool __result)
+        {
+            if (ViewSettingsPatch.m_enabled && __result
+                && HospitalizedPatientDiagnosisHelper.IsWaitingForVisit(__instance))
+            {
+                // the doctor states the diagnosis or plans treatments first
+                __result = false;
+            }
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(HospitalizationComponent), nameof(HospitalizationComponent.IsHospitalizationOver))]
+        public static bool IsHospitalizationOverPrefix(HospitalizationComponent __instance, ref bool __result)
+        {
+            if (ViewSettingsPatch.m_enabled
+                // vanilla condition of the release, there is nothing to block before it
+                && (DayTime.Instance.RealTimeSecondsToIngameTimeHours(__instance.m_state.m_elapsedHospitalizationTime) > __instance.m_state.m_prescribedHospitalizationTime)
+                && HospitalizedPatientDiagnosisHelper.IsWaitingForVisit(__instance))
+            {
+                __result = false;
+                return false;
+            }
+
+            // allow original method to run
+            return true;
+        }
+
+        // vanilla: the patient is diagnosed at once when any doctor is assigned, wherever the doctor is
+
+        [HarmonyTranspiler]
+        [HarmonyPatch(typeof(HospitalizationComponent), "SelectNextStep")]
+        public static IEnumerable<CodeInstruction> SelectNextStepTranspiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
+        {
+            LocalBuilder step = generator.DeclareLocal(typeof(int));
+            Label continueLabel = generator.DefineLabel();
+
+            CodeMatcher matcher = new CodeMatcher(instructions)
+                .MatchStartForward(new CodeMatch(i => i.Calls(AccessTools.Method(typeof(HospitalizationComponent), nameof(HospitalizationComponent.TryToDiagnose)))))
+                .ThrowIfInvalid("HospitalizationComponent.SelectNextStep: call of TryToDiagnose not found")
+                // the component is already on the stack
+                .SetInstruction(new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(HospitalizationComponentPatch), nameof(SelectDiagnosisStep))))
+                .Advance(1);
+
+            matcher.Instruction.labels.Add(continueLabel);
+
+            // if (step != StepContinue) return step == StepStarted;
+            return matcher
+                .InsertAndAdvance(
+                    new CodeInstruction(OpCodes.Stloc, step),
+                    new CodeInstruction(OpCodes.Ldloc, step),
+                    new CodeInstruction(OpCodes.Brfalse, continueLabel),
+                    new CodeInstruction(OpCodes.Ldloc, step),
+                    new CodeInstruction(OpCodes.Ldc_I4, HospitalizedPatientDiagnosisHelper.StepStarted),
+                    new CodeInstruction(OpCodes.Ceq),
+                    new CodeInstruction(OpCodes.Ret))
+                .InstructionEnumeration();
+        }
+
+        // Replaces the call of TryToDiagnose.
+        public static int SelectDiagnosisStep(HospitalizationComponent hospitalization)
+        {
+            if (ViewSettingsPatch.m_enabled)
+            {
+                return HospitalizedPatientDiagnosisHelper.SelectStep(hospitalization);
+            }
+
+            hospitalization.TryToDiagnose();
+            return HospitalizedPatientDiagnosisHelper.StepContinue;
+        }
+
         // vanilla: patient is transferred to another hospital after 0.5 hour in these states
 
         [HarmonyTranspiler]

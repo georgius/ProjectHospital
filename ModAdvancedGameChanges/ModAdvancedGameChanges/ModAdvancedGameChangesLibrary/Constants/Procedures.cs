@@ -4,6 +4,8 @@
     {
         public static class Mod
         {
+            public const string DoctorDiagnosis = "AGC_DOCTOR_DIAGNOSIS";
+
             public const string JanitorCleaning = "AGC_JANITOR_CLEANING";
 
             public const string LabTestReport = "AGC_LAB_TEST_REPORT";

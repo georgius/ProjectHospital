@@ -4,6 +4,7 @@ The level limit of clinic employees (`AGC_TWEAKABLE_ALLOWED_CLINIC_EMPLOYEES_LEV
 
 | Tweakable | Type | Default | Minimum | Maximum | Description |
 | :-- | :-- | :-- | :-- | :-- | :-- |
+| AGC_TWEAKABLE_DOCTOR_DIAGNOSIS_MINUTES | int | 5 | 1 | 60 | The base time in game minutes of the doctor's talk with a hospitalized patient before the diagnosis is stated, changed by *Diagnosis* skill and efficiency. See [Diagnosis of hospitalized patient](#diagnosis-of-hospitalized-patient). |
 | AGC_TWEAKABLE_DOCTOR_FILLING_REPORT_MINUTES | int | 5 | 1 | | The base time in game minutes for doctor to file a report. See more [Action time calculation](action-time-calculation.md). |
 | AGC_TWEAKABLE_DOCTOR_FILLING_REPORT_SKILL_POINTS | int | 3 | 1 | | The skill points to be added to doctor's main qualification skill after filing a report. See more [Non-linear skill leveling](non-linear-skill-leveling.md). |
 | AGC_TWEAKABLE_ON_CALL_RESTING_CHANCE_PERCENT | int | 30 | 0 | 100 - AGC_TWEAKABLE_CONSULTANT_READING_CHANCE_PERCENT - AGC_TWEAKABLE_CONSULTANT_PRINTING_CHANCE_PERCENT | The chance in percent that an idle doctor in On-call room, or lab specialist in On-call room of *Radiology* or *Medical laboratories*, or nurse in Nurses station, rests on a sofa when he/she changes idle activity, 0 = never. See [Idle doctors in on-call rooms](#idle-doctors-in-on-call-rooms). |
@@ -11,12 +12,12 @@ The level limit of clinic employees (`AGC_TWEAKABLE_ALLOWED_CLINIC_EMPLOYEES_LEV
 | AGC_TWEAKABLE_ON_CALL_RESTING_NEED_REST_TV | float | 10 | AGC_TWEAKABLE_ON_CALL_RESTING_NEED_REST_SOFA | 100 | The reduction of rest need after resting of an idle doctor, lab specialist or nurse on a sofa in On-call room or Nurses station with TV. |
 
 ## Doctors in on-call rooms
-Hospitalization is not finished in the mod yet. For now, doctors assigned to *On-call room* of any department only do the [rounds](#doctors-rounds). Otherwise they come to work, sit at their desk or [use other equipment of the room](#idle-doctors-in-on-call-rooms), fulfill their needs and go home.
-They do not examine or treat hospitalized patients, do not operate and do not come to collapsed patients. Work already in progress in a saved game is finished.
+Hospitalization is not finished in the mod yet. For now, doctors assigned to *On-call room* of any department only do the [rounds](#doctors-rounds), [state diagnoses](#diagnosis-of-hospitalized-patient) and do [treatments at the bed and prescriptions](#treatment-of-hospitalized-patient). Otherwise they come to work, sit at their desk or [use other equipment of the room](#idle-doctors-in-on-call-rooms), fulfill their needs and go home.
+They do not examine hospitalized patients, do not operate and do not come to collapsed patients. Work already in progress in a saved game is finished.
 Training selected by the player and [trainee exams](trainee-exam.md) (own exam, chief doctor in the committee) still work. The same applies to [nurses in nurse stations](tweakables-nurses.md#nurses-in-nurse-stations), who only admit hospitalized patients, bring them food and check supplies.
 
 Consequences:
-- hospitalized patients are not examined or treated. In the observation room they are transferred to another hospital after the [maximum time](tweakables-patients.md#observation-room),
+- hospitalized patients are not examined, so only patients with a diagnosis or symptoms clear enough for it (or with a known symptom of high priority) are treated. Other patients in the observation room are transferred to another hospital after the [maximum time](tweakables-patients.md#observation-room),
 - patients brought by ambulance stay where the ambulance left them, no nurse moves them to a bed,
 - patients do not collapse, because no nurse is free for the rescue.
 
@@ -31,7 +32,44 @@ The doctor with the lowest number of hospitalized patients is assigned. When the
 When the assigned doctor does not meet these conditions anymore (e.g. the shift or role changed), each of his/her patients gets another doctor in the same way. A running examination, treatment or transport of the patient is finished first. Patients do not return to the previous doctor when he/she is available again.
 The player can select another doctor for the patient, the selection is kept until the selected doctor stops meeting the conditions. When nobody is available, the patient has no doctor until somebody is.
 
-Patients in observation, regular ward and HDU get the doctor after a nurse talked with them and wrote the documentation, see [Admission of hospitalized patient](tweakables-nurses.md#admission-of-hospitalized-patient).
+Patients in observation, regular ward and HDU get the doctor after a nurse talked with them and wrote the documentation, see [Admission of hospitalized patient](tweakables-nurses.md#admission-of-hospitalized-patient). A doctor from the previous place of hospitalization does not stay, unless selected by the player.
+
+### Diagnosis of hospitalized patient
+For a hospitalized patient the diagnosis is stated and treatments are planned only by the assigned doctor at the bed, or by the player. In the vanilla game both happen at any time, wherever the doctor is.
+
+The doctor visits the patient when there is something to decide:
+- the known symptoms are clear enough for the diagnosis (one possible diagnosis is left or the main symptom is known), or
+- a treatment has to be planned: for a known symptom of high priority, for the diagnosis (stated also earlier or by the player), or for another [untreated symptom](#treatment-of-hospitalized-patient).
+
+1. When the patient is [admitted](tweakables-nurses.md#admission-of-hospitalized-patient), the assigned doctor goes to the bed. The doctor must be idle, under the same conditions as for the [treatment](#treatment-of-hospitalized-patient). The patient waits until then.
+2. The doctor talks with the patient. It takes `AGC_TWEAKABLE_DOCTOR_DIAGNOSIS_MINUTES` / skill ratio of *Diagnosis* / efficiency, see [Action time calculation](action-time-calculation.md).
+3. At the end of the talk the doctor states the diagnosis, when symptoms are clear, and gets skill points as in the vanilla game. Then the doctor plans treatments.
+
+- An earlier visit is not enough: whenever a new diagnosis or treatment is needed, the doctor comes again.
+- Planned treatments are then [done](#treatment-of-hospitalized-patient) one after another without another visit. Treatments planned by the player are done without a visit too.
+- Treatments and examinations planned in the clinic stay planned, also the diagnosis. When the doctor has something to add (e.g. a treatment of another symptom), he/she visits the patient first and then does all treatments. When there is nothing to add, the treatments planned in the clinic are done without a visit.
+- The visit ends early when the player takes over the patient or selects another doctor, when nothing is left to decide, or when the doctor can not reach the patient. It is tried again when it is still needed.
+- Patients controlled by the player are diagnosed and their treatments are planned only by the player.
+- Patients brought by ambulance are not diagnosed on arrival. Emergency treatments of high priority symptoms are planned on arrival as in the vanilla game.
+
+### Treatment of hospitalized patient
+The assigned doctor does planned treatments of his/her patients in observation, regular ward, HDU, ICU and trauma center, one after another in the planned order. A patient without a doctor waits until one is assigned.
+
+- **Treatments at the bed** (e.g. bandage, cast, wound closure, injections): the doctor comes to the patient's room, takes equipment from a cabinet, treats the patient in bed and washes hands. All needed equipment has to be free in the patient's room: usually an equipment cabinet and a sink or disinfection. They are not required equipment of a regular ward and HDU, without them these treatments are not done there.
+- **Prescriptions** (medicines, infusions, ...): the doctor writes them at a free mobile workstation in the patient's room or at the computer at own desk, whichever is closer to the doctor at that moment. The doctor sitting at own desk therefore writes them there, the doctor who just treated the patient uses the mobile workstation. All prescriptions planned in a row are written at once.
+- **Recommendations** (rest, diet, exercise, ...): the doctor comes to the bed and tells them to the patient.
+
+The doctor starts when he/she is idle, reading, preparing documents and resting are interrupted. A critical need, planned break, training or trainee exam goes first. A treatment which already started is finished also after the end of shift.
+When the assigned doctor has no skill for any of the planned treatments, another available doctor of the department who has it is assigned (not when the doctor was selected by the player). When there is nobody, the treatment waits.
+
+Hospitalized patients are not examined for now, therefore for patients controlled by the hospital:
+- treatments of a diagnosed patient are planned (during the visit) and done also when examinations are planned (vanilla waits for them),
+- when the main symptom is treated and no known symptom has high priority, the remaining planned examinations are cancelled. Otherwise the patient would never be released.
+
+**Before release.** A diagnosed patient controlled by the hospital is not released until the doctor comes, plans and does treatments of the other known symptoms (vanilla releases the patient from observation as soon as the main symptom is treated). It applies to prescriptions, recommendations and treatments at the bed which a doctor in *On-call room* can do and which belong to the diagnosis. One treatment is planned for each untreated symptom.
+When the patient has no doctor, he/she is released as in the vanilla game. The released patient with prescribed drugs goes to the [pharmacy](pharmacy-behavior.md#patients).
+
+Surgeries, treatments in another room (e.g. rehabilitation, dialysis) and treatments with a nurse or lab specialist are not done yet.
 
 ### Doctor's rounds
 Between 9:00 and 11:00 the doctor visits all his/her patients in regular wards, HDU and ICU once a day, one after another, and plans examinations for them as in the vanilla game: the ones of the department's rounds (e.g. interview, physical examination, temperature) and the ones which can uncover hidden symptoms.

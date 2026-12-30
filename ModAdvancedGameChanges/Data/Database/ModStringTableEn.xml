@@ -496,6 +496,14 @@
 				<Text>admitted by a nurse</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_DOCTOR_DIAGNOSIS_GOING_PATIENT</LocID>
+				<Text>Going to visit patient - {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_DOCTOR_DIAGNOSIS_TALKING_PATIENT</LocID>
+				<Text>Talking with patient - {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_NURSE_ADMISSION_GOING</LocID>
 				<Text>Going to new patient</Text>
 			</GameDBLocalizedString>

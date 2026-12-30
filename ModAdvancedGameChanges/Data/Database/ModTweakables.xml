@@ -554,6 +554,10 @@
 		<Value>3</Value>
 	</GameDBTweakableInt>
 	
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_DOCTOR_DIAGNOSIS_MINUTES">
+		<!-- the base time (in in-game minutes) of doctor's talk with the hospitalized patient before the diagnosis is stated, by diagnosis skill (1 - 60) -->
+		<Value>5</Value>
+	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_DOCTOR_FILLING_REPORT_MINUTES">
 		<Value>5</Value>
 	</GameDBTweakableInt>

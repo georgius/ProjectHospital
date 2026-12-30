@@ -119,36 +119,15 @@ namespace ModAdvancedGameChanges.Lopital
         protected override TileObject FindDesk(Entity employee)
         {
             TileObject desk = base.FindDesk(employee);
-            Room room = MapScriptInterface.Instance.GetRoomAt(this.GetPatient().GetComponent<WalkComponent>());
+            TileObject computer = WorkstationHelper.SelectCloser(
+                employee, MapScriptInterface.Instance.GetRoomAt(this.GetPatient().GetComponent<WalkComponent>()), desk);
 
-            if (room == null)
+            if ((computer != null) && (computer != desk))
             {
-                return desk;
+                employee.GetComponent<UseComponent>().ReserveObject(computer);
             }
 
-            TileObject workstation = MapScriptInterface.Instance.FindClosestFreeObjectWithTag(
-                employee, null, employee.GetComponent<WalkComponent>().GetCurrentTile(), room, Tags.Vanilla.MobileWorkstation, AccessRights.STAFF);
-
-            if (workstation == null)
-            {
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, no free mobile workstation in patient's room, using own desk");
-                return desk;
-            }
-
-            float workstationDistance = ProcedureScriptNurseAdmission.GetDistance(employee, workstation);
-            float deskDistance = (desk != null) ? ProcedureScriptNurseAdmission.GetDistance(employee, desk) : -1f;
-            // negative distance = not accessible
-            bool isCloser = (workstationDistance >= 0f) && ((deskDistance < 0f) || (workstationDistance < deskDistance));
-
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, using {(isCloser ? "mobile workstation" : "own desk")}, distance to mobile workstation {workstationDistance.ToString(CultureInfo.InvariantCulture)}, to own desk {deskDistance.ToString(CultureInfo.InvariantCulture)}");
-
-            if (!isCloser)
-            {
-                return desk;
-            }
-
-            employee.GetComponent<UseComponent>().ReserveObject(workstation);
-            return workstation;
+            return computer;
         }
 
         protected override void UpdateStateBeforeReport(float deltaTime)
@@ -274,14 +253,6 @@ namespace ModAdvancedGameChanges.Lopital
 
             patient.GetComponent<BehaviorPatient>().m_state.m_nurse = null;
             patient.GetComponent<HospitalizationComponent>().SwitchState(HospitalizationState.InBed);
-        }
-
-        private static float GetDistance(Entity employee, TileObject tileObject)
-        {
-            WalkComponent walkComponent = employee.GetComponent<WalkComponent>();
-
-            return GridMap.GetInstance().GetDistance(
-                walkComponent.GetFloorIndex(), walkComponent.GetCurrentTile(), tileObject.GetFloorIndex(), tileObject.m_state.m_position, AccessRights.STAFF);
         }
 
         private static float GetHospitalizationLevel(HospitalizationComponent hospitalization)

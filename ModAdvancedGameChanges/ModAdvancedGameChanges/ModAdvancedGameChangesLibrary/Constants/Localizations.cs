@@ -27,6 +27,12 @@
 
             public static class Scripts
             {
+                public static class DoctorDiagnosis
+                {
+                    public const string AGC_EMPLOYEE_STATE_DOCTOR_DIAGNOSIS_GOING_PATIENT = "AGC_EMPLOYEE_STATE_DOCTOR_DIAGNOSIS_GOING_PATIENT";
+                    public const string AGC_EMPLOYEE_STATE_DOCTOR_DIAGNOSIS_TALKING_PATIENT = "AGC_EMPLOYEE_STATE_DOCTOR_DIAGNOSIS_TALKING_PATIENT";
+                }
+
                 public static class JanitorCleaning
                 {
                     public const string AGC_EMPLOYEE_STATE_JANITOR_SEARCHING = "AGC_EMPLOYEE_STATE_JANITOR_SEARCHING";

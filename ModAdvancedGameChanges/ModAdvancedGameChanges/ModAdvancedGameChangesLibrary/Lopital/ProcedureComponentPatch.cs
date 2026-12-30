@@ -180,6 +180,34 @@ namespace ModAdvancedGameChanges.Lopital
             }
         }
 
+        // vanilla plans treatments of hospitalized patients at any time, wherever the doctor is
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(ProcedureComponent), nameof(ProcedureComponent.PlanAllTreatments))]
+        public static bool PlanAllTreatmentsPrefix(ProcedureComponent __instance, out List<PlannedTreatmentState> __state)
+        {
+            __state = null;
+
+            if (ViewSettingsPatch.m_enabled && HospitalizedPatientTreatmentHelper.IsPlanningBlocked(__instance.m_entity.GetComponent<BehaviorPatient>()))
+            {
+                __state = new List<PlannedTreatmentState>(__instance.m_state.m_procedureQueue.m_plannedTreatmentStates);
+            }
+
+            // allow original method to run, callers need its result
+            return true;
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(ProcedureComponent), nameof(ProcedureComponent.PlanAllTreatments))]
+        public static void PlanAllTreatmentsPostfix(ProcedureComponent __instance, List<PlannedTreatmentState> __state)
+        {
+            if (__state != null)
+            {
+                // the doctor is not with the patient
+                HospitalizedPatientTreatmentHelper.RestorePlanned(__instance.m_state.m_procedureQueue.m_plannedTreatmentStates, __state);
+            }
+        }
+
         [HarmonyPrefix]
         [HarmonyPatch(typeof(ProcedureComponent), nameof(ProcedureComponent.SelectExaminationForMedicalCondition))]
         public static bool SelectExaminationForMedicalConditionPrefix(MedicalCondition medicalCondition, Department department, Room room, bool byPriority, ProcedureComponent __instance, ref GameDBExamination __result)

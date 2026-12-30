@@ -85,7 +85,9 @@ namespace ModAdvancedGameChanges.Lopital
             ProcedureQueue procedureQueue = procedureComponent.m_state.m_procedureQueue;
             int minimumExaminations = 3 + (int)doctor.GetComponent<EmployeeComponent>().GetSkillLevel(Skills.Vanilla.SKILL_DOC_QUALIF_DIAGNOSIS);
 
-            if ((__instance.m_state.m_medicalCondition.GetNumberOfHiddenSymptoms() > 0)
+            // hospitalized patients are never complicated (as in vanilla)
+            if ((!__instance.GetComponent<HospitalizationComponent>().IsHospitalized())
+                && (__instance.m_state.m_medicalCondition.GetNumberOfHiddenSymptoms() > 0)
                 && (procedureQueue.m_finishedExaminations.Count >= minimumExaminations)
                 && (__instance.m_state.m_medicalCondition.m_possibleDiagnoses.Count > 1)
                 && (behaviorDoctor.m_state.m_nextDiagnosticApproach == DiagnosticApproach.RANDOM)
@@ -175,6 +177,31 @@ namespace ModAdvancedGameChanges.Lopital
             }
                 
             return false;
+        }
+
+        // vanilla: patient brought by ambulance with clear symptoms is diagnosed at once, without any doctor
+
+        [HarmonyTranspiler]
+        [HarmonyPatch(typeof(BehaviorPatient), nameof(BehaviorPatient.SetupDeliveredByAmbulance))]
+        public static IEnumerable<CodeInstruction> SetupDeliveredByAmbulanceTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return new CodeMatcher(instructions)
+                .MatchStartForward(new CodeMatch(i => i.Calls(AccessTools.Method(typeof(MedicalCondition), nameof(MedicalCondition.Diagnose)))))
+                .ThrowIfInvalid("BehaviorPatient.SetupDeliveredByAmbulance: call of Diagnose not found")
+                .SetInstruction(new CodeInstruction(System.Reflection.Emit.OpCodes.Call, AccessTools.Method(typeof(BehaviorPatientPatch), nameof(DiagnoseByAmbulance))))
+                .InstructionEnumeration();
+        }
+
+        // Replaces the call of MedicalCondition.Diagnose.
+        public static DiagnosisResult DiagnoseByAmbulance(MedicalCondition medicalCondition, DiagnosticApproach diagnosticApproach, float thresholdOfCertainty, Entity patient, bool forceCorrect)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return medicalCondition.Diagnose(diagnosticApproach, thresholdOfCertainty, patient, forceCorrect);
+            }
+
+            medicalCondition.UpdatePossibleDiagnoses(patient, true);
+            return DiagnosisResult.NONE;
         }
 
         [HarmonyPrefix]
@@ -510,8 +537,9 @@ namespace ModAdvancedGameChanges.Lopital
             GameDBProcedure entry = Database.Instance.GetEntry<GameDBProcedure>(Procedures.Vanilla.Pharmacy);
 
             Department administrativeDepartment = MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.AdministrativeDepartment));
+            // hospitalized patient already paid for the treatment in HospitalizationComponent.SendHome, pay is false
             if (__instance.HasBeenTreated()
-                && pay
+                && (pay || (leavingHospitalizationPatient && PharmacyHelper.NeedsDrugs(__instance)))
                 && PharmacyHelper.IsPharmacyOpen(__instance.m_entity, administrativeDepartment, entry))
             {
                 __instance.GetComponent<ProcedureComponent>().StartProcedure(entry, __instance.m_entity, administrativeDepartment, AccessRights.PATIENT, EquipmentListRules.ONLY_FREE);
@@ -827,6 +855,13 @@ namespace ModAdvancedGameChanges.Lopital
 
             bool hospitalized = __instance.GetComponent<HospitalizationComponent>().IsHospitalized();
             Entity doctor = __instance.m_state.m_doctor.GetEntity();
+
+            if (hospitalized && HospitalizedPatientDiagnosisHelper.IsNeeded(__instance.GetComponent<HospitalizationComponent>()))
+            {
+                // symptoms are clear, the patient waits for the doctor, not for another examination
+                return false;
+            }
+
             ProcedureComponent procedureComponent = __instance.GetComponent<ProcedureComponent>();
             GameDBExamination examination = procedureComponent.SelectExaminationForMedicalCondition(__instance.m_state.m_medicalCondition, __instance.m_state.m_department.GetEntity(), null, true);
 

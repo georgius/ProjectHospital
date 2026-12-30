@@ -91,6 +91,7 @@
             /// </summary>
             public const string MobileWorkstation = "mobile_workstation";
             public const string NurseReception = "nurse_reception";
+            public const string OperatingRoom = "operating_room";
             public const string Printer = "printer";
             /// <summary>
             /// All printers (<see cref="Printer"/> is only the small one).

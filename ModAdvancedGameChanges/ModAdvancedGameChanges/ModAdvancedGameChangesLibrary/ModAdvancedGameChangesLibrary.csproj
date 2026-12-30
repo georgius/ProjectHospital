@@ -61,6 +61,9 @@
     <Compile Include="Constants\Localizations.cs" />
     <Compile Include="Helpers\DepartmentLaboratoriesHelper.cs" />
     <Compile Include="Helpers\DoctorsRoundsHelper.cs" />
+    <Compile Include="Helpers\HospitalizedPatientDiagnosisHelper.cs" />
+    <Compile Include="Helpers\HospitalizedPatientTreatmentHelper.cs" />
+    <Compile Include="Helpers\WorkstationHelper.cs" />
     <Compile Include="Helpers\LaboratoryHelper.cs" />
     <Compile Include="Helpers\LaboratoryVisitorsHelper.cs" />
     <Compile Include="Helpers\LabTestingHelper.cs" />
@@ -166,7 +169,9 @@
     <Compile Include="Lopital\ProcedureScriptStaffLunchPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptLabTestReport.cs" />
     <Compile Include="Lopital\ProcedureScriptPharmacyReport.cs" />
+    <Compile Include="Lopital\ProcedureScriptDoctorDiagnosis.cs" />
     <Compile Include="Lopital\ProcedureScriptNurseAdmission.cs" />
+    <Compile Include="Lopital\ProcedureScriptTreatmentReceiptPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptNurseFoodDelivery.cs" />
     <Compile Include="Lopital\ProcedureScriptReceptionRegistration.cs" />
     <Compile Include="Lopital\ProcedureScriptRadiologyReport.cs" />

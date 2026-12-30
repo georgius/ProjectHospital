@@ -154,7 +154,7 @@ The trauma center is only for patients brought by ambulance and for collapsed pa
 
 Other steps in and after the observation room are the same as in the vanilla game.
 
-**No staff for now.** Doctors in on-call rooms do not work yet (see [Doctors in on-call rooms](tweakables-doctors.md#doctors-in-on-call-rooms)) and nurses in nurse stations only [admit the patients](tweakables-nurses.md#admission-of-hospitalized-patient) and [bring them food](tweakables-nurses.md#food-for-hospitalized-patients). Patients still go to the observation room, but nobody examines or treats them there, so they stay until the maximum time.
+**No examinations for now.** Doctors in on-call rooms only [treat the patients](tweakables-doctors.md#treatment-of-hospitalized-patient) and nurses in nurse stations only [admit the patients](tweakables-nurses.md#admission-of-hospitalized-patient) and [bring them food](tweakables-nurses.md#food-for-hospitalized-patients). Patients still go to the observation room, but nobody examines them there, so patients without a diagnosis, or whose treatment is not supported yet, stay until the maximum time.
 
 # Treatment of the main symptom
 When the doctor cannot prescribe the treatment of the main symptom (it needs a doctor or an office of another department), the diagnosed patient goes to the department of the diagnosis. Treatments already planned by the first doctor are done there first, then the doctor plans the treatment of the main symptom. When it is not possible even there, the patient is reported as without treatment as in the vanilla game.

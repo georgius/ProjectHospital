@@ -67,7 +67,7 @@ namespace ModAdvancedGameChanges.Helpers
                 return;
             }
 
-            bool visited = ProcedureManager.GetInstance().m_scriptEntities
+            bool visited = HospitalizedPatientDiagnosisHelper.IsRunning(hospitalization.m_entity) || ProcedureManager.GetInstance().m_scriptEntities
                 .OfType<ProcedureScriptControlDoctorsRounds>()
                 .Any(r => (!r.IsIdle()) && (r.GetEquipment(0)?.Owner == hospitalization.m_entity));
 

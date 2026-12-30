@@ -3,6 +3,7 @@ using Lopital;
 using ModAdvancedGameChanges.Constants;
 using ModAdvancedGameChanges.Lopital;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace ModAdvancedGameChanges.Helpers
 {
@@ -30,6 +31,18 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             return (availability == ProcedureSceneAvailability.STAFF_BUSY) && PharmacyHelper.HasPharmacistInHospital(department);
+        }
+
+        /// <summary>
+        /// Checks whether the patient has any prescribed drug to pick up, or a symptom for which a drug is sold in the pharmacy.
+        /// </summary>
+        public static bool NeedsDrugs(BehaviorPatient patient)
+        {
+            return patient.GetComponent<ProcedureComponent>().CheckPharmacyPickUp()
+                || patient.m_state.m_medicalCondition.m_symptoms
+                    .Where(s => s.m_active && (s.m_symptom.Entry?.Treatments != null))
+                    .SelectMany(s => s.m_symptom.Entry.Treatments)
+                    .Any(t => (t.Entry != null) && t.Entry.PharmacyPickup);
         }
 
         /// <summary>

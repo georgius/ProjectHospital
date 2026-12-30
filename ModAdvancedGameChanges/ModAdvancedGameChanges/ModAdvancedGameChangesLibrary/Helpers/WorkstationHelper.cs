@@ -1,0 +1,56 @@
+using GLib;
+using Lopital;
+using ModAdvancedGameChanges.Constants;
+using System.Globalization;
+
+namespace ModAdvancedGameChanges.Helpers
+{
+    /// <summary>
+    /// Computer used by a nurse or doctor for a hospitalized patient: free mobile workstation in the patient's room or own desk, the closer one.
+    /// </summary>
+    public static class WorkstationHelper
+    {
+        /// <summary>
+        /// Finds the closest free mobile workstation in the room, <c>null</c> when there is none.
+        /// </summary>
+        public static TileObject FindFreeMobileWorkstation(Entity employee, Room room)
+        {
+            return (room == null)
+                ? null
+                : MapScriptInterface.Instance.FindClosestFreeObjectWithTag(
+                    employee, null, employee.GetComponent<WalkComponent>().GetCurrentTile(), room, Tags.Vanilla.MobileWorkstation, AccessRights.STAFF);
+        }
+
+        /// <summary>
+        /// Selects the free mobile workstation in the room when it is closer to the employee than own desk, otherwise own desk. Nothing is reserved.
+        /// </summary>
+        /// <param name="ownDesk">Own desk, <c>null</c> when it does not exist or can not be used now.</param>
+        public static TileObject SelectCloser(Entity employee, Room room, TileObject ownDesk)
+        {
+            TileObject workstation = WorkstationHelper.FindFreeMobileWorkstation(employee, room);
+
+            if (workstation == null)
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, no free mobile workstation in patient's room, using own desk");
+                return ownDesk;
+            }
+
+            float workstationDistance = WorkstationHelper.GetDistance(employee, workstation);
+            float deskDistance = (ownDesk != null) ? WorkstationHelper.GetDistance(employee, ownDesk) : -1f;
+            // negative distance = not accessible
+            bool isCloser = (workstationDistance >= 0f) && ((deskDistance < 0f) || (workstationDistance < deskDistance));
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, using {(isCloser ? "mobile workstation" : "own desk")}, distance to mobile workstation {workstationDistance.ToString(CultureInfo.InvariantCulture)}, to own desk {deskDistance.ToString(CultureInfo.InvariantCulture)}");
+
+            return isCloser ? workstation : ownDesk;
+        }
+
+        private static float GetDistance(Entity employee, TileObject tileObject)
+        {
+            WalkComponent walkComponent = employee.GetComponent<WalkComponent>();
+
+            return GridMap.GetInstance().GetDistance(
+                walkComponent.GetFloorIndex(), walkComponent.GetCurrentTile(), tileObject.GetFloorIndex(), tileObject.m_state.m_position, AccessRights.STAFF);
+        }
+    }
+}

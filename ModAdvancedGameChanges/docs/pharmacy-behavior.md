@@ -62,6 +62,7 @@ After each customer who paid, the pharmacist writes a report at his/her own work
 ## Patients
 The patient goes to pharmacy when leaving hospital after being treated and after paying for treatment, if the pharmacy is available (there is a pharmacy with a pharmacist of the current shift in the hospital, the pharmacist can be busy; a pharmacist commuting, going home or in training does not count).
 Otherwise the patient goes home directly.
+The same applies to a treated patient released from hospitalization (e.g. from the observation room), when he/she has a prescribed drug or a symptom for which the pharmacy sells a drug.
 
 - **Restricted drugs** are the drugs prescribed by doctor (planned treatments picked up in pharmacy). The patient pays their prices specified in game files.
 - **Unrestricted drugs** are the drugs picked up in pharmacy for symptoms the patient still has. For each drug, the patient pays its price specified in game files and the drug suppresses the symptoms it treats.
