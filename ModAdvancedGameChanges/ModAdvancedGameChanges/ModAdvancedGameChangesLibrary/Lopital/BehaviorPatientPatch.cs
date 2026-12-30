@@ -31,6 +31,23 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorPatient), nameof(BehaviorPatient.CanCollapse))]
+        public static bool CanCollapsePrefix(ref bool __result)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            // same as vanilla, but the shift change can be over midnight (vanilla IsScheduledActionTime does not support it)
+            __result = (!DayTime.Instance.IsScheduleActive(Database.Instance.GetEntry<GameDBSchedule>(Schedules.Vanilla.SCHEDULE_SHIFT_CHANGE_MORNING)))
+                && (!DayTime.Instance.IsScheduleActive(Database.Instance.GetEntry<GameDBSchedule>(Schedules.Vanilla.SCHEDULE_SHIFT_CHANGE_EVENING)));
+
+            return false;
+        }
+
+        [HarmonyPrefix]
         [HarmonyPatch(typeof(BehaviorPatient), "CheckReception")]
         public static bool CheckReceptionPrefix(BehaviorPatient __instance)
         {

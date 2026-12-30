@@ -99,7 +99,7 @@ It starts when the patient comes to reception or to the waiting room, whatever i
 For a returning patient it starts again in the same way, the time spent at home is not counted and the patient cannot collapse there.
 
 The rest is the same as in vanilla: the patient collapses when there is enough free space nearby and free staff, otherwise he/she keeps waiting and it is tried again.
-Nobody collapses during shift change. When the time runs out during an examination, the patient collapses after returning to the waiting room.
+Nobody collapses during shift change, from half an hour before to half an hour after the start of the day and night shift (also hospitalized patients). When the time runs out during an examination, the patient collapses after returning to the waiting room.
 The collapsed patient leaves the queue and is hospitalized, or taken to another hospital when there is no bed.
 
 The time of patients brought by ambulance is the same as in vanilla.

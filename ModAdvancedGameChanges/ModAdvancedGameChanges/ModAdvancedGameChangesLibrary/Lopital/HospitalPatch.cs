@@ -11,6 +11,11 @@ namespace ModAdvancedGameChanges.Lopital
     [HarmonyPatch(typeof(Hospital))]
     public static class HospitalPatch
     {
+        /// <summary>
+        /// Hours before and after start of the shift, when the shift is changing.
+        /// </summary>
+        private const float ShiftChangeHours = 0.5f;
+
         [HarmonyPrefix]
         [HarmonyPatch(typeof(Hospital), nameof(Hospital.CreateNew))]
         public static bool CreateNewPrefix()
@@ -23,14 +28,14 @@ namespace ModAdvancedGameChanges.Lopital
 
             Debug.Log(System.Reflection.MethodBase.GetCurrentMethod(), $"Patching hospital");
 
+            GameDBSchedule staffDayShift = Database.Instance.GetEntry<GameDBSchedule>(Constants.Schedules.Vanilla.SCHEDULE_OPENING_HOURS_STAFF);
+            GameDBSchedule staffNightShift = Database.Instance.GetEntry<GameDBSchedule>(Constants.Schedules.Vanilla.SCHEDULE_OPENING_HOURS_STAFF_NIGHT);
+            GameDBSchedule staffMorningChange = Database.Instance.GetEntry<GameDBSchedule>(Constants.Schedules.Vanilla.SCHEDULE_SHIFT_CHANGE_MORNING);
+            GameDBSchedule staffEveningChange = Database.Instance.GetEntry<GameDBSchedule>(Constants.Schedules.Vanilla.SCHEDULE_SHIFT_CHANGE_EVENING);
+
             if (ViewSettingsPatch.m_staffShiftsEqual[SettingsManager.Instance.m_viewSettings].m_value)
             {
                 Debug.Log(System.Reflection.MethodBase.GetCurrentMethod(), $"Making staff shifts equal");
-
-                GameDBSchedule staffDayShift = Database.Instance.GetEntry<GameDBSchedule>(Constants.Schedules.Vanilla.SCHEDULE_OPENING_HOURS_STAFF);
-                GameDBSchedule staffNightShift = Database.Instance.GetEntry<GameDBSchedule>(Constants.Schedules.Vanilla.SCHEDULE_OPENING_HOURS_STAFF_NIGHT);
-                GameDBSchedule staffMorningChange = Database.Instance.GetEntry<GameDBSchedule>(Constants.Schedules.Vanilla.SCHEDULE_SHIFT_CHANGE_MORNING);
-                GameDBSchedule staffEveningChange = Database.Instance.GetEntry<GameDBSchedule>(Constants.Schedules.Vanilla.SCHEDULE_SHIFT_CHANGE_EVENING);
 
                 // we need that staff day shift starts at least at 3h and at most 20h
                 // each shift will be 12h
@@ -43,11 +48,12 @@ namespace ModAdvancedGameChanges.Lopital
 
                 HospitalPatch.SetScheduleTimes(staffDayShift, staffDayShiftStart, staffDayShiftEnd);
                 HospitalPatch.SetScheduleTimes(staffNightShift, staffDayShiftEnd, staffDayShiftStart);
-
-                // morning and evening shift change should be 0.5 hour around shuft start time
-                HospitalPatch.SetScheduleTimes(staffMorningChange, staffDayShift.StartTime - 0.5f, staffDayShift.StartTime + 0.5f);
-                HospitalPatch.SetScheduleTimes(staffEveningChange, staffNightShift.StartTime - 0.5f, staffNightShift.StartTime + 0.5f);
             }
+
+            // patients cannot collapse from 0.5 hour before to 0.5 hour after shift change (see BehaviorPatient.CanCollapse),
+            // vanilla times do not match start of shifts
+            HospitalPatch.SetShiftChangeTimes(staffMorningChange, staffDayShift);
+            HospitalPatch.SetShiftChangeTimes(staffEveningChange, staffNightShift);
 
             return true;
         }
@@ -173,6 +179,15 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             return true;
+        }
+
+        private static void SetShiftChangeTimes(GameDBSchedule shiftChange, GameDBSchedule shift)
+        {
+            // the time can be over midnight, then start time is higher than end time
+            HospitalPatch.SetScheduleTimes(
+                shiftChange,
+                UnityEngine.Mathf.Repeat(shift.StartTime - HospitalPatch.ShiftChangeHours, 24f),
+                UnityEngine.Mathf.Repeat(shift.StartTime + HospitalPatch.ShiftChangeHours, 24f));
         }
 
         private static void SetScheduleTimes(GameDBSchedule schedule, float startTime, float endTime)
