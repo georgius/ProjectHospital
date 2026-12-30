@@ -10,6 +10,8 @@
 
             public const string NurseAdmission = "AGC_NURSE_ADMISSION";
 
+            public const string NurseFoodDelivery = "AGC_NURSE_FOOD_DELIVERY";
+
             public const string PharmacyReport = "AGC_PHARMACY_REPORT";
 
             public const string RadiologyReport = "AGC_RADIOLOGY_REPORT";

@@ -14,13 +14,14 @@ The nurses' free time and lunch are described in [Needs fulfilling](needs-fulfil
 | AGC_TWEAKABLE_NURSE_ADMISSION_TALK_SKILL_POINTS | int | 3 | 0 | 50 | The skill points to be added to SKILL_NURSE_QUALIF_PATIENT_CARE (*Patient care*) skill for each finished talk with an admitted patient, 0 = no points. |
 | AGC_TWEAKABLE_NURSE_ADMISSION_DOCUMENTATION_MINUTES | int | 3 | 1 | 60 | The base time in game minutes for writing the documentation after the talk, changed by *Documentation* skill and efficiency. See [Action time calculation](action-time-calculation.md). |
 | AGC_TWEAKABLE_NURSE_ADMISSION_DOCUMENTATION_SKILL_POINTS | int | 3 | 0 | 50 | The skill points to be added to SKILL_NURSE_QUALIF_DOCUMENTATION (*Documentation*) skill for each finished documentation of an admitted patient, without experience points, 0 = no points. |
+| AGC_TWEAKABLE_NURSE_FOOD_DELIVERY_SKILL_POINTS | int | 2 | 0 | 50 | The skill points to be added to SKILL_NURSE_QUALIF_PATIENT_CARE (*Patient care*) skill for each patient who got food, 0 = no points. See [Food for hospitalized patients](#food-for-hospitalized-patients). |
 | AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_INTERVAL_HOURS | int | 4 | 0 | 12 | The interval in hours of checking supplies in *Nurses station* by one nurse, starting at the start of the shift, 0 = never. See [Supply check](#supply-check). |
 | AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_RECORD_MINUTES | int | 2 | 1 | 60 | The base time in game minutes for writing the record after the supply check, changed by *Documentation* skill and efficiency. See [Action time calculation](action-time-calculation.md). |
 | AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_DOCUMENTATION_SKILL_POINTS | int | 3 | 0 | 50 | The skill points to be added to SKILL_NURSE_QUALIF_DOCUMENTATION (*Documentation*) skill for each finished supply check, without experience points, 0 = no points. |
 | AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_OPTIONAL_DOCUMENTATION_SKILL_POINTS | int | 2 | 0 | 50 | The additional *Documentation* skill points for each kind of optional furniture (scrubs shelf, warming cabinet) checked, 0 = no points. |
 
 ## Nurses in nurse stations
-For now, nurses assigned to *Nurses station* of any department only [admit hospitalized patients](#admission-of-hospitalized-patient) and [check supplies](#supply-check). Otherwise they come to work, sit at their desk or use other equipment of the room, fulfill their needs and go home. They do not move patients, assist in surgeries or come to collapsed patients.
+For now, nurses assigned to *Nurses station* of any department only [admit hospitalized patients](#admission-of-hospitalized-patient), [bring them food](#food-for-hospitalized-patients) and [check supplies](#supply-check). Otherwise they come to work, sit at their desk or use other equipment of the room, fulfill their needs and go home. They do not move patients, assist in surgeries or come to collapsed patients.
 See [Doctors in on-call rooms](tweakables-doctors.md#doctors-in-on-call-rooms) for details and consequences. Receptionists are not affected.
 
 An idle nurse reads books (with small skill and experience points), prints documents and rests on a sofa or watches TV (with a small reduction of rest need), in the same way and with the same tweakables as [idle doctors in on-call rooms](tweakables-doctors.md#idle-doctors-in-on-call-rooms).
@@ -42,6 +43,24 @@ The nurse with the lowest level ([virtual levels](non-linear-employee-leveling.m
 - The nurse's critical needs are fulfilled after the documentation.
 - When the admission is interrupted (e.g. the patient is transferred to another hospital), nothing is finished; a patient who stays is admitted again from the start.
 - Patients without diagnosis, treatment or working ward, whose hospitalization is blocked, do not wait for the nurse.
+
+### Food for hospitalized patients
+Nurses bring breakfast (8:00 - 9:00), lunch (12:00 - 13:00) and dinner (18:00 - 19:00) to patients in the observation room, regular wards and HDU. When no nurse is free in this time (e.g. all of them have a break), the food is delivered up to 2 hours later, but not after 20:00 (dinner):
+1. The nurse takes a *Meal tray* in his/her own *Nurses station* and pushes it. It is optional equipment of the room, without it nobody brings food.
+2. The nurse goes to the closest patient of the department without food, leaves the tray near the bed (when there is a free tile in the room) and puts the food on the cabinet at the bed. Then the nurse takes the tray and goes to the next patient. The nurse gets `AGC_TWEAKABLE_NURSE_FOOD_DELIVERY_SKILL_POINTS` to *Patient care* skill for each patient.
+3. The patient eats in bed, when he/she has nothing else to do. It takes `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_EATING_TIME_MINUTES` (as [lunch of employees](needs-fulfilling.md), about 2 minutes in vanilla), examinations and treatments wait meanwhile. The food is on the cabinet until it is eaten. Food of a patient who is just elsewhere (toilet, vending machine, examination) waits on the cabinet.
+4. At the end of the round the nurse returns the tray to its place.
+
+One tray is used by one nurse at a time, until the nurse finishes the round. The number of meal trays is therefore the maximum number of nurses from the *Nurses station* who deliver food at once.
+The conditions and the selection of the nurse are the same as for the [admission](#admission-of-hospitalized-patient): *Patient care* role, the lowest level first, then the lowest experience.
+
+- The round ends when all patients have food, the meal time (with the 2 hours for late delivery) or the shift is over, the nurse has a critical need or should go to training, or a new patient waits for admission and no other nurse is free. The remaining patients get food from another nurse, or later from the same one.
+- While any patient waits for food, nurses with *Patient care* role and a free *Meal tray* in their *Nurses station* fulfill only critical needs (at least `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`). Other needs, planned breaks and own lunch are postponed. It starts 30 minutes before the meal, but nurses can still go to the toilet until the meal starts. A need or break which has already started is finished.
+- When the delivery is interrupted, the tray is back at its place at once. When something was built there meanwhile, the closest free tile is used.
+- The admission has priority: no round starts while a patient waits for it, and a patient who is not admitted yet gets food after the admission.
+- Food which was not eaten is taken away 5 minutes before the next meal, so the patient gets the next one (in vanilla such patient gets no more food that day).
+- Patients whose hospitalization is blocked (without diagnosis, treatment or working ward) get food, but they do not eat it.
+- Patients in the trauma center and intensive care unit get no food, as in vanilla.
 
 ### Supply check
 One nurse of each *Nurses station* checks supplies at the start of the shift and then every `AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_INTERVAL_HOURS` hours, but not in the last 2 hours of the shift:

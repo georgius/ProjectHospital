@@ -83,6 +83,10 @@
             public const string LunchRoom = "lunch_room";
             public const string MealCounter = "ui_meal_counter";
             /// <summary>
+            /// Meal tray in nurse station, the source of food for hospitalized patients.
+            /// </summary>
+            public const string MealTray = "lunch_cart";
+            /// <summary>
             /// Computer on wheels, used standing, without a chair.
             /// </summary>
             public const string MobileWorkstation = "mobile_workstation";
@@ -92,6 +96,10 @@
             /// All printers (<see cref="Printer"/> is only the small one).
             /// </summary>
             public const string PrinterUse = "printer_use";
+            /// <summary>
+            /// Rooms, in which hospitalized patients get food: observation room, ward, HDU.
+            /// </summary>
+            public const string PatientLunch = "patient_lunch";
             public const string PathologyViewer = "ui_pathology_viewer";
             public const string Queue = "queue";
             public const string QueueMonitor = "queue_next";

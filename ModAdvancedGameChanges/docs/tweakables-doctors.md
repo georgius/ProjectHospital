@@ -13,7 +13,7 @@ The level limit of clinic employees (`AGC_TWEAKABLE_ALLOWED_CLINIC_EMPLOYEES_LEV
 ## Doctors in on-call rooms
 Hospitalization is not finished in the mod yet. For now, doctors assigned to *On-call room* of any department do no medical work: they come to work, sit at their desk or [use other equipment of the room](#idle-doctors-in-on-call-rooms), fulfill their needs and go home.
 They do not examine or treat hospitalized patients, do not operate and do not come to collapsed patients. Work already in progress in a saved game is finished.
-Training selected by the player and [trainee exams](trainee-exam.md) (own exam, chief doctor in the committee) still work. The same applies to [nurses in nurse stations](tweakables-nurses.md#nurses-in-nurse-stations), who only admit hospitalized patients.
+Training selected by the player and [trainee exams](trainee-exam.md) (own exam, chief doctor in the committee) still work. The same applies to [nurses in nurse stations](tweakables-nurses.md#nurses-in-nurse-stations), who only admit hospitalized patients, bring them food and check supplies.
 
 Consequences:
 - hospitalized patients are not examined or treated. In the observation room they are transferred to another hospital after the [maximum time](tweakables-patients.md#observation-room),

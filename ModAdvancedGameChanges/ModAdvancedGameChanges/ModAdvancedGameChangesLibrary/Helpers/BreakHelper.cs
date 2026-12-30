@@ -56,6 +56,12 @@ namespace ModAdvancedGameChanges.Helpers
                 return false;
             }
 
+            if (NurseFoodDeliveryHelper.ShouldPostponeNeed(employee, null))
+            {
+                // the break is taken after the meal of patients
+                return false;
+            }
+
             float restNeed = employee.GetComponent<MoodComponent>().GetNeed(Needs.Vanilla.Rest)?.m_currentValue ?? 0f;
 
             if (restNeed < Tweakable.Mod.NeedRestBreaksMinimumNeed())

@@ -145,6 +145,7 @@ Each employee without *Hard worker* perk has `AGC_TWEAKABLE_NEED_REST_BREAKS` br
 - When a break is due, the employee finishes the current work (e.g. the patient) and is not free for the next one. Other needs are fulfilled first.
 - The break is skipped when the rest need is below `AGC_TWEAKABLE_NEED_REST_BREAKS_MINIMUM_NEED` (default 20) at that time, e.g. soon after lunch. The next break is not affected.
 - A missed break is taken later, but two breaks are never taken one after another.
+- Nurses in nurse stations postpone breaks and needs which are not critical, while [patients wait for food](tweakables-nurses.md#food-for-hospitalized-patients).
 - Rest because of critical rest need replaces a planned break which is close to it. Lunch does not replace a break.
 - Taken breaks are not saved. After loading a saved game, breaks which should have already started are skipped.
 

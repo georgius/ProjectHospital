@@ -98,6 +98,8 @@
     <Compile Include="Helpers\RadiologyOnCallRoomHelper.cs" />
     <Compile Include="Helpers\RadiologyReportHelper.cs" />
     <Compile Include="Helpers\NurseAdmissionHelper.cs" />
+    <Compile Include="Helpers\MealTrayHelper.cs" />
+    <Compile Include="Helpers\NurseFoodDeliveryHelper.cs" />
     <Compile Include="Helpers\ReceptionRegistrationHelper.cs" />
     <Compile Include="Helpers\ReportHelper.cs" />
     <Compile Include="Helpers\RadiologyVisitorsHelper.cs" />
@@ -163,6 +165,7 @@
     <Compile Include="Lopital\ProcedureScriptLabTestReport.cs" />
     <Compile Include="Lopital\ProcedureScriptPharmacyReport.cs" />
     <Compile Include="Lopital\ProcedureScriptNurseAdmission.cs" />
+    <Compile Include="Lopital\ProcedureScriptNurseFoodDelivery.cs" />
     <Compile Include="Lopital\ProcedureScriptReceptionRegistration.cs" />
     <Compile Include="Lopital\ProcedureScriptRadiologyReport.cs" />
     <Compile Include="Lopital\ProcedureScriptReport.cs" />

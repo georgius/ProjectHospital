@@ -532,6 +532,18 @@
 				<Text>Hospitalized, waiting for documentation</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_NURSE_FOOD_DELIVERY</LocID>
+				<Text>Delivering food</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_NURSE_FOOD_DELIVERY_TAKING</LocID>
+				<Text>Taking food for patients</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_NURSE_FOOD_DELIVERY_PATIENT</LocID>
+				<Text>Delivering food - {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_NURSE_SUPPLY_CHECK</LocID>
 				<Text>Checking supplies</Text>
 			</GameDBLocalizedString>

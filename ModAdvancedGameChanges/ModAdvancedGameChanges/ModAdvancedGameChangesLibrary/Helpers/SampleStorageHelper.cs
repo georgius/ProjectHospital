@@ -351,7 +351,7 @@ namespace ModAdvancedGameChanges.Helpers
             return first.m_state.m_gameDBObject.Entry == second.m_state.m_gameDBObject.Entry;
         }
 
-        private static bool IsOnMap(TileObject tileObject)
+        public static bool IsOnMap(TileObject tileObject)
         {
             Vector2i position = tileObject.m_state.m_position;
             TileObjects tile = Hospital.Instance.m_floors[tileObject.GetFloorIndex()].m_tileObjects[position.m_x, position.m_y];

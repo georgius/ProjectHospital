@@ -367,6 +367,10 @@
 		<!-- the documentation skill points of nurse for each documentation of the admitted patient (0 - 50, 0 - no points) -->
 		<Value>3</Value>
 	</GameDBTweakableInt>
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_NURSE_FOOD_DELIVERY_SKILL_POINTS">
+		<!-- the patient care skill points of nurse for each patient who got food (0 - 50, 0 - no points) -->
+		<Value>2</Value>
+	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_INTERVAL_HOURS">
 		<!-- the interval in hours of checking supplies by one nurse in nurse station, the first check is at the start of the shift (0 - 12, 0 - never) -->
 		<Value>4</Value>

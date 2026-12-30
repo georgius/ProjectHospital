@@ -26,6 +26,7 @@ namespace ModAdvancedGameChanges.Lopital
 
             if (deltaTime > 0f)
             {
+                NurseFoodDeliveryHelper.Update(__instance);
                 ObservationHelper.UpdateStay(__instance, deltaTime);
             }
 
@@ -89,6 +90,45 @@ namespace ModAdvancedGameChanges.Lopital
         public static IEnumerable<CodeInstruction> UpdateStateUnclearDiagnoseTranspiler(IEnumerable<CodeInstruction> instructions)
         {
             return HospitalizationComponentPatch.ReplaceBlockedPatientLimit(instructions, "UpdateStateUnclearDiagnose");
+        }
+
+        // vanilla: patient eats only 5 seconds, so the food is almost not visible on the bedside cabinet
+
+        [HarmonyTranspiler]
+        [HarmonyPatch(typeof(HospitalizationComponent), "UpdateStateEating")]
+        public static IEnumerable<CodeInstruction> UpdateStateEatingTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return new CodeMatcher(instructions)
+                .MatchStartForward(new CodeMatch(OpCodes.Ldc_R4, NurseFoodDeliveryHelper.VanillaEatingTime))
+                .ThrowIfInvalid("HospitalizationComponent.UpdateStateEating: 5 seconds limit not found")
+                .SetInstruction(new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(HospitalizationComponentPatch), nameof(GetEatingTime))))
+                .InstructionEnumeration();
+        }
+
+        // vanilla: eaten meal is forgotten right after the end of the meal time, the patient would get it again in the time of late delivery
+
+        [HarmonyTranspiler]
+        [HarmonyPatch(typeof(HospitalizationComponent), "UpdateStateInBed")]
+        public static IEnumerable<CodeInstruction> UpdateStateInBedTranspiler(IEnumerable<CodeInstruction> instructions)
+        {
+            return new CodeMatcher(instructions)
+                .MatchEndForward(new CodeMatch(OpCodes.Ldfld, AccessTools.Field(typeof(HospitalizationComponentPersistentData), nameof(HospitalizationComponentPersistentData.m_lunchEaten))))
+                .ThrowIfInvalid("HospitalizationComponent.UpdateStateInBed: check of eaten meal not found")
+                .Advance(1)
+                .Insert(new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(HospitalizationComponentPatch), nameof(ShouldForgetMeal))))
+                .InstructionEnumeration();
+        }
+
+        // The meal is forgotten in NurseFoodDeliveryHelper before the next one.
+        public static bool ShouldForgetMeal(bool eaten)
+        {
+            return eaten && (!ViewSettingsPatch.m_enabled);
+        }
+
+        // Replaces constant 5 in the patched method.
+        public static float GetEatingTime()
+        {
+            return ViewSettingsPatch.m_enabled ? NurseFoodDeliveryHelper.GetEatingTime() : NurseFoodDeliveryHelper.VanillaEatingTime;
         }
 
         private static IEnumerable<CodeInstruction> ReplaceBlockedPatientLimit(IEnumerable<CodeInstruction> instructions, string methodName)

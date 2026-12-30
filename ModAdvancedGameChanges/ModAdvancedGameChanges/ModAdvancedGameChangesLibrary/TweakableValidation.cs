@@ -559,6 +559,15 @@ namespace ModAdvancedGameChanges
 
             new TweakableValidation(() =>
             {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_NURSE_FOOD_DELIVERY_SKILL_POINTS);
+                if ((value.Value < 0) || (value.Value > 50))
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_NURSE_FOOD_DELIVERY_SKILL_POINTS}' must be between 0 and 50.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
                 var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_INTERVAL_HOURS);
                 if ((value.Value < 0) || (value.Value > 12))
                 {

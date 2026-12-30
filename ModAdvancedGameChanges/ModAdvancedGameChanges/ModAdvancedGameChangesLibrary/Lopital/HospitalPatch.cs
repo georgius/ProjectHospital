@@ -207,6 +207,16 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         [HarmonyPostfix]
+        [HarmonyPatch(typeof(Hospital), nameof(Hospital.Validate))]
+        public static void ValidatePostfix()
+        {
+            if (ViewSettingsPatch.m_enabled)
+            {
+                MealTrayHelper.ReturnAbandonedTrays();
+            }
+        }
+
+        [HarmonyPostfix]
         [HarmonyPatch(typeof(Hospital), nameof(Hospital.OnDayStart))]
         public static void OnDayStartPostfix()
         {

@@ -13,6 +13,38 @@ namespace ModAdvancedGameChanges.Lopital
     [HarmonyPatch(typeof(BehaviorNurse))]
     public static class BehaviorNursePatch
     {
+        // nurse with a meal tray walks as a janitor with the cart, vanilla nurse can push only stretchers and wheelchairs
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(BehaviorNurse), nameof(BehaviorNurse.GetSpecificAnimation))]
+        public static void GetSpecificAnimationPostfix(string animationID, BehaviorNurse __instance, ref string __result)
+        {
+            if (ViewSettingsPatch.m_enabled && (animationID == Animations.Vanilla.Walk) && MealTrayHelper.IsPushingTray(__instance))
+            {
+                __result = Animations.Vanilla.WalkPushCart;
+            }
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(BehaviorNurse), nameof(BehaviorNurse.GetDoorOpeningDistance))]
+        public static void GetDoorOpeningDistancePostfix(BehaviorNurse __instance, ref int __result)
+        {
+            if (ViewSettingsPatch.m_enabled && (__result < 2) && MealTrayHelper.IsPushingTray(__instance))
+            {
+                __result = 2;
+            }
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(BehaviorNurse), nameof(BehaviorNurse.GetLookAheadDistance))]
+        public static void GetLookAheadDistancePostfix(BehaviorNurse __instance, ref int __result)
+        {
+            if (ViewSettingsPatch.m_enabled && (__result < 2) && MealTrayHelper.IsPushingTray(__instance))
+            {
+                __result = 2;
+            }
+        }
+
         [HarmonyPrefix]
         [HarmonyPatch(typeof(BehaviorNurse), nameof(BehaviorNurse.CancelBrowsing))]
         public static bool CancelBrowsingPrefix(BehaviorNurse __instance)
@@ -799,6 +831,11 @@ namespace ModAdvancedGameChanges.Lopital
                         && (need.m_currentValue <= Tweakable.Mod.FulfillNeedsThresholdCritical()))
                     {
                         // skip rest, employees rest in planned breaks (hard worker does not have them)
+                        continue;
+                    }
+                    else if (NurseFoodDeliveryHelper.ShouldPostponeNeed(instance.m_entity, need))
+                    {
+                        // patients wait for food, only critical needs are fulfilled
                         continue;
                     }
                     else if (NeedsHelper.IsWaitingForLunch(instance.m_entity, need))

@@ -60,6 +60,13 @@
                     public const string AGC_EMPLOYEE_STATE_NURSE_ADMISSION_DOCUMENTATION_PATIENT = "AGC_EMPLOYEE_STATE_NURSE_ADMISSION_DOCUMENTATION_PATIENT";
                 }
 
+                public static class NurseFoodDelivery
+                {
+                    public const string AGC_EMPLOYEE_STATE_NURSE_FOOD_DELIVERY = "AGC_EMPLOYEE_STATE_NURSE_FOOD_DELIVERY";
+                    public const string AGC_EMPLOYEE_STATE_NURSE_FOOD_DELIVERY_TAKING = "AGC_EMPLOYEE_STATE_NURSE_FOOD_DELIVERY_TAKING";
+                    public const string AGC_EMPLOYEE_STATE_NURSE_FOOD_DELIVERY_PATIENT = "AGC_EMPLOYEE_STATE_NURSE_FOOD_DELIVERY_PATIENT";
+                }
+
                 public static class ReceptionRegistration
                 {
                     public const string AGC_EMPLOYEE_STATE_RECEPTION_REGISTRATION = "AGC_EMPLOYEE_STATE_RECEPTION_REGISTRATION";

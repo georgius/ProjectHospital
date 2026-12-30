@@ -14,6 +14,11 @@
 		<StaffSelectionRules>IGNORE</StaffSelectionRules>
     </GameDBProcedure>
 
+	<GameDBProcedure ID="AGC_NURSE_FOOD_DELIVERY">
+        <ProcedureScript>ProcedureScriptNurseFoodDelivery</ProcedureScript>
+		<StaffSelectionRules>IGNORE</StaffSelectionRules>
+    </GameDBProcedure>
+
 	<GameDBProcedure ID="AGC_PHARMACY_REPORT">
         <ProcedureScript>ProcedureScriptPharmacyReport</ProcedureScript>
 		<StaffSelectionRules>IGNORE</StaffSelectionRules>

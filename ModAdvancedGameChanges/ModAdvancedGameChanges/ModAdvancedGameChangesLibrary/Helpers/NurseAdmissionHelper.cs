@@ -2,6 +2,7 @@ using GLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
 using ModAdvancedGameChanges.Lopital;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -58,22 +59,12 @@ namespace ModAdvancedGameChanges.Helpers
                 return;
             }
 
-            BehaviorPatient patient = hospitalization.m_entity.GetComponent<BehaviorPatient>();
-
-            // the game checks the patient (broken bed, death, transfer, ...) at least once before the nurse is called, there is no time in the state until then
-            if ((!hospitalization.IsFree())
-                || (hospitalization.m_state.m_timeInState <= 0f)
-                || (!NurseAdmissionHelper.IsNeeded(hospitalization))
-                || NurseAdmissionHelper.IsLeaving(patient)
-                || (patient.GetDepartment() == null)
-                || (hospitalization.m_state.m_bed.GetEntity() == null)
-                || (!hospitalization.IsInOwnBed())
-                || hospitalization.m_entity.GetComponent<ProcedureComponent>().IsBusy()
-                || (NurseAdmissionHelper.GetAdmission(hospitalization.m_entity) != null))
+            if (!NurseAdmissionHelper.IsWaiting(hospitalization))
             {
                 return;
             }
 
+            BehaviorPatient patient = hospitalization.m_entity.GetComponent<BehaviorPatient>();
             Entity nurse = NurseAdmissionHelper.FindNurse(patient.GetDepartment());
 
             if (nurse == null)
@@ -92,6 +83,43 @@ namespace ModAdvancedGameChanges.Helpers
             procedureComponent.StartProcedure(procedure, nurse, patient.GetDepartment(), AccessRights.STAFF, EquipmentListRules.ONLY_FREE);
 
             (procedureComponent.m_state.m_currentProcedureScript.GetEntity() as ProcedureScriptNurseAdmission).Reserve(hospitalization.m_entity);
+        }
+
+        /// <summary>
+        /// Checks whether any patient of the department waits for a nurse and the admission is not running yet.
+        /// </summary>
+        public static bool IsAnyPatientWaiting(Department department)
+        {
+            return department.m_departmentPersistentData.m_patients
+                .Select(p => p.GetEntity()?.GetComponent<HospitalizationComponent>())
+                .Any(h => (h != null) && NurseAdmissionHelper.IsWaiting(h));
+        }
+
+        /// <summary>
+        /// Checks whether any nurse of nurse station is free for admission.
+        /// </summary>
+        public static bool IsAnyNurseAvailable(Department department)
+        {
+            return department.m_departmentPersistentData.m_nurses.Any(n => NurseAdmissionHelper.IsAvailable(n.GetEntity()));
+        }
+
+        /// <summary>
+        /// Checks whether the patient lies in bed and the admission can start.
+        /// </summary>
+        private static bool IsWaiting(HospitalizationComponent hospitalization)
+        {
+            BehaviorPatient patient = hospitalization.m_entity.GetComponent<BehaviorPatient>();
+
+            // the game checks the patient (broken bed, death, transfer, ...) at least once before the nurse is called, there is no time in the state until then
+            return hospitalization.IsFree()
+                && (hospitalization.m_state.m_timeInState > 0f)
+                && NurseAdmissionHelper.IsNeeded(hospitalization)
+                && (!NurseAdmissionHelper.IsLeaving(patient))
+                && (patient.GetDepartment() != null)
+                && (hospitalization.m_state.m_bed.GetEntity() != null)
+                && hospitalization.IsInOwnBed()
+                && (!hospitalization.m_entity.GetComponent<ProcedureComponent>().IsBusy())
+                && (NurseAdmissionHelper.GetAdmission(hospitalization.m_entity) == null);
         }
 
         /// <summary>
@@ -158,11 +186,12 @@ namespace ModAdvancedGameChanges.Helpers
         /// <summary>
         /// Finds a free nurse of nurse station with the lowest level (virtual levels included), then with the lowest experience, then a random one.
         /// </summary>
-        private static Entity FindNurse(Department department)
+        /// <param name="condition">Additional condition for the nurse, not required.</param>
+        public static Entity FindNurse(Department department, Func<Entity, bool> condition = null)
         {
             List<Entity> nurses = department.m_departmentPersistentData.m_nurses
                 .Select(n => n.GetEntity())
-                .Where(n => NurseAdmissionHelper.IsAvailable(n))
+                .Where(n => NurseAdmissionHelper.IsAvailable(n) && ((condition == null) || condition(n)))
                 .ToList();
 
             if (nurses.Count == 0)

@@ -477,6 +477,11 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_NURSE_ADMISSION_DOCUMENTATION_SKILL_POINTS).Value;
             }
 
+            public static int NurseFoodDeliverySkillPoints()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_NURSE_FOOD_DELIVERY_SKILL_POINTS).Value;
+            }
+
             public static int NurseReceptionRegistrationMinutes()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_NURSE_RECEPTION_REGISTRATION_MINUTES).Value;

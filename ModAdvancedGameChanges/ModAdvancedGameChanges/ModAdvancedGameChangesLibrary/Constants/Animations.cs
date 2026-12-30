@@ -25,7 +25,9 @@
             public const string SitTypeIdle = "sit_type_idle";
             public const string SitTypeOut = "sit_type_out";
 
+            public const string Walk = "walk";
             public const string WalkHoldPhone = "walk_hold_phone";
+            public const string WalkPushCart = "walk_push_cart";
         }
     }
 }

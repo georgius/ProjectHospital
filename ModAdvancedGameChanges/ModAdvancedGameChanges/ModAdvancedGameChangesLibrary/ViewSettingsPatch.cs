@@ -151,6 +151,7 @@ namespace ModAdvancedGameChanges
             {
                 ViewSettingsPatch.FixSchedules();
                 ViewSettingsPatch.FixVendingMachines();
+                MealTrayHelper.AllowPushing();
                 ViewSettingsPatch.RemoveAudiometersFromClinicOffices();
                 DepartmentLaboratoriesHelper.RemoveWaitingRoom();
                 DepartmentLaboratoriesHelper.MoveLabSpecialistsToOnCallRoom();
