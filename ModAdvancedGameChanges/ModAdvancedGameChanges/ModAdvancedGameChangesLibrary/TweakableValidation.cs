@@ -833,6 +833,34 @@ namespace ModAdvancedGameChanges
 
             new TweakableValidation(() =>
             {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_ON_CALL_RESTING_CHANCE_PERCENT);
+                int maximum = 100 - Tweakable.Mod.ConsultantReadingChancePercent() - Tweakable.Mod.ConsultantPrintingChancePercent();
+                if ((value.Value < 0) || (value.Value > maximum))
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_ON_CALL_RESTING_CHANCE_PERCENT}' must be between 0 and {maximum.ToString(CultureInfo.InvariantCulture)} (100 minus chances of reading and printing).");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_ON_CALL_RESTING_NEED_REST_SOFA);
+                if ((value.Value < 0f) || (value.Value > 100f))
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_ON_CALL_RESTING_NEED_REST_SOFA}' must be between 0 and 100.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_ON_CALL_RESTING_NEED_REST_TV);
+                if ((value.Value < Tweakable.Mod.OnCallRestingNeedRestSofa()) || (value.Value > 100f))
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_ON_CALL_RESTING_NEED_REST_TV}' must be between {Tweakable.Mod.OnCallRestingNeedRestSofa().ToString(CultureInfo.InvariantCulture)} ('{Tweakables.Mod.AGC_TWEAKABLE_ON_CALL_RESTING_NEED_REST_SOFA}') and 100.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
                 var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS);
                 if (value.Value < 0)
                 {

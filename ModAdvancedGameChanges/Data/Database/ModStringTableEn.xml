@@ -484,6 +484,14 @@
 				<Text>Preparing and printing documents</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_ON_CALL_RESTING</LocID>
+				<Text>Resting on a sofa</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_ON_CALL_WATCHING_TV</LocID>
+				<Text>Watching TV</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_CONSULTATION_PRINTING</LocID>
 				<Text>Consultation: printing materials</Text>
 			</GameDBLocalizedString>

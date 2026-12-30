@@ -9,9 +9,10 @@ namespace ModAdvancedGameChanges.Helpers
 {
     /// <summary>
     /// Activities of idle employees (doctors, nurses, lab specialists, janitors) in the Consultant room
-    /// and of idle lab specialists in on-call rooms of radiology and medical laboratories:
+    /// and of idle lab specialists in on-call rooms of radiology and medical laboratories and doctors in on-call rooms:
     /// - reading: takes a book from a bookcase (bookshelf when no bookcase is free) and reads it on a sofa, or at own desk when no sofa is free,
-    /// - printing: works on documents at own computer, then takes them from a printer.
+    /// - printing: works on documents at own computer, then takes them from a printer,
+    /// - resting (only doctors in on-call rooms): sits on a sofa, watches TV when there is one in the room.
     /// The behavior stays in idle state, so the employee can be called at any time: every change of the state cancels the activity
     /// (<see cref="Cancel"/> is called from SwitchState prefixes). Lab specialists of medical laboratories look for samples and tests
     /// also during the activity (see <see cref="CanBeInterrupted"/>).
@@ -26,7 +27,8 @@ namespace ModAdvancedGameChanges.Helpers
         {
             None,
             Reading,
-            Printing
+            Printing,
+            Resting
         }
 
         private enum Phase
@@ -35,7 +37,8 @@ namespace ModAdvancedGameChanges.Helpers
             GoingToObject,
             UsingObject,
             GoingToSeat,
-            Reading
+            Reading,
+            Resting
         }
 
         private class Activity
@@ -46,8 +49,10 @@ namespace ModAdvancedGameChanges.Helpers
             public TileObject m_object;
             // sofa or own work chair
             public TileObject m_seat;
-            // end of writing or reading (hours)
+            // end of writing, reading or resting (hours)
             public float m_end;
+            // resting with TV
+            public bool m_television;
         }
 
         private static readonly Dictionary<Entity, Activity> m_activities = new Dictionary<Entity, Activity>();
@@ -61,12 +66,13 @@ namespace ModAdvancedGameChanges.Helpers
 
         /// <summary>
         /// Checks if the employee uses bookcases, sofas and printers of his/her workroom, when he/she is idle:
-        /// everybody in the Consultant room, lab specialists in on-call rooms of radiology and medical laboratories.
+        /// everybody in the Consultant room, lab specialists in on-call rooms of radiology and medical laboratories, doctors in on-call rooms.
         /// </summary>
         private static bool HasActivities(EmployeeComponent employeeComponent)
         {
             return ConsultantTrainingHelper.IsConsultant(employeeComponent)
-                || ConsultantActivityHelper.IsOnCallLabSpecialist(employeeComponent);
+                || ConsultantActivityHelper.IsOnCallLabSpecialist(employeeComponent)
+                || OnCallRoomHelper.IsDoctorInOnCallRoom(employeeComponent);
         }
 
         private static bool IsOnCallLabSpecialist(EmployeeComponent employeeComponent)
@@ -79,23 +85,33 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Checks if other work can be started now instead of the activity: the employee is sitting (reading, writing of documents).
+        /// Checks if other work can be started now instead of the activity: the employee is sitting (reading, resting, writing of documents).
         /// Taking of a book or documents takes only a moment, it is finished first.
         /// </summary>
         public static bool CanBeInterrupted(Entity employee)
         {
             Activity activity;
             return ConsultantActivityHelper.m_activities.TryGetValue(employee, out activity)
-                && ((activity.m_phase == Phase.WritingDocuments) || (activity.m_phase == Phase.Reading))
+                && ((activity.m_phase == Phase.WritingDocuments) || (activity.m_phase == Phase.Reading) || (activity.m_phase == Phase.Resting))
                 && (!employee.GetComponent<WalkComponent>().IsBusy());
         }
 
         /// <summary>
-        /// Checks if the consultant is reading or printing (including walking).
+        /// Checks if the employee is reading, printing or resting (including walking).
         /// </summary>
         public static bool IsActive(Entity consultant)
         {
             return ConsultantActivityHelper.m_activities.ContainsKey(consultant);
+        }
+
+        /// <summary>
+        /// Checks if the employee is reading or printing (including walking), not resting.
+        /// </summary>
+        public static bool IsWorking(Entity employee)
+        {
+            Activity activity;
+            return ConsultantActivityHelper.m_activities.TryGetValue(employee, out activity)
+                && (activity.m_type != ActivityType.Resting);
         }
 
         /// <summary>
@@ -109,11 +125,24 @@ namespace ModAdvancedGameChanges.Helpers
                 return null;
             }
 
-            return StringTable.GetInstance().GetLocalizedText(
-                (activity.m_type == ActivityType.Reading)
-                    ? Localizations.Mod.Scripts.ConsultantActivity.AGC_EMPLOYEE_STATE_CONSULTANT_READING
-                    : Localizations.Mod.Scripts.ConsultantActivity.AGC_EMPLOYEE_STATE_CONSULTANT_PRINTING,
-                new string[0]);
+            string status;
+
+            switch (activity.m_type)
+            {
+                case ActivityType.Reading:
+                    status = Localizations.Mod.Scripts.ConsultantActivity.AGC_EMPLOYEE_STATE_CONSULTANT_READING;
+                    break;
+                case ActivityType.Printing:
+                    status = Localizations.Mod.Scripts.ConsultantActivity.AGC_EMPLOYEE_STATE_CONSULTANT_PRINTING;
+                    break;
+                default:
+                    status = activity.m_television
+                        ? Localizations.Mod.Scripts.ConsultantActivity.AGC_EMPLOYEE_STATE_ON_CALL_WATCHING_TV
+                        : Localizations.Mod.Scripts.ConsultantActivity.AGC_EMPLOYEE_STATE_ON_CALL_RESTING;
+                    break;
+            }
+
+            return StringTable.GetInstance().GetLocalizedText(status, new string[0]);
         }
 
         /// <summary>
@@ -127,6 +156,7 @@ namespace ModAdvancedGameChanges.Helpers
 
             if ((!ConsultantActivityHelper.HasActivities(employeeComponent))
                 || employee.GetComponent<ProcedureComponent>().IsBusy()
+                || (employee.GetComponent<BehaviorDoctor>()?.CurrentPatient != null)
                 || ConsultantActivityHelper.IsNeededAtDesk(employee)
                 || TraineeExamHelper.IsShiftOver(employee)
                 || NeedsHelper.HasCriticalNeedOrBreak(employee))
@@ -145,15 +175,22 @@ namespace ModAdvancedGameChanges.Helpers
 
             int random = UnityEngine.Random.Range(0, 100);
             int readingChance = Tweakable.Mod.ConsultantReadingChancePercent();
+            int printingChance = Tweakable.Mod.ConsultantPrintingChancePercent();
 
             if (random < readingChance)
             {
                 return (ConsultantActivityHelper.FindFreeBookcase(employee) != null) ? ActivityType.Reading : ActivityType.None;
             }
 
-            if (random < (readingChance + Tweakable.Mod.ConsultantPrintingChancePercent()))
+            if (random < (readingChance + printingChance))
             {
                 return (ConsultantActivityHelper.FindFreePrinter(employee) != null) ? ActivityType.Printing : ActivityType.None;
+            }
+
+            if (OnCallRoomHelper.IsDoctorInOnCallRoom(employeeComponent)
+                && (random < (readingChance + printingChance + Tweakable.Mod.OnCallRestingChancePercent())))
+            {
+                return (ConsultantActivityHelper.FindFreeSofa(employee) != null) ? ActivityType.Resting : ActivityType.None;
             }
 
             return ActivityType.None;
@@ -184,6 +221,25 @@ namespace ModAdvancedGameChanges.Helpers
             };
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{consultant.Name}, preparing documents for printing");
+        }
+
+        /// <summary>
+        /// Starts going to a sofa.
+        /// </summary>
+        public static void StartResting(Entity employee)
+        {
+            Activity activity = new Activity()
+            {
+                m_type = ActivityType.Resting,
+                m_phase = Phase.GoingToSeat,
+                m_seat = ConsultantActivityHelper.FindFreeSofa(employee)
+            };
+
+            ConsultantActivityHelper.m_activities[employee] = activity;
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, going to rest on {activity.m_seat.m_state.m_gameDBObject.Entry.DatabaseID}");
+
+            employee.GetComponent<WalkComponent>().GoSit(activity.m_seat, MovementType.WALKING);
         }
 
         /// <summary>
@@ -266,6 +322,12 @@ namespace ModAdvancedGameChanges.Helpers
                         break;
                     }
 
+                    if (activity.m_type == ActivityType.Resting)
+                    {
+                        ConsultantActivityHelper.SitAndRest(consultant, activity);
+                        break;
+                    }
+
                     int minutes = UnityEngine.Random.Range(Tweakable.Mod.ConsultantReadingMinutesMinimum(), Tweakable.Mod.ConsultantReadingMinutesMaximum() + 1);
 
                     Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{consultant.Name}, reading on {activity.m_seat.m_state.m_gameDBObject.Entry.DatabaseID} for {minutes.ToString(CultureInfo.InvariantCulture)} minutes");
@@ -287,13 +349,28 @@ namespace ModAdvancedGameChanges.Helpers
                     }
                     break;
 
+                case Phase.Resting:
+                    if (!walkComponent.IsSittingOn(activity.m_seat))
+                    {
+                        ConsultantActivityHelper.End(consultant, "seat removed");
+                    }
+                    else if (ConsultantActivityHelper.GetNow() >= activity.m_end)
+                    {
+                        // the message handler randomizes the reduction and logs it
+                        consultant.GetComponent<Behavior>().ReceiveMessage(new Message(
+                            Messages.REST_REDUCED,
+                            activity.m_television ? Tweakable.Mod.OnCallRestingNeedRestTelevision() : Tweakable.Mod.OnCallRestingNeedRestSofa()));
+                        ConsultantActivityHelper.End(consultant, "rested");
+                    }
+                    break;
+
                 default:
                     break;
             }
         }
 
         /// <summary>
-        /// Cancels the activity (without points) and releases the used object. Walking is not changed, the consultant was already sent elsewhere,
+        /// Cancels the activity (without points and need reduction) and releases the used object. Walking is not changed, the consultant was already sent elsewhere,
         /// or he/she will be; the seat is released by standing up.
         /// </summary>
         public static void Cancel(Entity employee)
@@ -393,7 +470,13 @@ namespace ModAdvancedGameChanges.Helpers
             {
                 if (ConsultantActivityHelper.IsInWorkroom(employeeComponent, targetSeat) && ConsultantActivityHelper.IsSofa(targetSeat))
                 {
-                    activity = new Activity() { m_type = ActivityType.Reading, m_phase = Phase.GoingToSeat, m_seat = targetSeat };
+                    // it is not known if the doctor in on-call room already has a book, he/she just rests
+                    activity = new Activity()
+                    {
+                        m_type = OnCallRoomHelper.IsDoctorInOnCallRoom(employeeComponent) ? ActivityType.Resting : ActivityType.Reading,
+                        m_phase = Phase.GoingToSeat,
+                        m_seat = targetSeat
+                    };
                 }
             }
             else if (ConsultantActivityHelper.IsInWorkroom(employeeComponent, seat)
@@ -410,6 +493,14 @@ namespace ModAdvancedGameChanges.Helpers
                     m_seat = seat,
                     m_end = ConsultantActivityHelper.GetNow() + UnityEngine.Mathf.Max(0f, hours - elapsedHours)
                 };
+            }
+            else if (OnCallRoomHelper.IsDoctorInOnCallRoom(employeeComponent)
+                && ConsultantActivityHelper.IsInWorkroom(employeeComponent, seat)
+                && ConsultantActivityHelper.IsSofa(seat)
+                && (animModelComponent.m_state.m_currentAnimationID == Animations.Vanilla.SitIdle))
+            {
+                // the time of resting is chosen again, the animation time is not reliable for sitting
+                activity = new Activity() { m_type = ActivityType.Resting, m_phase = Phase.GoingToSeat, m_seat = seat };
             }
 
             if (activity == null)
@@ -456,6 +547,85 @@ namespace ModAdvancedGameChanges.Helpers
         private static TileObject FindFreeSofa(Entity employee)
         {
             return ConsultantActivityHelper.GetClosest(employee, ConsultantActivityHelper.FindFreeObjects(employee, Tags.Vanilla.Rest, Tags.Vanilla.HospitalizedPatient));
+        }
+
+        /// <summary>
+        /// Starts resting on the sofa, turns on the TV when there is one in the room.
+        /// </summary>
+        private static void SitAndRest(Entity employee, Activity activity)
+        {
+            TileObject television = ConsultantActivityHelper.FindTelevision(activity.m_seat);
+            int minutes = UnityEngine.Random.Range(Tweakable.Mod.ConsultantReadingMinutesMinimum(), Tweakable.Mod.ConsultantReadingMinutesMaximum() + 1);
+
+            if ((television != null) && (!television.m_state.m_lightEnabled))
+            {
+                television.SetLightEnabled(true);
+                television.GetComponent<AnimatedObjectComponent>().ForceFrame(1);
+                television.PlayStartUseSound();
+            }
+
+            employee.GetComponent<SpeechComponent>().SetBubble((television != null) ? Speeches.Vanilla.Television : Speeches.Vanilla.FreeTime, 3f);
+            employee.GetComponent<AnimModelComponent>().PlayAnimation(Animations.Vanilla.SitIdle, true);
+
+            activity.m_television = television != null;
+            activity.m_end = ConsultantActivityHelper.GetNow() + (minutes / 60f);
+            activity.m_phase = Phase.Resting;
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, resting for {minutes.ToString(CultureInfo.InvariantCulture)} minutes, TV: {activity.m_television}");
+        }
+
+        /// <summary>
+        /// Finds the TV in the room of the sofa, which is the closest to the sofa.
+        /// </summary>
+        private static TileObject FindTelevision(TileObject sofa)
+        {
+            Room room = MapScriptInterface.Instance.GetRoomAt(sofa);
+            TileObject result = null;
+            float resultDistance = 0f;
+
+            foreach (TileObject television in MapScriptInterface.Instance.FindAllObjectWithTags(room, new string[] { Tags.Vanilla.Television }, AccessRights.STAFF, true))
+            {
+                float distance = television.GetDefaultUsePosition().subtract(sofa.GetDefaultUsePosition()).length();
+
+                if ((result == null) || (distance < resultDistance))
+                {
+                    result = television;
+                    resultDistance = distance;
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Turns off the TV after resting, when nobody else sits on a sofa in the room (employees reading a book do not watch TV).
+        /// </summary>
+        private static void TurnOffTelevision(Entity employee, Activity activity)
+        {
+            TileObject television = ConsultantActivityHelper.FindTelevision(activity.m_seat);
+
+            if ((television == null) || (!television.m_state.m_lightEnabled))
+            {
+                return;
+            }
+
+            Room room = MapScriptInterface.Instance.GetRoomAt(activity.m_seat);
+
+            foreach (TileObject sofa in MapScriptInterface.Instance.FindAllObjectWithTags(room, new string[] { Tags.Vanilla.Rest, Tags.Vanilla.HospitalizedPatient }, AccessRights.STAFF, true))
+            {
+                Entity user = sofa.User;
+                Activity userActivity;
+
+                if ((user != null)
+                    && (user != employee)
+                    && (!(ConsultantActivityHelper.m_activities.TryGetValue(user, out userActivity) && (userActivity.m_type == ActivityType.Reading))))
+                {
+                    return;
+                }
+            }
+
+            television.SetLightEnabled(false);
+            television.GetComponent<AnimatedObjectComponent>().ForceFrame(0);
         }
 
         private static List<TileObject> FindFreeObjects(Entity employee, params string[] tags)
@@ -550,6 +720,10 @@ namespace ModAdvancedGameChanges.Helpers
                 {
                     useComponent.Interrupt();
                 }
+            }
+            else if ((activity.m_phase == Phase.Resting) && activity.m_television)
+            {
+                ConsultantActivityHelper.TurnOffTelevision(consultant, activity);
             }
         }
 

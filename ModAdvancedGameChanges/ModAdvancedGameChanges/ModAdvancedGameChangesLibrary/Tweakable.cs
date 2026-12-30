@@ -737,6 +737,21 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTANT_READING_SKILL_POINTS).Value;
             }
 
+            public static int OnCallRestingChancePercent()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_ON_CALL_RESTING_CHANCE_PERCENT).Value;
+            }
+
+            public static float OnCallRestingNeedRestSofa()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_ON_CALL_RESTING_NEED_REST_SOFA).Value;
+            }
+
+            public static float OnCallRestingNeedRestTelevision()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_ON_CALL_RESTING_NEED_REST_TV).Value;
+            }
+
             public static int ConsultationConsultantSkillPoints()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_CONSULTATION_CONSULTANT_SKILL_POINTS).Value;

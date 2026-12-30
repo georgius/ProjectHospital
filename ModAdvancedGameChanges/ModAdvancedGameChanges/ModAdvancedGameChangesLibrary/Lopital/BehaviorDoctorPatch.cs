@@ -64,8 +64,8 @@ namespace ModAdvancedGameChanges.Lopital
             else if ((state == DoctorState.Idle) && (__instance.CurrentPatient == null) && (!__instance.GetComponent<ProcedureComponent>().IsBusy()))
             {
                 // doctor can be in idle state also between examinations of the patient
-                // consultant reading or printing uses the computer for work
-                activity = ConsultantActivityHelper.IsActive(__instance.m_entity) ? WorkDeskComputerHelper.Activity.Working : WorkDeskComputerHelper.Activity.Idle;
+                // consultant or doctor in on-call room reading or printing uses the computer for work
+                activity = ConsultantActivityHelper.IsWorking(__instance.m_entity) ? WorkDeskComputerHelper.Activity.Working : WorkDeskComputerHelper.Activity.Idle;
             }
 
             WorkDeskComputerHelper.Update(__instance.m_entity, activity, __instance.m_state.m_timeInState);
@@ -386,7 +386,7 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, switching state from {__instance.m_state.m_doctorState} to {state}");
 
-                // reading or printing in Consultant room
+                // reading, printing or resting in Consultant room or on-call room
                 ConsultantActivityHelper.Cancel(__instance.m_entity);
 
                 bool wasIdle = __instance.m_state.m_doctorState == DoctorState.Idle;
@@ -734,7 +734,7 @@ namespace ModAdvancedGameChanges.Lopital
 
             if (ConsultantActivityHelper.IsActive(__instance.m_entity))
             {
-                // consultant reading or printing, needs and going home cancel it (change of state)
+                // consultant or doctor in on-call room reading, printing or resting, needs and going home cancel it (change of state)
                 if (__instance.GetComponent<WalkComponent>().IsBusy() || (!BehaviorDoctorPatch.HandleGoHomeFulfillNeeds(__instance)))
                 {
                     ConsultantActivityHelper.Update(__instance.m_entity);

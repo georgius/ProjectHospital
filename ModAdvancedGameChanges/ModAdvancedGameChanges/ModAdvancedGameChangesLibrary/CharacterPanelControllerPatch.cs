@@ -167,7 +167,7 @@ namespace ModAdvancedGameChanges
             }
             else if (ConsultantActivityHelper.GetStatusText(entity) != null)
             {
-                // consultant reading or printing (idle state)
+                // consultant or employee in on-call room reading, printing or resting (idle state)
                 __instance.m_status.GetComponent<Text>().text = ConsultantActivityHelper.GetStatusText(entity);
             }
             else if ((entity?.GetComponent<BehaviorJanitor>() != null)

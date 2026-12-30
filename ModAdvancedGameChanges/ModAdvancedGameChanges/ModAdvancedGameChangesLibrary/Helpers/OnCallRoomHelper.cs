@@ -12,6 +12,7 @@ namespace ModAdvancedGameChanges.Helpers
     /// <summary>
     /// Doctors in on-call rooms and nurses in nurse stations have no work for now (hospitalization is not solved yet):
     /// they are never free for patients and procedures, so they only commute, sit at their desks and fulfill needs.
+    /// Idle doctors also read books, print documents and rest on a sofa (see <see cref="ConsultantActivityHelper"/>).
     /// Work which already started (e.g. in a saved game) is finished.
     /// </summary>
     public static class OnCallRoomHelper
@@ -34,6 +35,18 @@ namespace ModAdvancedGameChanges.Helpers
             return (homeRoomType != null)
                 && ((homeRoomType == Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.OnCallRoom))
                     || (homeRoomType == Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.NursesStation)));
+        }
+
+        /// <summary>
+        /// Checks whether the employee is a doctor in on-call room (not on-call rooms of radiology and medical laboratories).
+        /// </summary>
+        public static bool IsDoctorInOnCallRoom(EmployeeComponent employeeComponent)
+        {
+            GameDBRoomType homeRoomType = employeeComponent.GetHomeRoomType();
+
+            return (homeRoomType != null)
+                && (employeeComponent.m_entity.GetComponent<BehaviorDoctor>() != null)
+                && (homeRoomType == Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.OnCallRoom));
         }
 
         /// <summary>

@@ -92,6 +92,8 @@
                 {
                     public const string AGC_EMPLOYEE_STATE_CONSULTANT_READING = "AGC_EMPLOYEE_STATE_CONSULTANT_READING";
                     public const string AGC_EMPLOYEE_STATE_CONSULTANT_PRINTING = "AGC_EMPLOYEE_STATE_CONSULTANT_PRINTING";
+                    public const string AGC_EMPLOYEE_STATE_ON_CALL_RESTING = "AGC_EMPLOYEE_STATE_ON_CALL_RESTING";
+                    public const string AGC_EMPLOYEE_STATE_ON_CALL_WATCHING_TV = "AGC_EMPLOYEE_STATE_ON_CALL_WATCHING_TV";
                 }
 
                 public static class TraineeConsultation
