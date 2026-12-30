@@ -106,7 +106,7 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Starts the next activity. An employee in the Consultant room and a lab specialist or doctor in on-call room can also go for a book or print documents, in on-call room also rest on a sofa (see <see cref="ConsultantActivityHelper"/>).
+        /// Starts the next activity. An employee in the Consultant room and a lab specialist or doctor in on-call room and a nurse in nurse station can also go for a book or print documents, all except the Consultant room also rest on a sofa (see <see cref="ConsultantActivityHelper"/>).
         /// </summary>
         /// <param name="previous">The running activity, <c>null</c> when there is none.</param>
         /// <returns>The new value of <c>m_isBrowsing</c>.</returns>

@@ -9,10 +9,10 @@ namespace ModAdvancedGameChanges.Helpers
 {
     /// <summary>
     /// Activities of idle employees (doctors, nurses, lab specialists, janitors) in the Consultant room
-    /// and of idle lab specialists in on-call rooms of radiology and medical laboratories and doctors in on-call rooms:
+    /// and of idle lab specialists in on-call rooms of radiology and medical laboratories, doctors in on-call rooms and nurses in nurse stations:
     /// - reading: takes a book from a bookcase (bookshelf when no bookcase is free) and reads it on a sofa, or at own desk when no sofa is free,
     /// - printing: works on documents at own computer, then takes them from a printer,
-    /// - resting (only in on-call rooms): sits on a sofa, watches TV when there is one in the room.
+    /// - resting (only in on-call rooms and nurse stations): sits on a sofa, watches TV when there is one in the room.
     /// The behavior stays in idle state, so the employee can be called at any time: every change of the state cancels the activity
     /// (<see cref="Cancel"/> is called from SwitchState prefixes). Lab specialists of medical laboratories look for samples and tests
     /// also during the activity (see <see cref="CanBeInterrupted"/>).
@@ -66,21 +66,31 @@ namespace ModAdvancedGameChanges.Helpers
 
         /// <summary>
         /// Checks if the employee uses bookcases, sofas and printers of his/her workroom, when he/she is idle:
-        /// everybody in the Consultant room, lab specialists in on-call rooms of radiology and medical laboratories, doctors in on-call rooms.
+        /// everybody in the Consultant room, lab specialists in on-call rooms of radiology and medical laboratories, doctors in on-call rooms, nurses in nurse stations.
         /// </summary>
         private static bool HasActivities(EmployeeComponent employeeComponent)
         {
             return ConsultantTrainingHelper.IsConsultant(employeeComponent)
-                || ConsultantActivityHelper.IsInOnCallRoom(employeeComponent);
+                || ConsultantActivityHelper.CanRest(employeeComponent);
         }
 
         /// <summary>
-        /// Checks if the employee works in any on-call room, such employee can also rest on a sofa when he/she is idle.
+        /// Checks if the employee works in any on-call room or nurse station, such employee can also rest on a sofa when he/she is idle.
         /// </summary>
-        private static bool IsInOnCallRoom(EmployeeComponent employeeComponent)
+        private static bool CanRest(EmployeeComponent employeeComponent)
         {
             return ConsultantActivityHelper.IsOnCallLabSpecialist(employeeComponent)
-                || OnCallRoomHelper.IsDoctorInOnCallRoom(employeeComponent);
+                || OnCallRoomHelper.IsDoctorInOnCallRoom(employeeComponent)
+                || OnCallRoomHelper.IsNurseInNursesStation(employeeComponent);
+        }
+
+        /// <summary>
+        /// Checks if the doctor or nurse still has a patient (e.g. work started in a saved game).
+        /// </summary>
+        private static bool HasPatient(Entity employee)
+        {
+            return (employee.GetComponent<BehaviorDoctor>()?.CurrentPatient != null)
+                || (employee.GetComponent<BehaviorNurse>()?.CurrentPatient != null);
         }
 
         private static bool IsOnCallLabSpecialist(EmployeeComponent employeeComponent)
@@ -169,7 +179,7 @@ namespace ModAdvancedGameChanges.Helpers
 
             if ((!ConsultantActivityHelper.HasActivities(employeeComponent))
                 || employee.GetComponent<ProcedureComponent>().IsBusy()
-                || (employee.GetComponent<BehaviorDoctor>()?.CurrentPatient != null)
+                || ConsultantActivityHelper.HasPatient(employee)
                 || ConsultantActivityHelper.IsNeededAtDesk(employee)
                 || TraineeExamHelper.IsShiftOver(employee)
                 || NeedsHelper.HasCriticalNeedOrBreak(employee))
@@ -200,7 +210,7 @@ namespace ModAdvancedGameChanges.Helpers
                 return (ConsultantActivityHelper.FindFreePrinter(employee) != null) ? ActivityType.Printing : ActivityType.None;
             }
 
-            if (ConsultantActivityHelper.IsInOnCallRoom(employeeComponent)
+            if (ConsultantActivityHelper.CanRest(employeeComponent)
                 && (random < (readingChance + printingChance + Tweakable.Mod.OnCallRestingChancePercent())))
             {
                 return (ConsultantActivityHelper.FindFreeSofa(employee) != null) ? ActivityType.Resting : ActivityType.None;
@@ -431,7 +441,10 @@ namespace ModAdvancedGameChanges.Helpers
                 return true;
             }
 
-            if (walkComponent.IsBusy() || useComponent.IsUsing() || ConsultantActivityHelper.IsOnCallLabSpecialist(employeeComponent))
+            if (walkComponent.IsBusy()
+                || useComponent.IsUsing()
+                || ConsultantActivityHelper.HasPatient(employee)
+                || ConsultantActivityHelper.IsOnCallLabSpecialist(employeeComponent))
             {
                 return false;
             }
@@ -497,10 +510,10 @@ namespace ModAdvancedGameChanges.Helpers
             {
                 if (ConsultantActivityHelper.IsInWorkroom(employeeComponent, targetSeat) && ConsultantActivityHelper.IsSofa(targetSeat))
                 {
-                    // it is not known if the employee in on-call room already has a book, he/she just rests
+                    // it is not known if the employee who can rest already has a book, he/she just rests
                     activity = new Activity()
                     {
-                        m_type = ConsultantActivityHelper.IsInOnCallRoom(employeeComponent) ? ActivityType.Resting : ActivityType.Reading,
+                        m_type = ConsultantActivityHelper.CanRest(employeeComponent) ? ActivityType.Resting : ActivityType.Reading,
                         m_phase = Phase.GoingToSeat,
                         m_seat = targetSeat
                     };
@@ -521,7 +534,7 @@ namespace ModAdvancedGameChanges.Helpers
                     m_end = ConsultantActivityHelper.GetNow() + UnityEngine.Mathf.Max(0f, hours - elapsedHours)
                 };
             }
-            else if (ConsultantActivityHelper.IsInOnCallRoom(employeeComponent)
+            else if (ConsultantActivityHelper.CanRest(employeeComponent)
                 && ConsultantActivityHelper.IsInWorkroom(employeeComponent, seat)
                 && ConsultantActivityHelper.IsSofa(seat)
                 && (animModelComponent.m_state.m_currentAnimationID == Animations.Vanilla.SitIdle))

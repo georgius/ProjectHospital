@@ -151,42 +151,42 @@
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_CONSULTANT_READING_CHANCE_PERCENT">
-		<!-- the chance in percent that idle employee in consultant room (or doctor in on-call room, or lab specialist in on-call room of radiology or medical laboratories) starts reading a book, when he/she changes idle activity (0 - 100, 0 = never) -->
+		<!-- the chance in percent that idle employee in consultant room (or doctor in on-call room, nurse in nurse station, or lab specialist in on-call room of radiology or medical laboratories) starts reading a book, when he/she changes idle activity (0 - 100, 0 = never) -->
 		<Value>40</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_CONSULTANT_PRINTING_CHANCE_PERCENT">
-		<!-- the chance in percent that idle employee in consultant room (or doctor in on-call room, or lab specialist in on-call room of radiology or medical laboratories) prepares and prints documents, when he/she changes idle activity (0 - 100, together with AGC_TWEAKABLE_CONSULTANT_READING_CHANCE_PERCENT at most 100, 0 = never) -->
+		<!-- the chance in percent that idle employee in consultant room (or doctor in on-call room, nurse in nurse station, or lab specialist in on-call room of radiology or medical laboratories) prepares and prints documents, when he/she changes idle activity (0 - 100, together with AGC_TWEAKABLE_CONSULTANT_READING_CHANCE_PERCENT at most 100, 0 = never) -->
 		<Value>20</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MINIMUM">
-		<!-- the minimum duration in game minutes of reading a book in consultant room or on-call room, also of resting of idle employee in on-call room (1 - 60) -->
+		<!-- the minimum duration in game minutes of reading a book in consultant room, on-call room or nurse station, also of resting of idle employee in on-call room or nurse station (1 - 60) -->
 		<Value>10</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MAXIMUM">
-		<!-- the maximum duration in game minutes of reading a book in consultant room or on-call room, also of resting of idle employee in on-call room (AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MINIMUM - 60) -->
+		<!-- the maximum duration in game minutes of reading a book in consultant room, on-call room or nurse station, also of resting of idle employee in on-call room or nurse station (AGC_TWEAKABLE_CONSULTANT_READING_MINUTES_MINIMUM - 60) -->
 		<Value>20</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_CONSULTANT_READING_SKILL_POINTS">
-		<!-- skill points (divided among skills as after training session) and experience points for one finished reading in consultant room or on-call room (0 - no points) -->
+		<!-- skill points (divided among skills as after training session) and experience points for one finished reading in consultant room, on-call room or nurse station (0 - no points) -->
 		<Value>3</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_ON_CALL_RESTING_CHANCE_PERCENT">
-		<!-- the chance in percent that idle doctor or lab specialist in on-call room (also of radiology and medical laboratories) rests on a sofa in the room, when he/she changes idle activity (0 - 100, together with AGC_TWEAKABLE_CONSULTANT_READING_CHANCE_PERCENT and AGC_TWEAKABLE_CONSULTANT_PRINTING_CHANCE_PERCENT at most 100, 0 = never) -->
+		<!-- the chance in percent that idle doctor or lab specialist in on-call room (also of radiology and medical laboratories) or nurse in nurse station rests on a sofa in the room, when he/she changes idle activity (0 - 100, together with AGC_TWEAKABLE_CONSULTANT_READING_CHANCE_PERCENT and AGC_TWEAKABLE_CONSULTANT_PRINTING_CHANCE_PERCENT at most 100, 0 = never) -->
 		<Value>30</Value>
 	</GameDBTweakableInt>
 
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_ON_CALL_RESTING_NEED_REST_SOFA">
-		<!-- the reduction of rest need after resting of idle doctor or lab specialist on a sofa in on-call room without TV (0 - 100) -->
+		<!-- the reduction of rest need after resting of idle employee on a sofa in on-call room or nurse station without TV (0 - 100) -->
 		<Value>5</Value>
 	</GameDBTweakableFloat>
 
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_ON_CALL_RESTING_NEED_REST_TV">
-		<!-- the reduction of rest need after resting of idle doctor or lab specialist on a sofa in on-call room with TV (AGC_TWEAKABLE_ON_CALL_RESTING_NEED_REST_SOFA - 100) -->
+		<!-- the reduction of rest need after resting of idle employee on a sofa in on-call room or nurse station with TV (AGC_TWEAKABLE_ON_CALL_RESTING_NEED_REST_SOFA - 100) -->
 		<Value>10</Value>
 	</GameDBTweakableFloat>
 

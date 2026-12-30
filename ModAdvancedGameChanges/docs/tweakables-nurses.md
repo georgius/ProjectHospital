@@ -12,8 +12,11 @@ The nurses' free time and lunch are described in [Needs fulfilling](needs-fulfil
 | AGC_TWEAKABLE_NURSE_RECEPTION_REGISTRATION_DOCUMENTATION_SKILL_POINTS | int | 2 | 0 | 50 | The skill points to be added to SKILL_NURSE_QUALIF_DOCUMENTATION (*Documentation*) skill for each registration, without experience points, 0 = no points. See [Documentation](#documentation). |
 
 ## Nurses in nurse stations
-For now, nurses assigned to *Nurses station* of any department do no work: they come to work, sit at their desk, fulfill their needs and go home. They do not move patients, assist in surgeries or come to collapsed patients.
+For now, nurses assigned to *Nurses station* of any department do no work: they come to work, sit at their desk or use other equipment of the room, fulfill their needs and go home. They do not move patients, assist in surgeries or come to collapsed patients.
 See [Doctors in on-call rooms](tweakables-doctors.md#doctors-in-on-call-rooms) for details and consequences. Receptionists are not affected.
+
+An idle nurse reads books (with small skill and experience points), prints documents and rests on a sofa or watches TV (with a small reduction of rest need), in the same way and with the same tweakables as [idle doctors in on-call rooms](tweakables-doctors.md#idle-doctors-in-on-call-rooms).
+A bookcase, printer, sofa and TV are not required equipment of *Nurses station*, they have to be placed in the room, otherwise nurses only sit at their desks.
 
 ## Documentation
 Nurses have two qualifications, as other employees: *Patient care* and *Documentation* (`SKILL_NURSE_QUALIF_DOCUMENTATION`, registering patients and keeping records of nursing care), which is tested in the [trainee exam](trainee-exam.md#evaluation) for exam level 3.

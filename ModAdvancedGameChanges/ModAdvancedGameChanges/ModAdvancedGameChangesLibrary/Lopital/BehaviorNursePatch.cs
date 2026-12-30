@@ -272,7 +272,7 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, switching state from {__instance.m_state.m_nurseState} to {state}");
 
-                // reading or printing in Consultant room
+                // reading, printing or resting in Consultant room or nurse station
                 ConsultantActivityHelper.Cancel(__instance.m_entity);
 
                 bool wasIdle = __instance.m_state.m_nurseState == NurseState.Idle;
@@ -613,7 +613,7 @@ namespace ModAdvancedGameChanges.Lopital
 
             if (ConsultantActivityHelper.IsActive(__instance.m_entity))
             {
-                // consultant reading or printing, needs and going home cancel it (change of state)
+                // consultant or nurse in nurse station reading, printing or resting, needs and going home cancel it (change of state)
                 if (__instance.GetComponent<WalkComponent>().IsBusy() || (!BehaviorNursePatch.HandleGoHomeFulfillNeeds(__instance)))
                 {
                     ConsultantActivityHelper.Update(__instance.m_entity);
