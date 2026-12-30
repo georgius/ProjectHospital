@@ -122,7 +122,7 @@ namespace ModAdvancedGameChanges.Helpers
 
         /// <summary>
         /// Checks if the hungry employee waits for staff lunch instead of taking a snack: it is lunch time of the running shift
-        /// and too many employees of the department are at lunch (see <see cref="IsLunchLimitReached"/>). Employee with critical hunger does not wait.
+        /// and too many colleagues are at lunch (see <see cref="IsLunchLimitReached"/>). Employee with critical hunger does not wait.
         /// </summary>
         public static bool IsWaitingForLunch(Entity employee, Need need)
         {
@@ -162,7 +162,8 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Checks if the maximum of employees of the same department and shift is at staff lunch (also when it is only planned).
+        /// Checks if the maximum of colleagues is at staff lunch (also when it is only planned). Colleagues are employees of the same department, shift
+        /// and category (doctors, nurses, lab specialists, janitors), who also work in the same part of the department (clinic or hospitalization).
         /// The maximum is AGC_TWEAKABLE_NEED_HUNGER_LUNCH_MAXIMUM_EMPLOYEES_PERCENT of them, at least one employee.
         /// </summary>
         private static bool IsLunchLimitReached(Entity employee)
@@ -175,17 +176,27 @@ namespace ModAdvancedGameChanges.Helpers
                 return false;
             }
 
+            bool isInHospitalization = NeedsHelper.IsWorkingInHospitalization(employeeComponent);
             int employees = 0;
             int atLunch = 0;
 
             foreach (List<EntityIDPointer<Entity>> list in new List<EntityIDPointer<Entity>>[] { department.m_doctors, department.m_nurses, department.m_labSpecialists, department.m_civilianEmployees })
             {
+                if (!list.Any(p => p.GetEntity() == employee))
+                {
+                    // another category
+                    continue;
+                }
+
                 foreach (EntityIDPointer<Entity> pointer in list)
                 {
                     Entity other = pointer.GetEntity();
                     EmployeeComponent otherEmployee = other?.GetComponent<EmployeeComponent>();
 
-                    if ((otherEmployee == null) || (otherEmployee.m_state.m_shift != employeeComponent.m_state.m_shift) || otherEmployee.IsFired())
+                    if ((otherEmployee == null)
+                        || (otherEmployee.m_state.m_shift != employeeComponent.m_state.m_shift)
+                        || otherEmployee.IsFired()
+                        || (NeedsHelper.IsWorkingInHospitalization(otherEmployee) != isInHospitalization))
                     {
                         continue;
                     }
@@ -203,6 +214,14 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             return atLunch >= Math.Max(1, (int)(employees * Tweakable.Mod.NeedHungerLunchMaximumEmployeesPercent() / 100f));
+        }
+
+        /// <summary>
+        /// Checks if the employee works in the hospitalization part of the department (room with the tag hospitalization_workspace: on-call room, nurse station, diagnostic units), not in the clinic.
+        /// </summary>
+        private static bool IsWorkingInHospitalization(EmployeeComponent employeeComponent)
+        {
+            return employeeComponent.GetHomeRoomType()?.HasTag(Tags.Vanilla.HospitalizationWorkspace) ?? false;
         }
 
         private static bool HadLunch(Entity employee)

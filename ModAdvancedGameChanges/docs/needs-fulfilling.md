@@ -94,7 +94,12 @@ The employee looks for a place for lunch in this order:
 5. any common room (closest floor first),
 6. if lunch is not possible, the closest vending machine, water dispenser or snack in cafeteria. It does not count as lunch, the employee can have lunch later.
 
-Only `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_MAXIMUM_EMPLOYEES_PERCENT` of employees of the same department and shift (at least one) can be at lunch at the same time.
+Only `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_MAXIMUM_EMPLOYEES_PERCENT` of colleagues (at least one) can be at lunch at the same time. Colleagues are employees of the same:
+- department and shift,
+- category: doctors, nurses, lab specialists, janitors,
+- part of the department: hospitalization (desk in *On-call room*, *Nurses station* or an examination room of the department for hospitalized patients, e.g. sonography or cardiovascular unit) or clinic (all other rooms, also reception, laboratories and radiology).
+
+For example 2 nurses in *Nurses station* go to lunch one after another, regardless of doctors and of nurses at reception.
 Others work and wait for their turn.
 
 An employee with **critical hunger** (at least `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`) works slowly, so he/she always goes to lunch and not only for a snack. The staff lunch time, the maximum of employees at lunch and previous lunch in the same shift are ignored. Only the option *[AGC] Night shift staff lunch* is respected.
