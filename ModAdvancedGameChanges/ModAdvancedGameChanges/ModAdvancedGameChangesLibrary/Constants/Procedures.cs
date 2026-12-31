@@ -4,6 +4,8 @@
     {
         public static class Mod
         {
+            public const string CollapseIdentification = "AGC_COLLAPSE_IDENTIFICATION";
+
             public const string DoctorDiagnosis = "AGC_DOCTOR_DIAGNOSIS";
 
             public const string DoctorRelease = "AGC_DOCTOR_RELEASE";

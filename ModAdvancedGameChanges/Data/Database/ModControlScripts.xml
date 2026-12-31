@@ -1,5 +1,10 @@
 <Database>
 
+    <GameDBProcedure ID="AGC_COLLAPSE_IDENTIFICATION">
+        <ProcedureScript>ProcedureScriptCollapseIdentification</ProcedureScript>
+		<StaffSelectionRules>IGNORE</StaffSelectionRules>
+    </GameDBProcedure>
+
     <GameDBProcedure ID="AGC_DOCTOR_DIAGNOSIS">
         <ProcedureScript>ProcedureScriptDoctorDiagnosis</ProcedureScript>
 		<StaffSelectionRules>IGNORE</StaffSelectionRules>

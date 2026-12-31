@@ -30,6 +30,7 @@ namespace ModAdvancedGameChanges.Lopital
                 NurseFoodDeliveryHelper.Update(__instance);
                 HospitalizedPatientReleaseHelper.Update(__instance);
                 ObservationHelper.UpdateStay(__instance, deltaTime);
+                CollapseIdentificationHelper.Update(__instance, deltaTime);
             }
 
             // allow original method to run

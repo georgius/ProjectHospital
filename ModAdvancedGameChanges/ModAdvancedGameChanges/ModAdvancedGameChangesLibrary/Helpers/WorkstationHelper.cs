@@ -80,7 +80,10 @@ namespace ModAdvancedGameChanges.Helpers
             return employees.Where(e => distances.ContainsKey(e) && (distances[e] < (shortest + 1f))).ToList();
         }
 
-        private static float GetDistance(Entity employee, TileObject tileObject)
+        /// <summary>
+        /// Gets the length of the way to the object, negative when it is not accessible.
+        /// </summary>
+        public static float GetDistance(Entity employee, TileObject tileObject)
         {
             WalkComponent walkComponent = employee.GetComponent<WalkComponent>();
 

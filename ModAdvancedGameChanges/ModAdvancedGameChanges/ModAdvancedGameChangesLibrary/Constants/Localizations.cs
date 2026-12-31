@@ -27,6 +27,12 @@
 
             public static class Scripts
             {
+                public static class CollapseIdentification
+                {
+                    public const string AGC_EMPLOYEE_STATE_COLLAPSE_IDENTIFICATION_GOING_PATIENT = "AGC_EMPLOYEE_STATE_COLLAPSE_IDENTIFICATION_GOING_PATIENT";
+                    public const string AGC_EMPLOYEE_STATE_COLLAPSE_IDENTIFICATION_EXAMINING_PATIENT = "AGC_EMPLOYEE_STATE_COLLAPSE_IDENTIFICATION_EXAMINING_PATIENT";
+                }
+
                 public static class DoctorDiagnosis
                 {
                     public const string AGC_EMPLOYEE_STATE_DOCTOR_DIAGNOSIS_GOING_PATIENT = "AGC_EMPLOYEE_STATE_DOCTOR_DIAGNOSIS_GOING_PATIENT";

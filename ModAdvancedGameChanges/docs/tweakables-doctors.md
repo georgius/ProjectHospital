@@ -14,14 +14,14 @@ The level limit of clinic employees (`AGC_TWEAKABLE_ALLOWED_CLINIC_EMPLOYEES_LEV
 
 ## Doctors in on-call rooms
 Hospitalization is not finished in the mod yet. For now, doctors assigned to *On-call room* of any department only do the [rounds](#doctors-rounds), [state diagnoses](#diagnosis-of-hospitalized-patient) and do [treatments at the bed and prescriptions](#treatment-of-hospitalized-patient). Otherwise they come to work, sit at their desk or [use other equipment of the room](#idle-doctors-in-on-call-rooms), fulfill their needs and go home.
-They do not examine hospitalized patients, do not operate and do not come to collapsed patients. Work already in progress in a saved game is finished.
+They do not examine hospitalized patients, do not operate and do not rescue collapsed patients, they only [identify the reason of the collapse](tweakables-patients.md#collapse-of-hospitalized-patients) as any other medical employee. Work already in progress in a saved game is finished.
 Training selected by the player and [trainee exams](trainee-exam.md) (own exam, chief doctor in the committee) still work. The same applies to [nurses in nurse stations](tweakables-nurses.md#nurses-in-nurse-stations), who only admit hospitalized patients, bring them food and check supplies.
 
 Consequences:
 - hospitalized patients are not examined, so only patients with a diagnosis or symptoms clear enough for it (or with a known symptom of high priority) are treated. Other patients in the observation room are transferred to another hospital after the [maximum time](tweakables-patients.md#observation-room),
 - patients brought by ambulance stay where the ambulance left them, no nurse moves them to a bed,
 - clinic patients do not collapse, because no nurse is free for the rescue,
-- hospitalized patients collapse, but nobody rescues them, see [Collapse of hospitalized patients](tweakables-patients.md#collapse-of-hospitalized-patients).
+- hospitalized patients collapse, but only the reason is identified and nobody rescues them, see [Collapse of hospitalized patients](tweakables-patients.md#collapse-of-hospitalized-patients).
 
 ### Doctor of hospitalized patient
 Each hospitalized patient (observation, regular ward, HDU, ICU, trauma center) has an assigned doctor from the patient's department. The doctor must:

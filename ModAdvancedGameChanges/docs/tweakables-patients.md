@@ -12,6 +12,7 @@
 | AGC_TWEAKABLE_PATIENT_MAX_WAIT_TIME_HOURS_MEDIUM_PRIORITY_MULTIPLIER | float | 2 | > 0 | | The multiplier of vanilla `TWEAKABLE_PATIENT_MAX_WAIT_TIME_HOURS` (4 hours) for patients with medium priority. With default values, the medium priority patient waits at most 8 hours. |
 | AGC_TWEAKABLE_PATIENT_MAX_WAIT_TIME_HOURS_LOW_PRIORITY_MULTIPLIER | float | 4 | > 0 | | The multiplier of vanilla `TWEAKABLE_PATIENT_MAX_WAIT_TIME_HOURS` (4 hours) for patients with low or unknown priority. With default values, the low priority patient waits at most 16 hours. |
 | AGC_TWEAKABLE_OBSERVATION_MAXIMUM_STAY_MINUTES | int | 1440 | 0 | 4320 | The maximum time in game minutes (default 24 hours, at most 3 days) which the patient can stay in the observation room, then he/she is transferred to another hospital. See [Observation room](#observation-room). |
+| AGC_TWEAKABLE_COLLAPSE_IDENTIFICATION_MINUTES | int | 3 | 1 | 60 | The base time in game minutes in which a medical employee identifies the reason of collapse of a hospitalized patient, changed by skill and efficiency. See [Collapse of hospitalized patients](#collapse-of-hospitalized-patients). |
 | AGC_TWEAKABLE_AMBIGUOUS_LEAVE_MINUTES | int | 10 | 1 | | The time in game minutes after which the patient blocked by ambiguous results (no planned examinations or treatments and no diagnosis) is sent home. |
 | AGC_TWEAKABLE_COMPLICATED_DECISION_MINUTES | int | 3 | 1 | | The time in game minutes after which the AI decides about the patient blocked by complicated diagnosis: schedules next examination, or sends the patient home if no examination is possible. |
 
@@ -104,7 +105,13 @@ The collapsed patient leaves the queue and is hospitalized, or taken to another 
 
 # Collapse of hospitalized patients
 A hospitalized patient collapses in the bed as soon as the time runs out (not during shift change), also when no staff is free. In the vanilla game the patient waits with the collapse until somebody can help.
-The rescue is not finished in the mod yet: nobody comes and the patient stays collapsed. The patient is not examined, treated, fed, released or transferred, does not die, and the [maximum time](#observation-room) in the observation room does not end the stay. A rescue already running in a saved game is finished.
+
+The reason of the collapse (e.g. *Dyspnea*) is not known at once as in the vanilla game, somebody has to identify it:
+1. The closest free medical employee of the whole hospital runs to the patient: a doctor, nurse or lab specialist of any department and room, because all of them have some medical education. Free is an employee of the current shift who is idle (also reading or resting) and has no critical need, doctors and nurses also on the way to their workplace. When nobody is free, the patient waits.
+2. The employee examines the patient. It takes `AGC_TWEAKABLE_COLLAPSE_IDENTIFICATION_MINUTES` / skill ratio / efficiency, see [Action time calculation](action-time-calculation.md). The skill is *Diagnosis* of a doctor, *Patient care* of a nurse and *Science education* of a lab specialist.
+3. The symptom is shown and the employee returns to work.
+
+The rest of the rescue is not finished in the mod yet, the patient stays collapsed. The patient is not examined, treated, fed, released or transferred, does not die, and the [maximum time](#observation-room) in the observation room does not end the stay. A rescue already running in a saved game is finished.
 
 The time of patients brought by ambulance is the same as in vanilla.
 

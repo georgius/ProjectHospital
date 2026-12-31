@@ -2,6 +2,7 @@ using GLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
 using ModAdvancedGameChanges.Lopital;
+using System.Linq;
 using UnityEngine;
 
 namespace ModAdvancedGameChanges.Helpers
@@ -135,6 +136,14 @@ namespace ModAdvancedGameChanges.Helpers
             patient.WillSuriveCollapse(survivalPercent, false);
             MethodAccessHelper.CallMethod(patient, "ActivateOrAddCollapseSymptom", symptom);
 
+            // vanilla shows the reason of the collapse at once, here somebody has to identify it (see CollapseIdentificationHelper)
+            Symptom reason = patient.m_state.m_medicalCondition.m_symptoms.LastOrDefault(s => s.m_fromCollapse && (s.m_symptom.Entry == symptom));
+
+            if ((reason != null) && reason.m_active)
+            {
+                reason.m_hidden = true;
+            }
+
             patient.m_state.m_collapseProcedure = symptom.CollapseProcedureRef.Entry;
             patient.m_state.m_medicalCondition.UpdatePossibleDiagnoses(patient.m_entity, true);
             patient.m_state.m_collapseSymptom = null;
@@ -144,7 +153,7 @@ namespace ModAdvancedGameChanges.Helpers
 
         /// <summary>
         /// The hospitalized patient collapses in bed. Same as vanilla <see cref="HospitalizationComponent.TryToCollapseInBed"/>, but no staff is reserved
-        /// and the rescue (<see cref="ProcedureScriptCollapse"/>) is not started. The patient stays collapsed, see <see cref="IsCollapsedWithoutHelp"/>.
+        /// and the rescue (<see cref="ProcedureScriptCollapse"/>) is not started, only the reason is identified (<see cref="CollapseIdentificationHelper"/>). The patient stays collapsed, see <see cref="IsCollapsedWithoutHelp"/>.
         /// </summary>
         public static void CollapseInBed(HospitalizationComponent hospitalization)
         {

@@ -83,6 +83,7 @@
     <Compile Include="Helpers\RoomLightsHelper.cs" />
     <Compile Include="Helpers\SpecialistHelper.cs" />
     <Compile Include="Helpers\SpecializedClinicHelper.cs" />
+    <Compile Include="Helpers\CollapseIdentificationHelper.cs" />
     <Compile Include="Helpers\ConsultantActivityHelper.cs" />
     <Compile Include="Helpers\SupplyCheckHelper.cs" />
     <Compile Include="Helpers\ConsultantSkillHelper.cs" />
@@ -170,6 +171,7 @@
     <Compile Include="Lopital\ProcedureScriptStaffLunchPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptLabTestReport.cs" />
     <Compile Include="Lopital\ProcedureScriptPharmacyReport.cs" />
+    <Compile Include="Lopital\ProcedureScriptCollapseIdentification.cs" />
     <Compile Include="Lopital\ProcedureScriptDoctorDiagnosis.cs" />
     <Compile Include="Lopital\ProcedureScriptDoctorRelease.cs" />
     <Compile Include="Lopital\StretcherComponentPatch.cs" />

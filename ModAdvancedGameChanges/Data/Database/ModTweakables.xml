@@ -562,6 +562,10 @@
 		<Value>3</Value>
 	</GameDBTweakableInt>
 	
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_COLLAPSE_IDENTIFICATION_MINUTES">
+		<!-- the base time (in in-game minutes) in which a medical employee identifies the reason of collapse of a hospitalized patient (1 - 60) -->
+		<Value>3</Value>
+	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_DOCTOR_DIAGNOSIS_MINUTES">
 		<!-- the base time (in in-game minutes) of doctor's talk with the hospitalized patient before the diagnosis is stated, by diagnosis skill (1 - 60) -->
 		<Value>5</Value>
