@@ -545,6 +545,11 @@
 		<Value>4</Value>   
 	</GameDBTweakableFloat>
 	
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_HOSPITALIZATION_CHECK_MINUTES">
+		<!-- the time (in in-game minutes) after treatment of the main symptom, then the doctor checks the hospitalized patient and releases him/her or moves him/her to lower care (1 - 1440, 60 is 1 hour) -->
+		<Value>60</Value>
+	</GameDBTweakableInt>
+
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_OBSERVATION_MAXIMUM_STAY_MINUTES">
 		<!-- the maximum time (in in-game minutes) in observation room, then the patient is transferred to another hospital (0 - 4320, 1440 is 24 hours) -->
 		<Value>1440</Value>

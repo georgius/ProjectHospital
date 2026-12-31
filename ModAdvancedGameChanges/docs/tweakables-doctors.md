@@ -10,6 +10,7 @@ The level limit of clinic employees (`AGC_TWEAKABLE_ALLOWED_CLINIC_EMPLOYEES_LEV
 | AGC_TWEAKABLE_ON_CALL_RESTING_CHANCE_PERCENT | int | 30 | 0 | 100 - AGC_TWEAKABLE_CONSULTANT_READING_CHANCE_PERCENT - AGC_TWEAKABLE_CONSULTANT_PRINTING_CHANCE_PERCENT | The chance in percent that an idle doctor in On-call room, or lab specialist in On-call room of *Radiology* or *Medical laboratories*, or nurse in Nurses station, rests on a sofa when he/she changes idle activity, 0 = never. See [Idle doctors in on-call rooms](#idle-doctors-in-on-call-rooms). |
 | AGC_TWEAKABLE_ON_CALL_RESTING_NEED_REST_SOFA | float | 5 | 0 | 100 | The reduction of rest need after resting of an idle doctor, lab specialist or nurse on a sofa in On-call room or Nurses station without TV. |
 | AGC_TWEAKABLE_ON_CALL_RESTING_NEED_REST_TV | float | 10 | AGC_TWEAKABLE_ON_CALL_RESTING_NEED_REST_SOFA | 100 | The reduction of rest need after resting of an idle doctor, lab specialist or nurse on a sofa in On-call room or Nurses station with TV. |
+| AGC_TWEAKABLE_HOSPITALIZATION_CHECK_MINUTES | int | 60 | 1 | 1440 | The time in game minutes (default 1 hour, at most 24 hours) after treatment of the main symptom, then the doctor checks the hospitalized patient and releases him/her or moves him/her to lower care. See [Release of hospitalized patient](#release-of-hospitalized-patient). |
 
 ## Doctors in on-call rooms
 Hospitalization is not finished in the mod yet. For now, doctors assigned to *On-call room* of any department only do the [rounds](#doctors-rounds), [state diagnoses](#diagnosis-of-hospitalized-patient) and do [treatments at the bed and prescriptions](#treatment-of-hospitalized-patient). Otherwise they come to work, sit at their desk or [use other equipment of the room](#idle-doctors-in-on-call-rooms), fulfill their needs and go home.
@@ -67,9 +68,31 @@ Hospitalized patients are not examined for now, therefore for patients controlle
 - when the main symptom is treated and no known symptom has high priority, the remaining planned examinations are cancelled. Otherwise the patient would never be released.
 
 **Before release.** A diagnosed patient controlled by the hospital is not released until the doctor comes, plans and does treatments of the other known symptoms (vanilla releases the patient from observation as soon as the main symptom is treated). It applies to prescriptions, recommendations and treatments at the bed which a doctor in *On-call room* can do and which belong to the diagnosis. One treatment is planned for each untreated symptom.
-When the patient has no doctor, he/she is released as in the vanilla game. The released patient with prescribed drugs goes to the [pharmacy](pharmacy-behavior.md#patients).
+The patient is then released by the doctor, see [Release of hospitalized patient](#release-of-hospitalized-patient). The released patient with prescribed drugs goes to the [pharmacy](pharmacy-behavior.md#patients).
 
 Surgeries, treatments in another room (e.g. rehabilitation, dialysis) and treatments with a nurse or lab specialist are not done yet.
+
+### Release of hospitalized patient
+The main symptom starts to be suppressed by its treatment. After `AGC_TWEAKABLE_HOSPITALIZATION_CHECK_MINUTES` (default 1 hour), when nothing else is planned and no known symptom has high priority, the assigned doctor in *On-call room* ends the hospitalization:
+1. The doctor goes to the patient's bed and shortly talks with him/her (3 game minutes, only visual).
+2. The doctor goes to a free mobile workstation in the patient's room or to the own computer in the *On-call room*, whichever is closer and free, and writes the release (`AGC_TWEAKABLE_DOCTOR_FILLING_REPORT_MINUTES`, changed by *General medicine* skill and efficiency). When no computer is free, the doctor does not start.
+3. When it is written, the patient continues by the place of hospitalization:
+
+| Place | Next step |
+| -- | -- |
+| Observation room, regular ward | The patient is released. |
+| HDU | The patient is moved to the regular ward of the department, never released. |
+| Intensive care unit | The patient is moved to HDU of the department of the diagnosis (to the observation room when it is *Emergency*), never released. |
+
+- The time is counted also from the arrival to the current place, so a patient from the intensive care unit is checked in HDU and in the ward again after the same time.
+- The patient is moved only when a bed in the next place is free, otherwise he/she stays and it is tried again. Without a ward in the department the patient stays in HDU. A nurse from the *Nurse station* with the role for patient transfers and a wheelchair or stretcher are needed.
+- It replaces the vanilla time of hospitalization (8 hours in observation, 12 in ward, 16 in HDU and intensive care unit) and the vanilla release hours (8:00 - 18:00).
+- Patients are released from the regular ward only in the day shift, because they sleep at night. A patient in the ward whose time is over at night is checked in the morning. A check started before the end of the day shift can be finished after it. Patients are released from the observation room, and moved from intensive care unit to HDU and from HDU to ward, at any time.
+- A treated patient in the observation room does not look for a ward, so there is no warning about a department without working hospitalization.
+- The check is cancelled and repeated later when something happens to the patient meanwhile (e.g. collapse) or the patient gets another doctor. A check in progress continues after loading a saved game.
+- It is the same as in the vanilla game for patients controlled by the player, patients in trauma center, patients after surgery in the observation room (they go to a ward) and patients in the intensive care unit when the department of the diagnosis has no working hospitalization.
+
+The status of the doctor is *Going to check treated patient*, *Checking treated patient* or *Writing release of patient* with the name of the patient.
 
 ### Doctor's rounds
 Between 9:00 and 11:00 the doctor visits all his/her patients in regular wards, HDU and ICU once a day, one after another, and plans examinations for them as in the vanilla game: the ones of the department's rounds (e.g. interview, physical examination, temperature) and the ones which can uncover hidden symptoms.

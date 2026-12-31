@@ -14,8 +14,8 @@ namespace ModAdvancedGameChanges.Helpers
     /// they are never free for patients and procedures, so they only commute, sit at their desks and fulfill needs.
     /// When idle, they also read books, print documents and rest on a sofa (see <see cref="ConsultantActivityHelper"/>).
     /// The only exceptions are the admission of new patients (see <see cref="NurseAdmissionHelper"/>) and the delivery of food (see <see cref="NurseFoodDeliveryHelper"/>)
-    /// by nurses, the rounds of doctors (see <see cref="DoctorsRoundsHelper"/>) and treatments at the bed and prescriptions
-    /// (see <see cref="HospitalizedPatientTreatmentHelper"/>), which do not use <see cref="Behavior.IsFree()"/>.
+    /// and transport of patients to lower care by nurses, the rounds of doctors (see <see cref="DoctorsRoundsHelper"/>), treatments at the bed and prescriptions
+    /// (see <see cref="HospitalizedPatientTreatmentHelper"/>) and releases (see <see cref="HospitalizedPatientReleaseHelper"/>), which do not use <see cref="Behavior.IsFree()"/>.
     /// Work which already started (e.g. in a saved game) is finished.
     /// </summary>
     public static class OnCallRoomHelper

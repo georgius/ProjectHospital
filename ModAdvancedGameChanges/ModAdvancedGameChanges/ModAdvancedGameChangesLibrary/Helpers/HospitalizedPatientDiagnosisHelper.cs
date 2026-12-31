@@ -110,7 +110,7 @@ namespace ModAdvancedGameChanges.Helpers
                 || (!HospitalizedPatientDiagnosisHelper.IsVisitNeeded(hospitalization)))
             {
                 // e.g. patient brought by ambulance, a bed has to be found first
-                return HospitalizedPatientDiagnosisHelper.StepContinue;
+                return HospitalizedPatientReleaseHelper.SelectStep(hospitalization);
             }
 
             if (isReturning)
@@ -134,7 +134,10 @@ namespace ModAdvancedGameChanges.Helpers
                 .Any(d => (!d.IsIdle()) && (d.GetPatient() == patient));
         }
 
-        private static bool CanBeVisited(HospitalizationComponent hospitalization)
+        /// <summary>
+        /// Checks whether the patient lies in own bed and nobody works with him/her.
+        /// </summary>
+        public static bool CanBeVisited(HospitalizationComponent hospitalization)
         {
             return (!hospitalization.m_state.m_oustideRoom)
                 && (hospitalization.IsFree() || (hospitalization.m_state.m_hospitalizationState == HospitalizationState.UnclearDiagnose))
@@ -144,11 +147,28 @@ namespace ModAdvancedGameChanges.Helpers
 
         private static bool TryToStart(HospitalizationComponent hospitalization)
         {
+            ProcedureScriptDoctorDiagnosis script = HospitalizedPatientDiagnosisHelper.StartVisit(hospitalization, Procedures.Mod.DoctorDiagnosis) as ProcedureScriptDoctorDiagnosis;
+
+            if (script == null)
+            {
+                return false;
+            }
+
+            script.Reserve(hospitalization.m_entity);
+            return true;
+        }
+
+        /// <summary>
+        /// Starts the procedure of the assigned doctor at the patient's bed, when both are available. The patient is not reserved yet.
+        /// </summary>
+        /// <returns>The started script, <c>null</c> when it is not possible now.</returns>
+        public static ProcedureScript StartVisit(HospitalizationComponent hospitalization, string procedureID)
+        {
             Entity patient = hospitalization.m_entity;
             BehaviorPatient behaviorPatient = patient.GetComponent<BehaviorPatient>();
             ProcedureComponent patientProcedureComponent = patient.GetComponent<ProcedureComponent>();
             Entity doctor = behaviorPatient.m_state.m_doctor.GetEntity();
-            GameDBProcedure procedure = Database.Instance.GetEntry<GameDBProcedure>(Procedures.Mod.DoctorDiagnosis);
+            GameDBProcedure procedure = Database.Instance.GetEntry<GameDBProcedure>(procedureID);
 
             if ((doctor == null)
                 || (procedure == null)
@@ -158,21 +178,13 @@ namespace ModAdvancedGameChanges.Helpers
                 || (!OnCallRoomHelper.IsDoctorInOnCallRoom(doctor.GetComponent<EmployeeComponent>()))
                 || (!HospitalizedPatientTreatmentHelper.IsAvailable(doctor)))
             {
-                return false;
+                return null;
             }
 
             ProcedureComponent procedureComponent = doctor.GetComponent<ProcedureComponent>();
             procedureComponent.StartProcedure(procedure, doctor, behaviorPatient.GetDepartment(), AccessRights.STAFF, EquipmentListRules.ONLY_FREE);
 
-            ProcedureScriptDoctorDiagnosis script = procedureComponent.m_state.m_currentProcedureScript.GetEntity() as ProcedureScriptDoctorDiagnosis;
-
-            if (script == null)
-            {
-                return false;
-            }
-
-            script.Reserve(patient);
-            return true;
+            return procedureComponent.m_state.m_currentProcedureScript.GetEntity();
         }
 
         // game minute of the last check of waiting patient by entity ID, not saved

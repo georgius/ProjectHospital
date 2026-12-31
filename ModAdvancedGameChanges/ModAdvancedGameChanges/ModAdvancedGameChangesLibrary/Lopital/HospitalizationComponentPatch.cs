@@ -28,6 +28,7 @@ namespace ModAdvancedGameChanges.Lopital
             if (deltaTime > 0f)
             {
                 NurseFoodDeliveryHelper.Update(__instance);
+                HospitalizedPatientReleaseHelper.Update(__instance);
                 ObservationHelper.UpdateStay(__instance, deltaTime);
             }
 
@@ -95,9 +96,9 @@ namespace ModAdvancedGameChanges.Lopital
         public static void IsObservationOverPostfix(HospitalizationComponent __instance, ref bool __result)
         {
             if (ViewSettingsPatch.m_enabled && __result
-                && HospitalizedPatientDiagnosisHelper.IsWaitingForVisit(__instance))
+                && (HospitalizedPatientReleaseHelper.IsReleasedByDoctor(__instance) || HospitalizedPatientDiagnosisHelper.IsWaitingForVisit(__instance)))
             {
-                // the doctor states the diagnosis or plans treatments first
+                // the doctor states the diagnosis or plans treatments first, treated patient is released by the doctor
                 __result = false;
             }
         }
@@ -106,6 +107,13 @@ namespace ModAdvancedGameChanges.Lopital
         [HarmonyPatch(typeof(HospitalizationComponent), nameof(HospitalizationComponent.IsHospitalizationOver))]
         public static bool IsHospitalizationOverPrefix(HospitalizationComponent __instance, ref bool __result)
         {
+            if (ViewSettingsPatch.m_enabled && HospitalizedPatientReleaseHelper.IsReleasedByDoctor(__instance))
+            {
+                // the doctor decides, see HospitalizedPatientReleaseHelper
+                __result = false;
+                return false;
+            }
+
             if (ViewSettingsPatch.m_enabled
                 // vanilla condition of the release, there is nothing to block before it
                 && (DayTime.Instance.RealTimeSecondsToIngameTimeHours(__instance.m_state.m_elapsedHospitalizationTime) > __instance.m_state.m_prescribedHospitalizationTime)

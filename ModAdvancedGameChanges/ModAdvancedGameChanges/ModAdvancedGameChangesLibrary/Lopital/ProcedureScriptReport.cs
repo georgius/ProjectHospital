@@ -9,7 +9,7 @@ using System.Linq;
 namespace ModAdvancedGameChanges.Lopital
 {
     /// <summary>
-    /// Lab specialist or nurse (main character) writes a report at own desk after the patient or customer left.
+    /// Lab specialist, nurse or doctor (main character) writes a report at own desk after the patient or customer left.
     /// Critical needs are fulfilled before the report: the need procedure temporarily takes the procedure slot of the employee,
     /// this script keeps running in procedure manager and the employee stays overridden by script (can not go home nor take other work).
     /// </summary>
@@ -604,7 +604,7 @@ namespace ModAdvancedGameChanges.Lopital
                 }
 
                 this.SendMessage(employee, new Message(
-                    (employee.GetComponent<BehaviorNurse>() != null)
+                    ((employee.GetComponent<BehaviorNurse>() != null) || (employee.GetComponent<BehaviorDoctor>() != null))
                         ? Messages.CANCEL_OVERRIDE_BY_PROCEDURE_SCRIPT
                         : Messages.TECHNOLOGIST_FINISHED_PROCEDURE));
             }
@@ -620,7 +620,8 @@ namespace ModAdvancedGameChanges.Lopital
         private static bool IsOverriden(Entity employee)
         {
             return (employee.GetComponent<BehaviorLabSpecialist>()?.m_state.m_labSpecialistState == LabSpecialistState.OverridenByProcedureScript)
-                || (employee.GetComponent<BehaviorNurse>()?.m_state.m_nurseState == NurseState.OverridenByProcedureScript);
+                || (employee.GetComponent<BehaviorNurse>()?.m_state.m_nurseState == NurseState.OverridenByProcedureScript)
+                || (employee.GetComponent<BehaviorDoctor>()?.m_state.m_doctorState == DoctorState.OverridenByProcedureScript);
         }
 
         private TileObject GetUsableChair(Entity employee)

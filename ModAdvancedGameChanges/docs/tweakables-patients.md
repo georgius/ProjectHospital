@@ -149,10 +149,10 @@ The trauma center is only for patients brought by ambulance and for collapsed pa
 - Treated patients (treatment of the main symptom started or finished) are not transferred, they stay until they are cured.
 - With value 0 the patient is transferred immediately after arrival.
 - The patient controlled by player stays, the player decides. When the control is returned to the hospital, the whole time since arrival counts.
-- It replaces the vanilla limit of 0.5 hour for patients without available treatment, without diagnosis or without working hospitalization in the department of the diagnosis. They stay in the bed and continue when it is solved in time (the treatment is checked every 0.5 hour). A treated patient without a working ward is cured in the observation room and goes home.
+- It replaces the vanilla limit of 0.5 hour for patients without available treatment, without diagnosis or without working hospitalization in the department of the diagnosis. They stay in the bed and continue when it is solved in time (the treatment is checked every 0.5 hour). A treated patient is released by the doctor and needs no ward, see [Release of hospitalized patient](tweakables-doctors.md#release-of-hospitalized-patient).
 - The vanilla limit of 0.5 hour for a broken bed or room is not changed. When *Emergency* is closed, patients are transferred at once as in the vanilla game.
 
-Other steps in and after the observation room are the same as in the vanilla game.
+Treated patients are [released by the doctor](tweakables-doctors.md#release-of-hospitalized-patient). Other steps in and after the observation room are the same as in the vanilla game.
 
 **No examinations for now.** Doctors in on-call rooms only [treat the patients](tweakables-doctors.md#treatment-of-hospitalized-patient) and nurses in nurse stations only [admit the patients](tweakables-nurses.md#admission-of-hospitalized-patient) and [bring them food](tweakables-nurses.md#food-for-hospitalized-patients). Patients still go to the observation room, but nobody examines them there, so patients without a diagnosis, or whose treatment is not supported yet, stay until the maximum time.
 

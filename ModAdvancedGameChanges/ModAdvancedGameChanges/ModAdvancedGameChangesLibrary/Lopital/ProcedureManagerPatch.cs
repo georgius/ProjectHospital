@@ -24,6 +24,9 @@ namespace ModAdvancedGameChanges.Lopital
             ReportHelper.StartPlannedNeedProcedures();
             ReportHelper.StartPlannedReports();
 
+            // released patients can go to pharmacy, for the same reason
+            HospitalizedPatientReleaseHelper.CompletePlanned();
+
             // pending trainee exams are scheduled for the next shift, committee chiefs of scheduled exams are held from the start of the shift
             TraineeExamHelper.UpdateScheduledExams();
 

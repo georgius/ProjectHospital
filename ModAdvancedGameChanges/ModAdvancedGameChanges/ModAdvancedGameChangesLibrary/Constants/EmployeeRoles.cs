@@ -8,6 +8,7 @@
             public const string LabSpecialistClinicPatients = "EMPL_ROLE_LAB";
             public const string LabSpecialistHospitalizedPatients = "EMPL_ROLE_LAB_FOR_HOSPITALIZED";
             public const string PatientCare = "EMPL_ROLE_PATIENT_CARE";
+            public const string PatientTransfers = "EMPL_ROLE_PATIENT_TRANSFERS";
             public const string Pharmacist = "EMPL_ROLE_PHARMACIST";
             public const string Receptionist = "EMPL_ROLE_RECEPTIONIST";
             public const string Surgery = "EMPL_ROLE_SURGERY";

@@ -6,6 +6,8 @@
         {
             public const string DoctorDiagnosis = "AGC_DOCTOR_DIAGNOSIS";
 
+            public const string DoctorRelease = "AGC_DOCTOR_RELEASE";
+
             public const string JanitorCleaning = "AGC_JANITOR_CLEANING";
 
             public const string LabTestReport = "AGC_LAB_TEST_REPORT";

@@ -21,7 +21,7 @@ The nurses' free time and lunch are described in [Needs fulfilling](needs-fulfil
 | AGC_TWEAKABLE_NURSE_SUPPLY_CHECK_OPTIONAL_DOCUMENTATION_SKILL_POINTS | int | 2 | 0 | 50 | The additional *Documentation* skill points for each kind of optional furniture (scrubs shelf, warming cabinet) checked, 0 = no points. |
 
 ## Nurses in nurse stations
-For now, nurses assigned to *Nurses station* of any department only [admit hospitalized patients](#admission-of-hospitalized-patient), [bring them food](#food-for-hospitalized-patients) and [check supplies](#supply-check). Otherwise they come to work, sit at their desk or use other equipment of the room, fulfill their needs and go home. They do not move patients, assist in surgeries or come to collapsed patients.
+For now, nurses assigned to *Nurses station* of any department only [admit hospitalized patients](#admission-of-hospitalized-patient), [bring them food](#food-for-hospitalized-patients) and [check supplies](#supply-check). Otherwise they come to work, sit at their desk or use other equipment of the room, fulfill their needs and go home. They move patients only [from intensive care unit to HDU and from HDU to ward](tweakables-doctors.md#release-of-hospitalized-patient). They do not assist in surgeries or come to collapsed patients.
 See [Doctors in on-call rooms](tweakables-doctors.md#doctors-in-on-call-rooms) for details and consequences. Receptionists are not affected.
 
 An idle nurse reads books (with small skill and experience points), prints documents and rests on a sofa or watches TV (with a small reduction of rest need), in the same way and with the same tweakables as [idle doctors in on-call rooms](tweakables-doctors.md#idle-doctors-in-on-call-rooms).

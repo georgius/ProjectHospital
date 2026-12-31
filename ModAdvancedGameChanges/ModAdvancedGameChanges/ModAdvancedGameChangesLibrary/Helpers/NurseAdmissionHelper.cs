@@ -220,7 +220,8 @@ namespace ModAdvancedGameChanges.Helpers
         /// <summary>
         /// Checks if the nurse of nurse station is on the way to the workplace, or is idle and can leave the current idle activity. Checking of supplies is finished first.
         /// </summary>
-        private static bool IsAvailable(Entity nurse)
+        /// <param name="role">Role required for the work.</param>
+        public static bool IsAvailable(Entity nurse, string role = EmployeeRoles.Vanilla.PatientCare)
         {
             EmployeeComponent employeeComponent = nurse?.GetComponent<EmployeeComponent>();
             BehaviorNurse behaviorNurse = nurse?.GetComponent<BehaviorNurse>();
@@ -238,7 +239,7 @@ namespace ModAdvancedGameChanges.Helpers
                 && (employeeComponent.m_state.m_shift == DayTime.Instance.GetShift())
                 && (!employeeComponent.IsFired())
                 && OnCallRoomHelper.IsNurseInNursesStation(employeeComponent)
-                && employeeComponent.HasRole(Database.Instance.GetEntry<GameDBEmployeeRole>(EmployeeRoles.Vanilla.PatientCare))
+                && employeeComponent.HasRole(Database.Instance.GetEntry<GameDBEmployeeRole>(role))
                 && (!employeeComponent.ShouldGoToTraining())
                 && (!nurse.GetComponent<ProcedureComponent>().IsBusy())
                 && ((!ConsultantActivityHelper.IsActive(nurse)) || ConsultantActivityHelper.CanBeInterrupted(nurse));

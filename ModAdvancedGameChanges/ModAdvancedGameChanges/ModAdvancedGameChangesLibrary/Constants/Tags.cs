@@ -70,6 +70,7 @@
             /// <summary>
             /// Object, on which a patient can lie. Together with <see cref="Rest"/> only sofas (not fancy chair).
             /// </summary>
+            public const string Hospitalization = "hospitalization";
             public const string HospitalizedPatient = "hospitalized_patient";
             public const string Inventory = "inventory";
             public const string Juice = "ui_juice";

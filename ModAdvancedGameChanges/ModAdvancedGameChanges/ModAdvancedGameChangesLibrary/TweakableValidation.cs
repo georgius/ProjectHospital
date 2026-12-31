@@ -1101,6 +1101,15 @@ namespace ModAdvancedGameChanges
 
             new TweakableValidation(() =>
             {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_HOSPITALIZATION_CHECK_MINUTES);
+                if ((value.Value < 1) || (value.Value > 1440))
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_HOSPITALIZATION_CHECK_MINUTES}' must be between 1 and 1440.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
                 var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_OBSERVATION_MAXIMUM_STAY_MINUTES);
                 if ((value.Value < 0) || (value.Value > 4320))
                 {

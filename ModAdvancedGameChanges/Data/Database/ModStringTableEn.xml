@@ -504,6 +504,18 @@
 				<Text>Talking with patient - {1}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_DOCTOR_RELEASE_GOING_PATIENT</LocID>
+				<Text>Going to check treated patient - {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_DOCTOR_RELEASE_TALKING_PATIENT</LocID>
+				<Text>Checking treated patient - {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_DOCTOR_RELEASE_WRITING_PATIENT</LocID>
+				<Text>Writing release of patient - {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_NURSE_ADMISSION_GOING</LocID>
 				<Text>Going to new patient</Text>
 			</GameDBLocalizedString>

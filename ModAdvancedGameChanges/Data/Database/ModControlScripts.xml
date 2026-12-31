@@ -5,6 +5,11 @@
 		<StaffSelectionRules>IGNORE</StaffSelectionRules>
     </GameDBProcedure>
 
+    <GameDBProcedure ID="AGC_DOCTOR_RELEASE">
+        <ProcedureScript>ProcedureScriptDoctorRelease</ProcedureScript>
+		<StaffSelectionRules>IGNORE</StaffSelectionRules>
+    </GameDBProcedure>
+
     <GameDBProcedure ID="AGC_JANITOR_CLEANING">
         <ProcedureScript>ProcedureScriptJanitorCleaning</ProcedureScript>
     </GameDBProcedure>
