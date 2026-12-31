@@ -199,6 +199,8 @@ namespace ModAdvancedGameChanges.Helpers
             if (patient.m_state.m_sentAway || patient.m_state.m_sentHome
                 || (patient.GetControlMode() != PatientControlMode.AI)
                 || ObservationHelper.IsBeingCured(hospitalization)
+                // nobody can move the patient yet
+                || CollapseHelper.IsCollapsedWithoutHelp(hospitalization)
                 || ((now - state.m_dayDead) < Tweakable.Mod.ObservationMaximumStayMinutes()))
             {
                 return;

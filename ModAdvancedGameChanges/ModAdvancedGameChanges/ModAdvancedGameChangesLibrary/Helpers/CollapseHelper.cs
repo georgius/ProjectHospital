@@ -1,12 +1,14 @@
 using GLib;
 using Lopital;
+using ModAdvancedGameChanges.Constants;
 using ModAdvancedGameChanges.Lopital;
 using UnityEngine;
 
 namespace ModAdvancedGameChanges.Helpers
 {
     /// <summary>
-    /// Collapse of clinic patients. The time to collapse starts when the patient comes to reception or waiting room (whatever is first),
+    /// Collapse of patients. Hospitalized patient collapses in bed at once, without staff (see <see cref="CollapseInBed"/>).
+    /// Clinic patients: the time to collapse starts when the patient comes to reception or waiting room (whatever is first),
     /// vanilla starts it when the patient is spawned at the edge of the map. The collapse itself (free place, staff, bed) is vanilla.
     /// </summary>
     public static class CollapseHelper
@@ -91,6 +93,113 @@ namespace ModAdvancedGameChanges.Helpers
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, collapsing, collapse count {patient.m_state.m_collapseCount}, survives {patient.m_state.m_willSurviveCollapse}");
 
             return true;
+        }
+
+        /// <summary>
+        /// Prepares collapse of the hospitalized patient by the marked symptom. Same as vanilla <see cref="BehaviorPatient.SetupCollapseProcedure"/>
+        /// without place to collapse, but nobody has to be free for the rescue.
+        /// </summary>
+        /// <returns><c>true</c> when the collapse is prepared.</returns>
+        public static bool SetupCollapseInBed(BehaviorPatient patient)
+        {
+            if (patient.m_state.m_fromLevelNoCollapse || (patient.m_state.m_collapseSymptom == null))
+            {
+                return false;
+            }
+
+            GameDBSymptom markedSymptom = patient.m_state.m_collapseSymptom.Entry;
+            GameDBSymptom symptom = patient.m_state.m_medicalCondition.GetTopCollapseSymptom(markedSymptom);
+
+            if (symptom.CollapseProcedureRef == null)
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, error: symptom {symptom.DatabaseID} has no collapse procedure");
+                return false;
+            }
+
+            int survivalPercent = 100;
+
+            if ((markedSymptom.CollapseProcedureRef != null)
+                && ((markedSymptom.CollapseProcedureRef.Entry == Database.Instance.GetEntry<GameDBProcedure>(Procedures.Vanilla.CollapseMedium))
+                    || (markedSymptom.CollapseProcedureRef.Entry == Database.Instance.GetEntry<GameDBProcedure>(Procedures.Vanilla.CollapseHigh))))
+            {
+                if (!patient.m_state.m_fromLevelImmortal)
+                {
+                    survivalPercent = (patient.m_state.m_criticalCollapseCount < patient.COLLAPSE_SURVIVAL.Length)
+                        ? patient.COLLAPSE_SURVIVAL[patient.m_state.m_criticalCollapseCount] : 0;
+                }
+
+                patient.m_state.m_criticalCollapseCount++;
+            }
+
+            patient.m_state.m_watchingNurse = null;
+            patient.WillSuriveCollapse(survivalPercent, false);
+            MethodAccessHelper.CallMethod(patient, "ActivateOrAddCollapseSymptom", symptom);
+
+            patient.m_state.m_collapseProcedure = symptom.CollapseProcedureRef.Entry;
+            patient.m_state.m_medicalCondition.UpdatePossibleDiagnoses(patient.m_entity, true);
+            patient.m_state.m_collapseSymptom = null;
+
+            return true;
+        }
+
+        /// <summary>
+        /// The hospitalized patient collapses in bed. Same as vanilla <see cref="HospitalizationComponent.TryToCollapseInBed"/>, but no staff is reserved
+        /// and the rescue (<see cref="ProcedureScriptCollapse"/>) is not started. The patient stays collapsed, see <see cref="IsCollapsedWithoutHelp"/>.
+        /// </summary>
+        public static void CollapseInBed(HospitalizationComponent hospitalization)
+        {
+            BehaviorPatient patient = hospitalization.m_entity.GetComponent<BehaviorPatient>();
+            GameDBTreatment treatment = hospitalization.m_state.m_hospitalizationTreatment.Entry;
+
+            // examination or treatment waiting for its start
+            hospitalization.m_entity.GetComponent<ProcedureComponent>().CancelReservation();
+            hospitalization.m_state.m_procedureReservationStatus = ProcedureReservationStatus.NONE;
+
+            hospitalization.m_entity.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Collapse, 5f);
+
+            string notification = Notifications.Vanilla.NOTIF_PATIENT_COLLAPSING;
+
+            if (patient.m_state.m_bookmarked)
+            {
+                notification = Notifications.Vanilla.NOTIF_FAVORITE_PATIENT_COLLAPSING;
+            }
+            else if ((treatment == Database.Instance.GetEntry<GameDBTreatment>(Treatments.Vanilla.HospitalizationHighPriority))
+                || (treatment == Database.Instance.GetEntry<GameDBTreatment>(Treatments.Vanilla.HospitalizationIntensiveCare))
+                || (treatment == Database.Instance.GetEntry<GameDBTreatment>(Treatments.Vanilla.HospitalizationTrauma)))
+            {
+                notification = Notifications.Vanilla.NOTIF_MONITORED_PATIENT_COLLAPSING;
+            }
+
+            NotificationManager.GetInstance().AddMessage(hospitalization.m_entity, notification, string.Empty, string.Empty, string.Empty, 0, 0, 0, 0, null, null);
+
+            if (treatment != Database.Instance.GetEntry<GameDBTreatment>(Treatments.Vanilla.HospitalizationNormal))
+            {
+                hospitalization.m_entity.GetComponent<SoundSourceComponent>().PlaySoundEvent(Sounds.Vanilla.CollapsingPatient, SoundEventCategory.SFX, 1f, 0f, true, false);
+            }
+
+            Department department = patient.GetDepartment();
+
+            if (department != null)
+            {
+                department.m_departmentPersistentData.m_todaysStatistics.m_hospitalizationCollapsed++;
+            }
+
+            patient.m_state.m_collapseCount++;
+            hospitalization.SwitchState(HospitalizationState.CollapsingInBed);
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, collapsed in bed, {patient.m_state.m_collapseProcedure.Entry.DatabaseID}, collapse count {patient.m_state.m_collapseCount}, survives {patient.m_state.m_willSurviveCollapse}");
+        }
+
+        /// <summary>
+        /// Checks whether the patient lies collapsed in bed and nobody rescues him/her. The collapse procedure is kept (and saved) as the mark,
+        /// vanilla script clears it at its end. The game clears it also when no symptom of high hazard is active, then the patient recovers.
+        /// </summary>
+        public static bool IsCollapsedWithoutHelp(HospitalizationComponent hospitalization)
+        {
+            return (hospitalization.m_state.m_hospitalizationState == HospitalizationState.CollapsingInBed)
+                && (hospitalization.m_entity.GetComponent<BehaviorPatient>().m_state.m_collapseProcedure != null)
+                // rescue already running in a saved game
+                && (!hospitalization.m_entity.GetComponent<ProcedureComponent>().IsBusy());
         }
     }
 }

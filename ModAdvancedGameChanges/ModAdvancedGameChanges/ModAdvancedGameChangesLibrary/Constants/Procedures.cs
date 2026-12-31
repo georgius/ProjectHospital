@@ -32,6 +32,9 @@
             public const string CallPatientWithQueueMonitor = "CONTROL_PROCEDURE_CALL_PATIENT";
             public const string CallPatientWithoutQueueMonitor = "CONTROL_PROCEDURE_CALL_PATIENT_DOCTOR";
 
+            public const string CollapseHigh = "CONTROL_PROCEDURE_COLLAPSE_HIGH";
+            public const string CollapseMedium = "CONTROL_PROCEDURE_COLLAPSE_MEDIUM";
+
             public const string DoctorFillingReports = "CONTROL_PROCEDURE_DOCTOR_FILING_REPORTS";
 
             public const string DoctorsRounds = "CONTROL_PROCEDURE_DOCTORS_ROUNDS";

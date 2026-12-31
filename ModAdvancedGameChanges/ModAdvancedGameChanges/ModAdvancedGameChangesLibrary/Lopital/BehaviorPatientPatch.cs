@@ -48,6 +48,20 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
         [HarmonyPrefix]
+        [HarmonyPatch(typeof(BehaviorPatient), nameof(BehaviorPatient.SetupCollapseProcedure))]
+        public static bool SetupCollapseProcedurePrefix(bool needsPlaceToCollapse, BehaviorPatient __instance, ref bool __result)
+        {
+            if ((!ViewSettingsPatch.m_enabled) || needsPlaceToCollapse)
+            {
+                // allow original method to run (clinic patient)
+                return true;
+            }
+
+            __result = CollapseHelper.SetupCollapseInBed(__instance);
+            return false;
+        }
+
+        [HarmonyPrefix]
         [HarmonyPatch(typeof(BehaviorPatient), "CheckReception")]
         public static bool CheckReceptionPrefix(BehaviorPatient __instance)
         {

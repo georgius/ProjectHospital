@@ -102,6 +102,10 @@ The rest is the same as in vanilla: the patient collapses when there is enough f
 Nobody collapses during shift change, from half an hour before to half an hour after the start of the day and night shift (also hospitalized patients). When the time runs out during an examination, the patient collapses after returning to the waiting room.
 The collapsed patient leaves the queue and is hospitalized, or taken to another hospital when there is no bed.
 
+# Collapse of hospitalized patients
+A hospitalized patient collapses in the bed as soon as the time runs out (not during shift change), also when no staff is free. In the vanilla game the patient waits with the collapse until somebody can help.
+The rescue is not finished in the mod yet: nobody comes and the patient stays collapsed. The patient is not examined, treated, fed, released or transferred, does not die, and the [maximum time](#observation-room) in the observation room does not end the stay. A rescue already running in a saved game is finished.
+
 The time of patients brought by ambulance is the same as in vanilla.
 
 # Returning patients

@@ -20,7 +20,8 @@ Training selected by the player and [trainee exams](trainee-exam.md) (own exam, 
 Consequences:
 - hospitalized patients are not examined, so only patients with a diagnosis or symptoms clear enough for it (or with a known symptom of high priority) are treated. Other patients in the observation room are transferred to another hospital after the [maximum time](tweakables-patients.md#observation-room),
 - patients brought by ambulance stay where the ambulance left them, no nurse moves them to a bed,
-- patients do not collapse, because no nurse is free for the rescue.
+- clinic patients do not collapse, because no nurse is free for the rescue,
+- hospitalized patients collapse, but nobody rescues them, see [Collapse of hospitalized patients](tweakables-patients.md#collapse-of-hospitalized-patients).
 
 ### Doctor of hospitalized patient
 Each hospitalized patient (observation, regular ward, HDU, ICU, trauma center) has an assigned doctor from the patient's department. The doctor must:

@@ -170,6 +170,32 @@ namespace ModAdvancedGameChanges.Lopital
             return HospitalizedPatientDiagnosisHelper.StepContinue;
         }
 
+        // vanilla: the patient collapses only when staff for the rescue is free
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(HospitalizationComponent), nameof(HospitalizationComponent.TryToCollapseInBed))]
+        public static bool TryToCollapseInBedPrefix(HospitalizationComponent __instance, ref bool __result)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                // allow original method to run
+                return true;
+            }
+
+            CollapseHelper.CollapseInBed(__instance);
+
+            __result = true;
+            return false;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(HospitalizationComponent), "UpdateStateCollapsingInBed")]
+        public static bool UpdateStateCollapsingInBedPrefix(HospitalizationComponent __instance)
+        {
+            // vanilla returns the patient to the state in bed when no procedure is running
+            return (!ViewSettingsPatch.m_enabled) || (!CollapseHelper.IsCollapsedWithoutHelp(__instance));
+        }
+
         // vanilla: patient is transferred to another hospital after 0.5 hour in these states
 
         [HarmonyTranspiler]
