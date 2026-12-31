@@ -964,7 +964,7 @@ namespace ModAdvancedGameChanges.Lopital
 
             foreach (Need need in needsInOrder)
             {
-                if ((need.m_currentValue > UnityEngine.Random.Range(Tweakable.Mod.FulfillNeedsThreshold(), Needs.NeedMaximum)) || (need.m_currentValue > Tweakable.Mod.FulfillNeedsThresholdCritical()))
+                if (NeedsHelper.ShouldFulfillNeed(instance.m_entity, need))
                 {
                     if ((need == rest)
                         && (need.m_currentValue <= Tweakable.Mod.FulfillNeedsThresholdCritical()))
@@ -972,9 +972,9 @@ namespace ModAdvancedGameChanges.Lopital
                         // skip rest, employees rest in planned breaks (hard worker does not have them)
                         continue;
                     }
-                    else if (NeedsHelper.IsWaitingForLunch(instance.m_entity, need))
+                    else if (NeedsHelper.IsWaitingForColleagues(instance.m_entity, need))
                     {
-                        // skip snack, wait for lunch
+                        // too many colleagues are away, continue in work until they return
                         continue;
                     }
                     else if ((need == hunger) || ((need == rest) && NeedsHelper.ShouldGoToLunchInsteadOfRest(instance.m_entity)))
@@ -991,6 +991,8 @@ namespace ModAdvancedGameChanges.Lopital
                                     instance.GetComponent<ProcedureComponent>().StartProcedure(staffLunchProcedure, instance.m_entity, instance.GetDepartment(), AccessRights.STAFF_ONLY, EquipmentListRules.ONLY_FREE_SAME_FLOOR_PREFER_DPT);
                                     instance.GetComponent<ProcedureComponent>().m_state.m_currentProcedureScript.GetEntity().SwitchState(ProcedureScriptPatch.STATE_RESERVED);
 
+                                    NeedsHelper.SetNeedPlanned(instance.m_entity, hunger);
+
                                     Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, planning lunch");
                                     return true;
                                 }
@@ -1004,6 +1006,8 @@ namespace ModAdvancedGameChanges.Lopital
                         {
                             instance.GetComponent<ProcedureComponent>().StartProcedure(need.m_gameDBNeed.Entry.Procedure, instance.m_entity, instance.GetDepartment(), AccessRights.STAFF_ONLY, EquipmentListRules.ONLY_FREE_SAME_FLOOR_PREFER_DPT);
                             instance.GetComponent<ProcedureComponent>().m_state.m_currentProcedureScript.GetEntity().SwitchState(ProcedureScriptPatch.STATE_RESERVED);
+
+                            NeedsHelper.SetNeedPlanned(instance.m_entity, need);
 
                             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{instance.m_entity.Name}, planning fulfilling need {need.m_gameDBNeed.Entry.DatabaseID}, need value {need.m_currentValue.ToString(CultureInfo.InvariantCulture)}");
                             return true;

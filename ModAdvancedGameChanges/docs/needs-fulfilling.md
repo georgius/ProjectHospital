@@ -39,6 +39,30 @@ The procedure is planned (the objects are reserved) and it starts when the chara
 
 Rest need is different: employees rest in [planned breaks](#planned-breaks), or when the rest need is above `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`. Employees with *Hard worker* perk do not have planned breaks.
 
+### More needs at once
+Most of the time is spent by walking, so an employee who already left work because of a need or a planned break fulfills also other needs before returning:
+- toilet and food or staff lunch, when the need is at least `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_TOGETHER` (default 40),
+- the next planned break, when the rest need is at least this value and the break starts in less than half of the time between breaks (2 hours with 2 breaks in 12 hour shift).
+
+Each need is fulfilled only once before returning, unless it is critical. When somebody else takes the vending machine or other food on the way, the employee looks for another free one. The [maximum of employees](#maximum-of-employees-fulfilling-needs) is not checked again, the employee is counted as one until he/she returns to work.
+Nurses who have to bring [food to patients](tweakables-nurses.md#food-for-hospitalized-patients) return after the first need as before.
+
+### Maximum of employees fulfilling needs
+Only `AGC_TWEAKABLE_FULFILL_NEEDS_MAXIMUM_EMPLOYEES_PERCENT` of colleagues (rounded down, at least one) can fulfill needs at the same time. All needs count together: toilet, food, staff lunch, planned break and rest because of critical rest need.
+Colleagues are employees of the same:
+- department and shift,
+- category: doctors, nurses, lab specialists, janitors,
+- part of the department: hospitalization (desk in *On-call room*, *Nurses station* or an examination room of the department for hospitalized patients, e.g. sonography or cardiovascular unit) or clinic (all other rooms, also reception, laboratories and radiology).
+
+For example 2 nurses in *Nurses station* go to toilet, lunch or break one after another, regardless of doctors and of nurses at reception.
+
+When the maximum is reached:
+- other employees continue in their work and are free for new work, until somebody returns or their need is critical,
+- a **critical need** (at least `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`) ignores the maximum, but the employee fulfilling it is counted for others,
+- a planned break is postponed. It is skipped as usual, when the rest need is too low (see [planned breaks](#planned-breaks)).
+
+There is no limit for an employee who is the only one in the group in the shift. Free time of employees without work and breaks in trainee exam are not limited.
+
 ## Own department
 Employees prefer toilets and common rooms (also for staff lunch) of their own department.
 
@@ -94,20 +118,14 @@ The employee looks for a place for lunch in this order:
 5. any common room (closest floor first),
 6. if lunch is not possible, the closest vending machine, water dispenser or snack in cafeteria. It does not count as lunch, the employee can have lunch later.
 
-Only `AGC_TWEAKABLE_NEED_HUNGER_LUNCH_MAXIMUM_EMPLOYEES_PERCENT` of colleagues (at least one) can be at lunch at the same time. Colleagues are employees of the same:
-- department and shift,
-- category: doctors, nurses, lab specialists, janitors,
-- part of the department: hospitalization (desk in *On-call room*, *Nurses station* or an examination room of the department for hospitalized patients, e.g. sonography or cardiovascular unit) or clinic (all other rooms, also reception, laboratories and radiology).
+The number of employees at lunch is limited together with other needs, see [Maximum of employees fulfilling needs](#maximum-of-employees-fulfilling-needs). Others work and wait for their turn.
 
-For example 2 nurses in *Nurses station* go to lunch one after another, regardless of doctors and of nurses at reception.
-Others work and wait for their turn.
-
-An employee with **critical hunger** (at least `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`) works slowly, so he/she always goes to lunch and not only for a snack. The staff lunch time, the maximum of employees at lunch and previous lunch in the same shift are ignored. Only the option *[AGC] Night shift staff lunch* is respected.
+An employee with **critical hunger** (at least `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`) works slowly, so he/she always goes to lunch and not only for a snack. The staff lunch time, the maximum of employees fulfilling needs and previous lunch in the same shift are ignored. Only the option *[AGC] Night shift staff lunch* is respected.
 - A patient of a clinic doctor and a customer of a pharmacist return to the queue.
 - The report of dispensed drugs is skipped, see [Pharmacy](pharmacy-behavior.md#report-of-dispensed-drugs).
 - The report of a radiology examination or lab test is written by any other free lab specialist of the department, see [Radiology reports](tweakables-lab-specialists.md#radiology-reports) and [Lab test reports](tweakables-lab-specialists.md#lab-test-reports).
 
-An employee with **critical rest need**, who is also hungry (hunger need at least `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD`) at the staff lunch time and did not have lunch yet, goes to lunch instead of resting, because the lunch reduces both needs. The maximum of employees at lunch is respected, when it is reached, the employee rests. Reports are skipped or left for others in the same way as with critical hunger.
+An employee with **critical rest need**, who is also hungry (hunger need at least `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD`) at the staff lunch time and did not have lunch yet, goes to lunch instead of resting, because the lunch reduces both needs. The maximum of employees fulfilling needs is ignored, because the employee leaves work anyway. Reports are skipped or left for others in the same way as with critical hunger.
 
 Cafeteria without any chair is skipped. If the meal counter or fridge is just used by somebody else, the employee goes there anyway and waits in the room, because it is blocked only for a few minutes.
 
@@ -149,6 +167,7 @@ Each employee without *Hard worker* perk has `AGC_TWEAKABLE_NEED_REST_BREAKS` br
 - Employees of the same department, profession and shift have the breaks shifted by up to 1 hour before or after this time (less with more breaks), so they do not leave all at once.
 - When a break is due, the employee finishes the current work (e.g. the patient) and is not free for the next one. Other needs are fulfilled first.
 - The break is skipped when the rest need is below `AGC_TWEAKABLE_NEED_REST_BREAKS_MINIMUM_NEED` (default 20) at that time, e.g. soon after lunch. The next break is not affected.
+- When too many colleagues are [fulfilling needs](#maximum-of-employees-fulfilling-needs), the employee continues in work and takes the break later.
 - A missed break is taken later, but two breaks are never taken one after another.
 - Nurses in nurse stations postpone breaks and needs which are not critical, while [patients wait for food](tweakables-nurses.md#food-for-hospitalized-patients).
 - Rest because of critical rest need replaces a planned break which is close to it. Lunch does not replace a break.

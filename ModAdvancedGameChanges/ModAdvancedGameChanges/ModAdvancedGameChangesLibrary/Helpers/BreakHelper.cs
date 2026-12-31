@@ -39,6 +39,7 @@ namespace ModAdvancedGameChanges.Helpers
         /// <summary>
         /// Checks if a planned break of the employee should have already started.
         /// The break is skipped when the rest need is below AGC_TWEAKABLE_NEED_REST_BREAKS_MINIMUM_NEED at that time.
+        /// It is not due while too many colleagues are fulfilling needs (see <see cref="NeedsHelper.IsNeedsLimitReached"/>).
         /// </summary>
         public static bool IsBreakDue(Entity employee)
         {
@@ -73,16 +74,34 @@ namespace ModAdvancedGameChanges.Helpers
                 return false;
             }
 
-            return true;
+            // the employee works until colleagues return, the break is taken later
+            return NeedsHelper.IsAwayForNeeds(employee) || (!NeedsHelper.IsNeedsLimitReached(employee));
         }
 
         /// <summary>
-        /// Plans the break, when it is due. The procedure starts in the same way as procedures of needs.
+        /// Checks if the employee, who is already away because of other needs, takes the next break earlier (at most half of the time between breaks)
+        /// instead of leaving work again soon. The rest need has to be at least AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_TOGETHER.
+        /// </summary>
+        private static bool IsBreakClose(Entity employee)
+        {
+            BreakState state = NeedsHelper.IsAwayForNeeds(employee) ? BreakHelper.GetState(employee) : null;
+            Need rest = employee.GetComponent<MoodComponent>().GetNeed(Needs.Vanilla.Rest);
+
+            return (state != null)
+                && (rest != null)
+                && (rest.m_currentValue >= Tweakable.Mod.FulfillNeedsThresholdTogether())
+                && (!NeedsHelper.WasNeedPlanned(employee, rest))
+                && (BreakHelper.GetBreaksCount(state, BreakHelper.GetElapsedHours(state.Shift) + (BreakHelper.GetIntervalHours(state.Shift) / 2f)) > state.Taken)
+                && (!NurseFoodDeliveryHelper.ShouldPostponeNeed(employee, null));
+        }
+
+        /// <summary>
+        /// Plans the break, when it is due or when it is close and the employee is already away. The procedure starts in the same way as procedures of needs.
         /// </summary>
         /// <returns><c>true</c> when the break was planned.</returns>
         public static bool TryToPlanBreak(Entity employee)
         {
-            if (!BreakHelper.IsBreakDue(employee))
+            if ((!BreakHelper.IsBreakDue(employee)) && (!BreakHelper.IsBreakClose(employee)))
             {
                 return false;
             }
@@ -105,6 +124,8 @@ namespace ModAdvancedGameChanges.Helpers
 
             procedureComponent.StartProcedure(procedure, employee, department, AccessRights.STAFF_ONLY, EquipmentListRules.ONLY_FREE_SAME_FLOOR_PREFER_DPT);
             procedureComponent.m_state.m_currentProcedureScript.GetEntity().SwitchState(ProcedureScriptPatch.STATE_RESERVED);
+
+            NeedsHelper.SetNeedPlanned(employee, rest);
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, planning break, rest need {rest.m_currentValue.ToString(CultureInfo.InvariantCulture)}");
             return true;

@@ -107,6 +107,11 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL).Value;
             }
 
+            public static float FulfillNeedsThresholdTogether()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_TOGETHER).Value;
+            }
+
             public static float FulfillNeedsReductionMinimum()
             {
                 return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_FULFILL_NEEDS_REDUCTION_MINIMUM).Value;
@@ -115,6 +120,11 @@ namespace ModAdvancedGameChanges
             public static float FulfillNeedsReductionMaximum()
             {
                 return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_FULFILL_NEEDS_REDUCTION_MAXIMUM).Value;
+            }
+
+            public static float FulfillNeedsMaximumEmployeesPercent()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_FULFILL_NEEDS_MAXIMUM_EMPLOYEES_PERCENT).Value;
             }
 
             public static int JanitorCleaningTimeBloodMinutes()
@@ -367,11 +377,6 @@ namespace ModAdvancedGameChanges
             public static float NeedHungerLunchCoffeeTimeMinutes()
             {
                 return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COFFEE_TIME_MINUTES).Value;
-            }
-
-            public static float NeedHungerLunchMaximumEmployeesPercent()
-            {
-                return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_NEED_HUNGER_LUNCH_MAXIMUM_EMPLOYEES_PERCENT).Value;
             }
 
             public static int NeedHungerLunchPaymentMealMinimum()

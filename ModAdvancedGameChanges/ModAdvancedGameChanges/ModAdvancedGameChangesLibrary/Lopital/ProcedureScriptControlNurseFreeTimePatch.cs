@@ -863,14 +863,11 @@ namespace ModAdvancedGameChanges.Lopital
         /// <summary>
         /// Checks if the employee takes a break because of a need (not only filling free time without work).
         /// </summary>
-        private static bool IsFulfillingNeeds(Entity character)
+        public static bool IsFulfillingNeeds(Entity character)
         {
-            return (character.GetComponent<BehaviorDoctor>()?.m_state.m_doctorState == DoctorState.FulfilingNeeds)
-                || (character.GetComponent<BehaviorNurse>()?.m_state.m_nurseState == NurseState.FulfillingNeeds)
-                || (character.GetComponent<BehaviorLabSpecialist>()?.m_state.m_labSpecialistState == LabSpecialistState.FulfillingNeeds)
+            return NeedsHelper.IsAwayForNeeds(character)
                 || (ReportHelper.GetReport(character) != null)
-                || PharmacyHelper.IsFulfillingNeedsBetweenDrugs(character)
-                || (character.GetComponent<BehaviorJanitor>()?.m_state.m_janitorState == BehaviorJanitorState.FulfillingNeeds);
+                || PharmacyHelper.IsFulfillingNeedsBetweenDrugs(character);
         }
 
         /// <summary>

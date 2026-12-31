@@ -16,6 +16,94 @@ namespace ModAdvancedGameChanges.Helpers
         /// </summary>
         private const string StateIdle = "IDLE";
 
+        private class NeedsTrip
+        {
+            public Entity Employee;
+            public readonly List<Need> Planned = new List<Need>();
+        }
+
+        /// <summary>
+        /// Needs already planned by employees since they left work. Not saved, after loading a saved game a need can be fulfilled again.
+        /// </summary>
+        private static readonly Dictionary<uint, NeedsTrip> m_trips = new Dictionary<uint, NeedsTrip>();
+
+        /// <summary>
+        /// Checks if the employee already left work because of needs (also between two needs). Such employee fulfills more needs at once,
+        /// because most of the time is spent by walking from work and back.
+        /// </summary>
+        public static bool IsAwayForNeeds(Entity employee)
+        {
+            return (employee.GetComponent<BehaviorDoctor>()?.m_state.m_doctorState == DoctorState.FulfilingNeeds)
+                || (employee.GetComponent<BehaviorNurse>()?.m_state.m_nurseState == NurseState.FulfillingNeeds)
+                || (employee.GetComponent<BehaviorLabSpecialist>()?.m_state.m_labSpecialistState == LabSpecialistState.FulfillingNeeds)
+                || (employee.GetComponent<BehaviorJanitor>()?.m_state.m_janitorState == BehaviorJanitorState.FulfillingNeeds);
+        }
+
+        /// <summary>
+        /// Checks if the employee should fulfill the need now. At work it is random above AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD.
+        /// When the employee is already away, each need above AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_TOGETHER is fulfilled, but only once.
+        /// Critical need is always fulfilled.
+        /// </summary>
+        public static bool ShouldFulfillNeed(Entity employee, Need need)
+        {
+            if (need.m_currentValue > Tweakable.Mod.FulfillNeedsThresholdCritical())
+            {
+                return true;
+            }
+
+            if (NeedsHelper.IsAwayForNeeds(employee))
+            {
+                return (need.m_currentValue >= Tweakable.Mod.FulfillNeedsThresholdTogether()) && (!NeedsHelper.WasNeedPlanned(employee, need));
+            }
+
+            return need.m_currentValue > UnityEngine.Random.Range(Tweakable.Mod.FulfillNeedsThreshold(), Needs.NeedMaximum);
+        }
+
+        /// <summary>
+        /// Remembers the planned need until the employee returns to work.
+        /// </summary>
+        public static void SetNeedPlanned(Entity employee, Need need)
+        {
+            NeedsTrip trip;
+
+            // first need, the employee is still at work
+            if ((!NeedsHelper.m_trips.TryGetValue(employee.GetEntityID(), out trip))
+                || (!object.ReferenceEquals(trip.Employee, employee))
+                || (!NeedsHelper.IsAwayForNeeds(employee)))
+            {
+                trip = new NeedsTrip() { Employee = employee };
+                NeedsHelper.m_trips[employee.GetEntityID()] = trip;
+            }
+
+            trip.Planned.Add(need);
+        }
+
+        /// <summary>
+        /// The need was not fulfilled, because the object was taken by somebody else on the way. The employee looks for another one before returning to work.
+        /// Nothing happens for patients.
+        /// </summary>
+        public static void SetNeedNotFulfilled(Entity character, string needID)
+        {
+            NeedsTrip trip;
+
+            if (NeedsHelper.m_trips.TryGetValue(character.GetEntityID(), out trip) && object.ReferenceEquals(trip.Employee, character))
+            {
+                trip.Planned.RemoveAll(n => n.m_gameDBNeed.Entry.DatabaseID.ToString() == needID);
+            }
+        }
+
+        /// <summary>
+        /// Checks if the need was already planned since the employee left work.
+        /// </summary>
+        public static bool WasNeedPlanned(Entity employee, Need need)
+        {
+            NeedsTrip trip;
+
+            return NeedsHelper.m_trips.TryGetValue(employee.GetEntityID(), out trip)
+                && object.ReferenceEquals(trip.Employee, employee)
+                && trip.Planned.Contains(need);
+        }
+
         /// <summary>
         /// Checks if the employee has a critical need (any need at least AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL),
         /// such employee is not free for patients and fulfills the need as soon as he/she is idle.
@@ -81,7 +169,8 @@ namespace ModAdvancedGameChanges.Helpers
 
         /// <summary>
         /// Checks if the hungry employee goes to staff lunch, otherwise he/she takes a snack.
-        /// Lunch hours, the maximum of employees at lunch and previous lunch are ignored when the hunger is critical.
+        /// Lunch hours and previous lunch are ignored when the hunger is critical.
+        /// The maximum of employees fulfilling needs is checked before by <see cref="IsWaitingForColleagues"/>.
         /// </summary>
         public static bool ShouldGoToLunch(Entity employee)
         {
@@ -90,12 +179,13 @@ namespace ModAdvancedGameChanges.Helpers
                 return NeedsHelper.IsLunchEnabled(employee);
             }
 
-            return NeedsHelper.IsLunchTime(employee) && (!NeedsHelper.IsLunchLimitReached(employee));
+            return NeedsHelper.IsLunchTime(employee);
         }
 
         /// <summary>
         /// Checks if the employee with critical rest need goes to staff lunch instead of resting: he/she is also hungry at the lunch time
         /// and would go to lunch soon after the rest. The lunch reduces both needs.
+        /// The maximum of employees fulfilling needs is ignored, the employee leaves the work anyway.
         /// </summary>
         public static bool ShouldGoToLunchInsteadOfRest(Entity employee)
         {
@@ -107,8 +197,7 @@ namespace ModAdvancedGameChanges.Helpers
                 && (hunger != null)
                 && (rest.m_currentValue >= Tweakable.Mod.FulfillNeedsThresholdCritical())
                 && (hunger.m_currentValue >= Tweakable.Mod.FulfillNeedsThreshold())
-                && NeedsHelper.IsLunchTime(employee)
-                && (!NeedsHelper.IsLunchLimitReached(employee));
+                && NeedsHelper.IsLunchTime(employee);
         }
 
         /// <summary>
@@ -121,15 +210,14 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Checks if the hungry employee waits for staff lunch instead of taking a snack: it is lunch time of the running shift
-        /// and too many colleagues are at lunch (see <see cref="IsLunchLimitReached"/>). Employee with critical hunger does not wait.
+        /// Checks if the employee continues in work and fulfills the need later, because too many colleagues are fulfilling their needs
+        /// (see <see cref="IsNeedsLimitReached"/>). Employee does not wait with critical need or when already away from work.
         /// </summary>
-        public static bool IsWaitingForLunch(Entity employee, Need need)
+        public static bool IsWaitingForColleagues(Entity employee, Need need)
         {
-            return (need == employee.GetComponent<MoodComponent>().GetNeed(Needs.Vanilla.HungerStaff))
-                && (!NeedsHelper.HasCriticalHunger(employee))
-                && NeedsHelper.IsLunchTime(employee)
-                && NeedsHelper.IsLunchLimitReached(employee);
+            return (need.m_currentValue < Tweakable.Mod.FulfillNeedsThresholdCritical())
+                && (!NeedsHelper.IsAwayForNeeds(employee))
+                && NeedsHelper.IsNeedsLimitReached(employee);
         }
 
         /// <summary>
@@ -162,14 +250,16 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Checks if the maximum of colleagues is at staff lunch (also when it is only planned). Colleagues are employees of the same department, shift
-        /// and category (doctors, nurses, lab specialists, janitors), who also work in the same part of the department (clinic or hospitalization).
-        /// The maximum is AGC_TWEAKABLE_NEED_HUNGER_LUNCH_MAXIMUM_EMPLOYEES_PERCENT of them, at least one employee.
+        /// Checks if the maximum of colleagues is fulfilling needs: toilet, food, staff lunch, planned break or critical rest (also when it is only planned).
+        /// Colleagues are employees of the same department, shift and category (doctors, nurses, lab specialists, janitors),
+        /// who also work in the same part of the department (clinic or hospitalization).
+        /// The maximum is AGC_TWEAKABLE_FULFILL_NEEDS_MAXIMUM_EMPLOYEES_PERCENT of them (including the employee), at least one employee.
+        /// There is no limit for an employee without colleagues.
         /// </summary>
-        private static bool IsLunchLimitReached(Entity employee)
+        public static bool IsNeedsLimitReached(Entity employee)
         {
             EmployeeComponent employeeComponent = employee.GetComponent<EmployeeComponent>();
-            DepartmentPersistentData department = employeeComponent.m_state.m_department.GetEntity()?.m_departmentPersistentData;
+            DepartmentPersistentData department = employeeComponent?.m_state.m_department.GetEntity()?.m_departmentPersistentData;
 
             if (department == null)
             {
@@ -177,8 +267,8 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             bool isInHospitalization = NeedsHelper.IsWorkingInHospitalization(employeeComponent);
-            int employees = 0;
-            int atLunch = 0;
+            int employees = 1;
+            int fulfillingNeeds = 0;
 
             foreach (List<EntityIDPointer<Entity>> list in new List<EntityIDPointer<Entity>>[] { department.m_doctors, department.m_nurses, department.m_labSpecialists, department.m_civilianEmployees })
             {
@@ -194,6 +284,7 @@ namespace ModAdvancedGameChanges.Helpers
                     EmployeeComponent otherEmployee = other?.GetComponent<EmployeeComponent>();
 
                     if ((otherEmployee == null)
+                        || (other == employee)
                         || (otherEmployee.m_state.m_shift != employeeComponent.m_state.m_shift)
                         || otherEmployee.IsFired()
                         || (NeedsHelper.IsWorkingInHospitalization(otherEmployee) != isInHospitalization))
@@ -203,17 +294,40 @@ namespace ModAdvancedGameChanges.Helpers
 
                     employees++;
 
-                    ProcedureComponent procedureComponent = other.GetComponent<ProcedureComponent>();
-
-                    if ((procedureComponent != null) && procedureComponent.IsBusy()
-                        && (procedureComponent.m_state.m_currentProcedureScript.GetEntity() is ProcedureScriptStaffLunch))
+                    if (NeedsHelper.IsFulfillingNeeds(other))
                     {
-                        atLunch++;
+                        fulfillingNeeds++;
                     }
                 }
             }
 
-            return atLunch >= Math.Max(1, (int)(employees * Tweakable.Mod.NeedHungerLunchMaximumEmployeesPercent() / 100f));
+            return (employees > 1)
+                && (fulfillingNeeds >= Math.Max(1, (int)(employees * Tweakable.Mod.FulfillNeedsMaximumEmployeesPercent() / 100f)));
+        }
+
+        /// <summary>
+        /// Checks if the employee is fulfilling any need or taking a planned break, also when it is only planned (e.g. janitor returns the cart first).
+        /// Free time of an employee without work does not count.
+        /// </summary>
+        private static bool IsFulfillingNeeds(Entity employee)
+        {
+            if (NeedsHelper.IsAwayForNeeds(employee))
+            {
+                // also between two needs, colleagues still wait
+                return true;
+            }
+
+            ProcedureScript script = employee.GetComponent<ProcedureComponent>()?.m_state.m_currentProcedureScript.GetEntity();
+
+            if (script is ProcedureScriptControlNurseFreeTime)
+            {
+                return (script.m_stateData.m_state == ProcedureScriptPatch.STATE_RESERVED)
+                    || ProcedureScriptControlNurseFreeTimePatch.IsFulfillingNeeds(employee);
+            }
+
+            return (script is ProcedureScriptStaffLunch)
+                || (script is ProcedureScriptNeedBladder)
+                || (script is ProcedureScriptNeedHunger);
         }
 
         /// <summary>

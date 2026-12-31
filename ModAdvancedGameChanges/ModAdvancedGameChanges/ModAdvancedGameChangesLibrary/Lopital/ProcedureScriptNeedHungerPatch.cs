@@ -112,6 +112,8 @@ namespace ModAdvancedGameChanges.Lopital
                         // object is used
                         Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{mainCharacter?.Name ?? "NULL"}, object is reserved");
 
+                        NeedsHelper.SetNeedNotFulfilled(mainCharacter, Needs.Vanilla.HungerStaff);
+
                         mainCharacter.GetComponent<WalkComponent>().Stop();
                         mainCharacter.GetComponent<AnimModelComponent>().PlayAnimation(Animations.Vanilla.StandIdle, false);
 

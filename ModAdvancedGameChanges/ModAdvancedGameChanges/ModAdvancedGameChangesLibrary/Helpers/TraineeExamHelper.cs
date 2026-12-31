@@ -1985,9 +1985,9 @@ namespace ModAdvancedGameChanges.Helpers
                         continue;
                     }
 
-                    if (NeedsHelper.IsWaitingForLunch(character, need))
+                    if (NeedsHelper.IsWaitingForColleagues(character, need))
                     {
-                        // skip snack, wait for lunch
+                        // too many colleagues are away, continue in work until they return
                         continue;
                     }
 

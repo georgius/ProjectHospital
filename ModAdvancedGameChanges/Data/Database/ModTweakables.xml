@@ -394,11 +394,17 @@
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL">
 		<Value>85</Value>
 	</GameDBTweakableFloat>
+	<GameDBTweakableFloat ID="AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_TOGETHER">
+		<Value>40</Value>
+	</GameDBTweakableFloat>
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_FULFILL_NEEDS_REDUCTION_MINIMUM">
 		<Value>50</Value>
 	</GameDBTweakableFloat>
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_FULFILL_NEEDS_REDUCTION_MAXIMUM">
 		<Value>100</Value>
+	</GameDBTweakableFloat>
+	<GameDBTweakableFloat ID="AGC_TWEAKABLE_FULFILL_NEEDS_MAXIMUM_EMPLOYEES_PERCENT">
+		<Value>50</Value>
 	</GameDBTweakableFloat>
 	
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_BLADDER">
@@ -438,9 +444,6 @@
 	</GameDBTweakableFloat>
 	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_HUNGER_LUNCH_COFFEE_TIME_MINUTES">
 		<Value>10</Value>
-	</GameDBTweakableFloat>
-	<GameDBTweakableFloat ID="AGC_TWEAKABLE_NEED_HUNGER_LUNCH_MAXIMUM_EMPLOYEES_PERCENT">
-		<Value>33</Value>
 	</GameDBTweakableFloat>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_NEED_HUNGER_LUNCH_PAYMENT_MEAL_MINIMUM">
 		<Value>5</Value>
