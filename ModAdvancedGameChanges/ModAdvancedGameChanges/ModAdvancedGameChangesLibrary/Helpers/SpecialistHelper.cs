@@ -209,10 +209,7 @@ namespace ModAdvancedGameChanges.Helpers
         private static float GetDepartmentProbability(BehaviorPatient patient, Department department, HashSet<GameDBDepartment> departments)
         {
             MedicalCondition medicalCondition = patient.m_state.m_medicalCondition;
-            List<GameDBSymptom> knownSymptoms = medicalCondition.m_symptoms
-                .Where(s => s.m_spawned && (!s.m_hidden) && (!s.m_fromCollapse) && (!s.m_fromSurgery))
-                .Select(s => s.m_symptom.Entry)
-                .ToList();
+            List<GameDBSymptom> knownSymptoms = SpecialistHelper.GetKnownSymptoms(medicalCondition);
 
             Dictionary<GameDBDepartment, float> probabilities = medicalCondition.m_possibleDiagnoses
                 .Select(pd => pd.m_diagnosis.Entry)
@@ -233,6 +230,33 @@ namespace ModAdvancedGameChanges.Helpers
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, diagnosis of {department.GetDepartmentType().DatabaseID} {100f * probability:F0} %");
 
             return probability;
+        }
+
+        /// <summary>
+        /// Gets the department with the highest probability of diagnosis, also when it does not exist in the hospital.
+        /// </summary>
+        /// <returns><c>null</c> when no diagnosis is possible.</returns>
+        public static GameDBDepartment GetMostProbableDepartment(BehaviorPatient patient)
+        {
+            MedicalCondition medicalCondition = patient.m_state.m_medicalCondition;
+            List<GameDBSymptom> knownSymptoms = SpecialistHelper.GetKnownSymptoms(medicalCondition);
+
+            return medicalCondition.m_possibleDiagnoses
+                .Select(pd => pd.m_diagnosis.Entry)
+                .GroupBy(d => d.DepartmentRef.Entry)
+                .Select(g => new { Department = g.Key, Probability = g.Sum(d => SpecialistHelper.GetProbability(d, knownSymptoms)) })
+                .Where(d => d.Probability > 0f)
+                .OrderByDescending(d => d.Probability)
+                .Select(d => d.Department)
+                .FirstOrDefault();
+        }
+
+        private static List<GameDBSymptom> GetKnownSymptoms(MedicalCondition medicalCondition)
+        {
+            return medicalCondition.m_symptoms
+                .Where(s => s.m_spawned && (!s.m_hidden) && (!s.m_fromCollapse) && (!s.m_fromSurgery))
+                .Select(s => s.m_symptom.Entry)
+                .ToList();
         }
 
         /// <summary>

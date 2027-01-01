@@ -30,6 +30,7 @@ namespace ModAdvancedGameChanges.Lopital
                 NurseFoodDeliveryHelper.Update(__instance);
                 CollapseHelper.UpdateCodeBlue(__instance);
                 HospitalizedPatientReleaseHelper.Update(__instance);
+                TraumaCenterHelper.Update(__instance);
                 ObservationHelper.UpdateStay(__instance, deltaTime);
                 CollapseIdentificationHelper.Update(__instance, deltaTime);
                 CollapseTransportHelper.Update(__instance, deltaTime);
@@ -48,6 +49,12 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 // new place of hospitalization
                 NurseAdmissionHelper.Reset(__instance);
+
+                if (!__instance.m_state.m_dead)
+                {
+                    // time of arrival, see ObservationHelper.UpdateStay
+                    __instance.m_state.m_dayDead = 0;
+                }
             }
 
             // allow original method to run
@@ -111,9 +118,9 @@ namespace ModAdvancedGameChanges.Lopital
         [HarmonyPatch(typeof(HospitalizationComponent), nameof(HospitalizationComponent.IsHospitalizationOver))]
         public static bool IsHospitalizationOverPrefix(HospitalizationComponent __instance, ref bool __result)
         {
-            if (ViewSettingsPatch.m_enabled && HospitalizedPatientReleaseHelper.IsReleasedByDoctor(__instance))
+            if (ViewSettingsPatch.m_enabled && (HospitalizedPatientReleaseHelper.IsReleasedByDoctor(__instance) || TraumaCenterHelper.IsManaged(__instance)))
             {
-                // the doctor decides, see HospitalizedPatientReleaseHelper
+                // the doctor decides, see HospitalizedPatientReleaseHelper; nobody is released from trauma center, see TraumaCenterHelper
                 __result = false;
                 return false;
             }
@@ -129,6 +136,22 @@ namespace ModAdvancedGameChanges.Lopital
 
             // allow original method to run
             return true;
+        }
+
+        // vanilla: the patient without diagnosis, who can have diagnoses of more departments, belongs to emergency, so he/she would be returned there from HDU
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(HospitalizationComponent), nameof(HospitalizationComponent.CheckPatientPlacement))]
+        public static bool CheckPatientPlacementPrefix(HospitalizationComponent __instance, ref bool __result)
+        {
+            if ((!ViewSettingsPatch.m_enabled) || (!TraumaCenterHelper.IsStayingInHighDependencyUnit(__instance)))
+            {
+                // allow original method to run
+                return true;
+            }
+
+            __result = false;
+            return false;
         }
 
         // vanilla: the patient is diagnosed at once when any doctor is assigned, wherever the doctor is

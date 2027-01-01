@@ -261,6 +261,20 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Checks whether any planned treatment is a prescription or treatment at the bed, which the assigned doctor (or another one who can be assigned) can do.
+        /// </summary>
+        public static bool HasPossiblePlannedTreatment(HospitalizationComponent hospitalization)
+        {
+            Entity doctor = hospitalization.m_entity.GetComponent<BehaviorPatient>().m_state.m_doctor.GetEntity();
+            Room room = MapScriptInterface.Instance.GetRoomAt(hospitalization.m_entity.GetComponent<WalkComponent>());
+
+            return (doctor != null)
+                && hospitalization.m_entity.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_plannedTreatmentStates
+                    .Select(p => p.m_treatment.Entry)
+                    .Any(t => (t.TreatmentType != TreatmentType.HOSPITALIZATION) && HospitalizedPatientTreatmentHelper.CanBeDone(hospitalization, doctor, room, t));
+        }
+
+        /// <summary>
         /// Checks whether the prescription or treatment at the bed can be done by the assigned doctor, or by another one who can be assigned.
         /// </summary>
         private static bool CanBeDone(HospitalizationComponent hospitalization, Entity doctor, Room room, GameDBTreatment treatment)

@@ -14,7 +14,7 @@ namespace ModAdvancedGameChanges.Helpers
         NurseAdmission,
         // diagnosis, treatment and release by the assigned doctor, the patient waits only for one of them
         DoctorVisit,
-        // from ICU to HDU, from HDU to ward
+        // from trauma center to another place, from ICU to HDU, from HDU to ward
         TransportToLowerCare,
         CollapseIdentification,
         CollapseBed,

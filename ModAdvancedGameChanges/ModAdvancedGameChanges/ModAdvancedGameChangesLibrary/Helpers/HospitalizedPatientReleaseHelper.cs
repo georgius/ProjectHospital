@@ -13,7 +13,7 @@ namespace ModAdvancedGameChanges.Helpers
     /// The patient from observation and ward is released, the patient from HDU is moved to ward and the patient from ICU to HDU.
     /// </summary>
     /// <remarks>
-    /// Replaces the vanilla release after the time prescribed by the type of hospitalization. Trauma center is not changed.
+    /// Replaces the vanilla release after the time prescribed by the type of hospitalization. Nobody is released from trauma center, see <see cref="TraumaCenterHelper"/>.
     /// The time of the treatment is saved in <see cref="TreatmentState.m_durationHours"/>, which the game never reads:
     /// negative value = game minutes since the start of the game.
     /// </remarks>
@@ -106,6 +106,11 @@ namespace ModAdvancedGameChanges.Helpers
         /// <returns>Step constants of <see cref="HospitalizedPatientDiagnosisHelper"/>.</returns>
         public static int SelectStep(HospitalizationComponent hospitalization)
         {
+            if (TraumaCenterHelper.IsManaged(hospitalization))
+            {
+                return TraumaCenterHelper.SelectStep(hospitalization);
+            }
+
             if (hospitalization.m_state.m_oustideRoom || (!HospitalizedPatientReleaseHelper.IsReleasedByDoctor(hospitalization)))
             {
                 return HospitalizedPatientDiagnosisHelper.StepContinue;

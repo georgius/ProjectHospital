@@ -70,7 +70,7 @@ namespace ModAdvancedGameChanges.Helpers
 
             if (time >= DayTime.Instance.IngameTimeHoursToRealTimeSeconds(Tweakable.Mod.CollapseTransportMaximumWaitMinutes() / 60f))
             {
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, no help in trauma center in {Tweakable.Mod.CollapseTransportMaximumWaitMinutes().ToString(CultureInfo.InvariantCulture)} minutes, free place {CollapseTransportHelper.FindBed(hospitalization) != null}, free nurse with stretcher {CollapseTransportHelper.FindNurse(hospitalization, null) != null}, free doctor {CollapseTransportHelper.FindStabilizationDoctor(hospitalization) != null}, free nurses for stabilization {CollapseTransportHelper.FindStabilizationNurses(hospitalization).Count.ToString(CultureInfo.InvariantCulture)}");
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, no help in trauma center in {Tweakable.Mod.CollapseTransportMaximumWaitMinutes().ToString(CultureInfo.InvariantCulture)} minutes, free place {CollapseTransportHelper.FindBed(hospitalization) != null}, free nurse with stretcher {CollapseTransportHelper.FindNurse(hospitalization, null, CollapseTransportHelper.GetNurseDepartments(hospitalization), true) != null}, free doctor {CollapseTransportHelper.FindStabilizationDoctor(hospitalization) != null}, free nurses for stabilization {CollapseTransportHelper.FindStabilizationNurses(hospitalization).Count.ToString(CultureInfo.InvariantCulture)}");
 
                 NotificationManager.GetInstance().AddMessage(patient, Notifications.Vanilla.NOTIF_COLLAPSE_TAKEN_AWAY, string.Empty, string.Empty, string.Empty, 0, 0, 0, 0, null, null);
 
@@ -159,8 +159,8 @@ namespace ModAdvancedGameChanges.Helpers
             // the best nurse for the stabilization is left for it; when nobody else can transport the patient, he/she does it
             // and the next one stabilizes, or the same one after the return of the stretcher
             Entity stabilizationNurse = TraumaStabilizationHelper.FindNurses(bed).FirstOrDefault();
-            Entity nurse = CollapseTransportHelper.FindNurse(hospitalization, stabilizationNurse)
-                ?? CollapseTransportHelper.FindNurse(hospitalization, null);
+            Entity nurse = CollapseTransportHelper.FindNurse(hospitalization, stabilizationNurse, departments, true)
+                ?? CollapseTransportHelper.FindNurse(hospitalization, null, departments, true);
 
             // patients in trauma center are not covered (vanilla)
             if ((nurse == null)
@@ -265,16 +265,17 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Finds a free nurse of nurse station in the department of the patient or in emergency, who has the shortest way to a free stretcher of own department.
+        /// Finds a free nurse of nurse station in the departments, who has the shortest way to a free stretcher of own department.
         /// </summary>
         /// <param name="excludedNurse">The nurse who should stabilize the patient, can be <c>null</c>.</param>
-        private static Entity FindNurse(HospitalizationComponent hospitalization, Entity excludedNurse)
+        /// <param name="isCollapse">Help for a collapsed patient interrupts more activities.</param>
+        public static Entity FindNurse(HospitalizationComponent hospitalization, Entity excludedNurse, IEnumerable<Department> departments, bool isCollapse)
         {
             WalkComponent walkComponent = hospitalization.m_entity.GetComponent<WalkComponent>();
             Entity closest = null;
             float shortest = float.MaxValue;
 
-            foreach (Department department in CollapseTransportHelper.GetNurseDepartments(hospitalization))
+            foreach (Department department in departments)
             {
                 // the same search as in StretcherComponent.SetDestination, which uses stretchers of nurse's department
                 TileObject stretcher = MapScriptInterface.Instance.FindClosestObjectWithTag(
@@ -287,7 +288,7 @@ namespace ModAdvancedGameChanges.Helpers
 
                 foreach (Entity nurse in department.m_departmentPersistentData.m_nurses.Select(n => n.GetEntity()))
                 {
-                    if ((nurse == excludedNurse) || (!NurseAdmissionHelper.IsAvailable(nurse, EmployeeRoles.Vanilla.PatientTransfers, true))
+                    if ((nurse == excludedNurse) || (!NurseAdmissionHelper.IsAvailable(nurse, EmployeeRoles.Vanilla.PatientTransfers, isCollapse))
                         || PatientOrderHelper.IsNeededByOther(hospitalization.m_entity, nurse))
                     {
                         continue;

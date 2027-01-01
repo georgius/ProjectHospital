@@ -555,6 +555,11 @@
 		<Value>1440</Value>
 	</GameDBTweakableInt>
 
+	<GameDBTweakableInt ID="AGC_TWEAKABLE_TRAUMA_CENTER_MAXIMUM_STAY_MINUTES">
+		<!-- the maximum time (in in-game minutes) in trauma center of the patient who is not treated, then the patient is transferred to another hospital (0 - 4320, 240 is 4 hours) -->
+		<Value>240</Value>
+	</GameDBTweakableInt>
+
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_AMBIGUOUS_LEAVE_MINUTES">
 		<Value>10</Value>
 	</GameDBTweakableInt>

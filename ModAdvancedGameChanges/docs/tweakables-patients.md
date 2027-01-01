@@ -12,6 +12,7 @@
 | AGC_TWEAKABLE_PATIENT_MAX_WAIT_TIME_HOURS_MEDIUM_PRIORITY_MULTIPLIER | float | 2 | > 0 | | The multiplier of vanilla `TWEAKABLE_PATIENT_MAX_WAIT_TIME_HOURS` (4 hours) for patients with medium priority. With default values, the medium priority patient waits at most 8 hours. |
 | AGC_TWEAKABLE_PATIENT_MAX_WAIT_TIME_HOURS_LOW_PRIORITY_MULTIPLIER | float | 4 | > 0 | | The multiplier of vanilla `TWEAKABLE_PATIENT_MAX_WAIT_TIME_HOURS` (4 hours) for patients with low or unknown priority. With default values, the low priority patient waits at most 16 hours. |
 | AGC_TWEAKABLE_OBSERVATION_MAXIMUM_STAY_MINUTES | int | 1440 | 0 | 4320 | The maximum time in game minutes (default 24 hours, at most 3 days) which the patient can stay in the observation room, then he/she is transferred to another hospital. See [Observation room](#observation-room). |
+| AGC_TWEAKABLE_TRAUMA_CENTER_MAXIMUM_STAY_MINUTES | int | 240 | 0 | 4320 | The maximum time in game minutes (default 4 hours) which the patient who is not treated can stay in the trauma center, then he/she is transferred to another hospital, see [Trauma center](#trauma-center). |
 | AGC_TWEAKABLE_COLLAPSE_IDENTIFICATION_MINUTES | int | 3 | 1 | 60 | The base time in game minutes in which a medical employee identifies the reason of collapse of a hospitalized patient, changed by skill and efficiency. See [Collapse of hospitalized patients](#collapse-of-hospitalized-patients). |
 | AGC_TWEAKABLE_COLLAPSE_TRANSPORT_MAXIMUM_WAIT_MINUTES | int | 30 | 1 | 60 | The maximum time in game minutes, in which a collapsed hospitalized patient waits for a free place in the trauma center and a nurse with a stretcher, and then again (from the reservation of the place) for a doctor and nurse for the stabilization. When it is over, an ambulance takes the patient to another hospital. See [Collapse of hospitalized patients](#collapse-of-hospitalized-patients). |
 | AGC_TWEAKABLE_AMBIGUOUS_LEAVE_MINUTES | int | 10 | 1 | | The time in game minutes after which the patient blocked by ambiguous results (no planned examinations or treatments and no diagnosis) is sent home. |
@@ -120,7 +121,7 @@ What happens next depends on the collapse:
   - A doctor and a nurse of *Emergency* are called in the same moment and run to the reserved place. When somebody of them is not free, the transport does not wait: the doctor and nurse are searched during the transport and after the arrival. The nurse is called after the doctor is found:
     - The doctor is from an on-call room and has the *Trauma center* role. Doctors with the *Anesthesiology* skill are preferred (higher is better), then a higher level, then more experience, then the closest one.
     - The nurse is from a nurse station and has the *Trauma stabilization* role. A higher level is preferred, then more experience, then the closest one. When another nurse can bring the stretcher, the best one is left for the stabilization. Otherwise one nurse with both roles does both: brings the patient, returns the stretcher and then helps with the stabilization.
-  - The doctor and nurse wait for the patient and stabilize him/her together. The time is the same as in vanilla (20 seconds / skill ratio / efficiency, the skill is *General medicine* of the doctor). Then the collapse ends, and the patient stays in the trauma center and is examined and treated as in vanilla.
+  - The doctor and nurse wait for the patient and stabilize him/her together. The time is the same as in vanilla (20 seconds / skill ratio / efficiency, the skill is *General medicine* of the doctor). Then the collapse ends, and the patient is treated in the trauma center or goes to another place, see [Trauma center](#trauma-center).
   - When it is not possible within `AGC_TWEAKABLE_COLLAPSE_TRANSPORT_MAXIMUM_WAIT_MINUTES` after the identification, an ambulance takes the patient to another hospital. The same limit applies again from the reservation of the place until both the doctor and nurse are called, but a started transport is finished first.
   - Help for the collapsed patient (identification, transport and stabilization) interrupts everything what idle employees do in on-call rooms and nurse stations, also a [supply check](tweakables-nurses.md#supply-check). Critical needs, breaks and other work are finished first.
   - The patient who already is in the trauma center stays there, only the doctor and nurse are called.
@@ -198,6 +199,27 @@ The trauma center is only for patients brought by ambulance and for collapsed pa
 Treated patients are [released by the doctor](tweakables-doctors.md#release-of-hospitalized-patient). Other steps in and after the observation room are the same as in the vanilla game.
 
 **No examinations for now.** Doctors in on-call rooms only [treat the patients](tweakables-doctors.md#treatment-of-hospitalized-patient) and nurses in nurse stations only [admit the patients](tweakables-nurses.md#admission-of-hospitalized-patient) and [bring them food](tweakables-nurses.md#food-for-hospitalized-patients). Patients still go to the observation room, but nobody examines them there, so patients without a diagnosis, or whose treatment is not supported yet, stay until the maximum time.
+
+# Trauma center
+
+Works like an operating theater: a stabilized patient controlled by the hospital is treated there when it is possible and then goes to another place. Nobody is released directly from the trauma center.
+
+| Patient | Next step |
+| -- | -- |
+| Main symptom is treated (treatment started or finished, no known symptom with high hazard) and nothing more can be treated in the trauma center | Observation room. Without a free bed the patient waits and blocks the trauma center, without time limit. |
+| Without diagnosis | Examinations are planned. When nothing more can be examined, the patient goes to HDU of the most probable department (by known symptoms). |
+| With diagnosis, but the treatment can not be done in the trauma center | Intensive care unit, otherwise HDU of the department of the diagnosis. |
+
+- A place is used only when its department is not closed, has working hospitalization and a free bed. Otherwise the patient stays, blocks the trauma center and it is tried again all the time.
+- Only prescriptions, recommendations and treatments at the bed can be done in the trauma center for now, so a patient who needs a surgery counts as a patient who can not be treated.
+- Planned examinations are not done for now (also in radiology and medical laboratories), so a patient without a diagnosis usually stays until the maximum time.
+- *Emergency* has no HDU, so an emergency patient who can not be treated can go only to the intensive care unit. Only one department is tried for a patient without a diagnosis.
+- A nurse from the *Nurse station* of *Emergency* or of the next department, with the role for patient transfers, and a stretcher of her/his department are needed.
+- The patient is not stabilized again in the intensive care unit.
+
+**Maximum time.** A patient who is not treated can stay at most `AGC_TWEAKABLE_TRAUMA_CENTER_MAXIMUM_STAY_MINUTES` (default 4 hours), then an ambulance transfers him/her to another hospital. The time starts when the patient is stabilized, and starts again in every new place. With value 0 the patient who is not treated is transferred immediately after the stabilization.
+
+Patients controlled by player are not affected, the player decides.
 
 # Treatment of the main symptom
 When the doctor cannot prescribe the treatment of the main symptom (it needs a doctor or an office of another department), the diagnosed patient goes to the department of the diagnosis. Treatments already planned by the first doctor are done there first, then the doctor plans the treatment of the main symptom. When it is not possible even there, the patient is reported as without treatment as in the vanilla game.

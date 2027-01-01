@@ -146,9 +146,9 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Counts the time since the patient arrived to the bed in observation room. When the maximum time is over,
+        /// Counts the time since the patient arrived to the bed in observation room or trauma center. When the maximum time is over,
         /// the patient is transferred to another hospital (running examination or treatment is finished before).
-        /// Treated patients stay until they are cured. Patients controlled by player stay, the player decides.
+        /// Treated patients stay until they are cured (in trauma center until a bed is free, see <see cref="TraumaCenterHelper"/>). Patients controlled by player stay, the player decides.
         /// </summary>
         public static void UpdateStay(HospitalizationComponent hospitalization, float deltaTime)
         {
@@ -173,7 +173,10 @@ namespace ModAdvancedGameChanges.Helpers
 
             // m_dayDead is saved and vanilla uses it only for dead patients, so it keeps the arrival time in minutes (0 - not arrived).
             // m_elapsedHospitalizationTime can not be used, vanilla resets it and does not count it during transport.
-            if (patient.m_state.m_deathTriggered || (state.m_hospitalizationTreatment.Entry != ObservationHelper.GetObservation()))
+            // It starts again in a new place (HospitalizationComponentPatch.SetHospitalizedPrefix).
+            bool isTraumaCenter = TraumaStabilizationHelper.IsInTraumaCenter(hospitalization);
+
+            if (patient.m_state.m_deathTriggered || ((!isTraumaCenter) && (state.m_hospitalizationTreatment.Entry != ObservationHelper.GetObservation())))
             {
                 state.m_dayDead = 0;
                 return;
@@ -189,26 +192,29 @@ namespace ModAdvancedGameChanges.Helpers
                     return;
                 }
 
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, arrived to observation room");
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, arrived to {(isTraumaCenter ? "trauma center" : "observation room")}");
 
                 state.m_dayDead = now;
             }
 
-            ObservationHelper.UpdateBlockedPatient(hospitalization, deltaTime);
+            if (!isTraumaCenter)
+            {
+                ObservationHelper.UpdateBlockedPatient(hospitalization, deltaTime);
+            }
 
             if (patient.m_state.m_sentAway || patient.m_state.m_sentHome
                 || (patient.GetControlMode() != PatientControlMode.AI)
-                || ObservationHelper.IsBeingCured(hospitalization)
+                || (isTraumaCenter ? TraumaCenterHelper.IsTreated(hospitalization) : ObservationHelper.IsBeingCured(hospitalization))
                 // has own maximum time, see CollapseTransportHelper
                 || CollapseHelper.IsCollapsedWithoutHelp(hospitalization)
-                || ((now - state.m_dayDead) < Tweakable.Mod.ObservationMaximumStayMinutes()))
+                || ((now - state.m_dayDead) < (isTraumaCenter ? Tweakable.Mod.TraumaCenterMaximumStayMinutes() : Tweakable.Mod.ObservationMaximumStayMinutes())))
             {
                 return;
             }
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, {now - state.m_dayDead} minutes in observation room, maximum time is over, transferring to another hospital");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, {now - state.m_dayDead} minutes in {(isTraumaCenter ? "trauma center" : "observation room")}, maximum time is over, transferring to another hospital");
 
-            NotificationManager.GetInstance().AddMessage(patient.m_entity, Notifications.Mod.AGC_NOTIF_OBSERVATION_TIME_OVER, string.Empty, string.Empty, string.Empty, 0, 0, 0, 0, null, null);
+            NotificationManager.GetInstance().AddMessage(patient.m_entity, isTraumaCenter ? Notifications.Mod.AGC_NOTIF_TRAUMA_CENTER_TIME_OVER : Notifications.Mod.AGC_NOTIF_OBSERVATION_TIME_OVER, string.Empty, string.Empty, string.Empty, 0, 0, 0, 0, null, null);
 
             // vanilla calls the ambulance
             patient.m_state.m_sentAway = true;

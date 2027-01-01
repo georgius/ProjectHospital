@@ -276,6 +276,16 @@
 			</GameDBLocalizedString>
 
 			<GameDBLocalizedString>
+				<LocID>AGC_NOTIF_TRAUMA_CENTER_TIME_OVER</LocID>
+				<Text>Patient is being transported to another hospital.</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_NOTIF_TRAUMA_CENTER_TIME_OVER_TEXT</LocID>
+				<Text>Patient stayed in the trauma center for too long and is being transported to another hospital.</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
 				<LocID>AGC_NOTIF_TRAINEE_EXAM_READY</LocID>
 				<Text>Ready for exam</Text>
 			</GameDBLocalizedString>

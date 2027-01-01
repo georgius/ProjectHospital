@@ -82,6 +82,7 @@ The main symptom starts to be suppressed by its treatment. After `AGC_TWEAKABLE_
 | Place | Next step |
 | -- | -- |
 | Observation room, regular ward | The patient is released. |
+| Trauma center | No check by the doctor, the patient is moved to another place, see [Trauma center](tweakables-patients.md#trauma-center). |
 | HDU | The patient is moved to the regular ward of the department, never released. |
 | Intensive care unit | The patient is moved to HDU of the department of the diagnosis (to the observation room when it is *Emergency*), never released. |
 
@@ -91,7 +92,7 @@ The main symptom starts to be suppressed by its treatment. After `AGC_TWEAKABLE_
 - Patients are released from the regular ward only in the day shift, because they sleep at night. A patient in the ward whose time is over at night is checked in the morning. A check started before the end of the day shift can be finished after it. Patients are released from the observation room, and moved from intensive care unit to HDU and from HDU to ward, at any time.
 - A treated patient in the observation room does not look for a ward, so there is no warning about a department without working hospitalization.
 - The check is cancelled and repeated later when something happens to the patient meanwhile (e.g. collapse) or the patient gets another doctor. A check in progress continues after loading a saved game.
-- It is the same as in the vanilla game for patients controlled by the player, patients in trauma center, patients after surgery in the observation room (they go to a ward) and patients in the intensive care unit when the department of the diagnosis has no working hospitalization.
+- It is the same as in the vanilla game for patients controlled by the player, patients after surgery in the observation room (they go to a ward) and patients in the intensive care unit when the department of the diagnosis has no working hospitalization.
 
 The status of the doctor is *Going to check treated patient*, *Checking treated patient* or *Writing release of patient* with the name of the patient.
 
