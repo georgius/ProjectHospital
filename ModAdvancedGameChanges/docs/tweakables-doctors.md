@@ -57,6 +57,11 @@ The doctor visits the patient when there is something to decide:
 ### Examination of hospitalized patient
 The assigned doctor does planned examinations of his/her patients at the bed, one after another in the planned order, under the same conditions as the [treatment](#treatment-of-hospitalized-patient). Planned treatments go first. When the symptoms are clear, the doctor [states the diagnosis](#diagnosis-of-hospitalized-patient).
 
+For a patient without diagnosis controlled by the hospital, the next examination is selected after each finished one:
+- examinations of possible diagnoses which can be done at the bed go first, in the order of vanilla priorities (interview, physical examination, chest listening, palpation, ..., evaluation),
+- other planned examinations (e.g. in a laboratory or radiology) wait and do not block them,
+- differential diagnosis is not preferred, it is the last choice as in the vanilla game.
+
 For now only in the observation room and trauma center, and only examinations by a doctor without equipment (e.g. interview, physical examination, palpation, chest listening). Other examinations stay planned and wait.
 
 ### Treatment of hospitalized patient

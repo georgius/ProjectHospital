@@ -109,6 +109,11 @@ namespace ModAdvancedGameChanges.Helpers
             if (((!isReturning) && (!HospitalizedPatientDiagnosisHelper.CanBeVisited(hospitalization)))
                 || (!HospitalizedPatientDiagnosisHelper.IsVisitNeeded(hospitalization)))
             {
+                if (!isReturning)
+                {
+                    HospitalizedPatientExaminationHelper.TryToPlan(hospitalization);
+                }
+
                 // e.g. patient brought by ambulance, a bed has to be found first
                 return HospitalizedPatientReleaseHelper.SelectStep(hospitalization);
             }

@@ -84,6 +84,84 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Plans the next examination at the bed for the patient without diagnosis, when no planned one can be done there. Examinations which can not be done now
+        /// (e.g. laboratories or radiology) stay planned and wait, they do not block examinations at the bed.
+        /// </summary>
+        /// <remarks>
+        /// Vanilla selects only by priority and plans nothing more until the planned examination is finished.
+        /// </remarks>
+        public static void TryToPlan(HospitalizationComponent hospitalization)
+        {
+            Entity patient = hospitalization.m_entity;
+            BehaviorPatient behaviorPatient = patient.GetComponent<BehaviorPatient>();
+            ProcedureComponent procedureComponent = patient.GetComponent<ProcedureComponent>();
+            ProcedureQueue queue = procedureComponent.m_state.m_procedureQueue;
+            MedicalCondition medicalCondition = behaviorPatient.m_state.m_medicalCondition;
+            Entity doctor = behaviorPatient.m_state.m_doctor.GetEntity();
+
+            if (hospitalization.m_state.m_dead
+                || (doctor == null)
+                || (behaviorPatient.GetControlMode() != PatientControlMode.AI)
+                || (medicalCondition.m_diagnosedMedicalCondition.Entry != null)
+                || (!HospitalizedPatientExaminationHelper.IsAllowedPlace(hospitalization))
+                || NurseAdmissionHelper.IsLeaving(behaviorPatient)
+                || NurseAdmissionHelper.IsNeeded(hospitalization)
+                || (!HospitalizedPatientDiagnosisHelper.CanBeVisited(hospitalization))
+                || procedureComponent.IsBusy()
+                || HospitalizedPatientExaminationHelper.HasPossiblePlannedExamination(hospitalization, doctor))
+            {
+                return;
+            }
+
+            // called in every step of the patient, selection is slow: it is repeated after each examination, otherwise once in a game minute
+            string check = $"{DayTime.Instance.GetDay()} {(int)(DayTime.Instance.GetDayTimeHours() * 60f)} {queue.m_finishedExaminations.Count} {doctor.GetEntityID()}";
+            string lastCheck;
+
+            if (HospitalizedPatientExaminationHelper.m_lastChecks.TryGetValue(patient.GetEntityID(), out lastCheck) && (lastCheck == check))
+            {
+                return;
+            }
+
+            HospitalizedPatientExaminationHelper.m_lastChecks[patient.GetEntityID()] = check;
+
+            GameDBExamination examination = HospitalizedPatientExaminationHelper.FindNextExamination(hospitalization, doctor);
+
+            if (examination == null)
+            {
+                return;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, planned examination at the bed {examination.DatabaseID}, possible diagnoses {medicalCondition.m_possibleDiagnoses.Count}, waiting examinations '{string.Join(", ", queue.m_plannedExaminationStates.Select(p => p.m_examination.Entry.DatabaseID.ToString()).ToArray())}'");
+
+            procedureComponent.PlanExamination(examination);
+        }
+
+        /// <summary>
+        /// Finds the examination of possible diagnoses with the highest priority, which the doctor can do at the bed.
+        /// </summary>
+        private static GameDBExamination FindNextExamination(HospitalizationComponent hospitalization, Entity doctor)
+        {
+            ProcedureComponent procedureComponent = hospitalization.m_entity.GetComponent<ProcedureComponent>();
+            ProcedureQueue queue = procedureComponent.m_state.m_procedureQueue;
+            Room room = MapScriptInterface.Instance.GetRoomAt(hospitalization.m_entity.GetComponent<WalkComponent>());
+            GameDBExamination differentialDiagnosis = Database.Instance.GetEntry<GameDBExamination>(Examinations.Vanilla.DifferentialDiagnosis);
+
+            procedureComponent.UpdateAllExaminationsForMedicalCondition(
+                hospitalization.m_entity.GetComponent<BehaviorPatient>().m_state.m_medicalCondition, int.MaxValue, false);
+
+            return procedureComponent.m_examinationAvailability.m_keys
+                // it eliminates wrong diagnoses without finding symptoms, so it stays the last choice as in vanilla
+                .Where(e => (e != differentialDiagnosis)
+                    && (procedureComponent.m_examinationAvailability[e] != ProcedureSceneAvailability.PATIENT_CAN_NOT_TALK)
+                    && (!queue.HasFinishedExamination(e))
+                    && (!queue.HasPlannedExamination(e))
+                    && HospitalizedPatientExaminationHelper.IsBedExamination(e, room)
+                    && HospitalizedPatientTreatmentHelper.IsQualified(doctor, e.Procedure))
+                .OrderByDescending(e => e.Procedure.Priority)
+                .FirstOrDefault();
+        }
+
+        /// <summary>
         /// Checks whether any planned examination can be done at the bed by the doctor.
         /// </summary>
         public static bool HasPossiblePlannedExamination(HospitalizationComponent hospitalization, Entity doctor)
@@ -198,5 +276,8 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         private const string PatientPlaceTag = "sit_exam";
+
+        // the last selection of examination by entity ID, not saved
+        private static readonly Dictionary<uint, string> m_lastChecks = new Dictionary<uint, string>();
     }
 }
