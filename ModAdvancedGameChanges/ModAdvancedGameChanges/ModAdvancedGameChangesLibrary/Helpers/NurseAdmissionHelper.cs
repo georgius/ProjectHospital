@@ -65,13 +65,7 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             BehaviorPatient patient = hospitalization.m_entity.GetComponent<BehaviorPatient>();
-            Entity nurse = NurseAdmissionHelper.FindNurse(patient.GetDepartment(), n => hospitalization.m_state.m_bed.GetEntity());
-
-            if (nurse == null)
-            {
-                return;
-            }
-
+            Department department = patient.GetDepartment();
             GameDBProcedure procedure = Database.Instance.GetEntry<GameDBProcedure>(Procedures.Mod.NurseAdmission);
 
             if (procedure == null)
@@ -79,10 +73,30 @@ namespace ModAdvancedGameChanges.Helpers
                 return;
             }
 
+            PatientOrderHelper.Add(hospitalization.m_entity, PatientWork.NurseAdmission, n => NurseAdmissionHelper.IsFromDepartment(n, department) && NurseAdmissionHelper.IsAvailable(n));
+
+            Entity nurse = PatientOrderHelper.IsReady(hospitalization.m_entity, PatientWork.NurseAdmission)
+                ? NurseAdmissionHelper.FindNurse(department, n => hospitalization.m_state.m_bed.GetEntity(), n => !PatientOrderHelper.IsNeededByOther(hospitalization.m_entity, n))
+                : null;
+
+            if (nurse == null)
+            {
+                return;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{hospitalization.m_entity.Name}, {PatientOrderHelper.Describe(hospitalization.m_entity)}, admission by nurse {nurse.Name}");
+
+            PatientOrderHelper.Remove(hospitalization.m_entity, PatientWork.NurseAdmission);
+
             ProcedureComponent procedureComponent = nurse.GetComponent<ProcedureComponent>();
-            procedureComponent.StartProcedure(procedure, nurse, patient.GetDepartment(), AccessRights.STAFF, EquipmentListRules.ONLY_FREE);
+            procedureComponent.StartProcedure(procedure, nurse, department, AccessRights.STAFF, EquipmentListRules.ONLY_FREE);
 
             (procedureComponent.m_state.m_currentProcedureScript.GetEntity() as ProcedureScriptNurseAdmission).Reserve(hospitalization.m_entity);
+        }
+
+        public static bool IsFromDepartment(Entity employee, Department department)
+        {
+            return employee.GetComponent<EmployeeComponent>()?.m_state.m_department.GetEntity() == department;
         }
 
         /// <summary>

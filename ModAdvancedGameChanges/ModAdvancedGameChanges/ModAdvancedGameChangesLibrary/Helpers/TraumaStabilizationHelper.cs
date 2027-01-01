@@ -51,18 +51,28 @@ namespace ModAdvancedGameChanges.Helpers
 
             if ((script != null) && (!script.IsWithoutNurse()))
             {
+                PatientOrderHelper.Remove(hospitalization.m_entity, PatientWork.TraumaStabilization);
                 return true;
             }
 
+            Entity patient = hospitalization.m_entity;
+            Department emergency = CollapseTransportHelper.GetEmergency();
             TileObject bed = hospitalization.m_state.m_bed.GetEntity();
-            Entity doctor = (script == null) ? TraumaStabilizationHelper.FindDoctor(bed) : null;
+
+            // the nurse is called after the doctor
+            bool isDoctorCalled = (script != null);
+            PatientOrderHelper.Add(patient, PatientWork.TraumaStabilization, e => NurseAdmissionHelper.IsFromDepartment(e, emergency)
+                && (isDoctorCalled ? NurseAdmissionHelper.IsAvailable(e, EmployeeRoles.Vanilla.SurgeryNurse, true) : TraumaStabilizationHelper.IsDoctorAvailable(e)));
+
+            Entity doctor = (script == null) ? TraumaStabilizationHelper.FindDoctor(bed, patient) : null;
 
             if ((script == null) && (doctor == null))
             {
+                PatientOrderHelper.SetFailed(patient, PatientWork.TraumaStabilization, emergency?.m_departmentPersistentData.m_doctors.Select(d => d.GetEntity()));
                 return false;
             }
 
-            Entity nurse = TraumaStabilizationHelper.FindNurses(bed).FirstOrDefault();
+            Entity nurse = TraumaStabilizationHelper.FindNurses(bed, patient).FirstOrDefault();
 
             if (script != null)
             {
@@ -75,6 +85,20 @@ namespace ModAdvancedGameChanges.Helpers
             {
                 // the patient without collapse can wait without limit, so the doctor does not wait for the nurse there
                 TraumaStabilizationHelper.Call(hospitalization, doctor, nurse);
+            }
+            else
+            {
+                // the doctor can work with other patients until a nurse is free
+                PatientOrderHelper.SetFailed(patient, PatientWork.TraumaStabilization);
+            }
+
+            if (nurse != null)
+            {
+                PatientOrderHelper.Remove(patient, PatientWork.TraumaStabilization);
+            }
+            else if (isDoctorCalled)
+            {
+                PatientOrderHelper.SetFailed(patient, PatientWork.TraumaStabilization, emergency?.m_departmentPersistentData.m_nurses.Select(n => n.GetEntity()));
             }
 
             return nurse != null;
@@ -97,7 +121,8 @@ namespace ModAdvancedGameChanges.Helpers
         /// Finds a free doctor with the trauma center role. Doctors with the highest anesthesiology skill are preferred (doctors without it are last),
         /// then with the highest level, then with the highest experience, then the closest one.
         /// </summary>
-        public static Entity FindDoctor(TileObject bed)
+        /// <param name="patient">Doctors needed by other patients who are before this one are skipped, not required.</param>
+        public static Entity FindDoctor(TileObject bed, Entity patient = null)
         {
             Department emergency = CollapseTransportHelper.GetEmergency();
 
@@ -108,7 +133,7 @@ namespace ModAdvancedGameChanges.Helpers
 
             return emergency.m_departmentPersistentData.m_doctors
                 .Select(d => d.GetEntity())
-                .Where(d => TraumaStabilizationHelper.IsDoctorAvailable(d))
+                .Where(d => TraumaStabilizationHelper.IsDoctorAvailable(d) && ((patient == null) || (!PatientOrderHelper.IsNeededByOther(patient, d))))
                 .Select(d => new { Doctor = d, Distance = WorkstationHelper.GetDistance(d, bed) })
                 // negative distance = not accessible
                 .Where(d => d.Distance >= 0f)
@@ -123,7 +148,8 @@ namespace ModAdvancedGameChanges.Helpers
         /// <summary>
         /// Finds free nurses with the trauma stabilization role, ordered by the highest level, then by the highest experience, then by distance.
         /// </summary>
-        public static List<Entity> FindNurses(TileObject bed)
+        /// <param name="patient">Nurses needed by other patients who are before this one are skipped, not required.</param>
+        public static List<Entity> FindNurses(TileObject bed, Entity patient = null)
         {
             Department emergency = CollapseTransportHelper.GetEmergency();
 
@@ -134,7 +160,7 @@ namespace ModAdvancedGameChanges.Helpers
 
             return emergency.m_departmentPersistentData.m_nurses
                 .Select(n => n.GetEntity())
-                .Where(n => NurseAdmissionHelper.IsAvailable(n, EmployeeRoles.Vanilla.SurgeryNurse, true))
+                .Where(n => NurseAdmissionHelper.IsAvailable(n, EmployeeRoles.Vanilla.SurgeryNurse, true) && ((patient == null) || (!PatientOrderHelper.IsNeededByOther(patient, n))))
                 .Select(n => new { Nurse = n, Distance = WorkstationHelper.GetDistance(n, bed) })
                 .Where(n => n.Distance >= 0f)
                 .OrderByDescending(n => ExamLevelHelper.GetExamLevel(n.Nurse.GetComponent<EmployeeComponent>()))

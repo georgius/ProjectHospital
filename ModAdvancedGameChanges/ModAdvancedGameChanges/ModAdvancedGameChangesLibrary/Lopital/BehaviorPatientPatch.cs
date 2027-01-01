@@ -971,6 +971,8 @@ namespace ModAdvancedGameChanges.Lopital
                 return false;
             }
 
+            PatientOrderHelper.UpdateArrival(__instance);
+
             if (__instance.m_state.m_fromLevelNoCollapse)
             {
                 __instance.m_state.m_medicalCondition.ResetCollapseTimes(__instance);

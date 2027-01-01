@@ -103,9 +103,12 @@ For a returning patient it starts again in the same way, the time spent at home 
 The rest is the same as in vanilla: the patient collapses when there is enough free space nearby and free staff, otherwise he/she keeps waiting and it is tried again.
 Nobody collapses during shift change, from half an hour before to half an hour after the start of the day and night shift (also hospitalized patients). When the time runs out during an examination, the patient collapses after returning to the waiting room.
 The collapsed patient leaves the queue and is hospitalized, or taken to another hospital when there is no bed.
+The patient gets code blue, see [below](#collapse-of-hospitalized-patients).
 
 # Collapse of hospitalized patients
 A hospitalized patient collapses in the bed as soon as the time runs out (not during shift change), also when no staff is free. In the vanilla game the patient waits with the collapse until somebody can help.
+
+The patient gets code blue, the highest priority, in the moment of the collapse, also when controlled by the player (see [Order of hospitalized patients](#order-of-hospitalized-patients), also lab samples are processed first, and the patient is the first in the waiting room when sent to a clinic). The game treats such patient as a patient with a dangerous symptom. Code blue ends when the collapse is over, the main symptom is treated and no known symptom has high hazard. Code blue set by the player before the collapse is not ended.
 
 The reason of the collapse (e.g. *Dyspnea*) is not known at once as in the vanilla game, somebody has to identify it:
 1. The closest free medical employee of the whole hospital runs to the patient: a doctor, nurse or lab specialist of any department and room, because all of them have some medical education. Free is an employee of the current shift who is idle (also reading or resting) and has no critical need, doctors and nurses also on the way to their workplace. When nobody is free, the patient waits.
@@ -128,6 +131,21 @@ What happens next depends on the collapse:
 The collapsed patient is not examined, treated, fed or released, does not die, and the [maximum time](#observation-room) in the observation room does not end the stay. The patient sent away by the player is taken by an ambulance at once. A rescue already running in a saved game is finished.
 
 The time of patients brought by ambulance is the same as in vanilla.
+
+# Order of hospitalized patients
+Doctors in on-call rooms and nurses in nurse stations serve hospitalized patients in this order:
+1. patients with code blue,
+2. patients with higher priority. It is the higher one of the set priority and the danger of the most dangerous known symptom,
+3. patients who are in the hospital longer (since the arrival of the current visit),
+4. random.
+
+It applies to [admission by a nurse](tweakables-nurses.md#admission-of-hospitalized-patient), to [diagnosis](tweakables-doctors.md#diagnosis-of-hospitalized-patient), [treatment](tweakables-doctors.md#treatment-of-hospitalized-patient) and [release](tweakables-doctors.md#release-of-hospitalized-patient) by the assigned doctor, to transport from the intensive care unit and the high dependency unit to lower care, and to all help for [collapsed patients](#collapse-of-hospitalized-patients), also to the free place in the trauma center.
+- Each patient is treated by own assigned doctor, so only patients of the same doctor are compared there. The doctor can go to a more important patient between the diagnosis and treatment of one patient. Work in progress is not interrupted.
+- The patient who cannot be served now for another reason (e.g. no free equipment) does not block the others.
+- Food is delivered after all this work, to the closest patient first.
+- For patients who already were in the hospital in a saved game from an older version of the mod, the time can be shorter than the real one.
+
+The order in [waiting rooms](#waiting-rooms) is different.
 
 # Returning patients
 The patient who went home returns to the hospital on the next day (between 8:15 and 9:45), as in the vanilla game, when:

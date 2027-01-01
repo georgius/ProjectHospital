@@ -53,6 +53,7 @@ namespace ModAdvancedGameChanges.Helpers
             List<PlannedTreatmentState> planned = procedureComponent.m_state.m_procedureQueue.m_plannedTreatmentStates;
             bool isAvailable = HospitalizedPatientTreatmentHelper.IsAvailable(doctor);
             bool isQualified = false;
+            bool canStart = false;
             GameDBTreatment otherDoctorTreatment = null;
 
             for (int i = 0; i < planned.Count; i++)
@@ -70,12 +71,28 @@ namespace ModAdvancedGameChanges.Helpers
                     continue;
                 }
 
-                isQualified = true;
-
-                if (isAvailable && HospitalizedPatientTreatmentHelper.TryToStartTreatment(hospitalization, doctor, room, i))
+                if (!isQualified)
                 {
+                    isQualified = true;
+
+                    PatientOrderHelper.Add(hospitalization.m_entity, PatientWork.DoctorVisit, d => d == doctor);
+
+                    canStart = isAvailable
+                        && PatientOrderHelper.IsReady(hospitalization.m_entity, PatientWork.DoctorVisit)
+                        && (!PatientOrderHelper.IsNeededByOther(hospitalization.m_entity, doctor));
+                }
+
+                if (canStart && HospitalizedPatientTreatmentHelper.TryToStartTreatment(hospitalization, doctor, room, i))
+                {
+                    PatientOrderHelper.Remove(hospitalization.m_entity, PatientWork.DoctorVisit);
                     return true;
                 }
+            }
+
+            if (canStart)
+            {
+                // e.g. equipment is not free, the doctor can go to another patient
+                PatientOrderHelper.SetFailed(hospitalization.m_entity, PatientWork.DoctorVisit);
             }
 
             if ((!isQualified) && (otherDoctorTreatment != null))
@@ -341,7 +358,7 @@ namespace ModAdvancedGameChanges.Helpers
                 return false;
             }
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{doctor.Name}, starting treatment {treatment.DatabaseID} of {patient.Name}");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{doctor.Name}, starting treatment {treatment.DatabaseID} of {patient.Name}, {PatientOrderHelper.Describe(patient)}");
 
             // vanilla methods do not set the room when the doctor is known
             if (!isPrescription)

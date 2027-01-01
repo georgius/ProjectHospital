@@ -47,12 +47,23 @@ namespace ModAdvancedGameChanges.Helpers
 
             GameDBProcedure procedure = Database.Instance.GetEntry<GameDBProcedure>(Procedures.Mod.CollapseIdentification);
             Department department = patient.GetComponent<BehaviorPatient>().GetDepartment();
-            Entity employee = ((procedure != null) && (department != null)) ? CollapseIdentificationHelper.FindClosestEmployee(bed) : null;
 
-            if (employee == null)
+            if ((procedure == null) || (department == null))
             {
                 return;
             }
+
+            PatientOrderHelper.Add(patient, PatientWork.CollapseIdentification, e => CollapseIdentificationHelper.IsAvailable(e));
+
+            Entity employee = CollapseIdentificationHelper.FindClosestEmployee(patient, bed);
+
+            if (employee == null)
+            {
+                PatientOrderHelper.SetFailed(patient, PatientWork.CollapseIdentification, Hospital.Instance.m_characters);
+                return;
+            }
+
+            PatientOrderHelper.Remove(patient, PatientWork.CollapseIdentification);
 
             ProcedureComponent procedureComponent = employee.GetComponent<ProcedureComponent>();
             procedureComponent.StartProcedure(procedure, employee, department, AccessRights.STAFF, EquipmentListRules.ONLY_FREE);
@@ -93,6 +104,8 @@ namespace ModAdvancedGameChanges.Helpers
             patient.GetComponent<HospitalizationComponent>().m_state.m_timeInState = 0f;
 
             patient.GetComponent<BehaviorPatient>().m_state.m_medicalCondition.UpdatePossibleDiagnoses(patient, true);
+
+            CollapseTransportHelper.PrepareTransport(patient.GetComponent<HospitalizationComponent>());
         }
 
         private static bool IsRunning(Entity patient)
@@ -102,7 +115,7 @@ namespace ModAdvancedGameChanges.Helpers
                 .Any(s => (!s.IsIdle()) && (s.GetPatient() == patient));
         }
 
-        private static Entity FindClosestEmployee(TileObject bed)
+        private static Entity FindClosestEmployee(Entity patient, TileObject bed)
         {
             Entity closest = null;
             float shortest = float.MaxValue;
@@ -110,7 +123,9 @@ namespace ModAdvancedGameChanges.Helpers
 
             foreach (Entity character in Hospital.Instance.m_characters)
             {
-                if ((character == null) || (!CollapseIdentificationHelper.IsAvailable(character)))
+                if ((character == null)
+                    || (!CollapseIdentificationHelper.IsAvailable(character))
+                    || PatientOrderHelper.IsNeededByOther(patient, character))
                 {
                     continue;
                 }

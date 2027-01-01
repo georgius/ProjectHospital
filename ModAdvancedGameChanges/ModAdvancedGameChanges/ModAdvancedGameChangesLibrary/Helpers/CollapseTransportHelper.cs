@@ -147,8 +147,11 @@ namespace ModAdvancedGameChanges.Helpers
         {
             Entity patient = hospitalization.m_entity;
             TileObject bed = CollapseTransportHelper.FindBed(hospitalization);
+            Department[] departments = CollapseTransportHelper.GetNurseDepartments(hospitalization);
 
-            if (bed == null)
+            CollapseTransportHelper.AddRequests(hospitalization, bed, departments);
+
+            if ((bed == null) || PatientOrderHelper.IsNeededByOther(patient, bed))
             {
                 return false;
             }
@@ -164,10 +167,16 @@ namespace ModAdvancedGameChanges.Helpers
                 || (!patient.GetComponent<StretcherComponent>().SetDestination(
                     bed, LyingState.UNCOVERED, StretcherUse.RETURN_STRETCHER, BedReservation.FREE_BED, nurse, MovementType.RUNNING, Vehicle.STRETCHER)))
             {
+                // the next patient can have a nurse from another department
+                PatientOrderHelper.SetFailed(patient, PatientWork.CollapseBed);
+                PatientOrderHelper.SetFailed(patient, PatientWork.CollapseTransport, departments.SelectMany(d => d.m_departmentPersistentData.m_nurses).Select(n => n.GetEntity()));
                 return false;
             }
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, nurse {nurse.Name} transports the patient to trauma center, waiting {(DayTime.Instance.RealTimeSecondsToIngameTimeHours(hospitalization.m_state.m_timeInState) * 60f).ToString(CultureInfo.InvariantCulture)} minutes");
+            PatientOrderHelper.Remove(patient, PatientWork.CollapseBed);
+            PatientOrderHelper.Remove(patient, PatientWork.CollapseTransport);
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, nurse {nurse.Name} transports the patient to trauma center, {PatientOrderHelper.Describe(patient)}, waiting {(DayTime.Instance.RealTimeSecondsToIngameTimeHours(hospitalization.m_state.m_timeInState) * 60f).ToString(CultureInfo.InvariantCulture)} minutes");
 
             GameDBTreatment trauma = Database.Instance.GetEntry<GameDBTreatment>(Treatments.Vanilla.HospitalizationTrauma);
 
@@ -185,6 +194,34 @@ namespace ModAdvancedGameChanges.Helpers
             TraumaStabilizationHelper.TryToCall(hospitalization);
 
             return true;
+        }
+
+        /// <summary>
+        /// The reason of the collapse was just identified. The transport is tried in the next second, until then the employee who identified the reason
+        /// must not be taken by a patient who is after this one.
+        /// </summary>
+        public static void PrepareTransport(HospitalizationComponent hospitalization)
+        {
+            if ((hospitalization.m_entity.GetComponent<BehaviorPatient>().m_state.m_collapseProcedure.Entry == Database.Instance.GetEntry<GameDBProcedure>(Procedures.Vanilla.CollapseHigh))
+                || (hospitalization.m_state.m_hospitalizationTreatment.Entry == Database.Instance.GetEntry<GameDBTreatment>(Treatments.Vanilla.HospitalizationIntensiveCare))
+                || TraumaStabilizationHelper.IsInTraumaCenter(hospitalization))
+            {
+                return;
+            }
+
+            CollapseTransportHelper.AddRequests(hospitalization, CollapseTransportHelper.FindBed(hospitalization), CollapseTransportHelper.GetNurseDepartments(hospitalization));
+        }
+
+        private static void AddRequests(HospitalizationComponent hospitalization, TileObject bed, Department[] departments)
+        {
+            // also without free bed, so the first patient in order gets it
+            PatientOrderHelper.Add(hospitalization.m_entity, PatientWork.CollapseBed, e => e is TileObject);
+
+            if (bed != null)
+            {
+                PatientOrderHelper.Add(hospitalization.m_entity, PatientWork.CollapseTransport,
+                    n => departments.Any(d => NurseAdmissionHelper.IsFromDepartment(n, d)) && NurseAdmissionHelper.IsAvailable(n, EmployeeRoles.Vanilla.PatientTransfers, true));
+            }
         }
 
         private static void CallAmbulance(HospitalizationComponent hospitalization)
@@ -234,12 +271,10 @@ namespace ModAdvancedGameChanges.Helpers
         private static Entity FindNurse(HospitalizationComponent hospitalization, Entity excludedNurse)
         {
             WalkComponent walkComponent = hospitalization.m_entity.GetComponent<WalkComponent>();
-            Department[] departments = new Department[] { hospitalization.m_entity.GetComponent<BehaviorPatient>().GetDepartment(), CollapseTransportHelper.GetEmergency() };
-
             Entity closest = null;
             float shortest = float.MaxValue;
 
-            foreach (Department department in departments.Where(d => d != null).Distinct())
+            foreach (Department department in CollapseTransportHelper.GetNurseDepartments(hospitalization))
             {
                 // the same search as in StretcherComponent.SetDestination, which uses stretchers of nurse's department
                 TileObject stretcher = MapScriptInterface.Instance.FindClosestObjectWithTag(
@@ -252,7 +287,8 @@ namespace ModAdvancedGameChanges.Helpers
 
                 foreach (Entity nurse in department.m_departmentPersistentData.m_nurses.Select(n => n.GetEntity()))
                 {
-                    if ((nurse == excludedNurse) || (!NurseAdmissionHelper.IsAvailable(nurse, EmployeeRoles.Vanilla.PatientTransfers, true)))
+                    if ((nurse == excludedNurse) || (!NurseAdmissionHelper.IsAvailable(nurse, EmployeeRoles.Vanilla.PatientTransfers, true))
+                        || PatientOrderHelper.IsNeededByOther(hospitalization.m_entity, nurse))
                     {
                         continue;
                     }
@@ -269,6 +305,14 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             return closest;
+        }
+
+        private static Department[] GetNurseDepartments(HospitalizationComponent hospitalization)
+        {
+            return new Department[] { hospitalization.m_entity.GetComponent<BehaviorPatient>().GetDepartment(), CollapseTransportHelper.GetEmergency() }
+                .Where(d => d != null)
+                .Distinct()
+                .ToArray();
         }
 
         public static Department GetEmergency()

@@ -202,9 +202,17 @@ namespace ModAdvancedGameChanges.Helpers
                 return null;
             }
 
+            PatientOrderHelper.Add(patient, PatientWork.TransportToLowerCare,
+                n => NurseAdmissionHelper.IsFromDepartment(n, department) && NurseAdmissionHelper.IsAvailable(n, EmployeeRoles.Vanilla.PatientTransfers));
+
+            if (!PatientOrderHelper.IsReady(patient, PatientWork.TransportToLowerCare))
+            {
+                return null;
+            }
+
             return department.m_departmentPersistentData.m_nurses
                 .Select(n => n.GetEntity())
-                .FirstOrDefault(n => NurseAdmissionHelper.IsAvailable(n, EmployeeRoles.Vanilla.PatientTransfers));
+                .FirstOrDefault(n => NurseAdmissionHelper.IsAvailable(n, EmployeeRoles.Vanilla.PatientTransfers) && (!PatientOrderHelper.IsNeededByOther(patient, n)));
         }
 
         private static void Complete(HospitalizationComponent hospitalization)

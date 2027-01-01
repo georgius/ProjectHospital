@@ -175,11 +175,23 @@ namespace ModAdvancedGameChanges.Helpers
                 || NurseAdmissionHelper.IsLeaving(behaviorPatient)
                 || patientProcedureComponent.IsBusy()
                 || (patientProcedureComponent.m_state.m_reservedProcedureScript.GetEntity() != null)
-                || (!OnCallRoomHelper.IsDoctorInOnCallRoom(doctor.GetComponent<EmployeeComponent>()))
-                || (!HospitalizedPatientTreatmentHelper.IsAvailable(doctor)))
+                || (!OnCallRoomHelper.IsDoctorInOnCallRoom(doctor.GetComponent<EmployeeComponent>())))
             {
                 return null;
             }
+
+            PatientOrderHelper.Add(patient, PatientWork.DoctorVisit, d => d == doctor);
+
+            if ((!HospitalizedPatientTreatmentHelper.IsAvailable(doctor))
+                || (!PatientOrderHelper.IsReady(patient, PatientWork.DoctorVisit))
+                || PatientOrderHelper.IsNeededByOther(patient, doctor))
+            {
+                return null;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, {PatientOrderHelper.Describe(patient)}, {procedureID} by doctor {doctor.Name}");
+
+            PatientOrderHelper.Remove(patient, PatientWork.DoctorVisit);
 
             ProcedureComponent procedureComponent = doctor.GetComponent<ProcedureComponent>();
             procedureComponent.StartProcedure(procedure, doctor, behaviorPatient.GetDepartment(), AccessRights.STAFF, EquipmentListRules.ONLY_FREE);

@@ -90,6 +90,7 @@ namespace ModAdvancedGameChanges.Helpers
 
             // the patient does not wait anymore, other patients in the queue can be called
             patient.FreeWaitingRoom();
+            CollapseHelper.StartCodeBlue(patient);
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, collapsing, collapse count {patient.m_state.m_collapseCount}, survives {patient.m_state.m_willSurviveCollapse}");
 
@@ -195,9 +196,57 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             patient.m_state.m_collapseCount++;
+            CollapseHelper.StartCodeBlue(patient);
             hospitalization.SwitchState(HospitalizationState.CollapsingInBed);
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, collapsed in bed, {patient.m_state.m_collapseProcedure.Entry.DatabaseID}, collapse count {patient.m_state.m_collapseCount}, survives {patient.m_state.m_willSurviveCollapse}");
+        }
+
+        /// <summary>
+        /// Collapsed patient gets code blue (also when controlled by the player), the highest priority everywhere where patients are ordered.
+        /// </summary>
+        /// <remarks>
+        /// The button of the player sets priority <see cref="SymptomHazard.Positive"/> together with code blue. Here it is <see cref="SymptomHazard.High"/>,
+        /// so <see cref="UpdateCodeBlue"/> does not end code blue set by the player. Code blue is always compared before the priority.
+        /// </remarks>
+        private static void StartCodeBlue(BehaviorPatient patient)
+        {
+            if (patient.m_state.m_codeBlue)
+            {
+                return;
+            }
+
+            patient.m_state.m_codeBlue = true;
+            patient.m_state.m_priority = SymptomHazard.High;
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, collapsed, code blue started");
+        }
+
+        /// <summary>
+        /// Ends code blue of the collapsed patient, when the collapse is over, the main symptom is treated and no known symptom has high hazard.
+        /// Code blue means high hazard for the game, the patient would stay in places for patients in danger.
+        /// </summary>
+        public static void UpdateCodeBlue(HospitalizationComponent hospitalization)
+        {
+            BehaviorPatient patient = hospitalization.m_entity.GetComponent<BehaviorPatient>();
+
+            if ((!patient.m_state.m_codeBlue)
+                || (patient.m_state.m_priority != SymptomHazard.High)
+                || (patient.m_state.m_collapseCount == 0)
+                || (patient.m_state.m_collapseProcedure != null)
+                || (!hospitalization.IsHospitalized())
+                // vanilla ignores code blue here
+                || (!patient.HasBeenTreated()))
+            {
+                return;
+            }
+
+            patient.m_state.m_codeBlue = false;
+
+            SymptomHazard hazard = patient.GetWorstKnownHazard();
+            patient.m_state.m_priority = (hazard == SymptomHazard.Unknown) ? SymptomHazard.Low : hazard;
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, treated after collapse, code blue ended, priority {patient.m_state.m_priority}");
         }
 
         /// <summary>

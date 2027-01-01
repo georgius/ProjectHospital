@@ -28,6 +28,7 @@ namespace ModAdvancedGameChanges.Lopital
             if (deltaTime > 0f)
             {
                 NurseFoodDeliveryHelper.Update(__instance);
+                CollapseHelper.UpdateCodeBlue(__instance);
                 HospitalizedPatientReleaseHelper.Update(__instance);
                 ObservationHelper.UpdateStay(__instance, deltaTime);
                 CollapseIdentificationHelper.Update(__instance, deltaTime);

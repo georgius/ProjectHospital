@@ -74,6 +74,7 @@
     <Compile Include="Helpers\BreakHelper.cs" />
     <Compile Include="Helpers\CabinetHelper.cs" />
     <Compile Include="Helpers\CollapseHelper.cs" />
+    <Compile Include="Helpers\PatientOrderHelper.cs" />
     <Compile Include="Helpers\OnCallRoomHelper.cs" />
     <Compile Include="Helpers\LabResultsHelper.cs" />
     <Compile Include="Helpers\NextDepartmentHelper.cs" />
