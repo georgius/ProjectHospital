@@ -15,7 +15,7 @@ namespace ModAdvancedGameChanges.Helpers
     /// the transport starts without them and they are searched during the transport and after the arrival, in the same maximum time. The nurse with the stretcher can help with the stabilization too.
     /// </summary>
     /// <remarks>
-    /// High collapse (heart failure) has to be solved in place, it is not finished yet: such patient stays collapsed.
+    /// High collapse (heart failure) is solved in place, see <see cref="CollapseResuscitationHelper"/>.
     /// The time is <see cref="HospitalizationComponentPersistentData.m_timeInState"/>, which starts again after the identification and after the reservation of the place, and is saved.
     /// </remarks>
     public static class CollapseTransportHelper
@@ -72,11 +72,20 @@ namespace ModAdvancedGameChanges.Helpers
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, no help in trauma center in {Tweakable.Mod.CollapseTransportMaximumWaitMinutes().ToString(CultureInfo.InvariantCulture)} minutes, free place {CollapseTransportHelper.FindBed(hospitalization) != null}, free nurse with stretcher {CollapseTransportHelper.FindNurse(hospitalization, null, CollapseTransportHelper.GetNurseDepartments(hospitalization), true) != null}, free doctor {CollapseTransportHelper.FindStabilizationDoctor(hospitalization) != null}, free nurses for stabilization {CollapseTransportHelper.FindStabilizationNurses(hospitalization).Count.ToString(CultureInfo.InvariantCulture)}");
 
-                NotificationManager.GetInstance().AddMessage(patient, Notifications.Vanilla.NOTIF_COLLAPSE_TAKEN_AWAY, string.Empty, string.Empty, string.Empty, 0, 0, 0, 0, null, null);
-
-                behaviorPatient.m_state.m_sentAway = true;
-                CollapseTransportHelper.CallAmbulance(hospitalization);
+                CollapseTransportHelper.TakeToAnotherHospital(hospitalization);
             }
+        }
+
+        /// <summary>
+        /// Nobody can help the collapsed patient in the maximum time.
+        /// </summary>
+        public static void TakeToAnotherHospital(HospitalizationComponent hospitalization)
+        {
+            NotificationManager.GetInstance().AddMessage(
+                hospitalization.m_entity, Notifications.Vanilla.NOTIF_COLLAPSE_TAKEN_AWAY, string.Empty, string.Empty, string.Empty, 0, 0, 0, 0, null, null);
+
+            hospitalization.m_entity.GetComponent<BehaviorPatient>().m_state.m_sentAway = true;
+            CollapseTransportHelper.CallAmbulance(hospitalization);
         }
 
         /// <summary>
@@ -90,7 +99,8 @@ namespace ModAdvancedGameChanges.Helpers
                 && (hospitalization.m_state.m_hospitalizationTreatment.Entry == Database.Instance.GetEntry<GameDBTreatment>(Treatments.Vanilla.HospitalizationTrauma))
                 && (patient.m_state.m_collapseProcedure != null)
                 // the mark alone can come from a new symptom of a patient who did not collapse yet
-                && (patient.m_state.m_collapseCount > 0);
+                && (patient.m_state.m_collapseCount > 0)
+                && (!CollapseRecoveryHelper.IsTransported(hospitalization));
         }
 
         /// <summary>
@@ -248,7 +258,10 @@ namespace ModAdvancedGameChanges.Helpers
             return TraumaStabilizationHelper.FindNurses(CollapseTransportHelper.FindBed(hospitalization) ?? hospitalization.m_state.m_bed.GetEntity());
         }
 
-        private static TileObject FindBed(HospitalizationComponent hospitalization)
+        /// <summary>
+        /// Finds the closest free place in trauma center, <c>null</c> when there is none.
+        /// </summary>
+        public static TileObject FindBed(HospitalizationComponent hospitalization)
         {
             Department emergency = CollapseTransportHelper.GetEmergency();
 

@@ -22,7 +22,7 @@ namespace ModAdvancedGameChanges.Lopital
                 && (movingCharacter == null)
                 && ((__instance.m_state.m_stretcherPatientSide == null) || (__instance.m_state.m_movingCharacter == null)))
             {
-                // only for patients moved from ICU to HDU and from HDU to ward
+                // only for patients moved from ICU to HDU and from HDU to ward, and for dead patients (nurse of pathology)
                 movingCharacter = HospitalizedPatientReleaseHelper.FindTransportNurse(__instance.m_entity);
                 __state = (movingCharacter != null);
             }

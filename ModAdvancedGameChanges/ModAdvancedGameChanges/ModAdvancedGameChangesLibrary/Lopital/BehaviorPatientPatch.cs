@@ -51,8 +51,16 @@ namespace ModAdvancedGameChanges.Lopital
         [HarmonyPatch(typeof(BehaviorPatient), nameof(BehaviorPatient.SetupCollapseProcedure))]
         public static bool SetupCollapseProcedurePrefix(bool needsPlaceToCollapse, BehaviorPatient __instance, ref bool __result)
         {
-            if ((!ViewSettingsPatch.m_enabled) || needsPlaceToCollapse)
+            if (!ViewSettingsPatch.m_enabled)
             {
+                // allow original method to run
+                return true;
+            }
+
+            if (needsPlaceToCollapse)
+            {
+                CollapseSurvivalHelper.ApplyTweakables(__instance);
+
                 // allow original method to run (clinic patient)
                 return true;
             }
@@ -670,6 +678,24 @@ namespace ModAdvancedGameChanges.Lopital
                 ?? RadiologyCallHelper.GetStatusText(__instance) ?? RadiologyVisitorsHelper.GetStatusText(__instance)
                 ?? ReceptionRegistrationHelper.GetStatusText(__instance) ?? LabResultsHelper.GetStatusText(__instance)
                 ?? NurseAdmissionHelper.GetStatusText(__instance) ?? __result;
+        }
+
+        // vanilla: when the department of the diagnosis does not exist, also a hospitalized patient is blocked as a patient of clinic:
+        // loses the bed, stands up and goes home after 0.5 hour
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(BehaviorPatient), nameof(BehaviorPatient.TryToScheduleTreatments))]
+        public static void TryToScheduleTreatmentsPostfix(BehaviorPatient __instance)
+        {
+            if (ViewSettingsPatch.m_enabled
+                && (__instance.m_state.m_patientState == PatientState.BlockedByNoTreatment)
+                && __instance.GetComponent<HospitalizationComponent>().IsHospitalized())
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, no treatment available, hospitalized patient stays in bed");
+
+                // hospitalization solves it, see HospitalizationComponent.DoctorPlannedTreatment
+                __instance.SwitchState(PatientState.OverriddenByHospitalization);
+            }
         }
 
         [HarmonyPrefix]

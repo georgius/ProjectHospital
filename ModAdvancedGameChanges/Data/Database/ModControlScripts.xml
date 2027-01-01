@@ -5,6 +5,11 @@
 		<StaffSelectionRules>IGNORE</StaffSelectionRules>
     </GameDBProcedure>
 
+    <GameDBProcedure ID="AGC_COLLAPSE_RESUSCITATION">
+        <ProcedureScript>ProcedureScriptCollapseResuscitation</ProcedureScript>
+		<StaffSelectionRules>IGNORE</StaffSelectionRules>
+    </GameDBProcedure>
+
     <GameDBProcedure ID="AGC_DOCTOR_DIAGNOSIS">
         <ProcedureScript>ProcedureScriptDoctorDiagnosis</ProcedureScript>
 		<StaffSelectionRules>IGNORE</StaffSelectionRules>

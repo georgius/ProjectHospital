@@ -54,6 +54,7 @@
             public const string Corridor = "corridor";
             public const string Decoration = "decoration";
             public const string DonutSnack = "ui_donut_snack";
+            public const string Defibrillator = "defibrillator";
             public const string Distraction = "distraction";
             public const string Dressing = "dressing";
             public const string DrugShelfPharmacist = "ui_drug_shelf";
@@ -95,6 +96,7 @@
             public const string MobileWorkstation = "mobile_workstation";
             public const string NurseReception = "nurse_reception";
             public const string OperatingRoom = "operating_room";
+            public const string OperatingTable = "operating_table";
             public const string Printer = "printer";
             /// <summary>
             /// All printers (<see cref="Printer"/> is only the small one).

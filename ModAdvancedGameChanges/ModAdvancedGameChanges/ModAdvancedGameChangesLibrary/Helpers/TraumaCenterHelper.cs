@@ -155,26 +155,7 @@ namespace ModAdvancedGameChanges.Helpers
         /// </summary>
         private static bool TryToPlanExamination(BehaviorPatient patient)
         {
-            ProcedureComponent procedureComponent = patient.GetComponent<ProcedureComponent>();
-            ProcedureQueue queue = procedureComponent.m_state.m_procedureQueue;
-            MedicalCondition medicalCondition = patient.m_state.m_medicalCondition;
-
-            procedureComponent.UpdateAllExaminationsForMedicalCondition(medicalCondition, int.MaxValue, false);
-
-            if (medicalCondition.m_possibleDiagnoses.Count == 0)
-            {
-                return false;
-            }
-
-            GameDBExamination examination = ProcedureComponentPatch.GetSelectableExaminations(procedureComponent, medicalCondition, patient.GetDepartment())
-                // vanilla does not find lab specialists of radiology, see RadiologyHelper
-                .Concat(procedureComponent.m_examinationAvailability.m_keys
-                    .Where(e => RadiologyHelper.CanPerformExamination(e)
-                        && ((e.AlternativeExaminationRef == null)
-                            || ((!queue.HasPlannedExamination(e.AlternativeExaminationRef.Entry)) && (!queue.HasFinishedExamination(e.AlternativeExaminationRef.Entry))))))
-                .Where(e => (!queue.HasFinishedExamination(e)) && (!queue.HasPlannedExamination(e)))
-                .OrderByDescending(e => e.Procedure.Priority)
-                .FirstOrDefault();
+            GameDBExamination examination = TraumaCenterHelper.FindExamination(patient, patient.GetDepartment());
 
             if (examination == null)
             {
@@ -183,8 +164,35 @@ namespace ModAdvancedGameChanges.Helpers
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, in trauma center, planned examination {examination.DatabaseID}");
 
-            procedureComponent.PlanExamination(examination);
+            patient.GetComponent<ProcedureComponent>().PlanExamination(examination);
             return true;
+        }
+
+        /// <summary>
+        /// Finds the examination with the highest priority, which is not planned or finished and can be done in the hospital, <c>null</c> when there is none.
+        /// </summary>
+        public static GameDBExamination FindExamination(BehaviorPatient patient, Department department)
+        {
+            ProcedureComponent procedureComponent = patient.GetComponent<ProcedureComponent>();
+            ProcedureQueue queue = procedureComponent.m_state.m_procedureQueue;
+            MedicalCondition medicalCondition = patient.m_state.m_medicalCondition;
+
+            procedureComponent.UpdateAllExaminationsForMedicalCondition(medicalCondition, int.MaxValue, false);
+
+            if (medicalCondition.m_possibleDiagnoses.Count == 0)
+            {
+                return null;
+            }
+
+            return ProcedureComponentPatch.GetSelectableExaminations(procedureComponent, medicalCondition, department)
+                // vanilla does not find lab specialists of radiology, see RadiologyHelper
+                .Concat(procedureComponent.m_examinationAvailability.m_keys
+                    .Where(e => RadiologyHelper.CanPerformExamination(e)
+                        && ((e.AlternativeExaminationRef == null)
+                            || ((!queue.HasPlannedExamination(e.AlternativeExaminationRef.Entry)) && (!queue.HasFinishedExamination(e.AlternativeExaminationRef.Entry))))))
+                .Where(e => (!queue.HasFinishedExamination(e)) && (!queue.HasPlannedExamination(e)))
+                .OrderByDescending(e => e.Procedure.Priority)
+                .FirstOrDefault();
         }
 
         private static bool TryToMove(HospitalizationComponent hospitalization, bool isTreated)
@@ -196,6 +204,14 @@ namespace ModAdvancedGameChanges.Helpers
 
             if (place == null)
             {
+                BehaviorPatient behaviorPatient = patient.GetComponent<BehaviorPatient>();
+
+                // the missing doctor can be only between shifts
+                if ((!isTreated) && (behaviorPatient.m_state.m_doctor.GetEntity() != null))
+                {
+                    NoTreatmentNotificationHelper.Notify(behaviorPatient);
+                }
+
                 return false;
             }
 

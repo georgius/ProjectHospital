@@ -59,7 +59,7 @@ The conditions and the selection of the nurse are the same as for the [admission
 - When the delivery is interrupted, the tray is back at its place at once. When something was built there meanwhile, the closest free tile is used.
 - The admission has priority: no round starts while a patient waits for it, and a patient who is not admitted yet gets food after the admission.
 - Food which was not eaten is taken away 5 minutes before the next meal, so the patient gets the next one (in vanilla such patient gets no more food that day).
-- Patients whose hospitalization is blocked (without diagnosis, treatment or working ward) get food, but they do not eat it.
+- Patients whose hospitalization is blocked (without diagnosis, treatment or working ward) get food and eat it too (in vanilla they do not eat).
 - Patients in the trauma center and intensive care unit get no food, as in vanilla.
 
 ### Supply check

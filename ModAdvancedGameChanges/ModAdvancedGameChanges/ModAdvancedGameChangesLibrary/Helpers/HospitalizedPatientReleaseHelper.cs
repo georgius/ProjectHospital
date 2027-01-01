@@ -194,7 +194,7 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Finds a nurse for the transport of the patient from ICU to HDU or from HDU to ward, <c>null</c> when nobody is available
+        /// Finds a nurse for the transport of the patient from ICU to HDU or from HDU to ward, or of the dead patient in pathology, <c>null</c> when nobody is available
         /// or the patient is transported for another reason. Vanilla does not find nurses in nurse stations (see <see cref="OnCallRoomHelper"/>).
         /// </summary>
         public static Entity FindTransportNurse(Entity patient)
@@ -202,7 +202,8 @@ namespace ModAdvancedGameChanges.Helpers
             HospitalizationComponent hospitalization = patient.GetComponent<HospitalizationComponent>();
             Department department = patient.GetComponent<BehaviorPatient>()?.GetDepartment();
 
-            if ((hospitalization == null) || (department == null) || (!HospitalizedPatientReleaseHelper.IsMovingToLowerCare(hospitalization)))
+            if ((hospitalization == null) || (department == null)
+                || ((!hospitalization.m_state.m_dead) && (!HospitalizedPatientReleaseHelper.IsMovingToLowerCare(hospitalization))))
             {
                 return null;
             }

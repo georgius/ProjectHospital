@@ -6,12 +6,19 @@
         {
             public const string Mop = "stand_mop";
 
+            public const string LieBedDefibrillator = "lie_bed_defibrillator";
+            public const string LieBedIdle = "lie_bed_idle";
+            public const string LieOperatingTableIdle = "lie_op_table_idle";
             public const string LieOperatingTableOxygen = "lie_op_table_oxygen";
 
+            public const string StandDefibrillationIdle = "stand_defibrillation_idle";
+            public const string StandDefibrillationIn = "stand_defibrillation_in";
+            public const string StandDefibrillationOut = "stand_defibrillation_out";
             public const string StandIdle = "stand_idle";
             public const string StandLookIdle = "stand_look_idle";
             public const string StandTreatmentIdle = "stand_treatment_idle";
             public const string StandTreatmentIn = "stand_treatment_in";
+            public const string StandTreatmentOut = "stand_treatment_out";
             public const string StandTakeFromFridge = "stand_take_from_fridge";
             public const string StandTypeIdle = "stand_type_idle";
 

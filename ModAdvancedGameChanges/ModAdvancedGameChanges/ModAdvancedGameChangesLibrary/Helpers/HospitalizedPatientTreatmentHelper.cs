@@ -279,11 +279,7 @@ namespace ModAdvancedGameChanges.Helpers
         /// </summary>
         private static bool CanBeDone(HospitalizationComponent hospitalization, Entity doctor, Room room, GameDBTreatment treatment)
         {
-            GameDBTreatment requiredHospitalization = treatment.HospitalizationTreatmentRef?.Entry;
-
-            if ((requiredHospitalization != null)
-                && (!treatment.AllowedWithAnyHospitalization)
-                && (hospitalization.GetHospitalizationTreatment().Procedure.HospitalizationLevel < requiredHospitalization.Procedure.HospitalizationLevel))
+            if (!HospitalizedPatientTreatmentHelper.IsAllowed(treatment, hospitalization.GetHospitalizationTreatment()))
             {
                 return false;
             }
@@ -292,11 +288,55 @@ namespace ModAdvancedGameChanges.Helpers
                 ? doctor
                 : HospitalizedPatientDoctorHelper.FindOtherDoctor(hospitalization, d => HospitalizedPatientTreatmentHelper.IsQualified(d, treatment));
 
-            if (qualifiedDoctor == null)
-            {
-                return false;
-            }
+            return (qualifiedDoctor != null) && HospitalizedPatientTreatmentHelper.CanBeDoneInRoom(hospitalization, qualifiedDoctor, room, treatment);
+        }
 
+        /// <summary>
+        /// Checks whether the main symptom (when the diagnosis is known) or any known symptom with high hazard is not treated yet
+        /// and can be treated in the room of trauma center by some doctor in the current shift.
+        /// </summary>
+        public static bool HasPossibleTreatmentInTraumaCenter(HospitalizationComponent hospitalization, Room room)
+        {
+            MedicalCondition medicalCondition = hospitalization.m_entity.GetComponent<BehaviorPatient>().m_state.m_medicalCondition;
+            ProcedureQueue queue = hospitalization.m_entity.GetComponent<ProcedureComponent>().m_state.m_procedureQueue;
+            GameDBSymptom mainSymptom = medicalCondition.m_diagnosedMedicalCondition.Entry?.GetMainSymptom();
+            GameDBTreatment traumaCenter = Database.Instance.GetEntry<GameDBTreatment>(Treatments.Vanilla.HospitalizationTrauma);
+
+            return medicalCondition.m_symptoms
+                .Where(s => s.m_active
+                    && (s.m_symptom.Entry?.Treatments != null)
+                    && ((s.m_symptom.Entry == mainSymptom)
+                        || (s.m_spawned && (!s.m_hidden) && (s.m_symptom.Entry.Hazard == SymptomHazard.High))))
+                .Select(s => s.m_symptom.Entry.Treatments.Select(t => t.Entry).Where(t => t != null).ToList())
+                .Where(treatments => !treatments.Any(t => queue.HasActiveTreatment(t) || queue.HasFinishedTreatment(t)))
+                .SelectMany(treatments => treatments)
+                .Any(t =>
+                {
+                    if ((t.TreatmentType == TreatmentType.HOSPITALIZATION) || (!HospitalizedPatientTreatmentHelper.IsAllowed(t, traumaCenter)))
+                    {
+                        return false;
+                    }
+
+                    Entity doctor = HospitalizedPatientDoctorHelper.FindTraumaCenterDoctor(d => HospitalizedPatientTreatmentHelper.IsQualified(d, t));
+
+                    return (doctor != null) && HospitalizedPatientTreatmentHelper.CanBeDoneInRoom(hospitalization, doctor, room, t);
+                });
+        }
+
+        /// <summary>
+        /// Checks whether the place of hospitalization is good enough for the treatment.
+        /// </summary>
+        private static bool IsAllowed(GameDBTreatment treatment, GameDBTreatment place)
+        {
+            GameDBTreatment requiredHospitalization = treatment.HospitalizationTreatmentRef?.Entry;
+
+            return (requiredHospitalization == null)
+                || treatment.AllowedWithAnyHospitalization
+                || (place.Procedure.HospitalizationLevel >= requiredHospitalization.Procedure.HospitalizationLevel);
+        }
+
+        private static bool CanBeDoneInRoom(HospitalizationComponent hospitalization, Entity qualifiedDoctor, Room room, GameDBTreatment treatment)
+        {
             if (HospitalizedPatientTreatmentHelper.IsPrescription(treatment))
             {
                 return true;

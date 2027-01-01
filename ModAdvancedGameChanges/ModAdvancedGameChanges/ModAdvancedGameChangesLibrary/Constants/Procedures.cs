@@ -6,6 +6,8 @@
         {
             public const string CollapseIdentification = "AGC_COLLAPSE_IDENTIFICATION";
 
+            public const string CollapseResuscitation = "AGC_COLLAPSE_RESUSCITATION";
+
             public const string DoctorDiagnosis = "AGC_DOCTOR_DIAGNOSIS";
 
             public const string DoctorRelease = "AGC_DOCTOR_RELEASE";

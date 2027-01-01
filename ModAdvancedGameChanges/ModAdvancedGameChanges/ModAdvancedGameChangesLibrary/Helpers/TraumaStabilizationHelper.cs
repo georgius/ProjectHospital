@@ -11,7 +11,7 @@ namespace ModAdvancedGameChanges.Helpers
     /// <summary>
     /// Stabilization of the patient in trauma center by a doctor and a nurse of emergency (<see cref="ProcedureScriptTraumaStabilization"/>).
     /// They are called when the place is reserved for the collapsed patient (<see cref="CollapseTransportHelper"/>), or when the patient already is there.
-    /// The collapse ends with the stabilization. Survival of the collapse is not solved yet: nobody dies.
+    /// The collapse ends with the stabilization, then it is decided whether the patient survives (<see cref="CollapseSurvivalHelper"/>).
     /// </summary>
     /// <remarks>
     /// Vanilla stabilization needs a free doctor and nurse too, but those in on-call rooms and nurse stations are never free for vanilla code (see <see cref="OnCallRoomHelper"/>).

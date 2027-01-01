@@ -1154,6 +1154,28 @@ namespace ModAdvancedGameChanges
 
             new TweakableValidation(() =>
             {
+                for (int i = 1; i <= Tweakable.Mod.CollapseSurvivalPercentCount; i++)
+                {
+                    string id = string.Format(Tweakables.Mod.AGC_TWEAKABLE_COLLAPSE_SURVIVAL_PERCENT_FORMAT, i);
+                    var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(id);
+                    if ((value.Value < 0) || (value.Value > 100))
+                    {
+                        throw new Exception($"The tweakable '{id}' must be between 0 and 100.");
+                    }
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
+                var value = TweakableValidation.EnsureExists<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_COLLAPSE_HEART_FAILURE_SURVIVAL_DECREASE_PERCENT);
+                if ((value.Value < 0f) || (value.Value > 100f))
+                {
+                    throw new Exception($"The tweakable '{Tweakables.Mod.AGC_TWEAKABLE_COLLAPSE_HEART_FAILURE_SURVIVAL_DECREASE_PERCENT}' must be between 0 and 100.");
+                }
+            }),
+
+            new TweakableValidation(() =>
+            {
                 var value = TweakableValidation.EnsureExists<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_COLLAPSE_TRANSPORT_MAXIMUM_WAIT_MINUTES);
                 if ((value.Value < 1) || (value.Value > 60))
                 {

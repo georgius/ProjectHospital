@@ -2,6 +2,7 @@ using GLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
 using ModAdvancedGameChanges.Lopital;
+using System;
 using System.Globalization;
 using System.Linq;
 
@@ -55,7 +56,7 @@ namespace ModAdvancedGameChanges.Helpers
 
             PatientOrderHelper.Add(patient, PatientWork.CollapseIdentification, e => CollapseIdentificationHelper.IsAvailable(e));
 
-            Entity employee = CollapseIdentificationHelper.FindClosestEmployee(patient, bed);
+            Entity employee = CollapseIdentificationHelper.FindClosestEmployee(patient, bed, e => CollapseIdentificationHelper.IsAvailable(e));
 
             if (employee == null)
             {
@@ -100,12 +101,22 @@ namespace ModAdvancedGameChanges.Helpers
 
             reason.m_hidden = false;
 
+            BehaviorPatient behaviorPatient = patient.GetComponent<BehaviorPatient>();
+            HospitalizationComponent hospitalization = patient.GetComponent<HospitalizationComponent>();
+
+            behaviorPatient.m_state.m_medicalCondition.UpdatePossibleDiagnoses(patient, true);
+
+            if (CollapseResuscitationHelper.IsHighCollapse(behaviorPatient))
+            {
+                // the time since the collapse lowers the chance of survival
+                CollapseResuscitationHelper.Prepare(hospitalization);
+                return;
+            }
+
             // waiting for transport starts now (see CollapseTransportHelper)
-            patient.GetComponent<HospitalizationComponent>().m_state.m_timeInState = 0f;
+            hospitalization.m_state.m_timeInState = 0f;
 
-            patient.GetComponent<BehaviorPatient>().m_state.m_medicalCondition.UpdatePossibleDiagnoses(patient, true);
-
-            CollapseTransportHelper.PrepareTransport(patient.GetComponent<HospitalizationComponent>());
+            CollapseTransportHelper.PrepareTransport(hospitalization);
         }
 
         private static bool IsRunning(Entity patient)
@@ -115,16 +126,21 @@ namespace ModAdvancedGameChanges.Helpers
                 .Any(s => (!s.IsIdle()) && (s.GetPatient() == patient));
         }
 
-        private static Entity FindClosestEmployee(Entity patient, TileObject bed)
+        /// <summary>
+        /// Finds the available employee with the shortest way to the bed, who is not needed by another patient before this one.
+        /// </summary>
+        /// <param name="getOrder">Employees with a lower number are preferred before closer ones, <c>null</c> when only the distance matters.</param>
+        public static Entity FindClosestEmployee(Entity patient, TileObject bed, Func<Entity, bool> isAvailable, Func<Entity, int> getOrder = null)
         {
             Entity closest = null;
             float shortest = float.MaxValue;
+            int lowestOrder = int.MaxValue;
             int candidates = 0;
 
             foreach (Entity character in Hospital.Instance.m_characters)
             {
                 if ((character == null)
-                    || (!CollapseIdentificationHelper.IsAvailable(character))
+                    || (!isAvailable(character))
                     || PatientOrderHelper.IsNeededByOther(patient, character))
                 {
                     continue;
@@ -140,9 +156,12 @@ namespace ModAdvancedGameChanges.Helpers
 
                 candidates++;
 
-                if (distance < shortest)
+                int order = (getOrder == null) ? 0 : getOrder(character);
+
+                if ((order < lowestOrder) || ((order == lowestOrder) && (distance < shortest)))
                 {
                     closest = character;
+                    lowestOrder = order;
                     shortest = distance;
                 }
             }
@@ -158,7 +177,8 @@ namespace ModAdvancedGameChanges.Helpers
         /// <summary>
         /// Checks whether the doctor, nurse or lab specialist of any room has no work: idle (also reading, resting or checking supplies), or a doctor or nurse on the way to the workplace.
         /// </summary>
-        private static bool IsAvailable(Entity employee)
+        /// <param name="isReturningLabSpecialistAvailable">Also a lab specialist on the way to the workplace is available.</param>
+        public static bool IsAvailable(Entity employee, bool isReturningLabSpecialistAvailable = false)
         {
             EmployeeComponent employeeComponent = employee.GetComponent<EmployeeComponent>();
             BehaviorDoctor doctor = employee.GetComponent<BehaviorDoctor>();
@@ -175,7 +195,10 @@ namespace ModAdvancedGameChanges.Helpers
                 || (labSpecialist?.m_state.m_labSpecialistState == LabSpecialistState.Idle);
 
             return ((isIdle && ConsultantActivityHelper.CanBeInterruptedByCollapse(employee))
-                    || OnCallRoomHelper.IsGoingToWorkplace(employee))
+                    || OnCallRoomHelper.IsGoingToWorkplace(employee)
+                    || (isReturningLabSpecialistAvailable
+                        && (labSpecialist?.m_state.m_labSpecialistState == LabSpecialistState.GoingToWorkplace)
+                        && OnCallRoomHelper.IsWalkingOrStanding(employee)))
                 && (employeeComponent.m_state.m_shift == DayTime.Instance.GetShift())
                 && (doctor?.CurrentPatient == null)
                 && (nurse?.CurrentPatient == null)

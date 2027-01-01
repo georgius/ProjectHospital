@@ -4,6 +4,7 @@
     {
         public static class Mod
         {
+            public const string AGC_NOTIF_HOSPITALIZED_NO_TREATMENT = "AGC_NOTIF_HOSPITALIZED_NO_TREATMENT";
             public const string AGC_NOTIF_OBSERVATION_TIME_OVER = "AGC_NOTIF_OBSERVATION_TIME_OVER";
             public const string AGC_NOTIF_TRAUMA_CENTER_TIME_OVER = "AGC_NOTIF_TRAUMA_CENTER_TIME_OVER";
             public const string AGC_NOTIF_TRAINEE_EXAM_READY = "AGC_NOTIF_TRAINEE_EXAM_READY";

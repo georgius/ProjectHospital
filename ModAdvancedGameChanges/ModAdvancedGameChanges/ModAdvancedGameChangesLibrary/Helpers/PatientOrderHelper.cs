@@ -17,6 +17,7 @@ namespace ModAdvancedGameChanges.Helpers
         // from trauma center to another place, from ICU to HDU, from HDU to ward
         TransportToLowerCare,
         CollapseIdentification,
+        CollapseResuscitation,
         CollapseBed,
         CollapseTransport,
         TraumaStabilization
@@ -189,6 +190,12 @@ namespace ModAdvancedGameChanges.Helpers
         /// </summary>
         private static int GetPriority(BehaviorPatient patient)
         {
+            if (patient.GetComponent<HospitalizationComponent>().m_state.m_dead)
+            {
+                // transport to morgue, living patients are first
+                return int.MinValue;
+            }
+
             if (patient.m_state.m_codeBlue)
             {
                 return int.MaxValue;

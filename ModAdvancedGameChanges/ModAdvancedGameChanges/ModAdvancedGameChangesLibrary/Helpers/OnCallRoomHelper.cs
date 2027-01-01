@@ -17,6 +17,7 @@ namespace ModAdvancedGameChanges.Helpers
     /// and transport of patients to lower care and of collapsed patients (see <see cref="CollapseTransportHelper"/>) by nurses, the rounds of doctors (see <see cref="DoctorsRoundsHelper"/>), treatments at the bed and prescriptions
     /// (see <see cref="HospitalizedPatientTreatmentHelper"/>), releases (see <see cref="HospitalizedPatientReleaseHelper"/>)
     /// identification of the reason of collapse (see <see cref="CollapseIdentificationHelper"/>)
+    /// resuscitation (see <see cref="CollapseResuscitationHelper"/>)
     /// and stabilization in trauma center (see <see cref="TraumaStabilizationHelper"/>), which do not use <see cref="Behavior.IsFree()"/>.
     /// Work which already started (e.g. in a saved game) is finished.
     /// </summary>
@@ -72,11 +73,19 @@ namespace ModAdvancedGameChanges.Helpers
         /// </summary>
         public static bool IsGoingToWorkplace(Entity employee)
         {
-            WalkState walkState = employee.GetComponent<WalkComponent>().m_state.m_walkState;
-
             return ((employee.GetComponent<BehaviorDoctor>()?.m_state.m_doctorState == DoctorState.GoingToWorkPlace)
                     || (employee.GetComponent<BehaviorNurse>()?.m_state.m_nurseState == NurseState.GoingToWorkplace))
-                && ((walkState == WalkState.Idle) || (walkState == WalkState.DestinationSet) || (walkState == WalkState.Walking));
+                && OnCallRoomHelper.IsWalkingOrStanding(employee);
+        }
+
+        /// <summary>
+        /// Checks whether the employee can be sent to another place now, he/she is not sitting down or standing up.
+        /// </summary>
+        public static bool IsWalkingOrStanding(Entity employee)
+        {
+            WalkState walkState = employee.GetComponent<WalkComponent>().m_state.m_walkState;
+
+            return (walkState == WalkState.Idle) || (walkState == WalkState.DestinationSet) || (walkState == WalkState.Walking);
         }
 
         /// <summary>

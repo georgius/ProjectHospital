@@ -28,12 +28,16 @@ namespace ModAdvancedGameChanges.Lopital
             if (deltaTime > 0f)
             {
                 NurseFoodDeliveryHelper.Update(__instance);
+                NurseFoodDeliveryHelper.UpdateBlockedPatient(__instance, deltaTime);
+                CollapseSurvivalHelper.Update(__instance);
                 CollapseHelper.UpdateCodeBlue(__instance);
                 HospitalizedPatientReleaseHelper.Update(__instance);
                 TraumaCenterHelper.Update(__instance);
                 ObservationHelper.UpdateStay(__instance, deltaTime);
                 CollapseIdentificationHelper.Update(__instance, deltaTime);
+                CollapseResuscitationHelper.Update(__instance, deltaTime);
                 CollapseTransportHelper.Update(__instance, deltaTime);
+                CollapseRecoveryHelper.Update(__instance, deltaTime);
                 TraumaStabilizationHelper.Update(__instance, deltaTime);
             }
 
@@ -229,6 +233,12 @@ namespace ModAdvancedGameChanges.Lopital
         [HarmonyPatch(typeof(HospitalizationComponent), nameof(HospitalizationComponent.UpdateStateBeingTransportedBackToRoom))]
         public static bool UpdateStateBeingTransportedBackToRoomPrefix(HospitalizationComponent __instance)
         {
+            if (ViewSettingsPatch.m_enabled && CollapseRecoveryHelper.IsTransported(__instance))
+            {
+                CollapseRecoveryHelper.UpdateTransport(__instance);
+                return false;
+            }
+
             if ((!ViewSettingsPatch.m_enabled) || (!CollapseTransportHelper.IsTransported(__instance)))
             {
                 // allow original method to run

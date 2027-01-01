@@ -14,6 +14,8 @@
 | AGC_TWEAKABLE_OBSERVATION_MAXIMUM_STAY_MINUTES | int | 1440 | 0 | 4320 | The maximum time in game minutes (default 24 hours, at most 3 days) which the patient can stay in the observation room, then he/she is transferred to another hospital. See [Observation room](#observation-room). |
 | AGC_TWEAKABLE_TRAUMA_CENTER_MAXIMUM_STAY_MINUTES | int | 240 | 0 | 4320 | The maximum time in game minutes (default 4 hours) which the patient who is not treated can stay in the trauma center, then he/she is transferred to another hospital, see [Trauma center](#trauma-center). |
 | AGC_TWEAKABLE_COLLAPSE_IDENTIFICATION_MINUTES | int | 3 | 1 | 60 | The base time in game minutes in which a medical employee identifies the reason of collapse of a hospitalized patient, changed by skill and efficiency. See [Collapse of hospitalized patients](#collapse-of-hospitalized-patients). |
+| AGC_TWEAKABLE_COLLAPSE_SURVIVAL_PERCENT_1 ... _8 | int | 100, 50, 20, 10, 5, 2, 1, 0 | 0 | 100 | The base chance in percents that the patient survives the first, second, ... medium or high collapse. The last one is used for the eighth and every next collapse. Used for hospitalized and clinic patients. See [Survival of collapse](#survival-of-collapse). |
+| AGC_TWEAKABLE_COLLAPSE_HEART_FAILURE_SURVIVAL_DECREASE_PERCENT | float | 1 | 0 | 100 | Percents of the chance to survive heart failure of a hospitalized patient, which are lost in each game minute from the collapse to the shock by a defibrillator. See [Survival of collapse](#survival-of-collapse). |
 | AGC_TWEAKABLE_COLLAPSE_TRANSPORT_MAXIMUM_WAIT_MINUTES | int | 30 | 1 | 60 | The maximum time in game minutes, in which a collapsed hospitalized patient waits for a free place in the trauma center and a nurse with a stretcher, and then again (from the reservation of the place) for a doctor and nurse for the stabilization. When it is over, an ambulance takes the patient to another hospital. See [Collapse of hospitalized patients](#collapse-of-hospitalized-patients). |
 | AGC_TWEAKABLE_AMBIGUOUS_LEAVE_MINUTES | int | 10 | 1 | | The time in game minutes after which the patient blocked by ambiguous results (no planned examinations or treatments and no diagnosis) is sent home. |
 | AGC_TWEAKABLE_COMPLICATED_DECISION_MINUTES | int | 3 | 1 | | The time in game minutes after which the AI decides about the patient blocked by complicated diagnosis: schedules next examination, or sends the patient home if no examination is possible. |
@@ -126,12 +128,28 @@ What happens next depends on the collapse:
   - Help for the collapsed patient (identification, transport and stabilization) interrupts everything what idle employees do in on-call rooms and nurse stations, also a [supply check](tweakables-nurses.md#supply-check). Critical needs, breaks and other work are finished first.
   - The patient who already is in the trauma center stays there, only the doctor and nurse are called.
   - The patient who already is in the intensive care unit stays there. The rescue there is not finished in the mod yet, the patient stays collapsed.
-  - Death is not finished in the mod yet: the patient always survives.
-- **High collapse** (*Heart failure*): it has to be solved in place, which is not finished in the mod yet. The patient stays collapsed.
+- **High collapse** (*Heart failure*): the patient is resuscitated in the bed where he/she lies, in every room (also in the intensive care unit and trauma center):
+  - A free medical employee of the whole hospital (the same rules as for the identification, no skill is needed) runs for the defibrillator in the room of the patient. A doctor is preferred, then a nurse, then a lab specialist; the closest one of the same profession is chosen. The closest other one of any profession is called to help. When nobody else is free, the first one does everything alone.
+  - The first employee gives the shock. Then the patient is ventilated for 20 seconds / skill ratio / efficiency, the skill is the main qualification of the second employee (of the first one when he/she is alone).
+  - When the patient survives, heart failure is treated, the patient is stable and stays in the bed. The defibrillator is returned.
+  - The stable patient goes to the trauma center only when something can be done there: the main symptom (or a known symptom with high hazard) can be treated there by a doctor of the current shift, or the patient has no diagnosis and an examination is possible in the hospital. There must be a free place and a free nurse with a stretcher, collapsed patients are first. The patient is not stabilized again, next steps are the same as for [other patients there](#trauma-center). Patients in the intensive care unit and patients controlled by player stay.
+  - Otherwise the patient stays in the bed and it is checked again all the time. When no treatment is available in time, an ambulance takes the patient to another hospital: after the [maximum time](#observation-room) in the observation room, after 0.5 hour without available treatment in other places (vanilla). The heart can fail again in the meantime.
+  - When nobody is free or there is no free defibrillator in the room within `AGC_TWEAKABLE_COLLAPSE_TRANSPORT_MAXIMUM_WAIT_MINUTES` after the collapse, an ambulance takes the patient to another hospital.
 
-The collapsed patient is not examined, treated, fed or released, does not die, and the [maximum time](#observation-room) in the observation room does not end the stay. The patient sent away by the player is taken by an ambulance at once. A rescue already running in a saved game is finished.
+The collapsed patient is not examined, treated, fed or released, does not die before the help ends, and the [maximum time](#observation-room) in the observation room does not end the stay. The patient sent away by the player is taken by an ambulance at once. A rescue already running in a saved game is finished.
 
 The time of patients brought by ambulance is the same as in vanilla.
+
+## Survival of collapse
+It is decided at the end of the stabilization or resuscitation whether the hospitalized patient survives (in the vanilla game at the start of the collapse):
+1. Low collapse is always survived and is not counted.
+2. The base chance depends on how many medium and high collapses the patient already had, see `AGC_TWEAKABLE_COLLAPSE_SURVIVAL_PERCENT_1` ... `_8`.
+3. Vanilla `TWEAKABLE_COLLAPSE_ANESTHEZIOLOGIST_PERCENT_BOOST` (60 %) is added when a doctor with the *Anesthesiology* skill stabilizes or resuscitates the patient. The result is at most 100 %.
+4. After heart failure, `AGC_TWEAKABLE_COLLAPSE_HEART_FAILURE_SURVIVAL_DECREASE_PERCENT` is subtracted for each game minute from the collapse to the shock. For example the first heart failure with the shock after 15 minutes is survived with a chance of 85 %.
+
+The patient who does not survive dies as in the vanilla game: he/she is taken to pathology by a nurse of pathology with the *Patient transfers* role, when pathology is working, otherwise disappears. When death is turned off in the game settings, the patient is taken to another hospital.
+
+Survival of clinic patients is decided as in the vanilla game, only the base chance is taken from the tweakables.
 
 # Order of hospitalized patients
 Doctors in on-call rooms and nurses in nurse stations serve hospitalized patients in this order:
@@ -193,7 +211,8 @@ The trauma center is only for patients brought by ambulance and for collapsed pa
 - Treated patients (treatment of the main symptom started or finished) are not transferred, they stay until they are cured.
 - With value 0 the patient is transferred immediately after arrival.
 - The patient controlled by player stays, the player decides. When the control is returned to the hospital, the whole time since arrival counts.
-- It replaces the vanilla limit of 0.5 hour for patients without available treatment, without diagnosis or without working hospitalization in the department of the diagnosis. They stay in the bed and continue when it is solved in time (the treatment is checked every 0.5 hour). A treated patient is released by the doctor and needs no ward, see [Release of hospitalized patient](tweakables-doctors.md#release-of-hospitalized-patient).
+- It replaces the vanilla limit of 0.5 hour for patients without available treatment, without diagnosis or without working hospitalization in the department of the diagnosis. They stay in the bed (also when the department of the diagnosis does not exist) and continue when it is solved in time (the treatment is checked every 0.5 hour). A treated patient is released by the doctor and needs no ward, see [Release of hospitalized patient](tweakables-doctors.md#release-of-hospitalized-patient).
+- When the treatment of a hospitalized patient is not available, a popup says which one and the player can decide: make the treatment available, or open the patient by *Go to* and send him/her to another hospital. It is shown once, and again after each next collapse. It is used in all places of hospitalization instead of the vanilla popup, which says that the patient is getting ready to leave.
 - The vanilla limit of 0.5 hour for a broken bed or room is not changed. When *Emergency* is closed, patients are transferred at once as in the vanilla game.
 
 Treated patients are [released by the doctor](tweakables-doctors.md#release-of-hospitalized-patient). Other steps in and after the observation room are the same as in the vanilla game.

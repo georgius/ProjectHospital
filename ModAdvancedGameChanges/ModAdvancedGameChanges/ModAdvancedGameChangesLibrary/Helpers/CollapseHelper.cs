@@ -118,27 +118,26 @@ namespace ModAdvancedGameChanges.Helpers
                 return false;
             }
 
-            int survivalPercent = 100;
-
-            if ((markedSymptom.CollapseProcedureRef != null)
-                && ((markedSymptom.CollapseProcedureRef.Entry == Database.Instance.GetEntry<GameDBProcedure>(Procedures.Vanilla.CollapseMedium))
-                    || (markedSymptom.CollapseProcedureRef.Entry == Database.Instance.GetEntry<GameDBProcedure>(Procedures.Vanilla.CollapseHigh))))
+            // vanilla checks the marked symptom, but the real collapse can be caused by a worse one
+            if (CollapseSurvivalHelper.IsCritical(symptom.CollapseProcedureRef.Entry))
             {
-                if (!patient.m_state.m_fromLevelImmortal)
-                {
-                    survivalPercent = (patient.m_state.m_criticalCollapseCount < patient.COLLAPSE_SURVIVAL.Length)
-                        ? patient.COLLAPSE_SURVIVAL[patient.m_state.m_criticalCollapseCount] : 0;
-                }
-
                 patient.m_state.m_criticalCollapseCount++;
             }
 
+            // decided at the end of the help, see CollapseSurvivalHelper.EndCollapse
+            patient.m_state.m_willSurviveCollapse = true;
             patient.m_state.m_watchingNurse = null;
-            patient.WillSuriveCollapse(survivalPercent, false);
             MethodAccessHelper.CallMethod(patient, "ActivateOrAddCollapseSymptom", symptom);
 
             // vanilla shows the reason of the collapse at once, here somebody has to identify it (see CollapseIdentificationHelper)
             Symptom reason = patient.m_state.m_medicalCondition.m_symptoms.LastOrDefault(s => s.m_fromCollapse && (s.m_symptom.Entry == symptom));
+
+            if ((reason != null)
+                && (symptom.CollapseProcedureRef.Entry == Database.Instance.GetEntry<GameDBProcedure>(Procedures.Vanilla.CollapseHigh)))
+            {
+                // the game does not activate a symptom which was already treated, so repeated heart failure would end at once
+                reason.m_active = true;
+            }
 
             if ((reason != null) && reason.m_active)
             {
@@ -155,7 +154,8 @@ namespace ModAdvancedGameChanges.Helpers
         /// <summary>
         /// The hospitalized patient collapses in bed. Same as vanilla <see cref="HospitalizationComponent.TryToCollapseInBed"/>, but no staff is reserved
         /// and the rescue (<see cref="ProcedureScriptCollapse"/>) is not started, only the reason is identified (<see cref="CollapseIdentificationHelper"/>)
-        /// and the patient is transported after low and medium collapse (<see cref="CollapseTransportHelper"/>). The patient stays collapsed, see <see cref="IsCollapsedWithoutHelp"/>.
+        /// and the patient is transported after low and medium collapse (<see cref="CollapseTransportHelper"/>) or resuscitated in bed after high collapse
+        /// (<see cref="CollapseResuscitationHelper"/>). Until then the patient stays collapsed, see <see cref="IsCollapsedWithoutHelp"/>.
         /// </summary>
         public static void CollapseInBed(HospitalizationComponent hospitalization)
         {
@@ -199,7 +199,7 @@ namespace ModAdvancedGameChanges.Helpers
             CollapseHelper.StartCodeBlue(patient);
             hospitalization.SwitchState(HospitalizationState.CollapsingInBed);
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, collapsed in bed, {patient.m_state.m_collapseProcedure.Entry.DatabaseID}, collapse count {patient.m_state.m_collapseCount}, survives {patient.m_state.m_willSurviveCollapse}");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, collapsed in bed, {patient.m_state.m_collapseProcedure.Entry.DatabaseID}, collapse count {patient.m_state.m_collapseCount}, critical collapse count {patient.m_state.m_criticalCollapseCount}");
         }
 
         /// <summary>

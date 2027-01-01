@@ -152,6 +152,19 @@ namespace ModAdvancedGameChanges.Helpers
                 .FirstOrDefault(d => (!d.GetComponent<BehaviorDoctor>().m_state.m_controlled) && condition(d));
         }
 
+        /// <summary>
+        /// Finds any doctor who can have patients in trauma center and meets the condition, <c>null</c> when there is nobody.
+        /// </summary>
+        public static Entity FindTraumaCenterDoctor(Func<Entity, bool> condition)
+        {
+            Department emergency = CollapseTransportHelper.GetEmergency();
+
+            return (emergency == null)
+                ? null
+                : HospitalizedPatientDoctorHelper.FindDoctors(emergency, Database.Instance.GetEntry<GameDBTreatment>(Treatments.Vanilla.HospitalizationTrauma))
+                    .FirstOrDefault(d => (!d.GetComponent<BehaviorDoctor>().m_state.m_controlled) && condition(d));
+        }
+
         private static List<Entity> FindDoctors(Department department, GameDBTreatment hospitalizationTreatment)
         {
             string role = HospitalizedPatientDoctorHelper.GetRequiredRole(hospitalizationTreatment);

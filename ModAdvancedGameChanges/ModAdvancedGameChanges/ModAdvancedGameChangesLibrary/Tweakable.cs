@@ -33,6 +33,29 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_COLLAPSE_IDENTIFICATION_MINUTES).Value;
             }
 
+            /// <summary>
+            /// Count of tweakables with the chance of survival, the last one is used for all next collapses.
+            /// </summary>
+            public const int CollapseSurvivalPercentCount = 8;
+
+            /// <summary>
+            /// Gets the base chance of survival (0 - 100).
+            /// </summary>
+            /// <param name="order">Order of medium or high collapse of the patient, from 1.</param>
+            public static int CollapseSurvivalPercent(int order)
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(
+                    string.Format(Tweakables.Mod.AGC_TWEAKABLE_COLLAPSE_SURVIVAL_PERCENT_FORMAT, Math.Max(1, Math.Min(order, CollapseSurvivalPercentCount)))).Value;
+            }
+
+            /// <summary>
+            /// Gets percents of survival lost in each in-game minute from heart failure to the shock.
+            /// </summary>
+            public static float CollapseHeartFailureSurvivalDecreasePercent()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Mod.AGC_TWEAKABLE_COLLAPSE_HEART_FAILURE_SURVIVAL_DECREASE_PERCENT).Value;
+            }
+
             public static int CollapseTransportMaximumWaitMinutes()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_COLLAPSE_TRANSPORT_MAXIMUM_WAIT_MINUTES).Value;
@@ -953,6 +976,11 @@ namespace ModAdvancedGameChanges
             public static float PatientLeaveWarningHours()
             {
                 return Tweakable.GetTweakable<GameDBTweakableFloat>(Tweakables.Vanilla.TWEAKABLE_PATIENT_LEAVE_WARNING_HOURS).Value;
+            }
+
+            public static int CollapseAnesthesiologistPercentBoost()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Vanilla.TWEAKABLE_COLLAPSE_ANESTHEZIOLOGIST_PERCENT_BOOST).Value;
             }
 
             public static int CollapseTimePercent()

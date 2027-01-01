@@ -272,17 +272,18 @@ namespace ModAdvancedGameChanges.Lopital
 
             this.GetNurse().GetComponent<EmployeeComponent>().AddSkillPointsToMainQualification(points);
 
-            if (behaviorPatient.m_state.m_collapseProcedure != null)
-            {
-                // the collapse is over; vanilla death (m_willSurviveCollapse) is not solved yet, the patient always survives
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, end of collapse {behaviorPatient.m_state.m_collapseProcedure.Entry.DatabaseID}, vanilla survival {behaviorPatient.m_state.m_willSurviveCollapse} (not used)");
-
-                behaviorPatient.m_state.m_collapseProcedure = null;
-                doctor.GetComponent<BehaviorDoctor>().m_state.m_todaysStatistics.m_savedCollapses++;
-            }
-
             behaviorPatient.m_state.m_waitingForPlayer = false;
             hospitalization.m_state.m_traumaStabilization = false;
+
+            if ((behaviorPatient.m_state.m_collapseProcedure != null)
+                && (!CollapseSurvivalHelper.EndCollapse(patient, new Entity[] { doctor }, 0f)))
+            {
+                // the patient dies in the next update, see CollapseSurvivalHelper.Update
+                hospitalization.SwitchState(HospitalizationState.CollapsingInBed);
+                this.Finish("died");
+                return;
+            }
+
             patient.GetComponent<AnimModelComponent>().PlayLyingAnimation(Animations.Vanilla.LieOperatingTableOxygen, behaviorPatient.GetLyingAnimationSuffix(), true);
             hospitalization.SwitchState(HospitalizationState.InBed);
 

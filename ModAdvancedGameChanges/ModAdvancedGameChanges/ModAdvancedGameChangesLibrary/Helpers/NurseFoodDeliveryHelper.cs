@@ -36,6 +36,9 @@ namespace ModAdvancedGameChanges.Helpers
         // seconds, about 2 game minutes
         public const float VanillaEatingTime = 5f;
 
+        // time of eating of blocked patients in seconds by entity ID, not saved (the patient starts again)
+        private static readonly Dictionary<uint, float> m_eatingTimes = new Dictionary<uint, float>();
+
         /// <summary>
         /// Starts the delivery when the patient has no food and a nurse with a tray is free, takes away the previous meal before the next one.
         /// </summary>
@@ -76,6 +79,65 @@ namespace ModAdvancedGameChanges.Helpers
 
             (procedureComponent.m_state.m_currentProcedureScript.GetEntity() as ProcedureScriptNurseFoodDelivery)
                 .Reserve(NurseFoodDeliveryHelper.FindTray(nurse), hospitalization.m_entity);
+        }
+
+        /// <summary>
+        /// Patient without diagnosis, available treatment or working ward eats the delivered food too. Vanilla expects that such state is short and does not check needs there.
+        /// The state is not changed to eating, because the patient would be blocked again after it, with another popup and new time limit.
+        /// </summary>
+        public static void UpdateBlockedPatient(HospitalizationComponent hospitalization, float deltaTime)
+        {
+            uint id = hospitalization.m_entity.GetEntityID();
+
+            switch (hospitalization.m_state.m_hospitalizationState)
+            {
+                case HospitalizationState.BlockedByAmbiguousResults:
+                case HospitalizationState.BlockedByNoTreatment:
+                case HospitalizationState.NoHospitalization:
+                case HospitalizationState.UnclearDiagnose:
+                    break;
+                default:
+                    NurseFoodDeliveryHelper.m_eatingTimes.Remove(id);
+                    return;
+            }
+
+            if ((!hospitalization.m_state.m_lunchReady)
+                || hospitalization.m_state.m_lunchEaten
+                || hospitalization.m_state.m_dead
+                || (hospitalization.m_state.m_bed.GetEntity() == null)
+                || (!hospitalization.IsInOwnBed())
+                || NurseAdmissionHelper.IsLeaving(hospitalization.m_entity.GetComponent<BehaviorPatient>()))
+            {
+                NurseFoodDeliveryHelper.m_eatingTimes.Remove(id);
+                return;
+            }
+
+            float time;
+
+            if (!NurseFoodDeliveryHelper.m_eatingTimes.TryGetValue(id, out time))
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{hospitalization.m_entity.Name}, eating, state {hospitalization.m_state.m_hospitalizationState}");
+
+                hospitalization.m_entity.GetComponent<SpeechComponent>().SetBubble(Speeches.Vanilla.Food, -1f);
+            }
+
+            time += deltaTime;
+            NurseFoodDeliveryHelper.m_eatingTimes[id] = time;
+
+            if (time <= NurseFoodDeliveryHelper.GetEatingTime())
+            {
+                return;
+            }
+
+            NurseFoodDeliveryHelper.m_eatingTimes.Remove(id);
+
+            // the same as in vanilla UpdateStateEating
+            hospitalization.m_state.m_lunchEaten = true;
+            hospitalization.m_entity.GetComponent<SpeechComponent>().HideBubble();
+            hospitalization.m_entity.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.HUNGER_REDUCED, 100f));
+            NurseFoodDeliveryHelper.UpdateCabinet(hospitalization);
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{hospitalization.m_entity.Name}, food eaten, state {hospitalization.m_state.m_hospitalizationState}");
         }
 
         /// <summary>
