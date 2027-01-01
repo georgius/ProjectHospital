@@ -40,6 +40,7 @@ The closest nurse (by walking distance to the bed) is selected. When more nurses
 
 - The admission is done again when the patient comes to another place (e.g. from the observation room to a ward). A patient moved between a ward and HDU of the same department keeps the doctor meanwhile.
 - Patients in the trauma center and intensive care unit get the doctor at once.
+- A resuscitated patient who waits for the [transport to the trauma center](tweakables-patients.md#collapse-of-hospitalized-patients) is not admitted before it. When the transport does not start within `AGC_TWEAKABLE_COLLAPSE_TRANSPORT_MAXIMUM_WAIT_MINUTES`, the patient is admitted in the current place.
 - The nurse's critical needs are fulfilled after the documentation.
 - When the admission is interrupted (e.g. the patient is transferred to another hospital), nothing is finished; a patient who stays is admitted again from the start.
 - Patients without diagnosis, treatment or working ward, whose hospitalization is blocked, do not wait for the nurse.

@@ -129,6 +129,7 @@ namespace ModAdvancedGameChanges.Helpers
                 && (hospitalization.m_state.m_timeInState > 0f)
                 && NurseAdmissionHelper.IsNeeded(hospitalization)
                 && (!NurseAdmissionHelper.IsLeaving(patient))
+                && (!CollapseRecoveryHelper.IsTransportPlanned(hospitalization.m_entity))
                 && (patient.GetDepartment() != null)
                 && (hospitalization.m_state.m_bed.GetEntity() != null)
                 && hospitalization.IsInOwnBed()

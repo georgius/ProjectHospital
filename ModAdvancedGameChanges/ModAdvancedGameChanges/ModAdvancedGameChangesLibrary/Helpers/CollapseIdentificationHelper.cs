@@ -10,7 +10,7 @@ namespace ModAdvancedGameChanges.Helpers
 {
     /// <summary>
     /// Identification of the reason why the hospitalized patient collapsed: every medical employee (doctor, nurse, lab specialist) has some medical education,
-    /// so the closest free one of the whole hospital comes to the patient (<see cref="ProcedureScriptCollapseIdentification"/>).
+    /// so the closest free one of the whole hospital comes to the patient (<see cref="ProcedureScriptCollapseIdentification"/>), an anesthesiologist only when nobody else is free.
     /// </summary>
     /// <remarks>
     /// The reason is the symptom with the procedure of the current collapse. It is hidden until it is identified, so nothing else has to be saved.
@@ -56,7 +56,9 @@ namespace ModAdvancedGameChanges.Helpers
 
             PatientOrderHelper.Add(patient, PatientWork.CollapseIdentification, e => CollapseIdentificationHelper.IsAvailable(e));
 
-            Entity employee = CollapseIdentificationHelper.FindClosestEmployee(patient, bed, e => CollapseIdentificationHelper.IsAvailable(e));
+            // anesthesiologist is the last choice, his/her skill is needed for the survival of collapsed patients (see CollapseSurvivalHelper)
+            Entity employee = CollapseIdentificationHelper.FindClosestEmployee(
+                patient, bed, e => CollapseIdentificationHelper.IsAvailable(e), e => CollapseIdentificationHelper.IsAnesthesiologist(e) ? 1 : 0);
 
             if (employee == null)
             {
@@ -117,6 +119,12 @@ namespace ModAdvancedGameChanges.Helpers
             hospitalization.m_state.m_timeInState = 0f;
 
             CollapseTransportHelper.PrepareTransport(hospitalization);
+        }
+
+        private static bool IsAnesthesiologist(Entity employee)
+        {
+            return (employee.GetComponent<BehaviorDoctor>() != null)
+                && employee.GetComponent<EmployeeComponent>().HasSkill(Skills.Vanilla.SKILL_DOC_SPEC_ANESTHESIOLOGY);
         }
 
         private static bool IsRunning(Entity patient)

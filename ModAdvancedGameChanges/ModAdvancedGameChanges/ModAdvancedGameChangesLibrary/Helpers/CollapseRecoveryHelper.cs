@@ -37,10 +37,27 @@ namespace ModAdvancedGameChanges.Helpers
             // collapsed patients are always first, also when this one has the same priority
             if ((bed == null) || (reason == null) || PatientOrderHelper.IsNeededByOther(null, bed))
             {
+                m_plans.Remove(patient.GetEntityID());
                 return;
             }
 
+            CollapseRecoveryHelper.SetPlanned(patient);
+
             CollapseRecoveryHelper.TryToStartTransport(hospitalization, bed, reason);
+        }
+
+        /// <summary>
+        /// Checks whether the patient waits only for a nurse who transports him/her to trauma center, so the admission in the current place makes no sense.
+        /// When the transport does not start for a long time (e.g. nobody has the role or there is no stretcher), the patient is admitted.
+        /// </summary>
+        public static bool IsTransportPlanned(Entity patient)
+        {
+            double now = CollapseRecoveryHelper.GetNow();
+            Plan plan;
+
+            return m_plans.TryGetValue(patient.GetEntityID(), out plan)
+                && (!CollapseRecoveryHelper.IsExpired(plan, now))
+                && ((now - plan.Created) < DayTime.Instance.IngameTimeHoursToRealTimeSeconds(Tweakable.Mod.CollapseTransportMaximumWaitMinutes() / 60f));
         }
 
         /// <summary>
@@ -170,6 +187,7 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             PatientOrderHelper.Remove(patient, PatientWork.CollapseTransport);
+            m_plans.Remove(patient.GetEntityID());
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, {PatientOrderHelper.Describe(patient)}, resuscitated, {reason}, nurse {nurse.Name} transports the patient to trauma center");
 
@@ -195,6 +213,43 @@ namespace ModAdvancedGameChanges.Helpers
             hospitalization.m_state.m_icuStabilization = true;
             hospitalization.SwitchState(HospitalizationState.BeingTransportedBackToRoom);
         }
+
+        private static void SetPlanned(Entity patient)
+        {
+            double now = CollapseRecoveryHelper.GetNow();
+            Plan plan;
+
+            if ((!m_plans.TryGetValue(patient.GetEntityID(), out plan)) || CollapseRecoveryHelper.IsExpired(plan, now))
+            {
+                plan = new Plan() { Created = now };
+                m_plans[patient.GetEntityID()] = plan;
+            }
+
+            plan.Repeated = now;
+        }
+
+        private static bool IsExpired(Plan plan, double now)
+        {
+            // time is lower after loading of another game
+            return (plan.Repeated > now) || ((now - plan.Repeated) > PlanExpirationSeconds);
+        }
+
+        private static double GetNow()
+        {
+            return (DayTime.Instance.GetDay() * 24d + DayTime.Instance.GetDayTimeHours()) * DayTime.Instance.IngameTimeHoursToRealTimeSeconds(1f);
+        }
+
+        private sealed class Plan
+        {
+            public double Created;
+            public double Repeated;
+        }
+
+        // real time seconds, the plan is repeated about once in a second
+        private const double PlanExpirationSeconds = 3d;
+
+        // planned transports by entity ID, not saved (planned again in a second)
+        private static readonly Dictionary<uint, Plan> m_plans = new Dictionary<uint, Plan>();
 
         /// <summary>
         /// Writes to the log only when something changed.
