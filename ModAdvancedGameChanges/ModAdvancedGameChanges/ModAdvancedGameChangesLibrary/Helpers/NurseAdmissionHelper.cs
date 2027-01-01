@@ -221,7 +221,8 @@ namespace ModAdvancedGameChanges.Helpers
         /// Checks if the nurse of nurse station is on the way to the workplace, or is idle and can leave the current idle activity. Checking of supplies is finished first.
         /// </summary>
         /// <param name="role">Role required for the work.</param>
-        public static bool IsAvailable(Entity nurse, string role = EmployeeRoles.Vanilla.PatientCare)
+        /// <param name="isCollapse">The work is help for a collapsed patient, which interrupts also checking of supplies (see <see cref="ConsultantActivityHelper.CanBeInterruptedByCollapse"/>).</param>
+        public static bool IsAvailable(Entity nurse, string role = EmployeeRoles.Vanilla.PatientCare, bool isCollapse = false)
         {
             EmployeeComponent employeeComponent = nurse?.GetComponent<EmployeeComponent>();
             BehaviorNurse behaviorNurse = nurse?.GetComponent<BehaviorNurse>();
@@ -232,7 +233,10 @@ namespace ModAdvancedGameChanges.Helpers
                         && (!nurse.GetComponent<WalkComponent>().IsBusy())
                         && OnCallRoomHelper.IsFreeInAnyRoom(behaviorNurse))
                     // walking nurse is never free for IsFree
-                    || (OnCallRoomHelper.IsGoingToWorkplace(nurse)
+                    || ((OnCallRoomHelper.IsGoingToWorkplace(nurse)
+                            || (isCollapse
+                                && (behaviorNurse.m_state.m_nurseState == NurseState.Idle)
+                                && ConsultantActivityHelper.CanBeInterruptedByCollapse(nurse)))
                         && (behaviorNurse.CurrentPatient == null)
                         && (!behaviorNurse.GetReserved())
                         && (!NeedsHelper.HasCriticalNeedOrBreak(nurse))))
@@ -242,7 +246,7 @@ namespace ModAdvancedGameChanges.Helpers
                 && employeeComponent.HasRole(Database.Instance.GetEntry<GameDBEmployeeRole>(role))
                 && (!employeeComponent.ShouldGoToTraining())
                 && (!nurse.GetComponent<ProcedureComponent>().IsBusy())
-                && ((!ConsultantActivityHelper.IsActive(nurse)) || ConsultantActivityHelper.CanBeInterrupted(nurse));
+                && (isCollapse || (!ConsultantActivityHelper.IsActive(nurse)) || ConsultantActivityHelper.CanBeInterrupted(nurse));
         }
 
         /// <summary>

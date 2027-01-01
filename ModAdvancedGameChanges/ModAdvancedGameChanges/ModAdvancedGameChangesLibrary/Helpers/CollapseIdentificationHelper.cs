@@ -141,7 +141,7 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Checks whether the doctor, nurse or lab specialist of any room has no work: idle (also reading or resting), or a doctor or nurse on the way to the workplace.
+        /// Checks whether the doctor, nurse or lab specialist of any room has no work: idle (also reading, resting or checking supplies), or a doctor or nurse on the way to the workplace.
         /// </summary>
         private static bool IsAvailable(Entity employee)
         {
@@ -159,9 +159,7 @@ namespace ModAdvancedGameChanges.Helpers
                 || (nurse?.m_state.m_nurseState == NurseState.Idle)
                 || (labSpecialist?.m_state.m_labSpecialistState == LabSpecialistState.Idle);
 
-            return ((isIdle
-                        && (!employee.GetComponent<WalkComponent>().IsBusy())
-                        && ((!ConsultantActivityHelper.IsActive(employee)) || ConsultantActivityHelper.CanBeInterrupted(employee)))
+            return ((isIdle && ConsultantActivityHelper.CanBeInterruptedByCollapse(employee))
                     || OnCallRoomHelper.IsGoingToWorkplace(employee))
                 && (employeeComponent.m_state.m_shift == DayTime.Instance.GetShift())
                 && (doctor?.CurrentPatient == null)
@@ -171,7 +169,6 @@ namespace ModAdvancedGameChanges.Helpers
                 && (employeeComponent.m_state.m_reservedByPatient == null)
                 && string.IsNullOrEmpty(employeeComponent.m_state.m_reservedForProcedureLocID)
                 && (!employee.GetComponent<ProcedureComponent>().IsBusy())
-                && (!employee.GetComponent<UseComponent>().IsBusy())
                 // also fired and employees selected for training
                 && (!ConsultantActivityHelper.IsNeededAtDesk(employee))
                 && (!NeedsHelper.HasCriticalNeedOrBreak(employee));

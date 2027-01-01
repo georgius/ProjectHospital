@@ -15,6 +15,7 @@
 
         public static class Vanilla
         {
+            public const string AnestheticMachine = "anesthetic_machine";
             public const string AnyOutpatientOffice = "any_outpatient_office";
             public const string Audiometer = "audiometer";
             public const string AudiometerUI = "ui_audiometer";

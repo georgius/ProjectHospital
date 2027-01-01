@@ -6,10 +6,14 @@
         {
             public const string Mop = "stand_mop";
 
+            public const string LieOperatingTableOxygen = "lie_op_table_oxygen";
+
             public const string StandIdle = "stand_idle";
+            public const string StandLookIdle = "stand_look_idle";
             public const string StandTreatmentIdle = "stand_treatment_idle";
             public const string StandTreatmentIn = "stand_treatment_in";
             public const string StandTakeFromFridge = "stand_take_from_fridge";
+            public const string StandTypeIdle = "stand_type_idle";
 
             public const string SitAndEatIn = "sit_sit_and_eat_in";
             public const string SitAndEatIdle = "sit_sit_and_eat_idle";

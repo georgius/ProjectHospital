@@ -136,6 +136,11 @@ namespace ModAdvancedGameChanges
 
                 __instance.m_status.GetComponent<Text>().text = scriptMod.GetStatusText();
             }
+            else if ((entity?.GetComponent<BehaviorNurse>() != null) && (TraumaStabilizationHelper.GetNurseScript(entity) != null))
+            {
+                // nurse controlled by the script of the doctor
+                __instance.m_status.GetComponent<Text>().text = TraumaStabilizationHelper.GetNurseScript(entity).GetStatusText(entity);
+            }
             else if ((entity?.GetComponent<BehaviorDoctor>() != null)
                 && (TraineeExamHelper.IsChiefHeld(entity)
                     || ((entity.GetComponent<BehaviorDoctor>().m_state.m_doctorState == DoctorState.Training) && TraineeExamHelper.IsChiefWaitingForExam(entity))))

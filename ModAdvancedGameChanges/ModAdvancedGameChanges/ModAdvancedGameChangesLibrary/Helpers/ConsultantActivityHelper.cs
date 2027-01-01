@@ -123,6 +123,30 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Checks if the idle employee can leave everything for a collapsed patient: any activity in on-call room or nurse station is interrupted
+        /// at any time (also checking of supplies, walking and using of an object), only sitting down and standing up is finished first.
+        /// </summary>
+        public static bool CanBeInterruptedByCollapse(Entity employee)
+        {
+            WalkComponent walkComponent = employee.GetComponent<WalkComponent>();
+
+            if (!ConsultantActivityHelper.IsActive(employee))
+            {
+                return (!walkComponent.IsBusy()) && (!employee.GetComponent<UseComponent>().IsBusy());
+            }
+
+            if (!ConsultantActivityHelper.CanRest(employee.GetComponent<EmployeeComponent>()))
+            {
+                // Consultant room
+                return ConsultantActivityHelper.CanBeInterrupted(employee);
+            }
+
+            return (!walkComponent.IsBusy())
+                || (walkComponent.m_state.m_walkState == WalkState.DestinationSet)
+                || (walkComponent.m_state.m_walkState == WalkState.Walking);
+        }
+
+        /// <summary>
         /// Checks if the employee is reading, printing or resting (including walking).
         /// </summary>
         public static bool IsActive(Entity consultant)

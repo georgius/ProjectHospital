@@ -895,6 +895,11 @@ namespace ModAdvancedGameChanges
                 return ((dlcHospitalServices != null) && (dlcHospitalServices.Value == 1));
             }
 
+            public static int StabilizationSkillPoints()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Vanilla.TWEAKABLE_STABILIZATION_SKILL_POINTS).Value;
+            }
+
             public static int CorrectDiagnosePerkSkillPoints()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Vanilla.TWEAKABLE_CORRECT_DIAGNOSE_PERK_SKILL_POINTS).Value;

@@ -64,6 +64,11 @@
             <Tag>exam_workspace</Tag>
         </RequiredRoomTags>
     </GameDBProcedure>
+
+	<GameDBProcedure ID="AGC_TRAUMA_STABILIZATION">
+        <ProcedureScript>ProcedureScriptTraumaStabilization</ProcedureScript>
+		<StaffSelectionRules>IGNORE</StaffSelectionRules>
+    </GameDBProcedure>
 	
 </Database>
 

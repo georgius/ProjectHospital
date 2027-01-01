@@ -32,6 +32,7 @@ namespace ModAdvancedGameChanges.Lopital
                 ObservationHelper.UpdateStay(__instance, deltaTime);
                 CollapseIdentificationHelper.Update(__instance, deltaTime);
                 CollapseTransportHelper.Update(__instance, deltaTime);
+                TraumaStabilizationHelper.Update(__instance, deltaTime);
             }
 
             // allow original method to run
@@ -211,6 +212,47 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             CollapseTransportHelper.UpdateTransport(__instance);
+            return false;
+        }
+
+        // vanilla: the patient in trauma center is stabilized by a doctor and nurse found by vanilla code, they are never free with the mod
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(HospitalizationComponent), nameof(HospitalizationComponent.StabilizationProcedureCheck))]
+        public static bool StabilizationProcedureCheckPrefix(HospitalizationComponent __instance, ref bool __result)
+        {
+            if ((!ViewSettingsPatch.m_enabled)
+                || (!__instance.m_state.m_traumaStabilization)
+                || __instance.m_entity.GetComponent<ProcedureComponent>().IsBusy())
+            {
+                // allow original method to run (also for stabilization already running in a saved game)
+                return true;
+            }
+
+            // not started, see TraumaStabilizationHelper.Update
+            __result = false;
+            return false;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(HospitalizationComponent), "UpdateStateBeingStabilized")]
+        public static bool UpdateStateBeingStabilizedPrefix(HospitalizationComponent __instance)
+        {
+            if ((!ViewSettingsPatch.m_enabled)
+                || (!TraumaStabilizationHelper.IsInTraumaCenter(__instance))
+                || __instance.m_entity.GetComponent<ProcedureComponent>().IsBusy())
+            {
+                // allow original method to run
+                return true;
+            }
+
+            if (!TraumaStabilizationHelper.IsRunning(__instance.m_entity))
+            {
+                // the script does not exist anymore
+                TraumaStabilizationHelper.ReturnToWaiting(__instance);
+            }
+
+            // the script ends this state
             return false;
         }
 

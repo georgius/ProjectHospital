@@ -456,19 +456,23 @@ namespace ModAdvancedGameChanges.Helpers
         /// Checks whether the doctor can start the treatment or diagnosis now: idle in on-call room or on the way there,
         /// so the doctor continues with the next patient or treatment without return to the workplace.
         /// </summary>
-        public static bool IsAvailable(Entity doctor)
+        /// <param name="isCollapse">The work is help for a collapsed patient, which interrupts more activities (see <see cref="ConsultantActivityHelper.CanBeInterruptedByCollapse"/>).</param>
+        public static bool IsAvailable(Entity doctor, bool isCollapse = false)
         {
             EmployeeComponent employeeComponent = doctor.GetComponent<EmployeeComponent>();
             BehaviorDoctor behaviorDoctor = doctor.GetComponent<BehaviorDoctor>();
 
             return (OnCallRoomHelper.IsGoingToWorkplace(doctor)
                     || ((behaviorDoctor.m_state.m_doctorState == DoctorState.Idle)
-                        && (!doctor.GetComponent<WalkComponent>().IsBusy())
-                        && ((!ConsultantActivityHelper.IsActive(doctor)) || ConsultantActivityHelper.CanBeInterrupted(doctor))))
+                        && (isCollapse
+                            ? ConsultantActivityHelper.CanBeInterruptedByCollapse(doctor)
+                            : ((!doctor.GetComponent<WalkComponent>().IsBusy())
+                                && ((!ConsultantActivityHelper.IsActive(doctor)) || ConsultantActivityHelper.CanBeInterrupted(doctor))))))
                 && (employeeComponent.m_state.m_shift == DayTime.Instance.GetShift())
                 && (!behaviorDoctor.GetReserved())
                 && (!doctor.GetComponent<ProcedureComponent>().IsBusy())
-                && (!doctor.GetComponent<UseComponent>().IsBusy())
+                // for collapse it is checked above
+                && (isCollapse || (!doctor.GetComponent<UseComponent>().IsBusy()))
                 && (!ConsultantActivityHelper.IsNeededAtDesk(doctor))
                 && (!NeedsHelper.HasCriticalNeedOrBreak(doctor));
         }

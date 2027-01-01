@@ -11,7 +11,14 @@
             public const string PatientTransfers = "EMPL_ROLE_PATIENT_TRANSFERS";
             public const string Pharmacist = "EMPL_ROLE_PHARMACIST";
             public const string Receptionist = "EMPL_ROLE_RECEPTIONIST";
+            /// <summary>
+            /// Surgery, in emergency it is shown as trauma center.
+            /// </summary>
             public const string Surgery = "EMPL_ROLE_SURGERY";
+            /// <summary>
+            /// Surgery nurse, in emergency it is shown as trauma stabilization.
+            /// </summary>
+            public const string SurgeryNurse = "EMPL_ROLE_SURGERY_NURSE";
         }
     }
 }

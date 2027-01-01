@@ -27,6 +27,13 @@
 
             public static class Scripts
             {
+                public static class TraumaStabilization
+                {
+                    public const string AGC_EMPLOYEE_STATE_TRAUMA_STABILIZATION_GOING_PATIENT = "AGC_EMPLOYEE_STATE_TRAUMA_STABILIZATION_GOING_PATIENT";
+                    public const string AGC_EMPLOYEE_STATE_TRAUMA_STABILIZATION_WAITING_PATIENT = "AGC_EMPLOYEE_STATE_TRAUMA_STABILIZATION_WAITING_PATIENT";
+                    public const string AGC_EMPLOYEE_STATE_TRAUMA_STABILIZATION_STABILIZING_PATIENT = "AGC_EMPLOYEE_STATE_TRAUMA_STABILIZATION_STABILIZING_PATIENT";
+                }
+
                 public static class CollapseIdentification
                 {
                     public const string AGC_EMPLOYEE_STATE_COLLAPSE_IDENTIFICATION_GOING_PATIENT = "AGC_EMPLOYEE_STATE_COLLAPSE_IDENTIFICATION_GOING_PATIENT";
