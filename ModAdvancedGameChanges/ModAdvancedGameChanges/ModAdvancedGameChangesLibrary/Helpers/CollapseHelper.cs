@@ -153,7 +153,8 @@ namespace ModAdvancedGameChanges.Helpers
 
         /// <summary>
         /// The hospitalized patient collapses in bed. Same as vanilla <see cref="HospitalizationComponent.TryToCollapseInBed"/>, but no staff is reserved
-        /// and the rescue (<see cref="ProcedureScriptCollapse"/>) is not started, only the reason is identified (<see cref="CollapseIdentificationHelper"/>). The patient stays collapsed, see <see cref="IsCollapsedWithoutHelp"/>.
+        /// and the rescue (<see cref="ProcedureScriptCollapse"/>) is not started, only the reason is identified (<see cref="CollapseIdentificationHelper"/>)
+        /// and the patient is transported after low and medium collapse (<see cref="CollapseTransportHelper"/>). The patient stays collapsed, see <see cref="IsCollapsedWithoutHelp"/>.
         /// </summary>
         public static void CollapseInBed(HospitalizationComponent hospitalization)
         {

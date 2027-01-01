@@ -88,6 +88,10 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             reason.m_hidden = false;
+
+            // waiting for transport starts now (see CollapseTransportHelper)
+            patient.GetComponent<HospitalizationComponent>().m_state.m_timeInState = 0f;
+
             patient.GetComponent<BehaviorPatient>().m_state.m_medicalCondition.UpdatePossibleDiagnoses(patient, true);
         }
 

@@ -84,6 +84,7 @@
     <Compile Include="Helpers\SpecialistHelper.cs" />
     <Compile Include="Helpers\SpecializedClinicHelper.cs" />
     <Compile Include="Helpers\CollapseIdentificationHelper.cs" />
+    <Compile Include="Helpers\CollapseTransportHelper.cs" />
     <Compile Include="Helpers\ConsultantActivityHelper.cs" />
     <Compile Include="Helpers\SupplyCheckHelper.cs" />
     <Compile Include="Helpers\ConsultantSkillHelper.cs" />

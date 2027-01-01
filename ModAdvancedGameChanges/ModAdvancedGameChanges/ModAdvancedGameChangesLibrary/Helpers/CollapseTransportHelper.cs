@@ -1,0 +1,228 @@
+using GLib;
+using Lopital;
+using ModAdvancedGameChanges.Constants;
+using ModAdvancedGameChanges.Lopital;
+using System.Globalization;
+using System.Linq;
+
+namespace ModAdvancedGameChanges.Helpers
+{
+    /// <summary>
+    /// Transport of the hospitalized patient after low or medium collapse, when its reason is identified (<see cref="CollapseIdentificationHelper"/>):
+    /// a free nurse with a stretcher takes the patient to a free place in trauma center. When it is not possible in the maximum time, ambulance takes the patient to another hospital.
+    /// Nothing more is solved yet: the patient stays collapsed in trauma center too.
+    /// </summary>
+    /// <remarks>
+    /// High collapse (heart failure) has to be solved in place, it is not finished yet: such patient stays collapsed.
+    /// The time is <see cref="HospitalizationComponentPersistentData.m_timeInState"/>, which starts again after the identification and is saved.
+    /// </remarks>
+    public static class CollapseTransportHelper
+    {
+        public static void Update(HospitalizationComponent hospitalization, float deltaTime)
+        {
+            if (!CollapseHelper.IsCollapsedWithoutHelp(hospitalization))
+            {
+                return;
+            }
+
+            Entity patient = hospitalization.m_entity;
+            BehaviorPatient behaviorPatient = patient.GetComponent<BehaviorPatient>();
+
+            if (behaviorPatient.m_state.m_sentAway)
+            {
+                // decided by the player, or the department was closed
+                CollapseTransportHelper.CallAmbulance(hospitalization);
+                return;
+            }
+
+            float time = hospitalization.m_state.m_timeInState;
+
+            // search of the way is slow, once in a second is enough
+            if (((int)time == (int)(time + deltaTime))
+                || NurseAdmissionHelper.IsLeaving(behaviorPatient)
+                || (behaviorPatient.m_state.m_collapseProcedure.Entry == Database.Instance.GetEntry<GameDBProcedure>(Procedures.Vanilla.CollapseHigh))
+                || (CollapseIdentificationHelper.GetHiddenReason(patient) != null))
+            {
+                return;
+            }
+
+            GameDBTreatment place = hospitalization.m_state.m_hospitalizationTreatment.Entry;
+
+            if ((place == Database.Instance.GetEntry<GameDBTreatment>(Treatments.Vanilla.HospitalizationTrauma))
+                || (place == Database.Instance.GetEntry<GameDBTreatment>(Treatments.Vanilla.HospitalizationIntensiveCare)))
+            {
+                // transported, or no transport is needed; the patient stays collapsed
+                return;
+            }
+
+            if (CollapseTransportHelper.TryToStartTransport(hospitalization))
+            {
+                return;
+            }
+
+            if (time >= DayTime.Instance.IngameTimeHoursToRealTimeSeconds(Tweakable.Mod.CollapseTransportMaximumWaitMinutes() / 60f))
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, no transport to trauma center in {Tweakable.Mod.CollapseTransportMaximumWaitMinutes().ToString(CultureInfo.InvariantCulture)} minutes, free place {CollapseTransportHelper.FindBed(hospitalization) != null}, free nurse with stretcher {CollapseTransportHelper.FindNurse(hospitalization) != null}");
+
+                NotificationManager.GetInstance().AddMessage(patient, Notifications.Vanilla.NOTIF_COLLAPSE_TAKEN_AWAY, string.Empty, string.Empty, string.Empty, 0, 0, 0, 0, null, null);
+
+                behaviorPatient.m_state.m_sentAway = true;
+                CollapseTransportHelper.CallAmbulance(hospitalization);
+            }
+        }
+
+        /// <summary>
+        /// Checks whether the nurse is transporting the collapsed patient to trauma center. The mark of collapse is kept (and saved) during the transport.
+        /// </summary>
+        public static bool IsTransported(HospitalizationComponent hospitalization)
+        {
+            BehaviorPatient patient = hospitalization.m_entity.GetComponent<BehaviorPatient>();
+
+            return (hospitalization.m_state.m_hospitalizationState == HospitalizationState.BeingTransportedBackToRoom)
+                && (hospitalization.m_state.m_hospitalizationTreatment.Entry == Database.Instance.GetEntry<GameDBTreatment>(Treatments.Vanilla.HospitalizationTrauma))
+                && (patient.m_state.m_collapseProcedure != null)
+                // the mark alone can come from a new symptom of a patient who did not collapse yet
+                && (patient.m_state.m_collapseCount > 0);
+        }
+
+        /// <summary>
+        /// Same as vanilla <see cref="HospitalizationComponent.UpdateStateBeingTransportedBackToRoom"/>, but there is no stabilization
+        /// and the patient is collapsed again after the arrival.
+        /// </summary>
+        public static void UpdateTransport(HospitalizationComponent hospitalization)
+        {
+            Room room = MapScriptInterface.Instance.GetRoomAt(hospitalization.m_entity.GetComponent<WalkComponent>());
+
+            if (room != null)
+            {
+                room.m_roomPersistentData.m_currentLyingPatient = hospitalization.m_entity;
+            }
+
+            if (!hospitalization.m_entity.GetComponent<StretcherComponent>().IsIdle())
+            {
+                return;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{hospitalization.m_entity.Name}, arrived to trauma center, stays collapsed");
+
+            hospitalization.GetMonitored();
+            hospitalization.m_state.m_oustideRoom = false;
+            hospitalization.m_state.m_waitingForBedReported = false;
+            hospitalization.m_state.m_visitedEmergency = true;
+            hospitalization.SwitchState(HospitalizationState.CollapsingInBed);
+        }
+
+        /// <summary>
+        /// The place and the nurse are reserved together, so nothing stays reserved while the patient waits.
+        /// </summary>
+        private static bool TryToStartTransport(HospitalizationComponent hospitalization)
+        {
+            Entity patient = hospitalization.m_entity;
+            TileObject bed = CollapseTransportHelper.FindBed(hospitalization);
+            Entity nurse = (bed != null) ? CollapseTransportHelper.FindNurse(hospitalization) : null;
+
+            // patients in trauma center are not covered (vanilla)
+            if ((nurse == null)
+                || (!patient.GetComponent<StretcherComponent>().SetDestination(
+                    bed, LyingState.UNCOVERED, StretcherUse.RETURN_STRETCHER, BedReservation.FREE_BED, nurse, MovementType.RUNNING, Vehicle.STRETCHER)))
+            {
+                return false;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, nurse {nurse.Name} transports the patient to trauma center, waiting {(DayTime.Instance.RealTimeSecondsToIngameTimeHours(hospitalization.m_state.m_timeInState) * 60f).ToString(CultureInfo.InvariantCulture)} minutes");
+
+            GameDBTreatment trauma = Database.Instance.GetEntry<GameDBTreatment>(Treatments.Vanilla.HospitalizationTrauma);
+
+            patient.GetComponent<SpeechComponent>().HideBubble();
+
+            // the patient belongs to emergency from now
+            hospitalization.SetHospitalized(trauma, null);
+            hospitalization.m_state.m_elapsedHospitalizationTime = 0f;
+            hospitalization.m_state.m_prescribedHospitalizationTime = trauma.DurationHours;
+            patient.GetComponent<ProcedureComponent>().CancelImpossibleProcedures(trauma.Procedure.HospitalizationLevel);
+            hospitalization.SwitchBed(bed);
+            hospitalization.m_state.m_bedWaitingStatus = BedWaitingStatus.NONE;
+            hospitalization.SwitchState(HospitalizationState.BeingTransportedBackToRoom);
+
+            return true;
+        }
+
+        private static void CallAmbulance(HospitalizationComponent hospitalization)
+        {
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{hospitalization.m_entity.Name}, ambulance to another hospital called");
+
+            BehaviorPatient patient = hospitalization.m_entity.GetComponent<BehaviorPatient>();
+
+            patient.m_state.m_collapseProcedure = null;
+            patient.m_state.m_collapseSymptom = null;
+            patient.GetComponent<SpeechComponent>().HideBubble();
+
+            hospitalization.m_entity.GetComponent<ProcedureComponent>().CancelReservation();
+            hospitalization.SwitchState(HospitalizationState.WaitingForTransport);
+        }
+
+        private static TileObject FindBed(HospitalizationComponent hospitalization)
+        {
+            Department emergency = CollapseTransportHelper.GetEmergency();
+
+            if ((emergency == null) || emergency.IsClosed())
+            {
+                return null;
+            }
+
+            WalkComponent walkComponent = hospitalization.m_entity.GetComponent<WalkComponent>();
+
+            return MapScriptInterface.Instance.FindClosestFreeObjectWithTagsAndRoomTags(
+                walkComponent.GetCurrentTile(), walkComponent.GetFloorIndex(), emergency, new string[] { Tags.Vanilla.Hospitalization }, AccessRights.STAFF,
+                Database.Instance.GetEntry<GameDBTreatment>(Treatments.Vanilla.HospitalizationTrauma).Procedure.RequiredRoomTags);
+        }
+
+        /// <summary>
+        /// Finds a free nurse of nurse station in the department of the patient or in emergency, who has the shortest way to a free stretcher of own department.
+        /// </summary>
+        private static Entity FindNurse(HospitalizationComponent hospitalization)
+        {
+            WalkComponent walkComponent = hospitalization.m_entity.GetComponent<WalkComponent>();
+            Department[] departments = new Department[] { hospitalization.m_entity.GetComponent<BehaviorPatient>().GetDepartment(), CollapseTransportHelper.GetEmergency() };
+
+            Entity closest = null;
+            float shortest = float.MaxValue;
+
+            foreach (Department department in departments.Where(d => d != null).Distinct())
+            {
+                // the same search as in StretcherComponent.SetDestination, which uses stretchers of nurse's department
+                TileObject stretcher = MapScriptInterface.Instance.FindClosestObjectWithTag(
+                    walkComponent.GetCurrentTile(), walkComponent.GetFloorIndex(), department, Tags.Vanilla.StretcherPatient, AccessRights.STAFF, null, false, true, false, true);
+
+                if (stretcher == null)
+                {
+                    continue;
+                }
+
+                foreach (Entity nurse in department.m_departmentPersistentData.m_nurses.Select(n => n.GetEntity()))
+                {
+                    if (!NurseAdmissionHelper.IsAvailable(nurse, EmployeeRoles.Vanilla.PatientTransfers))
+                    {
+                        continue;
+                    }
+
+                    // negative distance = not accessible
+                    float distance = WorkstationHelper.GetDistance(nurse, stretcher);
+
+                    if ((distance >= 0f) && (distance < shortest))
+                    {
+                        closest = nurse;
+                        shortest = distance;
+                    }
+                }
+            }
+
+            return closest;
+        }
+
+        private static Department GetEmergency()
+        {
+            return MapScriptInterface.Instance.GetDepartmentOfType(Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.Emergency));
+        }
+    }
+}

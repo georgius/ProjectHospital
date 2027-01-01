@@ -31,6 +31,7 @@ namespace ModAdvancedGameChanges.Lopital
                 HospitalizedPatientReleaseHelper.Update(__instance);
                 ObservationHelper.UpdateStay(__instance, deltaTime);
                 CollapseIdentificationHelper.Update(__instance, deltaTime);
+                CollapseTransportHelper.Update(__instance, deltaTime);
             }
 
             // allow original method to run
@@ -195,6 +196,22 @@ namespace ModAdvancedGameChanges.Lopital
         {
             // vanilla returns the patient to the state in bed when no procedure is running
             return (!ViewSettingsPatch.m_enabled) || (!CollapseHelper.IsCollapsedWithoutHelp(__instance));
+        }
+
+        // vanilla: patient brought to trauma center is stabilized
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(HospitalizationComponent), nameof(HospitalizationComponent.UpdateStateBeingTransportedBackToRoom))]
+        public static bool UpdateStateBeingTransportedBackToRoomPrefix(HospitalizationComponent __instance)
+        {
+            if ((!ViewSettingsPatch.m_enabled) || (!CollapseTransportHelper.IsTransported(__instance)))
+            {
+                // allow original method to run
+                return true;
+            }
+
+            CollapseTransportHelper.UpdateTransport(__instance);
+            return false;
         }
 
         // vanilla: patient is transferred to another hospital after 0.5 hour in these states

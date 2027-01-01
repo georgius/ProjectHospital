@@ -33,6 +33,11 @@ namespace ModAdvancedGameChanges
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_COLLAPSE_IDENTIFICATION_MINUTES).Value;
             }
 
+            public static int CollapseTransportMaximumWaitMinutes()
+            {
+                return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_COLLAPSE_TRANSPORT_MAXIMUM_WAIT_MINUTES).Value;
+            }
+
             public static int DoctorDiagnosisMinutes()
             {
                 return Tweakable.GetTweakable<GameDBTweakableInt>(Tweakables.Mod.AGC_TWEAKABLE_DOCTOR_DIAGNOSIS_MINUTES).Value;

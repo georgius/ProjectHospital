@@ -72,6 +72,7 @@
             /// </summary>
             public const string Hospitalization = "hospitalization";
             public const string HospitalizedPatient = "hospitalized_patient";
+            public const string StretcherPatient = "stretcher_patient";
             public const string Inventory = "inventory";
             public const string Juice = "ui_juice";
             public const string LabSpecialistWorkspace = "lab_specialist_workspace";
