@@ -62,6 +62,7 @@
     <Compile Include="Helpers\DepartmentLaboratoriesHelper.cs" />
     <Compile Include="Helpers\DoctorsRoundsHelper.cs" />
     <Compile Include="Helpers\HospitalizedPatientDiagnosisHelper.cs" />
+    <Compile Include="Helpers\HospitalizedPatientExaminationHelper.cs" />
     <Compile Include="Helpers\HospitalizedPatientReleaseHelper.cs" />
     <Compile Include="Helpers\HospitalizedPatientTreatmentHelper.cs" />
     <Compile Include="Helpers\WorkstationHelper.cs" />

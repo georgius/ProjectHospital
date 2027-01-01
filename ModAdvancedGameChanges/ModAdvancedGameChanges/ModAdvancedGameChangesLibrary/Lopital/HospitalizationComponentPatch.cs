@@ -94,6 +94,31 @@ namespace ModAdvancedGameChanges.Lopital
             return true;
         }
 
+        // Examinations at the bed are started with the assigned doctor, other examinations are left to vanilla.
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(HospitalizationComponent), nameof(HospitalizationComponent.TryToStartScheduledExamination))]
+        public static bool TryToStartScheduledExaminationPrefix(HospitalizationComponent __instance, ref bool __result)
+        {
+            if (ViewSettingsPatch.m_enabled && HospitalizedPatientExaminationHelper.TryToStart(__instance))
+            {
+                __result = true;
+                return false;
+            }
+
+            // allow original method to run
+            return true;
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(HospitalizationComponent), nameof(HospitalizationComponent.UpdateStateBeingExamined))]
+        public static void UpdateStateBeingExaminedPostfix(HospitalizationComponent __instance)
+        {
+            if (ViewSettingsPatch.m_enabled && (__instance.m_state.m_hospitalizationState == HospitalizationState.AfterExaminationCheck))
+            {
+                HospitalizedPatientExaminationHelper.LogFinished(__instance);
+            }
+        }
+
         [HarmonyPostfix]
         [HarmonyPatch(typeof(HospitalizationComponent), nameof(HospitalizationComponent.TryToStartScheduledExamination))]
         public static void TryToStartScheduledExaminationPostfix(HospitalizationComponent __instance, bool __result)

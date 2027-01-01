@@ -54,6 +54,11 @@ The doctor visits the patient when there is something to decide:
 - Patients controlled by the player are diagnosed and their treatments are planned only by the player.
 - Patients brought by ambulance are not diagnosed on arrival. Emergency treatments of high priority symptoms are planned on arrival as in the vanilla game.
 
+### Examination of hospitalized patient
+The assigned doctor does planned examinations of his/her patients at the bed, one after another in the planned order, under the same conditions as the [treatment](#treatment-of-hospitalized-patient). Planned treatments go first. When the symptoms are clear, the doctor [states the diagnosis](#diagnosis-of-hospitalized-patient).
+
+For now only in the observation room and trauma center, and only examinations by a doctor without equipment (e.g. interview, physical examination, palpation, chest listening). Other examinations stay planned and wait.
+
 ### Treatment of hospitalized patient
 The assigned doctor does planned treatments of his/her patients in observation, regular ward, HDU, ICU and trauma center, one after another in the planned order. A patient without a doctor waits until one is assigned.
 
@@ -64,7 +69,7 @@ The assigned doctor does planned treatments of his/her patients in observation, 
 The doctor starts when he/she is idle or on the way to the workplace (so after one patient he/she continues with the next one without return to the desk), reading, preparing documents and resting are interrupted. A critical need, planned break, training or trainee exam goes first. A treatment which already started is finished also after the end of shift.
 When the assigned doctor has no skill for any of the planned treatments, another available doctor of the department who has it is assigned (not when the doctor was selected by the player). When there is nobody, the treatment waits.
 
-Hospitalized patients are not examined for now, therefore for patients controlled by the hospital:
+Most examinations of hospitalized patients are [not done for now](#examination-of-hospitalized-patient), therefore for patients controlled by the hospital:
 - treatments of a diagnosed patient are planned (during the visit) and done also when examinations are planned (vanilla waits for them),
 - when the main symptom is treated and no known symptom has high priority, the remaining planned examinations are cancelled. Otherwise the patient would never be released.
 
@@ -102,7 +107,7 @@ Between 9:00 and 11:00 the doctor visits all his/her patients in regular wards, 
 - The rounds start when the doctor is idle in the *On-call room*. Reading, preparing documents and resting are interrupted. A critical need, planned break, training or trainee exam goes first.
 - Patients without a doctor (e.g. not [admitted](tweakables-nurses.md#admission-of-hospitalized-patient) yet) are visited when they get one before 11:00. Rounds in progress at 11:00 are finished.
 - Patients in the observation room and trauma center, and patients controlled by the player, are not visited (as in vanilla).
-- Examinations are only planned, because hospitalized patients are not examined for now. A patient with planned examinations is not released from the hospital, so patients who are already treated are only visited and no examinations are added.
+- Examinations are only planned, because patients in wards, HDU and ICU are [not examined for now](#examination-of-hospitalized-patient). A patient with planned examinations is not released from the hospital, so patients who are already treated are only visited and no examinations are added.
 
 The status of the doctor is *Doing patient rounds*. Rounds in progress continue after loading a saved game.
 

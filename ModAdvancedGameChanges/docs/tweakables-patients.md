@@ -217,7 +217,7 @@ The trauma center is only for patients brought by ambulance and for collapsed pa
 
 Treated patients are [released by the doctor](tweakables-doctors.md#release-of-hospitalized-patient). Other steps in and after the observation room are the same as in the vanilla game.
 
-**No examinations for now.** Doctors in on-call rooms only [treat the patients](tweakables-doctors.md#treatment-of-hospitalized-patient) and nurses in nurse stations only [admit the patients](tweakables-nurses.md#admission-of-hospitalized-patient) and [bring them food](tweakables-nurses.md#food-for-hospitalized-patients). Patients still go to the observation room, but nobody examines them there, so patients without a diagnosis, or whose treatment is not supported yet, stay until the maximum time.
+**Only some examinations for now.** Doctors in on-call rooms do [examinations without equipment](tweakables-doctors.md#examination-of-hospitalized-patient) and [treat the patients](tweakables-doctors.md#treatment-of-hospitalized-patient) and nurses in nurse stations only [admit the patients](tweakables-nurses.md#admission-of-hospitalized-patient) and [bring them food](tweakables-nurses.md#food-for-hospitalized-patients). Patients still go to the observation room, but other examinations are not done there, so patients without a diagnosis, or whose treatment is not supported yet, stay until the maximum time.
 
 # Trauma center
 
@@ -231,7 +231,7 @@ Works like an operating theater: a stabilized patient controlled by the hospital
 
 - A place is used only when its department is not closed, has working hospitalization and a free bed. Otherwise the patient stays, blocks the trauma center and it is tried again all the time.
 - Only prescriptions, recommendations and treatments at the bed can be done in the trauma center for now, so a patient who needs a surgery counts as a patient who can not be treated.
-- Planned examinations are not done for now (also in radiology and medical laboratories), so a patient without a diagnosis usually stays until the maximum time.
+- Only [examinations without equipment](tweakables-doctors.md#examination-of-hospitalized-patient) are done for now (not in radiology and medical laboratories), so a patient without a diagnosis usually stays until the maximum time.
 - *Emergency* has no HDU, so an emergency patient who can not be treated can go only to the intensive care unit. Only one department is tried for a patient without a diagnosis.
 - A nurse from the *Nurse station* of *Emergency* or of the next department, with the role for patient transfers, and a stretcher of her/his department are needed.
 - The patient is not stabilized again in the intensive care unit.

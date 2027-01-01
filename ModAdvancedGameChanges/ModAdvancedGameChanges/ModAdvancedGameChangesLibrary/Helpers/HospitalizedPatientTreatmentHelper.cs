@@ -485,8 +485,15 @@ namespace ModAdvancedGameChanges.Helpers
 
         private static bool IsQualified(Entity doctor, GameDBTreatment treatment)
         {
+            return HospitalizedPatientTreatmentHelper.IsQualified(doctor, treatment.Procedure);
+        }
+
+        /// <summary>
+        /// Checks whether the doctor has the skill for the treatment or examination.
+        /// </summary>
+        public static bool IsQualified(Entity doctor, GameDBProcedure procedure)
+        {
             EmployeeComponent employeeComponent = doctor.GetComponent<EmployeeComponent>();
-            GameDBProcedure procedure = treatment.Procedure;
 
             return (procedure.RequiredDoctorQualifications != null)
                 && employeeComponent.HasAnySkill(procedure.RequiredDoctorQualifications)
@@ -494,7 +501,7 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Checks whether the patient should wait a moment for the planned treatment before eating or getting up, because the assigned doctor
+        /// Checks whether the patient should wait a moment for the planned treatment, examination or diagnosis before eating or getting up, because the assigned doctor
         /// is just finishing the visit or starts to walk away. The time is limited, the treatment can be blocked by something else (e.g. equipment).
         /// </summary>
         public static bool ShouldPostponeNeeds(HospitalizationComponent hospitalization)
@@ -517,7 +524,10 @@ namespace ModAdvancedGameChanges.Helpers
             return hospitalization.m_entity.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_plannedTreatmentStates
                 .Select(p => p.m_treatment.Entry)
                 .Any(t => (HospitalizedPatientTreatmentHelper.IsPrescription(t) || HospitalizedPatientTreatmentHelper.IsBedTreatment(t, room))
-                    && HospitalizedPatientTreatmentHelper.IsQualified(doctor, t));
+                    && HospitalizedPatientTreatmentHelper.IsQualified(doctor, t))
+                || HospitalizedPatientExaminationHelper.HasPossiblePlannedExamination(hospitalization, doctor)
+                // e.g. symptoms are clear after the last examination
+                || HospitalizedPatientDiagnosisHelper.IsVisitNeeded(hospitalization);
         }
 
         // real time, about 2 game minutes; the patient tries to start the treatment at least every 0.9 s

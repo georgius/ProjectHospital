@@ -22,6 +22,14 @@ namespace ModAdvancedGameChanges.Lopital
             Entity patient = __instance.m_stateData.m_procedureScene.m_patient.GetEntity();
             BehaviorPatient behaviorPatient = patient?.GetComponent<BehaviorPatient>();
 
+            if ((behaviorPatient != null)
+                && (behaviorPatient.m_state.m_patientState == PatientState.BlockedByComplicatedDiagnosis)
+                && patient.GetComponent<HospitalizationComponent>().IsHospitalized())
+            {
+                // hospitalized patient would lose the bed, the same as in BehaviorPatientPatch.TryToScheduleTreatmentsPostfix
+                behaviorPatient.SwitchState(PatientState.OverriddenByHospitalization);
+            }
+
             if ((behaviorPatient == null)
                 || behaviorPatient.m_state.m_codeBlue
                 || patient.GetComponent<HospitalizationComponent>().IsHospitalized()
