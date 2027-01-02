@@ -535,7 +535,33 @@ namespace ModAdvancedGameChanges.Helpers
             return true;
         }
 
+        /// <summary>
+        /// Checks whether no examination was found for the patient in this game minute. Vanilla selects again in every step of the waiting patient
+        /// and the selection is slow. It is repeated at once after any new result or when the doctor changes.
+        /// </summary>
+        public static bool IsNothingToSelect(BehaviorPatient patient)
+        {
+            string check;
+
+            return HospitalizedPatientExaminationHelper.m_lastEmptySelections.TryGetValue(patient.m_entity.GetEntityID(), out check)
+                && (check == HospitalizedPatientExaminationHelper.GetSelectionCheck(patient));
+        }
+
+        public static void SetNothingToSelect(BehaviorPatient patient)
+        {
+            HospitalizedPatientExaminationHelper.m_lastEmptySelections[patient.m_entity.GetEntityID()] = HospitalizedPatientExaminationHelper.GetSelectionCheck(patient);
+        }
+
+        private static string GetSelectionCheck(BehaviorPatient patient)
+        {
+            return $"{DayTime.Instance.GetDay()} {(int)(DayTime.Instance.GetDayTimeHours() * 60f)}"
+                + $" {patient.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_finishedExaminations.Count} {patient.m_state.m_doctor.GetEntity()?.GetEntityID()}";
+        }
+
         private const string PatientPlaceTag = "sit_exam";
+
+        // the last selection without any result by entity ID, not saved
+        private static readonly Dictionary<uint, string> m_lastEmptySelections = new Dictionary<uint, string>();
 
         // the last selection of examination by entity ID, not saved
         private static readonly Dictionary<uint, string> m_lastChecks = new Dictionary<uint, string>();

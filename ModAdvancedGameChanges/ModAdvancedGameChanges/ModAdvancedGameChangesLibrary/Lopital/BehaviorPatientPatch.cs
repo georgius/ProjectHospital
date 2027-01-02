@@ -889,11 +889,18 @@ namespace ModAdvancedGameChanges.Lopital
                 return true;
             }
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, try to schedule examination, change department {automaticallyChangeDepartment}");
-
             __result = false;
 
             bool hospitalized = __instance.GetComponent<HospitalizationComponent>().IsHospitalized();
+
+            if (hospitalized && HospitalizedPatientExaminationHelper.IsNothingToSelect(__instance))
+            {
+                // e.g. the patient waits for results of lab tests
+                return false;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, try to schedule examination, change department {automaticallyChangeDepartment}");
+
             Entity doctor = __instance.m_state.m_doctor.GetEntity();
 
             if (hospitalized && HospitalizedPatientDiagnosisHelper.IsNeeded(__instance.GetComponent<HospitalizationComponent>()))
@@ -933,10 +940,13 @@ namespace ModAdvancedGameChanges.Lopital
                 
                 // not implemented yet
             }
-            else if (!hospitalized)
+            else if (hospitalized)
             {
                 // hospitalized patient stays in bed (as in vanilla)
-
+                HospitalizedPatientExaminationHelper.SetNothingToSelect(__instance);
+            }
+            else
+            {
                 if (__instance.m_state.m_medicalCondition.m_diagnosedMedicalCondition == null)
                 {
                     if (LabResultsHelper.HasUnfinishedTest(__instance))

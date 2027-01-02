@@ -109,13 +109,14 @@ The lab specialist takes all samples he or she can handle from the room at once.
 
 When the patient dies or is transferred to another hospital, all samples of the patient are discarded, wherever they are. Samples of a patient who went home without correct treatment are kept and collected, because the patient returns for the results.
 
-When a clinic patient is diagnosed, samples waiting in a cabinet or a fridge are discarded if their test cannot find any important hidden symptom of the diagnosis. Important symptoms are the same as in the vanilla game: symptoms with high hazard or discomfort, and less serious ones when the department has a higher threshold of certainty. Therefore:
+When a patient (clinic or hospitalized) is diagnosed, samples waiting in a cabinet or a fridge are discarded if their test cannot find any important hidden symptom of the diagnosis. Important symptoms are the same as in the vanilla game: symptoms with high hazard or discomfort, and less serious ones when the department has a higher threshold of certainty. Therefore:
 - tests which the doctor orders after the diagnosis are done, until the hidden symptoms are found in another way or the patient is sent home,
 - a sample which a lab specialist is just collecting is stored in the fridge first, a test which already started is finished,
 - a discarded test can be ordered again (e.g. when the diagnosis was wrong),
-- samples of hospitalized patients and of patients controlled by player are kept.
+- a treated hospitalized patient does not wait for the results before release,
+- samples of patients controlled by player are kept.
 
-When a clinic patient is cured (correctly treated) and sent home, all his/her samples waiting in a cabinet or a fridge are discarded too. Such patient never returns for the results.
+When a patient is cured (correctly treated) and sent home, all his/her samples waiting in a cabinet or a fridge are discarded too. Such patient never returns for the results.
 
 All lab tests are done in *Medical laboratories*. Laboratories of all other departments (including DLCs and other mods, except *Radiology* and *Training department*) are checked when the game starts:
 - A laboratory is a room type with tag `lab_specialist_workspace`, which has also tag `stat_lab` or is used by some lab test. Other workplaces of lab specialists (sonography, cardiology, neurology, pharmacy, ...) are not changed.

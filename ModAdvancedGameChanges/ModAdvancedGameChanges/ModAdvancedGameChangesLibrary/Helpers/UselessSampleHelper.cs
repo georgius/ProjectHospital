@@ -5,7 +5,7 @@ using System.Linq;
 namespace ModAdvancedGameChanges.Helpers
 {
     /// <summary>
-    /// Samples of diagnosed clinic patients whose test has not started and is not needed: it cannot find anything important for the diagnosis,
+    /// Samples of diagnosed patients (clinic and hospitalized) whose test has not started and is not needed: it cannot find anything important for the diagnosis,
     /// or the patient is cured and sent home.
     /// </summary>
     public static class UselessSampleHelper
@@ -25,7 +25,6 @@ namespace ModAdvancedGameChanges.Helpers
             // patients controlled by player are not changed, the player decides
             return (patient.m_state.m_medicalCondition.m_diagnosedMedicalCondition != null)
                 && (patient.GetControlMode() == PatientControlMode.AI)
-                && (!patient.GetComponent<HospitalizationComponent>().IsHospitalized())
                 && (LaboratoryHelper.GetLabTest(sample.m_state.m_examination.Entry) != null)
                 && (UselessSampleHelper.IsCuredAndSentHome(patient) || (!UselessSampleHelper.CanFindImportantSymptom(sample, patient)));
         }
