@@ -112,6 +112,7 @@
     <Compile Include="Helpers\RadiologyHelper.cs" />
     <Compile Include="Helpers\RadiologyOnCallRoomHelper.cs" />
     <Compile Include="Helpers\RadiologyReportHelper.cs" />
+    <Compile Include="Helpers\RadiologyTransferRoleHelper.cs" />
     <Compile Include="Helpers\NurseAdmissionHelper.cs" />
     <Compile Include="Helpers\MealTrayHelper.cs" />
     <Compile Include="Helpers\NurseFoodDeliveryHelper.cs" />

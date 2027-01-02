@@ -652,6 +652,40 @@ namespace ModAdvancedGameChanges .Lopital
             }
         }
 
+        // lab specialists in radiology can have the role for patient transfers, vanilla allows it only for nurses
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(EmployeeComponent), nameof(EmployeeComponent.HasOccupationForRole))]
+        public static void HasOccupationForRolePostfix(GameDBEmployeeRole employeeRole, EmployeeComponent __instance, ref bool __result)
+        {
+            if (ViewSettingsPatch.m_enabled && (!__result) && RadiologyTransferRoleHelper.IsAvailable(__instance, employeeRole))
+            {
+                __result = true;
+            }
+        }
+
+        // the role is only for hospitalization, which radiology rooms are not
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(EmployeeComponent), nameof(EmployeeComponent.HasWorkspaceForRole))]
+        public static void HasWorkspaceForRolePostfix(GameDBEmployeeRole employeeRole, EmployeeComponent __instance, ref bool __result)
+        {
+            if (ViewSettingsPatch.m_enabled && (!__result) && RadiologyTransferRoleHelper.IsAvailable(__instance, employeeRole))
+            {
+                __result = true;
+            }
+        }
+
+        // the count of roles depends on the department, vanilla updates it only with a new workplace
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(EmployeeComponent), nameof(EmployeeComponent.SwitchDepartment))]
+        public static void SwitchDepartmentPostfix(EmployeeComponent __instance)
+        {
+            if (ViewSettingsPatch.m_enabled && (__instance.m_entity.GetComponent<BehaviorLabSpecialist>() != null))
+            {
+                __instance.CacheRoleCount();
+            }
+        }
+
         [HarmonyPrefix]
         [HarmonyPatch(typeof(EmployeeComponent), nameof(EmployeeComponent.GetRoleCount))]
         public static bool GetRoleCountPrefix(EmployeeComponent __instance, ref int __result)
