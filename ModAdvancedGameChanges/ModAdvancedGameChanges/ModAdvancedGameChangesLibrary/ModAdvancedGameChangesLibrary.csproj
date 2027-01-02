@@ -211,6 +211,7 @@
     <Compile Include="MapEditorUIControllerPatch.cs" />
     <Compile Include="ModAdvancedGameChanges.cs" />
     <Compile Include="ObjectMoverPatch.cs" />
+    <Compile Include="ObjectRendererPatch.cs" />
     <Compile Include="PatientsTablePatch.cs" />
     <Compile Include="PersonalInfoPanelControllerPatch.cs" />
     <Compile Include="NotificationManagerPatch.cs" />
