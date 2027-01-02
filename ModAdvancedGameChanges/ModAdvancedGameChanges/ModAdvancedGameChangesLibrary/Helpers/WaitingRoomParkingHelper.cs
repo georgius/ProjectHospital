@@ -14,6 +14,9 @@ namespace ModAdvancedGameChanges.Helpers
         // more than the best possible score of other places
         private const int TableScore = 1000;
 
+        // longer way (in tiles) accepted for a place with one more side next to a wall or an object
+        private const float TilesPerBlockedSide = 2f;
+
         private static readonly Direction[] m_directions = new Direction[] { Direction.NE, Direction.SE, Direction.SW, Direction.NW };
 
         /// <summary>
@@ -22,12 +25,21 @@ namespace ModAdvancedGameChanges.Helpers
         /// <param name="length">Count of tiles of the vehicle.</param>
         public static bool FindPlace(Room room, Entity patient, int length, out Vector2i nurseTile, out Direction direction)
         {
-            return WaitingRoomParkingHelper.FindPlace(room, patient, length, null, new List<Vector2i>(), out nurseTile, out direction);
+            return WaitingRoomParkingHelper.FindPlace(room, patient, length, null, new List<Vector2i>(), null, out nurseTile, out direction);
+        }
+
+        /// <summary>
+        /// Finds a place close to the employee, who takes the patient there.
+        /// </summary>
+        public static bool FindClosestPlace(Room room, Entity patient, int length, Entity employee, out Vector2i nurseTile, out Direction direction)
+        {
+            return WaitingRoomParkingHelper.FindPlace(room, patient, length, null, new List<Vector2i>(), employee.GetComponent<WalkComponent>(), out nurseTile, out direction);
         }
 
         /// <param name="table">Preferred place is next to this object, where vanilla moves the patient from the vehicle, can be <c>null</c>.</param>
         /// <param name="usedTiles">Other tiles which must stay free.</param>
-        public static bool FindPlace(Room room, Entity patient, int length, TileObject table, IEnumerable<Vector2i> usedTiles, out Vector2i nurseTile, out Direction direction)
+        /// <param name="start">Places closer to this employee are preferred, <c>null</c> when the distance is not important.</param>
+        public static bool FindPlace(Room room, Entity patient, int length, TileObject table, IEnumerable<Vector2i> usedTiles, WalkComponent start, out Vector2i nurseTile, out Direction direction)
         {
             nurseTile = Vector2i.ZERO_VECTOR;
             direction = Direction.None;
@@ -40,13 +52,26 @@ namespace ModAdvancedGameChanges.Helpers
                 .Select(o => o.GetDefaultUseTile())
                 .Concat(usedTiles));
 
-            int best = -1;
+            float best = float.MinValue;
 
             foreach (Vector2i tile in walkable)
             {
                 if (!WaitingRoomParkingHelper.IsFree(floor, tile, patient))
                 {
                     continue;
+                }
+
+                float distance = 0f;
+
+                if (start != null)
+                {
+                    distance = GridMap.GetInstance().GetDistance(start.GetFloorIndex(), start.GetCurrentTile(), room.GetFloorIndex(), tile, AccessRights.STAFF);
+
+                    if (distance < 0f)
+                    {
+                        // not accessible
+                        continue;
+                    }
                 }
 
                 foreach (Direction candidate in m_directions)
@@ -59,7 +84,8 @@ namespace ModAdvancedGameChanges.Helpers
                         continue;
                     }
 
-                    int score = vehicle.Sum(t => m_directions.Count(d => WaitingRoomParkingHelper.IsBlocked(floor, t, WaitingRoomParkingHelper.Move(t, d))));
+                    float score = vehicle.Sum(t => m_directions.Count(d => WaitingRoomParkingHelper.IsBlocked(floor, t, WaitingRoomParkingHelper.Move(t, d))))
+                        - (distance / TilesPerBlockedSide);
 
                     if ((table != null) && (tile == table.GetDefaultStretcherTile()) && (candidate == table.GetDefaultStretcherOrientation()))
                     {
@@ -75,7 +101,7 @@ namespace ModAdvancedGameChanges.Helpers
                 }
             }
 
-            return (best >= 0);
+            return direction != Direction.None;
         }
 
         /// <summary>

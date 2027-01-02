@@ -295,7 +295,7 @@ namespace ModAdvancedGameChanges.Helpers
             if (vehicle != null)
             {
                 room = HospitalizedPatientRadiologyHelper.FindWaitingRooms(patient.m_entity)
-                    .FirstOrDefault(r => WaitingRoomParkingHelper.FindPlace(r, patient.m_entity, 2, out tile, out direction));
+                    .FirstOrDefault(r => WaitingRoomParkingHelper.FindClosestPlace(r, patient.m_entity, 2, labSpecialist, out tile, out direction));
             }
 
             if (room == null)
@@ -396,7 +396,7 @@ namespace ModAdvancedGameChanges.Helpers
                 .Select(o => o.GetDefaultUseTile())
                 .ToList();
 
-            return WaitingRoomParkingHelper.FindPlace(room, patient, length, table, used, out tile, out direction)
+            return WaitingRoomParkingHelper.FindPlace(room, patient, length, table, used, null, out tile, out direction)
                 || WaitingRoomParkingHelper.FindPlaceAtTable(room, patient, length, table, out tile, out direction);
         }
 

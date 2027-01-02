@@ -538,8 +538,14 @@ namespace ModAdvancedGameChanges.Helpers
                 }
             }
 
+            // after the examination the closest place is used
+            bool isExamined = HospitalizedPatientRadiologyCallHelper.GetFinishedExamination(patient) != null;
+            Entity employee = state.m_movingCharacter.GetEntity();
+
             room = room ?? HospitalizedPatientRadiologyHelper.FindWaitingRooms(patient)
-                .FirstOrDefault(r => WaitingRoomParkingHelper.FindPlace(r, patient, 2, out tile, out direction));
+                .FirstOrDefault(r => isExamined
+                    ? WaitingRoomParkingHelper.FindClosestPlace(r, patient, 2, employee, out tile, out direction)
+                    : WaitingRoomParkingHelper.FindPlace(r, patient, 2, out tile, out direction));
 
             if (room == null)
             {
