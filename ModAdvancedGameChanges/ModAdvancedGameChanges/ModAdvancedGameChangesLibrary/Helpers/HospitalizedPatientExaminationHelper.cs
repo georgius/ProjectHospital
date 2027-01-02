@@ -101,8 +101,10 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Plans the next examination at the bed for the patient without diagnosis, when no planned one can be done there. Examinations which can not be done now
-        /// (e.g. laboratories or radiology) stay planned and wait, they do not block examinations at the bed.
+        /// Plans the next examination at the bed, when no planned one can be done there:
+        /// for the patient without diagnosis any examination of possible diagnoses, for the treated patient before release only the ones which can uncover
+        /// hidden symptoms of the diagnosis (see <see cref="IsForHiddenSymptom"/>). Examinations which can not be done now (e.g. laboratories or radiology)
+        /// of the patient without diagnosis stay planned and wait, they do not block examinations at the bed.
         /// </summary>
         /// <remarks>
         /// Vanilla selects only by priority and plans nothing more until the planned examination is finished.
@@ -119,13 +121,29 @@ namespace ModAdvancedGameChanges.Helpers
             if (hospitalization.m_state.m_dead
                 || (doctor == null)
                 || (behaviorPatient.GetControlMode() != PatientControlMode.AI)
-                || (medicalCondition.m_diagnosedMedicalCondition.Entry != null)
                 || (!HospitalizedPatientExaminationHelper.IsAllowedPlace(hospitalization))
                 || NurseAdmissionHelper.IsLeaving(behaviorPatient)
                 || NurseAdmissionHelper.IsNeeded(hospitalization)
                 || (!HospitalizedPatientDiagnosisHelper.CanBeVisited(hospitalization))
-                || procedureComponent.IsBusy()
-                || HospitalizedPatientExaminationHelper.HasPossiblePlannedExamination(hospitalization, doctor))
+                || procedureComponent.IsBusy())
+            {
+                return;
+            }
+
+            bool isDiagnosed = medicalCondition.m_diagnosedMedicalCondition.Entry != null;
+
+            if (isDiagnosed)
+            {
+                if (!HospitalizedPatientExaminationHelper.IsExaminedBeforeRelease(hospitalization))
+                {
+                    return;
+                }
+
+                // the rest from the time before the diagnosis, which would be done without any use
+                HospitalizedPatientTreatmentHelper.CancelExaminationsOfTreatedPatient(hospitalization);
+            }
+
+            if (HospitalizedPatientExaminationHelper.HasPossiblePlannedExamination(hospitalization, doctor))
             {
                 return;
             }
@@ -141,14 +159,16 @@ namespace ModAdvancedGameChanges.Helpers
 
             HospitalizedPatientExaminationHelper.m_lastChecks[patient.GetEntityID()] = check;
 
-            GameDBExamination examination = HospitalizedPatientExaminationHelper.FindNextExamination(hospitalization, doctor);
+            GameDBExamination examination = isDiagnosed
+                ? HospitalizedPatientExaminationHelper.FindExaminationOfHiddenSymptom(hospitalization, doctor)
+                : HospitalizedPatientExaminationHelper.FindNextExamination(hospitalization, doctor);
 
             if (examination == null)
             {
                 return;
             }
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, planned examination at the bed {examination.DatabaseID}, possible diagnoses {medicalCondition.m_possibleDiagnoses.Count}, waiting examinations '{string.Join(", ", queue.m_plannedExaminationStates.Select(p => p.m_examination.Entry.DatabaseID.ToString()).ToArray())}'");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, planned examination at the bed {examination.DatabaseID}{(isDiagnosed ? " before release (hidden symptoms)" : string.Empty)}, possible diagnoses {medicalCondition.m_possibleDiagnoses.Count}, waiting examinations '{string.Join(", ", queue.m_plannedExaminationStates.Select(p => p.m_examination.Entry.DatabaseID.ToString()).ToArray())}'");
 
             procedureComponent.PlanExamination(examination);
         }
@@ -188,6 +208,109 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             return examinations.FirstOrDefault(e => HospitalizedPatientExaminationHelper.HasOtherDoctor(hospitalization, e));
+        }
+
+        /// <summary>
+        /// Checks whether hidden symptoms of the patient are examined before release: treated patient in observation room controlled by the hospital.
+        /// Nobody is released from trauma center, the patient after surgery goes from observation to ward.
+        /// </summary>
+        private static bool IsExaminedBeforeRelease(HospitalizationComponent hospitalization)
+        {
+            BehaviorPatient patient = hospitalization.m_entity.GetComponent<BehaviorPatient>();
+
+            return (hospitalization.GetHospitalizationTreatment() == Database.Instance.GetEntry<GameDBTreatment>(Treatments.Vanilla.HospitalizationObservation))
+                && (patient.GetControlMode() == PatientControlMode.AI)
+                && patient.HasBeenTreated()
+                && (!hospitalization.m_entity.GetComponent<ProcedureComponent>().DidPatientHaveSurgery());
+        }
+
+        /// <summary>
+        /// Checks whether the examination of the treated patient should be done before release: it can uncover a hidden symptom of the diagnosis,
+        /// it was not done yet and the assigned doctor (or another one who can be assigned) can do it at the bed.
+        /// </summary>
+        /// <remarks>
+        /// Symptoms are selected similarly to vanilla <see cref="ProcedureComponent.PlanPreemptiveExaminationsForMedicalCondition"/>: nothing is examined when
+        /// the patient has no such hidden symptom, and less serious symptoms are skipped by the certainty of diagnosis set for the department.
+        /// Symptoms without treatment in the diagnosis are skipped too, because nothing would be done with them.
+        /// </remarks>
+        public static bool IsForHiddenSymptom(HospitalizationComponent hospitalization, GameDBExamination examination)
+        {
+            Entity patient = hospitalization.m_entity;
+            BehaviorPatient behaviorPatient = patient.GetComponent<BehaviorPatient>();
+            MedicalCondition medicalCondition = behaviorPatient.m_state.m_medicalCondition;
+            GameDBMedicalCondition diagnosis = medicalCondition.m_diagnosedMedicalCondition.Entry;
+            Entity doctor = behaviorPatient.m_state.m_doctor.GetEntity();
+
+            if ((diagnosis?.Symptoms == null)
+                || (doctor == null)
+                || (!HospitalizedPatientExaminationHelper.IsExaminedBeforeRelease(hospitalization))
+                || patient.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.HasFinishedExamination(examination)
+                || (examination.PatientNeedsToBeAbleToTalk && medicalCondition.HasCanNotTalkSymptom()))
+            {
+                return false;
+            }
+
+            int certainty = behaviorPatient.GetDepartment().m_departmentPersistentData.m_thresholdOfCertainty;
+
+            List<GameDBSymptom> symptoms = diagnosis.Symptoms
+                .Select(r => r.GameDBSymptomRef.Entry)
+                .Where(s => (s?.Examinations != null)
+                    && HospitalizedPatientExaminationHelper.IsSeriousEnough(s, certainty)
+                    && HospitalizedPatientExaminationHelper.HasTreatment(s, diagnosis)
+                    && (!medicalCondition.HasVisibleSymptom(s)))
+                .ToList();
+
+            return medicalCondition.m_symptoms.Any(s => s.m_hidden && s.m_spawned && symptoms.Contains(s.m_symptom.Entry))
+                && symptoms.Any(s => s.Examinations.Any(e => e.Entry == examination))
+                && HospitalizedPatientExaminationHelper.IsBedExamination(
+                    examination, patient, MapScriptInterface.Instance.GetRoomAt(patient.GetComponent<WalkComponent>()))
+                && (HospitalizedPatientExaminationHelper.CanExamine(doctor, examination)
+                    || HospitalizedPatientExaminationHelper.HasOtherDoctor(hospitalization, examination));
+        }
+
+        private static bool HasTreatment(GameDBSymptom symptom, GameDBMedicalCondition diagnosis)
+        {
+            return (symptom.Treatments != null)
+                && (diagnosis.Treatments != null)
+                && symptom.Treatments.Any(t => (t.Entry != null) && diagnosis.Treatments.Any(d => d.Entry == t.Entry));
+        }
+
+        private static bool IsSeriousEnough(GameDBSymptom symptom, int certainty)
+        {
+            SymptomHazard hazard = (symptom.Hazard > symptom.DiscomfortLevel) ? symptom.Hazard : symptom.DiscomfortLevel;
+
+            return (hazard == SymptomHazard.High)
+                || ((certainty > 33) && (hazard >= SymptomHazard.Medium))
+                || (certainty > 66);
+        }
+
+        private static bool CanExamine(Entity doctor, GameDBExamination examination)
+        {
+            return OnCallRoomHelper.IsDoctorInOnCallRoom(doctor.GetComponent<EmployeeComponent>())
+                && HospitalizedPatientTreatmentHelper.IsQualified(doctor, examination.Procedure);
+        }
+
+        /// <summary>
+        /// Finds the examination of hidden symptoms with the highest priority, the ones of the assigned doctor go first.
+        /// </summary>
+        private static GameDBExamination FindExaminationOfHiddenSymptom(HospitalizationComponent hospitalization, Entity doctor)
+        {
+            ProcedureQueue queue = hospitalization.m_entity.GetComponent<ProcedureComponent>().m_state.m_procedureQueue;
+            GameDBMedicalCondition diagnosis = hospitalization.m_entity.GetComponent<BehaviorPatient>().m_state.m_medicalCondition.m_diagnosedMedicalCondition.Entry;
+
+            if ((diagnosis.Examinations == null)
+                // only useful examinations are left, this one waits for another doctor
+                || (queue.m_plannedExaminationStates.Count > 0))
+            {
+                return null;
+            }
+
+            return diagnosis.Examinations
+                .Select(e => e.Entry)
+                .Where(e => (e != null) && HospitalizedPatientExaminationHelper.IsForHiddenSymptom(hospitalization, e))
+                .OrderByDescending(e => HospitalizedPatientExaminationHelper.CanExamine(doctor, e))
+                .ThenByDescending(e => e.Procedure.Priority)
+                .FirstOrDefault();
         }
 
         private static bool HasOtherDoctor(HospitalizationComponent hospitalization, GameDBExamination examination)

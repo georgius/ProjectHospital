@@ -349,7 +349,8 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Cancels planned examinations of the treated patient. Nobody does them for now and the patient would never be released.
+        /// Cancels planned examinations of the treated patient, otherwise the patient would never be released.
+        /// Only the ones which can uncover hidden symptoms at the bed stay, see <see cref="HospitalizedPatientExaminationHelper.IsForHiddenSymptom"/>.
         /// </summary>
         public static void CancelExaminationsOfTreatedPatient(HospitalizationComponent hospitalization)
         {
@@ -367,9 +368,18 @@ namespace ModAdvancedGameChanges.Helpers
                 return;
             }
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, already treated, cancelled examinations '{string.Join(", ", planned.Select(p => p.m_examination.Entry.DatabaseID.ToString()).ToArray())}'");
+            List<PlannedExaminationState> cancelled = planned
+                .Where(p => !HospitalizedPatientExaminationHelper.IsForHiddenSymptom(hospitalization, p.m_examination.Entry))
+                .ToList();
 
-            planned.Clear();
+            if (cancelled.Count == 0)
+            {
+                return;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, already treated, cancelled examinations '{string.Join(", ", cancelled.Select(p => p.m_examination.Entry.DatabaseID.ToString()).ToArray())}'");
+
+            planned.RemoveAll(p => cancelled.Contains(p));
         }
 
         /// <summary>

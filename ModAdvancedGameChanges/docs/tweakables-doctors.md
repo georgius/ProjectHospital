@@ -67,6 +67,14 @@ Examinations with equipment (e.g. temperature, blood pressure, CRP, audiometry, 
 
 When the assigned doctor has no skill for any of the planned examinations at the bed, another available doctor of the department who has it is assigned (not when the doctor was selected by the player). The doctor does not change while he/she has a planned treatment to do. When there is nobody, the examination waits.
 
+**Hidden symptoms before release.** A treated patient in the observation room (main symptom is treated, no known symptom has high priority) who still has hidden symptoms which can be treated is examined before the release:
+- only examinations which can uncover an unknown symptom of the patient's diagnosis and can be done at the bed, each of them once. Laboratories, radiology and special rooms are never used,
+- symptoms without treatment in the patient's diagnosis are skipped (e.g. confusion of a patient with lupus), because nothing would be done with them,
+- less serious symptoms are skipped by the certainty of diagnosis set for the department, as in the vanilla game: with high certainty all symptoms are examined, with medium certainty only the ones with medium or high hazard or discomfort, with low certainty only the high ones,
+- found symptoms are treated before the release, see [Treatment of hospitalized patient](#treatment-of-hospitalized-patient). The examinations end as soon as the patient has no such hidden symptom,
+- it is done during the time before the [release](#release-of-hospitalized-patient) check, the release waits for it when it takes longer,
+- not for patients controlled by the player and patients after surgery.
+
 For now only in the observation room and trauma center. Samples for laboratories are not taken yet, these and other examinations stay planned and wait.
 
 ### Treatment of hospitalized patient
@@ -81,7 +89,7 @@ When the assigned doctor has no skill for any of the planned treatments, another
 
 Most examinations of hospitalized patients are [not done for now](#examination-of-hospitalized-patient), therefore for patients controlled by the hospital:
 - treatments of a diagnosed patient are planned (during the visit) and done also when examinations are planned (vanilla waits for them),
-- when the main symptom is treated and no known symptom has high priority, the remaining planned examinations are cancelled. Otherwise the patient would never be released.
+- when the main symptom is treated and no known symptom has high priority, the remaining planned examinations are cancelled, except the ones of [hidden symptoms](#examination-of-hospitalized-patient). Otherwise the patient would never be released.
 
 **Before release.** A diagnosed patient controlled by the hospital is not released until the doctor comes, plans and does treatments of the other known symptoms (vanilla releases the patient from observation as soon as the main symptom is treated). It applies to prescriptions, recommendations and treatments at the bed which a doctor in *On-call room* can do and which belong to the diagnosis. One treatment is planned for each untreated symptom.
 The patient is then released by the doctor, see [Release of hospitalized patient](#release-of-hospitalized-patient). The released patient with prescribed drugs goes to the [pharmacy](pharmacy-behavior.md#patients).
