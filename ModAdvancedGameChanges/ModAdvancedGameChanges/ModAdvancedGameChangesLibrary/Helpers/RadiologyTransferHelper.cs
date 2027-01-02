@@ -90,7 +90,13 @@ namespace ModAdvancedGameChanges.Helpers
 
             string status = Localizations.Mod.Scripts.RadiologyTransfer.AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_MOVING_PATIENT;
 
-            if ((stretcherComponent.m_state.m_stretcherState == StretcherComponentState.MovingCharacterWalkingToStretcher)
+            if (HospitalizedPatientRadiologyHelper.IsReturning(stretcherComponent.m_entity))
+            {
+                status = (stretcherComponent.m_state.m_stretcherState == StretcherComponentState.MovingCharacterWalkingToStretcher)
+                    ? Localizations.Mod.Scripts.RadiologyTransfer.AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_GOING_PATIENT
+                    : Localizations.Mod.Scripts.RadiologyTransfer.AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_BACK_TO_BED;
+            }
+            else if ((stretcherComponent.m_state.m_stretcherState == StretcherComponentState.MovingCharacterWalkingToStretcher)
                 || (stretcherComponent.m_state.m_stretcherState == StretcherComponentState.MovingCharacterBringingStretcher))
             {
                 status = (stretcherComponent.m_state.m_vehicle == Vehicle.WHEELCHAIR)
@@ -153,7 +159,13 @@ namespace ModAdvancedGameChanges.Helpers
 
         private static TileObject GetPushedVehicle(Behavior behavior)
         {
-            TileObject vehicle = RadiologyTransferHelper.GetTransport(behavior)?.m_state.m_stretcherMovingCharacterSide.GetEntity();
+            if (!(behavior is BehaviorLabSpecialist))
+            {
+                return null;
+            }
+
+            TileObject vehicle = RadiologyTransferHelper.GetTransport(behavior)?.m_state.m_stretcherMovingCharacterSide.GetEntity()
+                ?? VehicleReturnHelper.GetScript(behavior.m_entity)?.GetEmployeeSide();
 
             return ((vehicle != null) && vehicle.IsAttachedToCharacter()) ? vehicle : null;
         }

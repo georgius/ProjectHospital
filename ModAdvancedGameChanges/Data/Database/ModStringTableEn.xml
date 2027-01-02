@@ -570,6 +570,22 @@
 				<Text>Transporting patient to radiology - {1}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_GOING_PATIENT</LocID>
+				<Text>Going for patient - {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_BACK_TO_BED</LocID>
+				<Text>Transporting patient back to bed - {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_RETURNING_WHEELCHAIR</LocID>
+				<Text>Returning a wheelchair</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_RETURNING_STRETCHER</LocID>
+				<Text>Returning a stretcher</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_DOCTOR_DIAGNOSIS_GOING_PATIENT</LocID>
 				<Text>Going to visit patient - {1}</Text>
 			</GameDBLocalizedString>

@@ -115,6 +115,7 @@
     <Compile Include="Helpers\HospitalizedPatientRadiologyHelper.cs" />
     <Compile Include="Helpers\WaitingRoomParkingHelper.cs" />
     <Compile Include="Helpers\RadiologyTransferHelper.cs" />
+    <Compile Include="Helpers\VehicleReturnHelper.cs" />
     <Compile Include="Helpers\RadiologyTransferRoleHelper.cs" />
     <Compile Include="Helpers\NurseAdmissionHelper.cs" />
     <Compile Include="Helpers\MealTrayHelper.cs" />
@@ -194,6 +195,7 @@
     <Compile Include="Lopital\ProcedureScriptNurseAdmission.cs" />
     <Compile Include="Lopital\ProcedureScriptTreatmentReceiptPatch.cs" />
     <Compile Include="Lopital\ProcedureScriptNurseFoodDelivery.cs" />
+    <Compile Include="Lopital\ProcedureScriptVehicleReturn.cs" />
     <Compile Include="Lopital\ProcedureScriptReceptionRegistration.cs" />
     <Compile Include="Lopital\ProcedureScriptRadiologyReport.cs" />
     <Compile Include="Lopital\ProcedureScriptReport.cs" />

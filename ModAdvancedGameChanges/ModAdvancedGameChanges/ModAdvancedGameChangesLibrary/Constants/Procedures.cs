@@ -31,6 +31,8 @@
             public const string TraumaStabilization = "AGC_TRAUMA_STABILIZATION";
 
             public const string TraineeConsultation = "AGC_TRAINEE_CONSULTATION";
+
+            public const string VehicleReturn = "AGC_VEHICLE_RETURN";
         }
 
         public static class Vanilla

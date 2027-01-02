@@ -12,7 +12,7 @@ namespace ModAdvancedGameChanges.Helpers
     /// </summary>
     /// <remarks>
     /// The patient is in <see cref="HospitalizationState.BeingTransportedToExamination"/> during the transport and also in the waiting room. All needed data are saved by the game.
-    /// For now only planned X-ray of patients in observation room, the examination itself and the return to bed are not finished.
+    /// For now only planned X-ray of patients in observation room, the examination itself is not finished. Patient without a planned examination returns to bed.
     /// </remarks>
     public static class HospitalizedPatientRadiologyHelper
     {
@@ -82,9 +82,7 @@ namespace ModAdvancedGameChanges.Helpers
             Department radiology = waitingRooms[0].m_roomPersistentData.m_department.GetEntity();
             Department[] departments = HospitalizedPatientRadiologyHelper.GetNurseDepartments(behaviorPatient);
 
-            PatientOrderHelper.Add(patient, PatientWork.ExaminationTransport,
-                e => RadiologyTransferHelper.IsAvailable(e, radiology)
-                    || (departments.Any(d => NurseAdmissionHelper.IsFromDepartment(e, d)) && NurseAdmissionHelper.IsAvailable(e, EmployeeRoles.Vanilla.PatientTransfers)));
+            PatientOrderHelper.Add(patient, PatientWork.ExaminationTransport, e => HospitalizedPatientRadiologyHelper.CanTransport(e, radiology, departments));
 
             // vanilla: wheelchair for mobile patients, stretcher for immobile ones and with code blue, high hazard, infection or after surgery
             Vehicle vehicle = MethodAccessHelper.CallMethod<Vehicle>(hospitalization, "GetTransportVehicle");
@@ -186,6 +184,146 @@ namespace ModAdvancedGameChanges.Helpers
                 && patient.GetComponent<StretcherComponent>().IsIdle()
                 && (vehicle != null)
                 && (vehicle.HasTag(Tags.Vanilla.WheelchairPatient) || vehicle.HasTag(Tags.Vanilla.StretcherPatient));
+        }
+
+        /// <summary>
+        /// Checks whether the patient is transported from the waiting room in radiology back to bed in the same wheelchair or stretcher.
+        /// </summary>
+        public static bool IsReturning(Entity patient)
+        {
+            StretcherComponentPersistentData state = patient.GetComponent<StretcherComponent>()?.m_state;
+
+            return (state != null)
+                && (state.m_movingCharacter.GetEntity() != null)
+                && (state.m_destinationBed.GetEntity() != null)
+                && (patient.GetComponent<HospitalizationComponent>()?.m_state.m_hospitalizationState == HospitalizationState.BeingTransportedFromExamination)
+                // in the last steps the patient already is in bed
+                && ((state.m_stretcherState == StretcherComponentState.CoveringPatient)
+                    || (state.m_stretcherState == StretcherComponentState.ReleasingMovingCharacter)
+                    || (patient.GetComponent<WalkComponent>().m_state.m_objectSittingOn.GetEntity() == state.m_stretcherPatientSide.GetEntity()));
+        }
+
+        /// <summary>
+        /// Starts the transport from the waiting room back to bed when no examination in radiology is planned anymore.
+        /// </summary>
+        /// <returns><c>true</c> when the transport started.</returns>
+        public static bool TryToReturn(HospitalizationComponent hospitalization)
+        {
+            Entity patient = hospitalization.m_entity;
+            BehaviorPatient behaviorPatient = patient.GetComponent<BehaviorPatient>();
+
+            if (hospitalization.m_state.m_dead
+                || (!HospitalizedPatientRadiologyHelper.IsWaiting(patient))
+                || HospitalizedPatientRadiologyHelper.GetPlanned(patient).Any()
+                || patient.GetComponent<ProcedureComponent>().IsBusy())
+            {
+                HospitalizedPatientRadiologyHelper.Cancel(patient);
+                return false;
+            }
+
+            TileObject bed = hospitalization.m_state.m_bed.GetEntity();
+            Department radiology = MapScriptInterface.Instance.GetRoomAt(patient.GetComponent<WalkComponent>())?.m_roomPersistentData.m_department.GetEntity();
+
+            if ((radiology == null) || (!RadiologyHelper.IsRadiologyDepartment(radiology)))
+            {
+                // the waiting room was removed
+                radiology = Hospital.Instance.m_departments.FirstOrDefault(d => RadiologyHelper.IsRadiologyDepartment(d));
+            }
+
+            if ((bed == null) || (radiology == null))
+            {
+                HospitalizedPatientRadiologyHelper.Cancel(patient);
+                HospitalizedPatientRadiologyHelper.LogWaiting(patient, "return, no bed or radiology");
+                return false;
+            }
+
+            Department[] departments = HospitalizedPatientRadiologyHelper.GetNurseDepartments(behaviorPatient);
+            TileObject vehicle = patient.GetComponent<WalkComponent>().m_state.m_objectSittingOn.GetEntity();
+
+            PatientOrderHelper.Add(patient, PatientWork.ExaminationTransport, e => HospitalizedPatientRadiologyHelper.CanTransport(e, radiology, departments));
+
+            Entity labSpecialist = RadiologyTransferHelper.FindLabSpecialist(patient, radiology, vehicle);
+            Entity employee = labSpecialist ?? HospitalizedPatientRadiologyHelper.FindNurse(patient, departments, vehicle);
+
+            if (employee == null)
+            {
+                HospitalizedPatientRadiologyHelper.LogWaiting(patient, "return, no free lab specialist or nurse");
+                return false;
+            }
+
+            if (!PatientOrderHelper.IsReady(patient, PatientWork.ExaminationTransport))
+            {
+                return false;
+            }
+
+            Vector2i bedTile = bed.GetDefaultStretcherTile();
+            Entity reservedBy = MapScriptInterface.Instance.GetTileReservedBy(bedTile, bed.GetFloorIndex());
+
+            if ((MapScriptInterface.Instance.GetCenterObjectAt(bedTile, bed.GetFloorIndex()) != null)
+                || ((reservedBy != null) && (reservedBy != patient)))
+            {
+                PatientOrderHelper.SetFailed(patient, PatientWork.ExaminationTransport);
+                HospitalizedPatientRadiologyHelper.LogWaiting(patient, "return, no free place at the bed");
+                return false;
+            }
+
+            StretcherComponent stretcherComponent = patient.GetComponent<StretcherComponent>();
+
+            // the patient stays in the same vehicle, vanilla does not search for another one then
+            stretcherComponent.m_state.m_movingCharacter = employee;
+            stretcherComponent.m_state.m_stretcherPatientSide = vehicle;
+
+            if (!stretcherComponent.SetDestination(
+                bed, LyingState.COVERED, StretcherUse.RETURN_STRETCHER, BedReservation.KEEP_BED_RESERVED, employee,
+                behaviorPatient.m_state.m_codeBlue ? MovementType.RUNNING : MovementType.WALKING,
+                vehicle.HasTag(Tags.Vanilla.WheelchairPatient) ? Vehicle.WHEELCHAIR : Vehicle.STRETCHER))
+            {
+                stretcherComponent.m_state.m_movingCharacter = null;
+                stretcherComponent.m_state.m_stretcherPatientSide = null;
+                stretcherComponent.m_state.m_destinationBed = null;
+                stretcherComponent.m_state.m_stretcherUse = StretcherUse.LEAVE_STRETCHER;
+                PatientOrderHelper.SetFailed(patient, PatientWork.ExaminationTransport);
+                HospitalizedPatientRadiologyHelper.LogWaiting(patient, "return, transport can not start");
+                return false;
+            }
+
+            MapScriptInterface.Instance.ReserveTile(bedTile, patient, bed.GetFloorIndex());
+
+            if (labSpecialist != null)
+            {
+                RadiologyTransferHelper.Reserve(labSpecialist, patient);
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, {PatientOrderHelper.Describe(patient)}, {employee.Name} ({employee.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity().GetDepartmentType().DatabaseID}) takes the patient back to bed {bedTile.m_x}, {bedTile.m_y}, floor {bed.GetFloorIndex()}, {stretcherComponent.m_state.m_vehicle}");
+
+            HospitalizedPatientRadiologyHelper.Cancel(patient);
+            hospitalization.SwitchState(HospitalizationState.BeingTransportedFromExamination);
+            return true;
+        }
+
+        /// <summary>
+        /// Called when the employee took the vehicle with the patient. Vanilla expects an empty vehicle and the patient in bed.
+        /// </summary>
+        /// <param name="originalPlace">Place from which the vehicle was taken for the patient, vanilla replaced it by the place in the waiting room.</param>
+        public static void GoToBed(StretcherComponent stretcherComponent, VehicleReturnHelper.Place originalPlace)
+        {
+            StretcherComponentPersistentData state = stretcherComponent.m_state;
+            TileObject bed = state.m_destinationBed.GetEntity();
+            TileObject patientSide = state.m_stretcherPatientSide.GetEntity();
+
+            VehicleReturnHelper.SetOriginalPlace(stretcherComponent, originalPlace);
+
+            // vanilla keeps the place reserved for the return of the vehicle
+            HospitalizedPatientRadiologyHelper.FreeVehicleTile(patientSide);
+            HospitalizedPatientRadiologyHelper.FreeVehicleTile(state.m_stretcherMovingCharacterSide.GetEntity());
+
+            if (patientSide.HasTag(Tags.Vanilla.WheelchairPatient))
+            {
+                patientSide.GetComponent<AnimatedObjectComponent>().ForceFrame(StretcherComponent.WHEELCHAIR_MOVING_PATIENT);
+            }
+
+            state.m_movingCharacter.GetEntity().GetComponent<WalkComponent>().SetDestination(bed.GetDefaultStretcherTile(), bed.GetFloorIndex(), state.m_movementType);
+            stretcherComponent.SwitchState(StretcherComponentState.MovingCharacterWalkingWithPatient);
         }
 
         /// <summary>
@@ -358,6 +496,40 @@ namespace ModAdvancedGameChanges.Helpers
             return patient.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_plannedExaminationStates
                 .Select(p => p.m_examination.Entry)
                 .Where(e => HospitalizedPatientRadiologyHelper.IsSupported(e));
+        }
+
+        private static bool CanTransport(Entity employee, Department radiology, Department[] departments)
+        {
+            return RadiologyTransferHelper.IsAvailable(employee, radiology)
+                || (departments.Any(d => NurseAdmissionHelper.IsFromDepartment(employee, d)) && NurseAdmissionHelper.IsAvailable(employee, EmployeeRoles.Vanilla.PatientTransfers));
+        }
+
+        /// <summary>
+        /// Finds a free nurse for the patient already sitting or lying in the vehicle, the closest one in the first department which has any.
+        /// </summary>
+        private static Entity FindNurse(Entity patient, Department[] departments, TileObject vehicle)
+        {
+            return departments
+                .Select(d => d.m_departmentPersistentData.m_nurses
+                    .Select(n => n.GetEntity())
+                    .Where(n => NurseAdmissionHelper.IsFromDepartment(n, d)
+                        && NurseAdmissionHelper.IsAvailable(n, EmployeeRoles.Vanilla.PatientTransfers)
+                        && (!PatientOrderHelper.IsNeededByOther(patient, n)))
+                    .Select(n => new { Nurse = n, Distance = WorkstationHelper.GetDistance(n, vehicle) })
+                    // negative distance = not accessible
+                    .Where(n => n.Distance >= 0f)
+                    .OrderBy(n => n.Distance)
+                    .Select(n => n.Nurse)
+                    .FirstOrDefault())
+                .FirstOrDefault(n => n != null);
+        }
+
+        private static void FreeVehicleTile(TileObject vehicle)
+        {
+            if (MapScriptInterface.Instance.GetTileReservedBy(vehicle.m_state.m_position, vehicle.GetFloorIndex()) == vehicle)
+            {
+                MapScriptInterface.Instance.FreeTile(vehicle.m_state.m_position, vehicle.GetFloorIndex());
+            }
         }
 
         private static Department[] GetNurseDepartments(BehaviorPatient patient)

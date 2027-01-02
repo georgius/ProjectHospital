@@ -437,6 +437,7 @@ namespace ModAdvancedGameChanges.Lopital
                     // and their reports are done in other room and have to be finished, pharmacist returns to the customer after needs
                     if ((!RadiologyExaminationHelper.IsExaminationRunning(__instance))
                         && (ReportHelper.GetReport(__instance.m_entity) == null)
+                        && (VehicleReturnHelper.GetScript(__instance.m_entity) == null)
                         && (!PharmacyHelper.IsFulfillingNeedsBetweenDrugs(__instance.m_entity)))
                     {
                         __instance.UpdeteSafetyReleaseCheck();

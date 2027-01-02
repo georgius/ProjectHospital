@@ -110,7 +110,7 @@ namespace ModAdvancedGameChanges.Lopital
             return true;
         }
 
-        // vanilla: the examination starts right after the transport, here the patient waits in the waiting room
+        // vanilla: the examination starts right after the transport, here the patient waits in the waiting room or returns when nothing is planned
         [HarmonyPrefix]
         [HarmonyPatch(typeof(HospitalizationComponent), nameof(HospitalizationComponent.UpdateStateBeingTransportedToExamination))]
         public static bool UpdateStateBeingTransportedToExaminationPrefix(HospitalizationComponent __instance)
@@ -118,6 +118,7 @@ namespace ModAdvancedGameChanges.Lopital
             if (ViewSettingsPatch.m_enabled && HospitalizedPatientRadiologyHelper.IsWaiting(__instance.m_entity))
             {
                 __instance.m_state.m_procedureReservationStatus = ProcedureReservationStatus.NONE;
+                HospitalizedPatientRadiologyHelper.TryToReturn(__instance);
                 return false;
             }
 

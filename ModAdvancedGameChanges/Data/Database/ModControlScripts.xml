@@ -54,6 +54,11 @@
 		<StaffSelectionRules>IGNORE</StaffSelectionRules>
     </GameDBProcedure>
 
+	<GameDBProcedure ID="AGC_VEHICLE_RETURN">
+        <ProcedureScript>ProcedureScriptVehicleReturn</ProcedureScript>
+		<StaffSelectionRules>IGNORE</StaffSelectionRules>
+    </GameDBProcedure>
+
 	<GameDBProcedure ID="AGC_TRAINEE_EXAM">
         <ProcedureScript>ProcedureScriptTraineeExam</ProcedureScript>
 		<StaffSelectionRules>IGNORE</StaffSelectionRules>

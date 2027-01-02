@@ -141,11 +141,12 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Checks whether it is time of a meal and the hospitalized patient did not get it yet.
+        /// Checks whether it is time of a meal and the hospitalized patient did not get it yet. Patient outside of the room (radiology) gets it after the return.
         /// </summary>
         public static bool IsHungry(HospitalizationComponent hospitalization)
         {
             return (!hospitalization.m_state.m_lunchReady)
+                && (!hospitalization.m_state.m_oustideRoom)
                 && NurseFoodDeliveryHelper.IsMealTime()
                 && NurseFoodDeliveryHelper.CanGetFood(hospitalization);
         }

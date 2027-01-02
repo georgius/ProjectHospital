@@ -58,7 +58,8 @@ namespace ModAdvancedGameChanges.Lopital
         [HarmonyPatch(typeof(StretcherComponent), nameof(StretcherComponent.Update))]
         public static void UpdatePostfix(StretcherComponent __instance)
         {
-            if (ViewSettingsPatch.m_enabled && HospitalizedPatientRadiologyHelper.IsOnTheWay(__instance.m_entity))
+            if (ViewSettingsPatch.m_enabled
+                && (HospitalizedPatientRadiologyHelper.IsOnTheWay(__instance.m_entity) || HospitalizedPatientRadiologyHelper.IsReturning(__instance.m_entity)))
             {
                 HospitalizedPatientRadiologyHelper.LogTransport(__instance);
             }
@@ -107,6 +108,59 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             return false;
+        }
+
+        // way back to bed: the employee takes the vehicle with the patient, vanilla would bring it to the patient as an empty one
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(StretcherComponent), nameof(StretcherComponent.UpdateStateMovingCharacterWalkingToStretcher))]
+        public static bool UpdateStateMovingCharacterWalkingToStretcherPrefix(StretcherComponent __instance, out VehicleReturnHelper.Place __state)
+        {
+            __state = VehicleReturnHelper.GetOriginalPlace(__instance);
+
+            // allow original method to run
+            return true;
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(StretcherComponent), nameof(StretcherComponent.UpdateStateMovingCharacterWalkingToStretcher))]
+        public static void UpdateStateMovingCharacterWalkingToStretcherPostfix(StretcherComponent __instance, VehicleReturnHelper.Place __state)
+        {
+            if (ViewSettingsPatch.m_enabled
+                && (__instance.m_state.m_stretcherState == StretcherComponentState.MovingCharacterBringingStretcher)
+                && HospitalizedPatientRadiologyHelper.IsReturning(__instance.m_entity))
+            {
+                HospitalizedPatientRadiologyHelper.GoToBed(__instance, __state);
+            }
+        }
+
+        // vanilla: only nurses and paramedics return the vehicle, it would stay attached to the lab specialist
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(StretcherComponent), nameof(StretcherComponent.ReleaseMovingCharacter))]
+        public static bool ReleaseMovingCharacterPrefix(StretcherComponent __instance, out object[] __state)
+        {
+            Entity employee = __instance.m_state.m_movingCharacter.GetEntity();
+
+            __state = (ViewSettingsPatch.m_enabled
+                    && (__instance.m_state.m_stretcherUse == StretcherUse.RETURN_STRETCHER)
+                    && (employee?.GetComponent<BehaviorLabSpecialist>() != null)
+                    && (__instance.m_state.m_stretcherPatientSide.GetEntity() != null))
+                ? new object[] { employee, __instance.m_state.m_stretcherMovingCharacterSide.GetEntity(), __instance.m_state.m_stretcherPatientSide.GetEntity() }
+                : null;
+
+            // allow original method to run
+            return true;
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(StretcherComponent), nameof(StretcherComponent.ReleaseMovingCharacter))]
+        public static void ReleaseMovingCharacterPostfix(StretcherComponent __instance, object[] __state)
+        {
+            if (__state != null)
+            {
+                VehicleReturnHelper.Start((Entity)__state[0], (TileObject)__state[1], (TileObject)__state[2], VehicleReturnHelper.GetOriginalPlace(__instance));
+            }
         }
     }
 }
