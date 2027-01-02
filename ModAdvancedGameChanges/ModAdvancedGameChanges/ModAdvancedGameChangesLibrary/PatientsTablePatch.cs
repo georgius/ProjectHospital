@@ -13,7 +13,7 @@ namespace ModAdvancedGameChanges
             // list of bookmarked patients of all departments would contain the visitors twice
             __state = (___m_category == PatientsTableCategory.BOOKMARKED_ALL_DEPARTMENTS)
                 ? null
-                : (RadiologyVisitorsHelper.AddVisitors() ?? LaboratoryVisitorsHelper.AddVisitors());
+                : (RadiologyVisitorsHelper.AddVisitors(true) ?? LaboratoryVisitorsHelper.AddVisitors());
 
             return true;
         }

@@ -23,6 +23,12 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 __result = Animations.Vanilla.WalkPushCart;
             }
+
+            // the vehicle with the patient stays in the waiting room, the nurse is still in the state for its pushing
+            if (ViewSettingsPatch.m_enabled && (__result != animationID) && (animationID == Animations.Vanilla.Walk) && RadiologyQueueHelper.IsGoingToQueueMachine(__instance.m_entity))
+            {
+                __result = animationID;
+            }
         }
 
         [HarmonyPostfix]

@@ -11,7 +11,7 @@ namespace ModAdvancedGameChanges
         public static bool UpdatePatientsPrefix(out RadiologyVisitorsHelper.OriginalPatients __state)
         {
             // gauge of waiting patients
-            __state = RadiologyVisitorsHelper.AddVisitors();
+            __state = RadiologyVisitorsHelper.AddVisitors(false);
 
             return true;
         }

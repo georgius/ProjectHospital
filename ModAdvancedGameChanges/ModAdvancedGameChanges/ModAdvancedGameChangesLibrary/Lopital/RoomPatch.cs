@@ -3,8 +3,10 @@ using HarmonyLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
 using ModAdvancedGameChanges.Helpers;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace ModAdvancedGameChanges.Lopital
 {
@@ -33,8 +35,10 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             // check if character is on top of queue
-            if ((__instance.m_roomPersistentData.m_characterQueue.Count > 0) 
-                && (__instance.m_roomPersistentData.m_characterQueue[0] == character))
+            // hospitalized patients wait only for radiology, they do not block patients waiting for a doctor
+            if (__instance.m_roomPersistentData.m_characterQueue
+                .Select(c => c.GetEntity())
+                .FirstOrDefault(c => (c != null) && (!(c.GetComponent<HospitalizationComponent>()?.IsHospitalized() ?? false))) == character)
             {
                 __result = true;
                 return false;
@@ -93,56 +97,74 @@ namespace ModAdvancedGameChanges.Lopital
                     return -1;
                 }
 
-                if (patient1.m_state.m_codeBlue != patient2.m_state.m_codeBlue)
-                {
-                    return (patient1.m_state.m_codeBlue) ? -1 : 1;
-                }
-
-                // patients waiting for radiology report, results of lab tests or a bed in observation room can not be called by doctor (they would block the others),
-                // lab specialists take them for the next examination only after the others
-                bool waiting1 = patientsWaitingForReport.Contains(patient1.m_entity) || LabResultsHelper.IsWaiting(patient1) || ObservationHelper.IsWaitingForBed(patient1);
-                bool waiting2 = patientsWaitingForReport.Contains(patient2.m_entity) || LabResultsHelper.IsWaiting(patient2) || ObservationHelper.IsWaitingForBed(patient2);
-                if (waiting1 != waiting2)
-                {
-                    return waiting1 ? 1 : -1;
-                }
-
-                // unknown priority is the same as low priority
-                SymptomHazard priority1 = (patient1.m_state.m_priority == SymptomHazard.Unknown) ? SymptomHazard.Low : patient1.m_state.m_priority;
-                SymptomHazard priority2 = (patient2.m_state.m_priority == SymptomHazard.Unknown) ? SymptomHazard.Low : patient2.m_state.m_priority;
-
-                if (priority1 > priority2)
-                {
-                    return -1;
-                }
-
-                if (priority1 < priority2)
-                {
-                    return 1;
-                }
-
-                // patients closer to the end of their visit are first in their priority group
-                QueueProgress progress1 = RoomPatch.GetQueueProgress(patient1);
-                QueueProgress progress2 = RoomPatch.GetQueueProgress(patient2);
-                if (progress1 != progress2)
-                {
-                    return (progress1 > progress2) ? -1 : 1;
-                }
-
-                if (patient1.m_state.m_continuousWaitingTime > patient2.m_state.m_continuousWaitingTime)
-                {
-                    return -1;
-                }
-
-                if (patient1.m_state.m_continuousWaitingTime < patient2.m_state.m_continuousWaitingTime)
-                {
-                    return 1;
-                }
-
-                return 0;
+                return RoomPatch.CompareInQueue(patient1, patient2, patientsWaitingForReport);
             });
 
             return false;
+        }
+
+        /// <summary>
+        /// Negative when the first patient is before the second one. Hospitalized patients waiting for radiology use the same order as clinic patients.
+        /// </summary>
+        public static int CompareInQueue(BehaviorPatient patient1, BehaviorPatient patient2, HashSet<Entity> patientsWaitingForReport)
+        {
+            if (patient1.m_state.m_codeBlue != patient2.m_state.m_codeBlue)
+            {
+                return (patient1.m_state.m_codeBlue) ? -1 : 1;
+            }
+
+            bool hospitalized1 = patient1.GetComponent<HospitalizationComponent>().IsHospitalized();
+            bool hospitalized2 = patient2.GetComponent<HospitalizationComponent>().IsHospitalized();
+
+            // patients waiting for radiology report, results of lab tests or a bed in observation room can not be called by doctor (they would block the others),
+            // lab specialists take them for the next examination only after the others
+            bool waiting1 = (!hospitalized1)
+                && (patientsWaitingForReport.Contains(patient1.m_entity) || LabResultsHelper.IsWaiting(patient1) || ObservationHelper.IsWaitingForBed(patient1));
+            bool waiting2 = (!hospitalized2)
+                && (patientsWaitingForReport.Contains(patient2.m_entity) || LabResultsHelper.IsWaiting(patient2) || ObservationHelper.IsWaitingForBed(patient2));
+            if (waiting1 != waiting2)
+            {
+                return waiting1 ? 1 : -1;
+            }
+
+            int priority1 = RoomPatch.GetQueuePriority(patient1, hospitalized1);
+            int priority2 = RoomPatch.GetQueuePriority(patient2, hospitalized2);
+            if (priority1 != priority2)
+            {
+                return (priority1 > priority2) ? -1 : 1;
+            }
+
+            // patients closer to the end of their visit are first in their priority group
+            QueueProgress progress1 = RoomPatch.GetQueueProgress(patient1);
+            QueueProgress progress2 = RoomPatch.GetQueueProgress(patient2);
+            if (progress1 != progress2)
+            {
+                return (progress1 > progress2) ? -1 : 1;
+            }
+
+            return RoomPatch.GetQueueWaitingTime(patient2, hospitalized2).CompareTo(RoomPatch.GetQueueWaitingTime(patient1, hospitalized1));
+        }
+
+        /// <summary>
+        /// Gets values used for the order in queue, for the log.
+        /// </summary>
+        public static string DescribeInQueue(BehaviorPatient patient)
+        {
+            bool hospitalized = patient.GetComponent<HospitalizationComponent>().IsHospitalized();
+            float hours = DayTime.Instance.RealTimeSecondsToIngameTimeHours(RoomPatch.GetQueueWaitingTime(patient, hospitalized));
+
+            return $"{(hospitalized ? "hospitalized" : "clinic")}, {(patient.m_state.m_codeBlue ? "code blue" : ((SymptomHazard)RoomPatch.GetQueuePriority(patient, hospitalized)).ToString())}, {RoomPatch.GetQueueProgress(patient)}, {hours.ToString("0.00", CultureInfo.InvariantCulture)} h";
+        }
+
+        private static int GetQueuePriority(BehaviorPatient patient, bool hospitalized)
+        {
+            // unknown priority is the same as low priority
+            return hospitalized ? PatientOrderHelper.GetPriority(patient) : Math.Max((int)SymptomHazard.Low, (int)patient.m_state.m_priority);
+        }
+
+        private static float GetQueueWaitingTime(BehaviorPatient patient, bool hospitalized)
+        {
+            return hospitalized ? HospitalizedPatientRadiologyHelper.GetWaitingTime(patient.m_entity) : patient.m_state.m_continuousWaitingTime;
         }
 
         /// <summary>

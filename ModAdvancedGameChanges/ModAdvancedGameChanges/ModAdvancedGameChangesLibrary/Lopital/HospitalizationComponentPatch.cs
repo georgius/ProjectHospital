@@ -34,6 +34,7 @@ namespace ModAdvancedGameChanges.Lopital
                 HospitalizedPatientReleaseHelper.Update(__instance);
                 TraumaCenterHelper.Update(__instance);
                 ObservationHelper.UpdateStay(__instance, deltaTime);
+                RadiologyQueueHelper.Update(__instance, deltaTime);
                 CollapseIdentificationHelper.Update(__instance, deltaTime);
                 CollapseResuscitationHelper.Update(__instance, deltaTime);
                 CollapseTransportHelper.Update(__instance, deltaTime);

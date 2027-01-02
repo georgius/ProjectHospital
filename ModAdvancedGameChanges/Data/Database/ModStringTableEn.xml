@@ -570,6 +570,10 @@
 				<Text>Transporting patient to radiology - {1}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_REGISTERING</LocID>
+				<Text>Registering patient in the queue - {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_GOING_PATIENT</LocID>
 				<Text>Going for patient - {1}</Text>
 			</GameDBLocalizedString>

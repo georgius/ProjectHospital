@@ -8,7 +8,7 @@ using System.Linq;
 namespace ModAdvancedGameChanges.Helpers
 {
     /// <summary>
-    /// Shows clinic patients of other departments in patient lists of the radiology department they visit.
+    /// Shows clinic and hospitalized patients of other departments in patient lists of the radiology department they visit.
     /// The patients stay in their departments (payment, statistics, diagnosis), radiology only displays them: the list of patients
     /// is replaced only while the UI code runs, so nothing is counted twice and nothing is saved.
     /// </summary>
@@ -26,8 +26,9 @@ namespace ModAdvancedGameChanges.Helpers
         /// <summary>
         /// Adds visitors to the list of patients of the active department. Must be followed by <see cref="Restore"/>.
         /// </summary>
+        /// <param name="hospitalized">Adds also hospitalized patients. Gauges of occupied beds would count them, although their beds are in another department.</param>
         /// <returns>Original list or <c>null</c> when nothing was changed.</returns>
-        public static OriginalPatients AddVisitors()
+        public static OriginalPatients AddVisitors(bool hospitalized)
         {
             Department department = Hospital.Instance.GetActiveDepartment();
 
@@ -49,6 +50,7 @@ namespace ModAdvancedGameChanges.Helpers
                 BehaviorPatient patient = character.GetComponent<BehaviorPatient>();
 
                 if ((patient != null)
+                    && (hospitalized || (!patient.GetComponent<HospitalizationComponent>().IsHospitalized()))
                     && (RadiologyVisitorsHelper.GetVisitedDepartment(patient) == department)
                     && (!original.Patients.Contains(character)))
                 {
@@ -70,16 +72,23 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Gets the radiology department where the clinic patient is examined, waits for examination or goes to.
+        /// Gets the radiology department where the clinic or hospitalized patient is examined, waits for examination or goes to.
         /// </summary>
         private static Department GetVisitedDepartment(BehaviorPatient patient)
         {
             PatientState state = patient.m_state.m_patientState;
 
-            if ((state == PatientState.Leaving) || (state == PatientState.Left)
-                || patient.GetComponent<HospitalizationComponent>().IsHospitalized())
+            if ((state == PatientState.Leaving) || (state == PatientState.Left))
             {
                 return null;
+            }
+
+            if (patient.GetComponent<HospitalizationComponent>().IsHospitalized())
+            {
+                // also on the way to radiology, not on the way back to bed
+                return HospitalizedPatientRadiologyHelper.IsOnTheWay(patient.m_entity)
+                    ? RadiologyVisitorsHelper.GetRadiologyDepartment(HospitalizedPatientRadiologyHelper.GetDestinationRoom(patient.m_entity))
+                    : null;
             }
 
             if (!RadiologyExaminationHelper.IsExaminationRunning(patient)
@@ -126,6 +135,15 @@ namespace ModAdvancedGameChanges.Helpers
         {
             switch (patient.m_state.m_patientState)
             {
+                case PatientState.OverriddenByHospitalization:
+                    string[] planned = HospitalizedPatientRadiologyHelper.IsWaiting(patient.m_entity)
+                        ? HospitalizedPatientRadiologyHelper.GetPlannedStates(patient.m_entity)
+                            .Select(e => StringTable.GetInstance().GetLocalizedText(e.m_examination.Entry))
+                            .ToArray()
+                        : new string[0];
+
+                    return (planned.Length == 0) ? null : StringTable.GetInstance().GetLocalizedText(
+                        Localizations.Mod.AGC_PATIENT_STATE_WAITING_FOR_RADIOLOGY, string.Join(", ", planned));
                 case PatientState.BeingExamined:
                     if (RadiologyHelper.IsInRadiology(patient)
                         && RadiologyExaminationHelper.IsExaminationRunning(patient)

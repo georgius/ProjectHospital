@@ -46,6 +46,23 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Gets planned examinations in radiology, which hospitalized patients can have.
+        /// </summary>
+        public static IEnumerable<PlannedExaminationState> GetPlannedStates(Entity patient)
+        {
+            return patient.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_plannedExaminationStates
+                .Where(p => HospitalizedPatientRadiologyHelper.IsSupported(p.m_examination.Entry));
+        }
+
+        /// <summary>
+        /// Gets the time in real time seconds since the examination was planned, same as waiting time of clinic patients in waiting room.
+        /// </summary>
+        public static float GetWaitingTime(Entity patient)
+        {
+            return HospitalizedPatientRadiologyHelper.GetPlannedStates(patient).Select(p => p.m_waitTime).DefaultIfEmpty(0f).Max();
+        }
+
+        /// <summary>
         /// Starts the transport to the waiting room in radiology. Treatments and examinations at the bed go first, nothing in radiology is reserved.
         /// </summary>
         /// <returns><c>true</c> when the transport started.</returns>
@@ -171,6 +188,16 @@ namespace ModAdvancedGameChanges.Helpers
                 && (state.m_stretcherUse == StretcherUse.LEAVE_STRETCHER)
                 && (state.m_destinationBed == null)
                 && (patient.GetComponent<HospitalizationComponent>()?.m_state.m_hospitalizationState == HospitalizationState.BeingTransportedToExamination);
+        }
+
+        /// <summary>
+        /// Gets the waiting room in radiology to which the patient is transported or where he/she waits.
+        /// </summary>
+        public static Room GetDestinationRoom(Entity patient)
+        {
+            StretcherComponentPersistentData state = patient.GetComponent<StretcherComponent>().m_state;
+
+            return MapScriptInterface.Instance.GetRoomAt(state.m_destination.ToVector2i(false), state.m_destinationFloor);
         }
 
         /// <summary>
@@ -362,6 +389,9 @@ namespace ModAdvancedGameChanges.Helpers
             WaitingRoomParkingHelper.Release(patient, tile, state.m_destinationFloor, 2);
 
             employee.GetComponent<AnimModelComponent>().SetDirection(direction);
+
+            // not used yet by the employee, see RadiologyQueueHelper
+            patient.GetComponent<BehaviorPatient>().m_state.m_usedQueueMachine = false;
             return true;
         }
 
@@ -493,9 +523,7 @@ namespace ModAdvancedGameChanges.Helpers
 
         private static IEnumerable<GameDBExamination> GetPlanned(Entity patient)
         {
-            return patient.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_plannedExaminationStates
-                .Select(p => p.m_examination.Entry)
-                .Where(e => HospitalizedPatientRadiologyHelper.IsSupported(e));
+            return HospitalizedPatientRadiologyHelper.GetPlannedStates(patient).Select(p => p.m_examination.Entry);
         }
 
         private static bool CanTransport(Entity employee, Department radiology, Department[] departments)

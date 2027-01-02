@@ -102,7 +102,7 @@ namespace ModAdvancedGameChanges.Lopital
                 return true;
             }
 
-            if (__instance.m_state.m_timeInState > 1f)
+            if ((__instance.m_state.m_timeInState > 1f) && RadiologyQueueHelper.UpdateRegistration(__instance))
             {
                 HospitalizedPatientRadiologyHelper.FinishTransport(__instance);
             }
