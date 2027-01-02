@@ -129,6 +129,9 @@ namespace ModAdvancedGameChanges.Lopital
             }
         }
 
+        // patients already written to the log, not saved
+        private static readonly HashSet<uint> m_waitingForResults = new HashSet<uint>();
+
         // vanilla: the patient is released from observation when the main symptom is treated, other known symptoms are not treated
 
         [HarmonyPostfix]
@@ -139,6 +142,16 @@ namespace ModAdvancedGameChanges.Lopital
                 && (HospitalizedPatientReleaseHelper.IsReleasedByDoctor(__instance) || HospitalizedPatientDiagnosisHelper.IsWaitingForVisit(__instance)))
             {
                 // the doctor states the diagnosis or plans treatments first, treated patient is released by the doctor
+                __result = false;
+            }
+
+            if (ViewSettingsPatch.m_enabled && __result && LabResultsHelper.IsWaitingInBed(__instance.m_entity.GetComponent<BehaviorPatient>()))
+            {
+                if (HospitalizationComponentPatch.m_waitingForResults.Add(__instance.m_entity.GetEntityID()))
+                {
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, observation is over, waiting for results of lab tests");
+                }
+
                 __result = false;
             }
         }

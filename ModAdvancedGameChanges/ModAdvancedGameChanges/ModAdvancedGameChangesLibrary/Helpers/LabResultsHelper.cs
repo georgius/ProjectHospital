@@ -124,6 +124,17 @@ namespace ModAdvancedGameChanges.Helpers
             return LabResultsHelper.m_decisions.TryGetValue(patient.m_entity, out decision) && decision.Waiting;
         }
 
+        /// <summary>
+        /// Checks whether the hospitalized patient without diagnosis waits for results of lab tests. Such patient is not sent from observation room
+        /// to a clinic, vanilla ignores unfinished lab tests there. The maximum time in observation room is not changed.
+        /// </summary>
+        public static bool IsWaitingInBed(BehaviorPatient patient)
+        {
+            return (patient.m_state.m_medicalCondition.m_diagnosedMedicalCondition == null)
+                && patient.GetComponent<HospitalizationComponent>().IsHospitalized()
+                && LabResultsHelper.HasUnfinishedTest(patient);
+        }
+
         public static void Forget(BehaviorPatient patient)
         {
             LabResultsHelper.m_decisions.Remove(patient.m_entity);

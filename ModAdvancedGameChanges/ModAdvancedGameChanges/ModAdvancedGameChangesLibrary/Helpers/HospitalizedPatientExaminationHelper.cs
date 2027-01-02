@@ -12,7 +12,8 @@ namespace ModAdvancedGameChanges.Helpers
     /// vanilla looks for free doctors, but doctors in on-call rooms are never free for it (see <see cref="OnCallRoomHelper"/>).
     /// </summary>
     /// <remarks>
-    /// For now only in observation room and trauma center. Samples for laboratories are not taken yet.
+    /// For now only in observation room and trauma center. Samples for laboratories are taken at the bed too, the patient waits for results there
+    /// (see <see cref="LabResultsHelper.IsWaitingInBed"/>).
     /// </remarks>
     public static class HospitalizedPatientExaminationHelper
     {
@@ -108,7 +109,7 @@ namespace ModAdvancedGameChanges.Helpers
         /// <summary>
         /// Plans the next examination at the bed, when no planned one can be done there:
         /// for the patient without diagnosis any examination of possible diagnoses, for the treated patient before release only the ones which can uncover
-        /// hidden symptoms of the diagnosis (see <see cref="IsForHiddenSymptom"/>). Examinations which can not be done now (e.g. laboratories or radiology)
+        /// hidden symptoms of the diagnosis (see <see cref="IsForHiddenSymptom"/>). Examinations which can not be done now (e.g. radiology)
         /// of the patient without diagnosis stay planned and wait, they do not block examinations at the bed.
         /// </summary>
         /// <remarks>
@@ -179,7 +180,7 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Finds the examination of possible diagnoses with the highest priority, which the doctor can do at the bed.
+        /// Finds the examination of possible diagnoses with the highest priority, which the doctor can do at the bed (also samples for laboratories).
         /// When there is none, the one which another doctor of the department can do (he/she is assigned then, see <see cref="TryToStart"/>).
         /// </summary>
         private static GameDBExamination FindNextExamination(HospitalizationComponent hospitalization, Entity doctor)
@@ -195,8 +196,6 @@ namespace ModAdvancedGameChanges.Helpers
             List<GameDBExamination> examinations = procedureComponent.m_examinationAvailability.m_keys
                 // it eliminates wrong diagnoses without finding symptoms, so it stays the last choice as in vanilla
                 .Where(e => (e != differentialDiagnosis)
-                    // samples are taken only when they are already planned (player, clinic)
-                    && (e.LabTestingExaminationRef == null)
                     && (procedureComponent.m_examinationAvailability[e] != ProcedureSceneAvailability.PATIENT_CAN_NOT_TALK)
                     && (!queue.HasFinishedExamination(e))
                     && (!queue.HasPlannedExamination(e))
