@@ -32,6 +32,32 @@ namespace ModAdvancedGameChanges
             return RadiologyOnCallRoomHelper.SkipRadiologyOnCallRoomInSingleEmployeeCheck(instructions, "LogisticsWorkspacePanelController.CheckWorkspaceRules");
         }
 
+        /// <summary>
+        /// Hospitalization of radiology is always locked, vanilla refuses employees in its nurses station.
+        /// </summary>
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(LogisticsWorkspacePanelController), nameof(LogisticsWorkspacePanelController.CheckWorkspaceRules))]
+        public static void CheckWorkspaceRulesPrefix(Room room, out bool __state)
+        {
+            __state = RadiologyNursesStationHelper.IsRadiologyNursesStation(room)
+                && room.m_roomPersistentData.m_department.GetEntity().m_departmentPersistentData.m_hospitalizationLocked;
+
+            if (__state)
+            {
+                room.m_roomPersistentData.m_department.GetEntity().m_departmentPersistentData.m_hospitalizationLocked = false;
+            }
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(LogisticsWorkspacePanelController), nameof(LogisticsWorkspacePanelController.CheckWorkspaceRules))]
+        public static void CheckWorkspaceRulesPostfix(Room room, bool __state)
+        {
+            if (__state)
+            {
+                room.m_roomPersistentData.m_department.GetEntity().m_departmentPersistentData.m_hospitalizationLocked = true;
+            }
+        }
+
         [HarmonyPrefix]
         [HarmonyPatch(typeof(LogisticsWorkspacePanelController), nameof(LogisticsWorkspacePanelController.Init))]
         public static bool InitPrefix(ref DisplayedCharacterType characterType, TileObject tileObject)
