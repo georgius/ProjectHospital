@@ -121,6 +121,11 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 __instance.m_state.m_procedureReservationStatus = ProcedureReservationStatus.NONE;
 
+                if (CollapseOutsideBedHelper.TryToCollapse(__instance))
+                {
+                    return false;
+                }
+
                 if (!HospitalizedPatientRadiologyHelper.TryToReturn(__instance))
                 {
                     HospitalizedPatientRadiologyCallHelper.TryToCall(__instance);
@@ -318,6 +323,15 @@ namespace ModAdvancedGameChanges.Lopital
         [HarmonyPatch(typeof(HospitalizationComponent), "UpdateStateCollapsingInBed")]
         public static bool UpdateStateCollapsingInBedPrefix(HospitalizationComponent __instance)
         {
+            if (ViewSettingsPatch.m_enabled
+                && CollapseOutsideBedHelper.IsOutsideBed(__instance)
+                && (__instance.m_entity.GetComponent<BehaviorPatient>().m_state.m_collapseProcedure == null)
+                && (!__instance.m_entity.GetComponent<BehaviorPatient>().m_state.m_deathTriggered))
+            {
+                CollapseOutsideBedHelper.Recover(__instance);
+                return false;
+            }
+
             // vanilla returns the patient to the state in bed when no procedure is running
             return (!ViewSettingsPatch.m_enabled) || (!CollapseHelper.IsCollapsedWithoutHelp(__instance));
         }

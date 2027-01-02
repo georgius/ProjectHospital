@@ -438,6 +438,7 @@ namespace ModAdvancedGameChanges.Lopital
                     if ((!RadiologyExaminationHelper.IsExaminationRunning(__instance))
                         && (ReportHelper.GetReport(__instance.m_entity) == null)
                         && (VehicleReturnHelper.GetScript(__instance.m_entity) == null)
+                        && (!CollapseIdentificationHelper.IsHelping(__instance.m_entity))
                         && (!PharmacyHelper.IsFulfillingNeedsBetweenDrugs(__instance.m_entity)))
                     {
                         __instance.UpdeteSafetyReleaseCheck();

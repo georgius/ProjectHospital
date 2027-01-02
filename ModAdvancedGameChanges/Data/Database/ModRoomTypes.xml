@@ -156,6 +156,7 @@
 	<!-- radiology on-call room: copy of vanilla ROOM_TYPE_ON_CALL_ROOM, but its workspaces are for lab specialists
 	     (tag lab_specialist_workspace instead of doctor_workspace and hospitalization_workspace);
 	     unlike other radiology rooms, more lab specialists work here in one shift (see RadiologyOnCallRoomHelper);
+	     a stretcher is optional, for collapsed patients (see CollapseTransportHelper);
 	     icon: stat lab microscope (804, locked or invalid 805; floor icon TextureID 387) instead of the doctor of vanilla on-call room -->
 	<GameDBRoomType ID="AGC_ROOM_TYPE_RADIOLOGY_ON_CALL_ROOM">
 		<AbbreviationLocID>AGC_ROOM_TYPE_RADIOLOGY_ON_CALL_ROOM_DESCRIPTION</AbbreviationLocID>
@@ -168,6 +169,7 @@
 			<GameDBRequiredEquipment>    <Tag>ui_print</Tag>                <MinCount>1</MinCount>    </GameDBRequiredEquipment>
 			<GameDBRequiredEquipment>    <Tag>ui_office_desk</Tag>          <MinCount>0</MinCount>    </GameDBRequiredEquipment>
 			<GameDBRequiredEquipment>    <Tag>ui_chair_office</Tag>         <MinCount>0</MinCount>    </GameDBRequiredEquipment>
+			<GameDBRequiredEquipment>    <Tag>ui_stretcher</Tag>            <MinCount>0</MinCount>    </GameDBRequiredEquipment>
 		</RequiredEquipment>
 
 		<LockedByDefault>false</LockedByDefault>
@@ -224,6 +226,37 @@
 			<Tag>lab_specialist_workspace</Tag>
 		</Tags>
 	</GameDBRoomType>
+
+    <!-- copy of vanilla ROOM_TYPE_WAITING (Database/RoomTypes.xml), replaces the built-in room type of all departments; changes are marked AGC -->
+    <GameDBRoomType ID="ROOM_TYPE_WAITING">
+        <AbbreviationLocID>ROOM_TYPE_WAITING_DESCRIPTION</AbbreviationLocID>
+        <TextureID>385</TextureID>
+        <IconIndex>802</IconIndex>
+        <AccessRights>PATIENT</AccessRights>
+        <FullRoomSoundEvent>SFX_WAITING_ROOM_FULL</FullRoomSoundEvent>
+
+        <RequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_chair_waiting</Tag>    <MinCount>0</MinCount>    </GameDBRequiredEquipment>
+            <GameDBRequiredEquipment>    <Tag>ui_queue</Tag>            <MinCount>0</MinCount>    </GameDBRequiredEquipment>
+            <!-- AGC: for patients collapsed in the waiting room -->
+            <GameDBRequiredEquipment>    <Tag>ui_stretcher</Tag>        <MinCount>0</MinCount>    </GameDBRequiredEquipment>
+        </RequiredEquipment>
+
+        <BuildingModeFilters>
+            <Tag>ui_refreshments</Tag>
+            <Tag>ui_mirror</Tag>
+            <Tag>ui_dining_table</Tag>
+            <Tag>ui_refreshments</Tag>
+        </BuildingModeFilters>
+
+        <Tags>
+            <Tag>waiting_room</Tag>
+            <Tag>cross_janitor_cart_tile_selection</Tag>
+        </Tags>
+
+        <MinWidth>4</MinWidth>
+        <MinHeight>2</MinHeight>
+    </GameDBRoomType>
 
     <!-- copy of vanilla ROOM_TYPE_X_RAY_ROOM (Database/RoomTypes.xml), replaces the built-in room type; changes are marked AGC -->
     <GameDBRoomType ID="ROOM_TYPE_X_RAY_ROOM">

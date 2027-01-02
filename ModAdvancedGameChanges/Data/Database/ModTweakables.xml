@@ -608,7 +608,7 @@
 		<Value>1</Value>
 	</GameDBTweakableFloat>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_COLLAPSE_TRANSPORT_MAXIMUM_WAIT_MINUTES">
-		<!-- the maximum time (in in-game minutes) in which a collapsed hospitalized patient waits for a free place in trauma center and a nurse with a stretcher, and then again for a doctor and nurse for the stabilization, then ambulance takes the patient to another hospital (1 - 60) -->
+		<!-- the maximum time (in in-game minutes) in which a collapsed hospitalized patient waits for a free place in trauma center and a stretcher, and then again (from the arrival there) for a doctor and nurse for the stabilization, then ambulance takes the patient to another hospital (1 - 60) -->
 		<Value>30</Value>
 	</GameDBTweakableInt>
 	<GameDBTweakableInt ID="AGC_TWEAKABLE_DOCTOR_DIAGNOSIS_MINUTES">

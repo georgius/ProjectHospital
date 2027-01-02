@@ -147,6 +147,13 @@ namespace ModAdvancedGameChanges.Helpers
                 return false;
             }
 
+            if (CollapseOutsideBedHelper.IsOutsideBed(hospitalization))
+            {
+                // not supported yet, ambulance comes after the maximum time
+                PatientOrderHelper.Remove(patient, PatientWork.CollapseResuscitation);
+                return false;
+            }
+
             PatientOrderHelper.Add(patient, PatientWork.CollapseResuscitation, e => CollapseResuscitationHelper.IsAvailable(e));
 
             TileObject defibrillator = (script == null) ? CollapseResuscitationHelper.FindDefibrillator(patient, null) : null;

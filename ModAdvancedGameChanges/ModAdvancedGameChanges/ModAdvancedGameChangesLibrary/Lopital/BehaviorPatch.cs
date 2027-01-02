@@ -45,7 +45,7 @@ namespace ModAdvancedGameChanges.Lopital
         }
 
 
-        // lab specialist with a stretcher or wheelchair walks same as a nurse, nurses and paramedics have own methods
+        // lab specialist or doctor with a stretcher or wheelchair walks same as a nurse, nurses and paramedics have own methods
 
         [HarmonyPostfix]
         [HarmonyPatch(typeof(Behavior), nameof(Behavior.GetLookAheadDistance))]

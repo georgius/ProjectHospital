@@ -10,6 +10,7 @@ namespace ModAdvancedGameChanges.Helpers
     /// <summary>
     /// Lab specialists of radiology with the role for patient transfers (<see cref="RadiologyTransferRoleHelper"/>) transport patients
     /// in a wheelchair or on a stretcher. Vanilla expects a nurse or a paramedic there.
+    /// Status, animation and return of the vehicle are the same for every doctor and lab specialist transporting a collapsed patient (<see cref="CollapseTransportHelper"/>).
     /// </summary>
     /// <remarks>
     /// During the transport the lab specialist is reserved for the patient (<see cref="LabSpecialistState.OverridenReservedForProcedure"/>),
@@ -68,20 +69,20 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Reserves the lab specialist for the transport. It is not a reservation for the examination, which can be done by somebody else.
+        /// Reserves the lab specialist or doctor for the transport. It is not a reservation for the examination, which can be done by somebody else.
         /// </summary>
-        public static void Reserve(Entity labSpecialist, Entity patient)
+        public static void Reserve(Entity employee, Entity patient)
         {
-            labSpecialist.GetComponent<BehaviorLabSpecialist>().SetReserved(
+            employee.GetComponent<Behavior>().SetReserved(
                 true, Localizations.Mod.Scripts.RadiologyTransfer.AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_MOVING_PATIENT, patient);
         }
 
         /// <summary>
-        /// Gets the status text of the lab specialist transporting a patient, <c>null</c> in other cases.
+        /// Gets the status text of the lab specialist or doctor transporting a patient, <c>null</c> in other cases.
         /// </summary>
         public static string GetStatusText(Entity employee)
         {
-            StretcherComponent stretcherComponent = RadiologyTransferHelper.GetTransport(employee?.GetComponent<BehaviorLabSpecialist>());
+            StretcherComponent stretcherComponent = RadiologyTransferHelper.GetTransport(employee?.GetComponent<Behavior>());
 
             if (stretcherComponent == null)
             {
@@ -90,7 +91,16 @@ namespace ModAdvancedGameChanges.Helpers
 
             string status = Localizations.Mod.Scripts.RadiologyTransfer.AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_MOVING_PATIENT;
 
-            if (HospitalizedPatientRadiologyHelper.IsReturning(stretcherComponent.m_entity))
+            if (CollapseTransportHelper.IsTransported(stretcherComponent.m_entity.GetComponent<HospitalizationComponent>()))
+            {
+                bool isGettingStretcher = (stretcherComponent.m_state.m_stretcherState == StretcherComponentState.MovingCharacterWalkingToStretcher)
+                    || (stretcherComponent.m_state.m_stretcherState == StretcherComponentState.MovingCharacterBringingStretcher);
+
+                status = (isGettingStretcher && (!CollapseOutsideBedHelper.IsTransportedOnOwnStretcher(stretcherComponent)))
+                    ? Localizations.Mod.Scripts.RadiologyTransfer.AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_GETTING_STRETCHER
+                    : Localizations.Mod.Scripts.CollapseIdentification.AGC_EMPLOYEE_STATE_COLLAPSE_IDENTIFICATION_TO_TRAUMA_CENTER;
+            }
+            else if (HospitalizedPatientRadiologyHelper.IsReturning(stretcherComponent.m_entity))
             {
                 status = (stretcherComponent.m_state.m_stretcherState == StretcherComponentState.MovingCharacterWalkingToStretcher)
                     ? Localizations.Mod.Scripts.RadiologyTransfer.AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_GOING_PATIENT
@@ -125,7 +135,7 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Checks whether the lab specialist is moving the vehicle now, with or without the patient.
+        /// Checks whether the lab specialist or doctor is moving the vehicle now, with or without the patient.
         /// </summary>
         public static bool IsPushing(Behavior behavior)
         {
@@ -133,9 +143,9 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Gets the animation for walking with the vehicle, same as for nurses. <c>null</c> when the lab specialist does not move any.
+        /// Gets the animation for walking with the vehicle, same as for nurses. <c>null</c> when the employee does not move any.
         /// </summary>
-        public static string GetAnimation(BehaviorLabSpecialist behavior, string animation)
+        public static string GetAnimation(Behavior behavior, string animation)
         {
             TileObject vehicle = RadiologyTransferHelper.GetPushedVehicle(behavior);
 
@@ -152,12 +162,17 @@ namespace ModAdvancedGameChanges.Helpers
             return (animation == "walk") ? "walk_push_stretcher" : "walk_fast_push_stretcher";
         }
 
+        private static bool IsLabSpecialistOrDoctor(Behavior behavior)
+        {
+            return (behavior is BehaviorLabSpecialist) || (behavior is BehaviorDoctor);
+        }
+
         /// <summary>
-        /// Gets the transport of the patient for whom the lab specialist is reserved, <c>null</c> when the lab specialist does not transport anybody.
+        /// Gets the transport of the patient for whom the employee is reserved, <c>null</c> when the employee does not transport anybody.
         /// </summary>
         private static StretcherComponent GetTransport(Behavior behavior)
         {
-            if (!(behavior is BehaviorLabSpecialist))
+            if (!RadiologyTransferHelper.IsLabSpecialistOrDoctor(behavior))
             {
                 return null;
             }
@@ -175,7 +190,7 @@ namespace ModAdvancedGameChanges.Helpers
 
         private static TileObject GetPushedVehicle(Behavior behavior)
         {
-            if (!(behavior is BehaviorLabSpecialist))
+            if (!RadiologyTransferHelper.IsLabSpecialistOrDoctor(behavior))
             {
                 return null;
             }

@@ -51,6 +51,12 @@ namespace ModAdvancedGameChanges.Helpers
                 return true;
             }
 
+            if ((need.m_currentValue < Tweakable.Mod.FulfillNeedsThresholdCritical()) && TraumaStabilizationHelper.ShouldPostponeNeeds(employee))
+            {
+                // a collapsed patient needs the employee, also when he/she just finished another need
+                return false;
+            }
+
             if (NeedsHelper.IsAwayForNeeds(employee))
             {
                 return (need.m_currentValue >= Tweakable.Mod.FulfillNeedsThresholdTogether()) && (!NeedsHelper.WasNeedPlanned(employee, need));

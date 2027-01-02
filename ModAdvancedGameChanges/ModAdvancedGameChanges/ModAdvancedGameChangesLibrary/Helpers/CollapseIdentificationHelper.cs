@@ -129,13 +129,32 @@ namespace ModAdvancedGameChanges.Helpers
 
         private static bool IsRunning(Entity patient)
         {
-            return ProcedureManager.GetInstance().m_scriptEntities
-                .OfType<ProcedureScriptCollapseIdentification>()
-                .Any(s => (!s.IsIdle()) && (s.GetPatient() == patient));
+            return CollapseIdentificationHelper.GetScript(patient) != null;
         }
 
         /// <summary>
-        /// Finds the available employee with the shortest way to the bed, who is not needed by another patient before this one.
+        /// Gets the script of the employee who identifies the reason of the collapse or stays with the patient after it, <c>null</c> when there is nobody.
+        /// </summary>
+        public static ProcedureScriptCollapseIdentification GetScript(Entity patient)
+        {
+            return ProcedureManager.GetInstance().m_scriptEntities
+                .OfType<ProcedureScriptCollapseIdentification>()
+                .FirstOrDefault(s => (!s.IsIdle()) && (s.GetPatient() == patient));
+        }
+
+        /// <summary>
+        /// Checks whether the employee identifies the reason of a collapse or stays with the collapsed patient.
+        /// </summary>
+        public static bool IsHelping(Entity employee)
+        {
+            ProcedureScriptCollapseIdentification script =
+                employee.GetComponent<ProcedureComponent>().m_state.m_currentProcedureScript.GetEntity() as ProcedureScriptCollapseIdentification;
+
+            return (script != null) && (!script.IsIdle());
+        }
+
+        /// <summary>
+        /// Finds the available employee with the shortest way to the bed (or to the patient outside of the bed), who is not needed by another patient before this one.
         /// </summary>
         /// <param name="getOrder">Employees with a lower number are preferred before closer ones, <c>null</c> when only the distance matters.</param>
         public static Entity FindClosestEmployee(Entity patient, TileObject bed, Func<Entity, bool> isAvailable, Func<Entity, int> getOrder = null)
@@ -144,6 +163,7 @@ namespace ModAdvancedGameChanges.Helpers
             float shortest = float.MaxValue;
             int lowestOrder = int.MaxValue;
             int candidates = 0;
+            bool isOutsideBed = CollapseOutsideBedHelper.IsOutsideBed(patient.GetComponent<HospitalizationComponent>());
 
             foreach (Entity character in Hospital.Instance.m_characters)
             {
@@ -155,7 +175,7 @@ namespace ModAdvancedGameChanges.Helpers
                 }
 
                 // negative distance = not accessible
-                float distance = WorkstationHelper.GetDistance(character, bed);
+                float distance = isOutsideBed ? WorkstationHelper.GetDistance(character, patient) : WorkstationHelper.GetDistance(character, bed);
 
                 if (distance < 0f)
                 {

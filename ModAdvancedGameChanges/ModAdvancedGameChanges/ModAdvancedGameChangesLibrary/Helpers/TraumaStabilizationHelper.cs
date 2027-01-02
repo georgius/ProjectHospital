@@ -222,6 +222,95 @@ namespace ModAdvancedGameChanges.Helpers
             return $"doctor {doctor.Name}, level {doctorComponent.m_state.m_level.ToString(CultureInfo.InvariantCulture)}, experience {doctorComponent.m_state.m_points.ToString(CultureInfo.InvariantCulture)}, anesthesiology {TraumaStabilizationHelper.GetAnesthesiologyLevel(doctor).ToString(CultureInfo.InvariantCulture)}";
         }
 
+        /// <summary>
+        /// Checks whether the doctor or nurse of emergency should start only critical needs, because a collapsed hospitalized patient needs (or will need)
+        /// the stabilization in trauma center and nobody is called yet. A need in progress is finished.
+        /// </summary>
+        public static bool ShouldPostponeNeeds(Entity employee)
+        {
+            EmployeeComponent employeeComponent = employee.GetComponent<EmployeeComponent>();
+
+            if ((employeeComponent == null) || (!NurseAdmissionHelper.IsFromDepartment(employee, CollapseTransportHelper.GetEmergency())))
+            {
+                return false;
+            }
+
+            if (OnCallRoomHelper.IsDoctorInOnCallRoom(employeeComponent))
+            {
+                TraumaStabilizationHelper.UpdateNeededStaff();
+
+                return m_isDoctorNeeded && employeeComponent.HasRole(Database.Instance.GetEntry<GameDBEmployeeRole>(EmployeeRoles.Vanilla.Surgery));
+            }
+
+            if (OnCallRoomHelper.IsNurseInNursesStation(employeeComponent))
+            {
+                TraumaStabilizationHelper.UpdateNeededStaff();
+
+                return m_isNurseNeeded && employeeComponent.HasRole(Database.Instance.GetEntry<GameDBEmployeeRole>(EmployeeRoles.Vanilla.SurgeryNurse));
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Needs are checked in every update of idle employees, but patients are searched only once in a second.
+        /// </summary>
+        private static void UpdateNeededStaff()
+        {
+            double now = (DayTime.Instance.GetDay() * 24d + DayTime.Instance.GetDayTimeHours()) * DayTime.Instance.IngameTimeHoursToRealTimeSeconds(1f);
+
+            // time is lower after loading of another game
+            if ((now >= m_neededStaffTime) && ((now - m_neededStaffTime) < 1d))
+            {
+                return;
+            }
+
+            m_neededStaffTime = now;
+
+            bool isDoctorNeeded = false;
+            bool isNurseNeeded = false;
+
+            foreach (Entity character in Hospital.Instance.m_characters)
+            {
+                HospitalizationComponent hospitalization = character?.GetComponent<HospitalizationComponent>();
+
+                if ((hospitalization == null) || (!TraumaStabilizationHelper.WillNeedStabilization(hospitalization)))
+                {
+                    continue;
+                }
+
+                ProcedureScriptTraumaStabilization script = TraumaStabilizationHelper.GetRunningScripts().FirstOrDefault(s => s.GetPatient() == character);
+
+                isDoctorNeeded |= (script == null);
+                isNurseNeeded |= (script == null) || script.IsWithoutNurse();
+            }
+
+            if ((isDoctorNeeded != m_isDoctorNeeded) || (isNurseNeeded != m_isNurseNeeded))
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"staff of trauma center needed for a collapsed patient, doctor {isDoctorNeeded}, nurse {isNurseNeeded}, others needs than critical are postponed");
+            }
+
+            m_isDoctorNeeded = isDoctorNeeded;
+            m_isNurseNeeded = isNurseNeeded;
+        }
+
+        /// <summary>
+        /// Checks whether the patient has low or medium collapse (also not identified yet) and is not stabilized. Heart failure is solved in place.
+        /// </summary>
+        private static bool WillNeedStabilization(HospitalizationComponent hospitalization)
+        {
+            return CollapseTransportHelper.IsTransported(hospitalization)
+                || (CollapseHelper.IsCollapsedWithoutHelp(hospitalization)
+                    && (!NurseAdmissionHelper.IsLeaving(hospitalization.m_entity.GetComponent<BehaviorPatient>()))
+                    && (!CollapseResuscitationHelper.IsHighCollapse(hospitalization.m_entity.GetComponent<BehaviorPatient>()))
+                    && (hospitalization.m_state.m_hospitalizationTreatment.Entry != Database.Instance.GetEntry<GameDBTreatment>(Treatments.Vanilla.HospitalizationIntensiveCare)));
+        }
+
+        // not saved, found again in a second
+        private static double m_neededStaffTime = double.MinValue;
+        private static bool m_isDoctorNeeded = false;
+        private static bool m_isNurseNeeded = false;
+
         private static IEnumerable<ProcedureScriptTraumaStabilization> GetRunningScripts()
         {
             return ProcedureManager.GetInstance().m_scriptEntities

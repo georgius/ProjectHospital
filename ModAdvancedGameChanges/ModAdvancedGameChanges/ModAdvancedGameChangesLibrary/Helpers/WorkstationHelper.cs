@@ -81,6 +81,18 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Gets the length of the way to the patient, negative when he/she is not accessible.
+        /// </summary>
+        public static float GetDistance(Entity employee, Entity patient)
+        {
+            WalkComponent walkComponent = employee.GetComponent<WalkComponent>();
+            WalkComponent patientWalkComponent = patient.GetComponent<WalkComponent>();
+
+            return GridMap.GetInstance().GetDistance(
+                walkComponent.GetFloorIndex(), walkComponent.GetCurrentTile(), patientWalkComponent.GetFloorIndex(), patientWalkComponent.GetCurrentTile(), AccessRights.STAFF);
+        }
+
+        /// <summary>
         /// Gets the length of the way to the object, negative when it is not accessible.
         /// </summary>
         public static float GetDistance(Entity employee, TileObject tileObject)

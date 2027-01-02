@@ -57,9 +57,9 @@ namespace ModAdvancedGameChanges.Helpers
                 return false;
             }
 
-            if (NurseFoodDeliveryHelper.ShouldPostponeNeed(employee, null))
+            if (NurseFoodDeliveryHelper.ShouldPostponeNeed(employee, null) || TraumaStabilizationHelper.ShouldPostponeNeeds(employee))
             {
-                // the break is taken after the meal of patients
+                // the break is taken after the meal of patients, or when nobody is collapsed
                 return false;
             }
 
@@ -92,7 +92,8 @@ namespace ModAdvancedGameChanges.Helpers
                 && (rest.m_currentValue >= Tweakable.Mod.FulfillNeedsThresholdTogether())
                 && (!NeedsHelper.WasNeedPlanned(employee, rest))
                 && (BreakHelper.GetBreaksCount(state, BreakHelper.GetElapsedHours(state.Shift) + (BreakHelper.GetIntervalHours(state.Shift) / 2f)) > state.Taken)
-                && (!NurseFoodDeliveryHelper.ShouldPostponeNeed(employee, null));
+                && (!NurseFoodDeliveryHelper.ShouldPostponeNeed(employee, null))
+                && (!TraumaStabilizationHelper.ShouldPostponeNeeds(employee));
         }
 
         /// <summary>

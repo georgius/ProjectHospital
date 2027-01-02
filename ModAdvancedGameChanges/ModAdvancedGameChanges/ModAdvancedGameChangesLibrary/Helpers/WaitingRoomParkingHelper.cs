@@ -127,6 +127,14 @@ namespace ModAdvancedGameChanges.Helpers
                 && WaitingRoomParkingHelper.IsWithoutWalls(floor, nurseTile, vehicle);
         }
 
+        /// <summary>
+        /// Gets the direction from the tile of the nurse to the vehicle, <see cref="Direction.None"/> when they are not in one line.
+        /// </summary>
+        public static Direction GetDirection(Vector2i nurseTile, Vector2i vehicleTile)
+        {
+            return m_directions.FirstOrDefault(d => WaitingRoomParkingHelper.GetVehicleTiles(nurseTile, d, 2).Contains(vehicleTile));
+        }
+
         public static List<Vector2i> GetVehicleTiles(Vector2i nurseTile, Direction direction, int length)
         {
             List<Vector2i> result = new List<Vector2i>();

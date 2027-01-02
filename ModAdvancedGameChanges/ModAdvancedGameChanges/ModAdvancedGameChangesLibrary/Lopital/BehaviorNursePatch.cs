@@ -31,6 +31,17 @@ namespace ModAdvancedGameChanges.Lopital
             }
         }
 
+        // the stretcher is returned; every nurse can transport a collapsed patient, but idle receptionist does not return alone
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(BehaviorNurse), "UpdateOverridenReturningStretcher")]
+        public static void UpdateOverridenReturningStretcherPostfix(BehaviorNurse __instance)
+        {
+            if (ViewSettingsPatch.m_enabled && (__instance.m_state.m_nurseState == NurseState.Idle))
+            {
+                WorkplaceHelper.ReturnToWorkplace(__instance.m_entity);
+            }
+        }
+
         [HarmonyPostfix]
         [HarmonyPatch(typeof(BehaviorNurse), nameof(BehaviorNurse.GetDoorOpeningDistance))]
         public static void GetDoorOpeningDistancePostfix(BehaviorNurse __instance, ref int __result)

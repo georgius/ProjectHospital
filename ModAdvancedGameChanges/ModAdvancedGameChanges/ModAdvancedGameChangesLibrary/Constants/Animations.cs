@@ -6,8 +6,11 @@
         {
             public const string Mop = "stand_mop";
 
+            public const string CollapseSupportIdle = "collapse_support_idle";
+            public const string CollapseSupportIn = "collapse_support_in";
             public const string LieBedDefibrillator = "lie_bed_defibrillator";
             public const string LieBedIdle = "lie_bed_idle";
+            public const string LieCollapsedIdle = "lie_collapsed_idle";
             public const string LieHidden = "lie_hidden";
             public const string LieOperatingTableIdle = "lie_op_table_idle";
             public const string LieOperatingTableOxygen = "lie_op_table_oxygen";

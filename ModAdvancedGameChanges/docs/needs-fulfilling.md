@@ -37,6 +37,8 @@ The procedure is planned (the objects are reserved) and it starts when the chara
   - a **nurse** or **lab specialist** with such need is not chosen for a new patient (receptionist, treatment, pharmacist), the patient is served by another free one
     or waits in the queue; they do not keep a clinic patient across procedures, so a patient never has to be released.
 
+When a hospitalized patient is collapsed, doctors and nurses who can stabilize him/her in the trauma center start only critical needs, see [Collapse of hospitalized patients](tweakables-patients.md#collapse-of-hospitalized-patients).
+
 Rest need is different: employees rest in [planned breaks](#planned-breaks), or when the rest need is above `AGC_TWEAKABLE_FULFILL_NEEDS_THRESHOLD_CRITICAL`. Employees with *Hard worker* perk do not have planned breaks.
 
 ### More needs at once

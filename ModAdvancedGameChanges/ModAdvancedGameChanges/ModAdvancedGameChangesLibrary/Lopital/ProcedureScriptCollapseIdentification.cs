@@ -9,6 +9,8 @@ namespace ModAdvancedGameChanges.Lopital
     /// <summary>
     /// A medical employee (main character: doctor, nurse or lab specialist) runs to the patient collapsed in bed and identifies the reason of the collapse.
     /// The patient stays collapsed. Started by <see cref="CollapseIdentificationHelper.Update"/>.
+    /// After low or medium collapse the employee stays with the patient, until he/she can transport the patient to trauma center
+    /// (<see cref="CollapseTransportHelper"/>) or until an ambulance comes.
     /// </summary>
     public class ProcedureScriptCollapseIdentification : ProcedureScriptMod
     {
@@ -25,9 +27,16 @@ namespace ModAdvancedGameChanges.Lopital
 
         public override string GetStatusText()
         {
-            string locID = (this.m_stateData.m_state == ProcedureScriptCollapseIdentification.STATE_GOING_TO_PATIENT)
-                ? Localizations.Mod.Scripts.CollapseIdentification.AGC_EMPLOYEE_STATE_COLLAPSE_IDENTIFICATION_GOING_PATIENT
-                : Localizations.Mod.Scripts.CollapseIdentification.AGC_EMPLOYEE_STATE_COLLAPSE_IDENTIFICATION_EXAMINING_PATIENT;
+            string locID = Localizations.Mod.Scripts.CollapseIdentification.AGC_EMPLOYEE_STATE_COLLAPSE_IDENTIFICATION_EXAMINING_PATIENT;
+
+            if (this.m_stateData.m_state == ProcedureScriptCollapseIdentification.STATE_GOING_TO_PATIENT)
+            {
+                locID = Localizations.Mod.Scripts.CollapseIdentification.AGC_EMPLOYEE_STATE_COLLAPSE_IDENTIFICATION_GOING_PATIENT;
+            }
+            else if (this.m_stateData.m_state == ProcedureScriptCollapseIdentification.STATE_STAYING)
+            {
+                locID = Localizations.Mod.Scripts.CollapseIdentification.AGC_EMPLOYEE_STATE_COLLAPSE_IDENTIFICATION_STAYING_WITH_PATIENT;
+            }
 
             string patientName = this.GetPatient()?.GetComponent<CharacterPersonalInfoComponent>()?.m_personalInfo.GetFullName();
 
@@ -42,6 +51,49 @@ namespace ModAdvancedGameChanges.Lopital
             return (this.m_stateData.m_procedureScene.m_indistinctEmployees.Count > 0)
                 ? this.m_stateData.m_procedureScene.m_indistinctEmployees[0].GetEntity()
                 : null;
+        }
+
+        public Entity GetEmployee()
+        {
+            return this.m_stateData.m_procedureScene.MainCharacter;
+        }
+
+        /// <summary>
+        /// The employee just started the transport of the patient, which is controlled by <see cref="StretcherComponent"/>.
+        /// </summary>
+        public void StartedTransport()
+        {
+            this.Finish(false, "transports the patient");
+        }
+
+        /// <summary>
+        /// The patient was moved to the stretcher of the ambulance, the employee returns the previous one to its original place.
+        /// </summary>
+        public void ReturnStretcher(TileObject employeeSide, TileObject patientSide)
+        {
+            if ((this.m_stateData.m_state != ProcedureScriptCollapseIdentification.STATE_STAYING)
+                || (this.GetParam(ProcedureScriptCollapseIdentification.PARAM_STRETCHER_PLACE_KNOWN) != 1f)
+                || (employeeSide == null)
+                || (!ProcedureScriptCollapseIdentification.IsOverriden(this.GetEmployee())))
+            {
+                return;
+            }
+
+            Entity employee = this.GetEmployee();
+            VehicleReturnHelper.Place place = new VehicleReturnHelper.Place()
+            {
+                Position = new Vector2f(
+                    this.GetParam(ProcedureScriptCollapseIdentification.PARAM_STRETCHER_X), this.GetParam(ProcedureScriptCollapseIdentification.PARAM_STRETCHER_Y)),
+                Orientation = (Direction)(int)this.GetParam(ProcedureScriptCollapseIdentification.PARAM_STRETCHER_ORIENTATION),
+                FloorIndex = (int)this.GetParam(ProcedureScriptCollapseIdentification.PARAM_STRETCHER_FLOOR)
+            };
+
+            this.Finish(false, "returns the stretcher");
+
+            // removes this finished script, so the next one can start at once
+            employee.GetComponent<ProcedureComponent>().Update(0f);
+
+            VehicleReturnHelper.StartStanding(employee, employeeSide, patientSide, place);
         }
 
         /// <summary>
@@ -60,7 +112,16 @@ namespace ModAdvancedGameChanges.Lopital
 
             this.SendMessage(employee, new Message(Messages.OVERRIDE_BY_PROCEDURE_SCRIPT));
 
-            TileObject bed = patient.GetComponent<HospitalizationComponent>().m_state.m_bed.GetEntity();
+            HospitalizationComponent hospitalization = patient.GetComponent<HospitalizationComponent>();
+
+            if (CollapseOutsideBedHelper.IsOutsideBed(hospitalization))
+            {
+                employee.GetComponent<WalkComponent>().SetDestination(
+                    CollapseOutsideBedHelper.GetExaminingPosition(hospitalization), patient.GetComponent<WalkComponent>().GetFloorIndex(), MovementType.RUNNING);
+                return;
+            }
+
+            TileObject bed = hospitalization.m_state.m_bed.GetEntity();
             TileObject place = bed.GetConnectedSlotObject(0) ?? bed;
 
             employee.GetComponent<WalkComponent>().SetDestination(place.GetDefaultUsePosition(), place.GetFloorIndex(), MovementType.RUNNING);
@@ -81,6 +142,16 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 // released by the game
                 this.Finish(false, "interrupted");
+                return;
+            }
+
+            if (this.m_stateData.m_state == ProcedureScriptCollapseIdentification.STATE_STAYING)
+            {
+                if (!this.IsPatientWaiting())
+                {
+                    this.Finish(true, "patient does not wait anymore");
+                }
+
                 return;
             }
 
@@ -116,12 +187,16 @@ namespace ModAdvancedGameChanges.Lopital
                 return;
             }
 
-            TileObject bed = this.GetPatient().GetComponent<HospitalizationComponent>().m_state.m_bed.GetEntity();
+            HospitalizationComponent hospitalization = this.GetPatient().GetComponent<HospitalizationComponent>();
+            bool isOutsideBed = CollapseOutsideBedHelper.IsOutsideBed(hospitalization);
+            bool isOnFloor = CollapseOutsideBedHelper.IsOnFloor(hospitalization);
             AnimModelComponent animModelComponent = employee.GetComponent<AnimModelComponent>();
 
-            animModelComponent.SetDirection(bed.GetOppositeUseOrientation());
-            animModelComponent.QueueAnimation(Animations.Vanilla.StandTreatmentIn, false, true);
-            animModelComponent.QueueAnimation(Animations.Vanilla.StandTreatmentIdle, true, false);
+            animModelComponent.SetDirection(isOutsideBed
+                ? CollapseOutsideBedHelper.GetExaminingDirection(hospitalization)
+                : hospitalization.m_state.m_bed.GetEntity().GetOppositeUseOrientation());
+            animModelComponent.QueueAnimation(isOnFloor ? Animations.Vanilla.CollapseSupportIn : Animations.Vanilla.StandTreatmentIn, false, true);
+            animModelComponent.QueueAnimation(isOnFloor ? Animations.Vanilla.CollapseSupportIdle : Animations.Vanilla.StandTreatmentIdle, true, false);
 
             float time = ProcedureScriptPatch.CalculateActionTime(
                 employee, DayTime.Instance.IngameTimeHoursToRealTimeSeconds(Tweakable.Mod.CollapseIdentificationMinutes() / 60f),
@@ -146,7 +221,72 @@ namespace ModAdvancedGameChanges.Lopital
 
             CollapseIdentificationHelper.Identify(patient);
 
+            HospitalizationComponent hospitalization = patient.GetComponent<HospitalizationComponent>();
+
+            if (CollapseTransportHelper.NeedsTransport(hospitalization))
+            {
+                Entity employee = this.GetEmployee();
+
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, reason of collapse of patient {patient.Name} is {reason}, staying with the patient");
+
+                // next to the patient on the floor the employee keeps kneeling
+                if (!CollapseOutsideBedHelper.IsOnFloor(hospitalization))
+                {
+                    employee.GetComponent<AnimModelComponent>().PlayAnimation(Animations.Vanilla.StandIdle, true);
+                }
+
+                if (CollapseOutsideBedHelper.GetOwnStretcher(hospitalization) != null)
+                {
+                    // the ambulance changes it in the component of the patient
+                    VehicleReturnHelper.Place place = VehicleReturnHelper.GetOriginalPlace(patient.GetComponent<StretcherComponent>());
+
+                    this.SetParam(ProcedureScriptCollapseIdentification.PARAM_STRETCHER_PLACE_KNOWN, 1f);
+                    this.SetParam(ProcedureScriptCollapseIdentification.PARAM_STRETCHER_X, place.Position.m_x);
+                    this.SetParam(ProcedureScriptCollapseIdentification.PARAM_STRETCHER_Y, place.Position.m_y);
+                    this.SetParam(ProcedureScriptCollapseIdentification.PARAM_STRETCHER_FLOOR, place.FloorIndex);
+                    this.SetParam(ProcedureScriptCollapseIdentification.PARAM_STRETCHER_ORIENTATION, (int)place.Orientation);
+                }
+
+                this.SwitchState(ProcedureScriptCollapseIdentification.STATE_STAYING);
+                return;
+            }
+
             this.Finish(true, $"reason {reason}");
+        }
+
+        /// <summary>
+        /// The patient waits for the transport to trauma center or for an ambulance. In other cases (e.g. the next collapse, also high) the employee is not needed.
+        /// </summary>
+        private bool IsPatientWaiting()
+        {
+            Entity patient = this.GetPatient();
+            HospitalizationComponent hospitalization = patient?.GetComponent<HospitalizationComponent>();
+
+            if (hospitalization == null)
+            {
+                return false;
+            }
+
+            switch (hospitalization.m_state.m_hospitalizationState)
+            {
+                case HospitalizationState.CollapsingInBed:
+                    return CollapseTransportHelper.NeedsTransport(hospitalization) && (CollapseIdentificationHelper.GetHiddenReason(patient) == null);
+                case HospitalizationState.WaitingForTransport:
+                    return true;
+                case HospitalizationState.TransportedAway:
+                    {
+                        // the ambulance is coming, or the paramedic is on the way to the patient
+                        StretcherComponentState state = patient.GetComponent<StretcherComponent>().m_state.m_stretcherState;
+
+                        return (patient.GetComponent<BehaviorPatient>().m_state.m_patientState != PatientState.Left)
+                            && ((state == StretcherComponentState.Idle)
+                                || (state == StretcherComponentState.MovingCharacterWalkingToStretcher)
+                                || (state == StretcherComponentState.MovingCharacterBringingStretcher)
+                                || (state == StretcherComponentState.MovingToStretcher));
+                    }
+                default:
+                    return false;
+            }
         }
 
         /// <summary>
@@ -167,7 +307,8 @@ namespace ModAdvancedGameChanges.Lopital
         private void Finish(bool releaseEmployee, string result)
         {
             Entity employee = this.m_stateData.m_procedureScene.MainCharacter;
-            bool isExamining = this.m_stateData.m_state == ProcedureScriptCollapseIdentification.STATE_EXAMINING;
+            bool isAtPatient = (this.m_stateData.m_state == ProcedureScriptCollapseIdentification.STATE_EXAMINING)
+                || (this.m_stateData.m_state == ProcedureScriptCollapseIdentification.STATE_STAYING);
 
             Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, identification of collapse of patient {this.GetPatient()?.Name ?? "NULL"} ended, {result}");
 
@@ -178,7 +319,7 @@ namespace ModAdvancedGameChanges.Lopital
                 return;
             }
 
-            if (isExamining)
+            if (isAtPatient)
             {
                 // not looping, otherwise next queued animation would not start
                 employee.GetComponent<AnimModelComponent>().PlayAnimation(Animations.Vanilla.StandIdle, false);
@@ -190,7 +331,10 @@ namespace ModAdvancedGameChanges.Lopital
             WorkplaceHelper.ReturnToWorkplace(employee);
         }
 
-        private static bool IsOverriden(Entity employee)
+        /// <summary>
+        /// Checks whether the doctor, nurse or lab specialist is controlled by a script.
+        /// </summary>
+        public static bool IsOverriden(Entity employee)
         {
             return (employee.GetComponent<BehaviorDoctor>()?.m_state.m_doctorState == DoctorState.OverridenByProcedureScript)
                 || (employee.GetComponent<BehaviorNurse>()?.m_state.m_nurseState == NurseState.OverridenByProcedureScript)
@@ -213,9 +357,16 @@ namespace ModAdvancedGameChanges.Lopital
         private const float MAXIMUM_WALKING_TIME = 120f;
 
         private const int PARAM_EXAMINING_TIME = 0;
+        // original place of the stretcher on which the patient lies
+        private const int PARAM_STRETCHER_PLACE_KNOWN = 1;
+        private const int PARAM_STRETCHER_X = 2;
+        private const int PARAM_STRETCHER_Y = 3;
+        private const int PARAM_STRETCHER_FLOOR = 4;
+        private const int PARAM_STRETCHER_ORIENTATION = 5;
 
         public const string STATE_GOING_TO_PATIENT = "GOING_TO_PATIENT";
         public const string STATE_EXAMINING = "EXAMINING";
+        public const string STATE_STAYING = "STAYING";
         public const string STATE_IDLE = "IDLE";
     }
 }

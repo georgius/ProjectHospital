@@ -7,7 +7,7 @@ using System.Collections.Generic;
 namespace ModAdvancedGameChanges.Helpers
 {
     /// <summary>
-    /// Returns an empty stretcher or wheelchair to its original place by a lab specialist. Vanilla can do it only with nurses and paramedics.
+    /// Returns an empty stretcher or wheelchair to its original place by a lab specialist or doctor. Vanilla can do it only with nurses and paramedics.
     /// </summary>
     public static class VehicleReturnHelper
     {
@@ -39,7 +39,7 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// The patient is in bed, the released lab specialist still holds the vehicle and returns it.
+        /// The patient is in bed, the released employee still holds the vehicle and returns it.
         /// </summary>
         public static void Start(Entity employee, TileObject employeeSide, TileObject patientSide, Place place)
         {
@@ -57,6 +57,26 @@ namespace ModAdvancedGameChanges.Helpers
                 procedure, employee, employee.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity(), AccessRights.STAFF, EquipmentListRules.ONLY_FREE);
 
             (procedureComponent.m_state.m_currentProcedureScript.GetEntity() as ProcedureScriptVehicleReturn).Reserve(employeeSide, patientSide, place);
+        }
+
+        /// <summary>
+        /// The patient was moved from the vehicle, which stays on its tiles. The employee (doctor, nurse or lab specialist without other work) goes to it and returns it.
+        /// </summary>
+        public static void StartStanding(Entity employee, TileObject employeeSide, TileObject patientSide, Place place)
+        {
+            GameDBProcedure procedure = Database.Instance.GetEntry<GameDBProcedure>(Procedures.Mod.VehicleReturn);
+
+            if (procedure == null)
+            {
+                Debug.Log(System.Reflection.MethodBase.GetCurrentMethod(), $"{employee.Name}, missing procedure {Procedures.Mod.VehicleReturn}, vehicle stays");
+                return;
+            }
+
+            ProcedureComponent procedureComponent = employee.GetComponent<ProcedureComponent>();
+            procedureComponent.StartProcedure(
+                procedure, employee, employee.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity(), AccessRights.STAFF, EquipmentListRules.ONLY_FREE);
+
+            (procedureComponent.m_state.m_currentProcedureScript.GetEntity() as ProcedureScriptVehicleReturn).ReserveStanding(employeeSide, patientSide, place);
         }
 
         public static ProcedureScriptVehicleReturn GetScript(Entity employee)

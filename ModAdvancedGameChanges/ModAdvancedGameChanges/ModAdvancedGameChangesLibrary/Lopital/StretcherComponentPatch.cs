@@ -129,13 +129,36 @@ namespace ModAdvancedGameChanges.Lopital
         {
             if (ViewSettingsPatch.m_enabled
                 && (__instance.m_state.m_stretcherState == StretcherComponentState.MovingCharacterBringingStretcher)
-                && (HospitalizedPatientRadiologyHelper.IsReturning(__instance.m_entity) || HospitalizedPatientRadiologyHelper.IsInVehicle(__instance)))
+                && (HospitalizedPatientRadiologyHelper.IsReturning(__instance.m_entity) || HospitalizedPatientRadiologyHelper.IsInVehicle(__instance)
+                    || CollapseOutsideBedHelper.IsTransportedOnOwnStretcher(__instance)))
             {
                 HospitalizedPatientRadiologyHelper.GoWithPatient(__instance, __state);
             }
         }
 
-        // vanilla: only nurses and paramedics return the vehicle, it would stay attached to the lab specialist
+        // vanilla: the patient is moved from bed, the previous wheelchair or stretcher would stay drawn with the patient
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(StretcherComponent), nameof(StretcherComponent.MoveToStretcher))]
+        public static bool MoveToStretcherPrefix(StretcherComponent __instance, out TileObject __state)
+        {
+            __state = __instance.m_entity.GetComponent<WalkComponent>().m_state.m_objectSittingOn.GetEntity();
+
+            // allow original method to run
+            return true;
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(StretcherComponent), nameof(StretcherComponent.MoveToStretcher))]
+        public static void MoveToStretcherPostfix(StretcherComponent __instance, TileObject stretcher, TileObject __state)
+        {
+            if (ViewSettingsPatch.m_enabled && __instance.m_entity.GetComponent<HospitalizationComponent>().IsHospitalized())
+            {
+                CollapseOutsideBedHelper.ReleasePreviousVehicle(__instance.m_entity, __state, stretcher);
+            }
+        }
+
+        // vanilla: only nurses and paramedics return the vehicle, it would stay attached to the lab specialist or doctor
 
         [HarmonyPrefix]
         [HarmonyPatch(typeof(StretcherComponent), nameof(StretcherComponent.ReleaseMovingCharacter))]
@@ -145,7 +168,7 @@ namespace ModAdvancedGameChanges.Lopital
 
             __state = (ViewSettingsPatch.m_enabled
                     && (__instance.m_state.m_stretcherUse == StretcherUse.RETURN_STRETCHER)
-                    && (employee?.GetComponent<BehaviorLabSpecialist>() != null)
+                    && ((employee?.GetComponent<BehaviorLabSpecialist>() != null) || (employee?.GetComponent<BehaviorDoctor>() != null))
                     && (__instance.m_state.m_stretcherPatientSide.GetEntity() != null))
                 ? new object[] { employee, __instance.m_state.m_stretcherMovingCharacterSide.GetEntity(), __instance.m_state.m_stretcherPatientSide.GetEntity() }
                 : null;

@@ -534,6 +534,14 @@
 				<Text>Examining collapsed patient - {1}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_COLLAPSE_IDENTIFICATION_STAYING_WITH_PATIENT</LocID>
+				<Text>Staying with collapsed patient - {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_COLLAPSE_IDENTIFICATION_TO_TRAUMA_CENTER</LocID>
+				<Text>Transporting patient to trauma center - {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_COLLAPSE_RESUSCITATION_GOING_PATIENT</LocID>
 				<Text>Running to resuscitate patient - {1}</Text>
 			</GameDBLocalizedString>
