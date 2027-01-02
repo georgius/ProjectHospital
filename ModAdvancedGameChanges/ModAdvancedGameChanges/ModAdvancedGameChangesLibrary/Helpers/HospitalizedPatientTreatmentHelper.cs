@@ -519,15 +519,23 @@ namespace ModAdvancedGameChanges.Helpers
                 return false;
             }
 
+            return HospitalizedPatientTreatmentHelper.HasPlannedTreatmentForDoctor(hospitalization, doctor)
+                || HospitalizedPatientExaminationHelper.HasPossiblePlannedExamination(hospitalization, doctor)
+                // e.g. symptoms are clear after the last examination
+                || HospitalizedPatientDiagnosisHelper.IsVisitNeeded(hospitalization);
+        }
+
+        /// <summary>
+        /// Checks whether any planned treatment is a prescription or treatment at the bed, for which the doctor has the skill.
+        /// </summary>
+        public static bool HasPlannedTreatmentForDoctor(HospitalizationComponent hospitalization, Entity doctor)
+        {
             Room room = MapScriptInterface.Instance.GetRoomAt(hospitalization.m_entity.GetComponent<WalkComponent>());
 
             return hospitalization.m_entity.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_plannedTreatmentStates
                 .Select(p => p.m_treatment.Entry)
                 .Any(t => (HospitalizedPatientTreatmentHelper.IsPrescription(t) || HospitalizedPatientTreatmentHelper.IsBedTreatment(t, room))
-                    && HospitalizedPatientTreatmentHelper.IsQualified(doctor, t))
-                || HospitalizedPatientExaminationHelper.HasPossiblePlannedExamination(hospitalization, doctor)
-                // e.g. symptoms are clear after the last examination
-                || HospitalizedPatientDiagnosisHelper.IsVisitNeeded(hospitalization);
+                    && HospitalizedPatientTreatmentHelper.IsQualified(doctor, t));
         }
 
         // real time, about 2 game minutes; the patient tries to start the treatment at least every 0.9 s

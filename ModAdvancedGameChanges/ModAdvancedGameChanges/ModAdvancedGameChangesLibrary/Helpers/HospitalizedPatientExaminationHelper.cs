@@ -12,12 +12,13 @@ namespace ModAdvancedGameChanges.Helpers
     /// vanilla looks for free doctors, but doctors in on-call rooms are never free for it (see <see cref="OnCallRoomHelper"/>).
     /// </summary>
     /// <remarks>
-    /// For now only examinations without equipment in observation room and trauma center.
+    /// For now only in observation room and trauma center. Samples for laboratories are not taken yet.
     /// </remarks>
     public static class HospitalizedPatientExaminationHelper
     {
         /// <summary>
-        /// Starts the first planned examination which can be done at the bed now.
+        /// Starts the first planned examination which can be done at the bed now. When the assigned doctor has no skill for any of them,
+        /// another doctor of the department is assigned.
         /// </summary>
         /// <returns><c>true</c> when the examination started.</returns>
         public static bool TryToStart(HospitalizationComponent hospitalization)
@@ -50,13 +51,29 @@ namespace ModAdvancedGameChanges.Helpers
 
             Room room = MapScriptInterface.Instance.GetRoomAt(patient.GetComponent<WalkComponent>());
             List<PlannedExaminationState> planned = procedureComponent.m_state.m_procedureQueue.m_plannedExaminationStates;
-            List<int> possible = Enumerable.Range(0, planned.Count)
-                .Where(i => HospitalizedPatientExaminationHelper.IsBedExamination(planned[i].m_examination.Entry, room)
-                    && HospitalizedPatientTreatmentHelper.IsQualified(doctor, planned[i].m_examination.Entry.Procedure))
+            List<int> bedExaminations = Enumerable.Range(0, planned.Count)
+                .Where(i => HospitalizedPatientExaminationHelper.IsBedExamination(planned[i].m_examination.Entry, patient, room))
+                .ToList();
+            List<int> possible = bedExaminations
+                .Where(i => HospitalizedPatientTreatmentHelper.IsQualified(doctor, planned[i].m_examination.Entry.Procedure))
                 .ToList();
 
             if (possible.Count == 0)
             {
+                // treatments go first, the doctor who can do them stays (otherwise two doctors would be changed again and again)
+                GameDBExamination examination = HospitalizedPatientTreatmentHelper.HasPlannedTreatmentForDoctor(hospitalization, doctor)
+                    ? null
+                    : bedExaminations
+                        .Select(i => planned[i].m_examination.Entry)
+                        .FirstOrDefault(e => HospitalizedPatientExaminationHelper.HasOtherDoctor(hospitalization, e));
+
+                if (examination != null)
+                {
+                    // the examination starts in the next step of the patient
+                    HospitalizedPatientDoctorHelper.TryToChangeDoctor(
+                        hospitalization, d => HospitalizedPatientTreatmentHelper.IsQualified(d, examination.Procedure), examination.DatabaseID.ToString());
+                }
+
                 return false;
             }
 
@@ -138,6 +155,7 @@ namespace ModAdvancedGameChanges.Helpers
 
         /// <summary>
         /// Finds the examination of possible diagnoses with the highest priority, which the doctor can do at the bed.
+        /// When there is none, the one which another doctor of the department can do (he/she is assigned then, see <see cref="TryToStart"/>).
         /// </summary>
         private static GameDBExamination FindNextExamination(HospitalizationComponent hospitalization, Entity doctor)
         {
@@ -149,16 +167,33 @@ namespace ModAdvancedGameChanges.Helpers
             procedureComponent.UpdateAllExaminationsForMedicalCondition(
                 hospitalization.m_entity.GetComponent<BehaviorPatient>().m_state.m_medicalCondition, int.MaxValue, false);
 
-            return procedureComponent.m_examinationAvailability.m_keys
+            List<GameDBExamination> examinations = procedureComponent.m_examinationAvailability.m_keys
                 // it eliminates wrong diagnoses without finding symptoms, so it stays the last choice as in vanilla
                 .Where(e => (e != differentialDiagnosis)
                     && (procedureComponent.m_examinationAvailability[e] != ProcedureSceneAvailability.PATIENT_CAN_NOT_TALK)
                     && (!queue.HasFinishedExamination(e))
                     && (!queue.HasPlannedExamination(e))
-                    && HospitalizedPatientExaminationHelper.IsBedExamination(e, room)
-                    && HospitalizedPatientTreatmentHelper.IsQualified(doctor, e.Procedure))
+                    && HospitalizedPatientExaminationHelper.IsBedExamination(e, hospitalization.m_entity, room))
                 .OrderByDescending(e => e.Procedure.Priority)
-                .FirstOrDefault();
+                .ToList();
+
+            GameDBExamination examination = examinations.FirstOrDefault(e => HospitalizedPatientTreatmentHelper.IsQualified(doctor, e.Procedure));
+
+            if ((examination != null)
+                // the planned one waits for another doctor
+                || queue.m_plannedExaminationStates.Any(p => HospitalizedPatientExaminationHelper.IsBedExamination(p.m_examination.Entry, hospitalization.m_entity, room)
+                    && HospitalizedPatientExaminationHelper.HasOtherDoctor(hospitalization, p.m_examination.Entry)))
+            {
+                return examination;
+            }
+
+            return examinations.FirstOrDefault(e => HospitalizedPatientExaminationHelper.HasOtherDoctor(hospitalization, e));
+        }
+
+        private static bool HasOtherDoctor(HospitalizationComponent hospitalization, GameDBExamination examination)
+        {
+            return HospitalizedPatientDoctorHelper.FindOtherDoctor(
+                hospitalization, d => HospitalizedPatientTreatmentHelper.IsQualified(d, examination.Procedure)) != null;
         }
 
         /// <summary>
@@ -171,7 +206,8 @@ namespace ModAdvancedGameChanges.Helpers
             return HospitalizedPatientExaminationHelper.IsAllowedPlace(hospitalization)
                 && hospitalization.m_entity.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_plannedExaminationStates
                     .Select(p => p.m_examination.Entry)
-                    .Any(e => HospitalizedPatientExaminationHelper.IsBedExamination(e, room) && HospitalizedPatientTreatmentHelper.IsQualified(doctor, e.Procedure));
+                    .Any(e => HospitalizedPatientTreatmentHelper.IsQualified(doctor, e.Procedure)
+                        && HospitalizedPatientExaminationHelper.IsBedExamination(e, hospitalization.m_entity, room));
         }
 
         /// <summary>
@@ -199,9 +235,10 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Checks whether one doctor can do the examination at the patient's bed without any equipment.
+        /// Checks whether one doctor can do the examination at the patient's bed. All needed equipment has to exist in the room,
+        /// free equipment is checked at the start.
         /// </summary>
-        private static bool IsBedExamination(GameDBExamination examination, Room room)
+        private static bool IsBedExamination(GameDBExamination examination, Entity patient, Room room)
         {
             GameDBProcedure procedure = examination.Procedure;
 
@@ -215,9 +252,11 @@ namespace ModAdvancedGameChanges.Helpers
                 && (procedure.DetachedDepartmentRef == null)
                 // place for the patient, it is a part of each bed
                 && (procedure.RequiredEquipment != null)
-                && (procedure.RequiredEquipment.Length == 1)
+                && (procedure.RequiredEquipment.Length > 0)
                 && (procedure.RequiredEquipment[0].Tag == PatientPlaceTag)
-                && MapScriptInterface.Instance.IsRoomValidForExamination(room, examination);
+                && MapScriptInterface.Instance.IsRoomValidForExamination(room, examination)
+                && procedure.RequiredEquipment.Skip(1).All(e => MapScriptInterface.Instance.FindClosestObjectWithTags(
+                    patient.GetComponent<WalkComponent>().GetCurrentTile(), room, new string[] { e.Tag }) != null);
         }
 
         private static bool TryToStartExamination(HospitalizationComponent hospitalization, Entity doctor, Room room, int index)
