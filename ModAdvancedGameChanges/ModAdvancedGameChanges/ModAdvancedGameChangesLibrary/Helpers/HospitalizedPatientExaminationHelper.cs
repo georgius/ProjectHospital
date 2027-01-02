@@ -195,6 +195,8 @@ namespace ModAdvancedGameChanges.Helpers
             List<GameDBExamination> examinations = procedureComponent.m_examinationAvailability.m_keys
                 // it eliminates wrong diagnoses without finding symptoms, so it stays the last choice as in vanilla
                 .Where(e => (e != differentialDiagnosis)
+                    // samples are taken only when they are already planned (player, clinic)
+                    && (e.LabTestingExaminationRef == null)
                     && (procedureComponent.m_examinationAvailability[e] != ProcedureSceneAvailability.PATIENT_CAN_NOT_TALK)
                     && (!queue.HasFinishedExamination(e))
                     && (!queue.HasPlannedExamination(e))
@@ -247,6 +249,8 @@ namespace ModAdvancedGameChanges.Helpers
             Entity doctor = behaviorPatient.m_state.m_doctor.GetEntity();
 
             if ((diagnosis?.Symptoms == null)
+                // the patient does not wait for laboratories before release
+                || (examination.LabTestingExaminationRef != null)
                 || (doctor == null)
                 || (!HospitalizedPatientExaminationHelper.IsExaminedBeforeRelease(hospitalization))
                 || patient.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.HasFinishedExamination(examination)
@@ -453,7 +457,7 @@ namespace ModAdvancedGameChanges.Helpers
 
             return (room != null)
                 && (examination.ExaminationType != ExaminationType.OBSERVATION)
-                && (examination.LabTestingExaminationRef == null)
+                && ((examination.LabTestingExaminationRef == null) || HospitalizedPatientExaminationHelper.IsSampleTakenAtBed(examination))
                 && (procedure.RequiredDoctorQualifications != null)
                 && (procedure.RequiredDoctorQualifications.Length > 0)
                 && ((procedure.RequiredNurseQualifications == null) || (procedure.RequiredNurseQualifications.Length == 0))
@@ -466,6 +470,17 @@ namespace ModAdvancedGameChanges.Helpers
                 && MapScriptInterface.Instance.IsRoomValidForExamination(room, examination)
                 && procedure.RequiredEquipment.Skip(1).All(e => MapScriptInterface.Instance.FindClosestObjectWithTags(
                     patient.GetComponent<WalkComponent>().GetCurrentTile(), room, new string[] { e.Tag }) != null);
+        }
+
+        /// <summary>
+        /// Checks whether the sample can be taken at the bed: a laboratory for its test has to exist (lab specialists are not checked, the sample waits for them).
+        /// The sample is stored in the cabinet of the room and collected from there as samples of clinic patients.
+        /// </summary>
+        private static bool IsSampleTakenAtBed(GameDBExamination examination)
+        {
+            return LaboratoryHelper.CanPerformLabTest(LaboratoryHelper.GetLabTest(examination))
+                // urine and stool are not taken yet
+                && (examination.Procedure.ProcedureScript != nameof(ProcedureScriptExaminationUrineAnalysis));
         }
 
         private static bool TryToStartExamination(HospitalizationComponent hospitalization, Entity doctor, Room room, int index)
