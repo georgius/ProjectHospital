@@ -86,7 +86,7 @@ namespace ModAdvancedGameChanges.Helpers
             if (patient.GetComponent<HospitalizationComponent>().IsHospitalized())
             {
                 // also on the way to radiology, not on the way back to bed
-                return HospitalizedPatientRadiologyHelper.IsOnTheWay(patient.m_entity)
+                return (HospitalizedPatientRadiologyHelper.IsOnTheWay(patient.m_entity) || HospitalizedPatientRadiologyExaminationHelper.IsOnTable(patient.m_entity))
                     ? RadiologyVisitorsHelper.GetRadiologyDepartment(HospitalizedPatientRadiologyHelper.GetDestinationRoom(patient.m_entity))
                     : null;
             }
@@ -136,6 +136,14 @@ namespace ModAdvancedGameChanges.Helpers
             switch (patient.m_state.m_patientState)
             {
                 case PatientState.OverriddenByHospitalization:
+                    if (HospitalizedPatientRadiologyExaminationHelper.IsOnTable(patient.m_entity) && RadiologyExaminationHelper.IsExaminationRunning(patient))
+                    {
+                        return StringTable.GetInstance().GetLocalizedText(
+                            Localizations.Mod.AGC_PATIENT_STATE_RADIOLOGY_EXAMINATION,
+                            StringTable.GetInstance().GetLocalizedText(
+                                patient.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_activeExamination.Entry));
+                    }
+
                     GameDBExamination calledExamination = HospitalizedPatientRadiologyCallHelper.IsCalled(patient.m_entity)
                         ? HospitalizedPatientRadiologyCallHelper.GetExamination(patient.m_entity)
                         : null;

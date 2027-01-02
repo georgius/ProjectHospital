@@ -8,8 +8,11 @@
 
             public const string LieBedDefibrillator = "lie_bed_defibrillator";
             public const string LieBedIdle = "lie_bed_idle";
+            public const string LieHidden = "lie_hidden";
             public const string LieOperatingTableIdle = "lie_op_table_idle";
             public const string LieOperatingTableOxygen = "lie_op_table_oxygen";
+            public const string LieStretcherIdleHead = "lie_stretcher_idle_head";
+            public const string LieStretcherXIdleHead = "lie_stretcher_x_idle_head";
 
             public const string StandDefibrillationIdle = "stand_defibrillation_idle";
             public const string StandDefibrillationIn = "stand_defibrillation_in";
@@ -37,6 +40,8 @@
             public const string SitTypeIn = "sit_type_in";
             public const string SitTypeIdle = "sit_type_idle";
             public const string SitTypeOut = "sit_type_out";
+
+            public const string SitWheelchairIdle = "sit_wheelchair_idle";
 
             public const string Walk = "walk";
             public const string WalkHoldPhone = "walk_hold_phone";

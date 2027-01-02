@@ -10,6 +10,7 @@
             public const string DefibrillatorCharge = "SFX_DEFIBRILLARTOR_CHARGE";
             public const string DefibrillatorZap = "SFX_DEFIBRILLARTOR_ZAP";
             public const string Forbidden = "SFX_UI_FORBIDDEN";
+            public const string GetOnBed = "SFX_ENV_FOLEY_GETONBED";
             public const string PatientPays = "SFX_ENV_PATIENT_PAYS";
         }
     }

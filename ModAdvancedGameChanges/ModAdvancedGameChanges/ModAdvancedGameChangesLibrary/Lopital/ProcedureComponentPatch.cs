@@ -176,7 +176,8 @@ namespace ModAdvancedGameChanges.Lopital
         [HarmonyPatch(typeof(ProcedureComponent), nameof(ProcedureComponent.Update))]
         public static void UpdatePostfix(ProcedureComponent __instance, RadiologyReportHelper.FinishedExamination __state)
         {
-            if (__state != null)
+            // hospitalized patient is taken back to the waiting room before the report
+            if ((__state != null) && (!HospitalizedPatientRadiologyCallHelper.KeepLabSpecialist(__instance.m_entity, __state)))
             {
                 RadiologyReportHelper.StartReport(__instance.m_entity, __state);
             }

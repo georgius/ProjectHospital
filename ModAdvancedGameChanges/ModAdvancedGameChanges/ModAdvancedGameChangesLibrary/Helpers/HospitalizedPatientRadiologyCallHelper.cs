@@ -17,8 +17,6 @@ namespace ModAdvancedGameChanges.Helpers
     /// </remarks>
     public static class HospitalizedPatientRadiologyCallHelper
     {
-        private const string TransportPointTag = "transport_point";
-
         // patient without a place in the examination room does not block the others for this time (game minutes)
         private const int NoPlaceMinutes = 10;
 
@@ -112,26 +110,8 @@ namespace ModAdvancedGameChanges.Helpers
                 return false;
             }
 
-            StretcherComponent stretcherComponent = patient.GetComponent<StretcherComponent>();
-            Vector2f oldDestination = stretcherComponent.m_state.m_destination;
-            int oldFloor = stretcherComponent.m_state.m_destinationFloor;
-
-            // the patient stays in the same vehicle, vanilla does not search for another one then
-            stretcherComponent.m_state.m_destination = new Vector2f(tile);
-            stretcherComponent.m_state.m_destinationFloor = room.GetFloorIndex();
-            stretcherComponent.m_state.m_movingCharacter = labSpecialist;
-            stretcherComponent.m_state.m_stretcherPatientSide = vehicle;
-
-            if (!stretcherComponent.SetDestination(
-                (TileObject)null, LyingState.COVERED, StretcherUse.LEAVE_STRETCHER, BedReservation.KEEP_BED_RESERVED, labSpecialist,
-                behaviorPatient.m_state.m_codeBlue ? MovementType.RUNNING : MovementType.WALKING, isWheelchair ? Vehicle.WHEELCHAIR : Vehicle.STRETCHER))
+            if (!HospitalizedPatientRadiologyCallHelper.StartTransport(behaviorPatient, labSpecialist, vehicle, tile, room))
             {
-                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, transport to examination room can not start");
-
-                stretcherComponent.m_state.m_destination = oldDestination;
-                stretcherComponent.m_state.m_destinationFloor = oldFloor;
-                stretcherComponent.m_state.m_movingCharacter = null;
-                stretcherComponent.m_state.m_stretcherPatientSide = null;
                 return false;
             }
 
@@ -140,7 +120,7 @@ namespace ModAdvancedGameChanges.Helpers
             HospitalizedPatientRadiologyCallHelper.ReserveLabSpecialist(behaviorPatient, labSpecialist, examination);
             patient.GetComponent<SpeechComponent>().HideBubble();
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, {PatientOrderHelper.Describe(patient)}, called, {labSpecialist.Name} takes the patient to room {room.m_roomPersistentData.m_roomType.Entry.DatabaseID} {room.GetEntityID()}, {examination.DatabaseID}, {stretcherComponent.m_state.m_vehicle}, place {tile.m_x}, {tile.m_y} {direction}, floor {room.GetFloorIndex()}");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, {PatientOrderHelper.Describe(patient)}, called, {labSpecialist.Name} takes the patient to room {room.m_roomPersistentData.m_roomType.Entry.DatabaseID} {room.GetEntityID()}, {examination.DatabaseID}, {patient.GetComponent<StretcherComponent>().m_state.m_vehicle}, place {tile.m_x}, {tile.m_y} {direction}, floor {room.GetFloorIndex()}");
 
             return true;
         }
@@ -153,6 +133,12 @@ namespace ModAdvancedGameChanges.Helpers
             Entity patient = hospitalization.m_entity;
             BehaviorPatient behaviorPatient = patient.GetComponent<BehaviorPatient>();
             Room room = HospitalizedPatientRadiologyHelper.GetDestinationRoom(patient);
+
+            if (HospitalizedPatientRadiologyCallHelper.GetFinishedExamination(patient) != null)
+            {
+                HospitalizedPatientRadiologyCallHelper.UpdateAfterExamination(hospitalization);
+                return;
+            }
 
             GameDBExamination planned = HospitalizedPatientRadiologyHelper.GetPlannedStates(patient)
                 .Select(p => p.m_examination.Entry)
@@ -180,6 +166,12 @@ namespace ModAdvancedGameChanges.Helpers
                 if (!labSpecialist.GetComponent<WalkComponent>().IsBusy())
                 {
                     RadiologyCallHelper.StandIdle(labSpecialist);
+
+                    // when it can not start (e.g. used equipment), it is tried again in the next game minute
+                    if (HospitalizedPatientRadiologyCallHelper.IsTimeToSelect(patient))
+                    {
+                        HospitalizedPatientRadiologyExaminationHelper.TryToStart(hospitalization, labSpecialist, room);
+                    }
                 }
 
                 return;
@@ -203,6 +195,160 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Gets the finished examination of the patient, whose lab specialist takes the patient back to the waiting room and then writes the report.
+        /// It is given by the reservation of the lab specialist (saved by the game), <c>null</c> in other cases.
+        /// </summary>
+        public static GameDBExamination GetFinishedExamination(Entity patient)
+        {
+            Entity labSpecialist = patient.GetComponent<BehaviorPatient>().m_state.m_labSpecialist.GetEntity();
+
+            if ((!HospitalizedPatientRadiologyCallHelper.IsReservedFor(labSpecialist, patient))
+                || (HospitalizedPatientRadiologyCallHelper.GetExamination(patient) != null))
+            {
+                return null;
+            }
+
+            string examinationID = labSpecialist.GetComponent<EmployeeComponent>().m_state.m_reservedForProcedureLocID;
+
+            return patient.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_finishedExaminations
+                .Select(e => e.m_examination.Entry)
+                .FirstOrDefault(e => (e != null) && (e.DatabaseID.ToString() == examinationID));
+        }
+
+        /// <summary>
+        /// Called when the examination of the patient on the examination table is finished. The lab specialist stays reserved,
+        /// the report is started later by <see cref="StartReport"/>.
+        /// </summary>
+        /// <returns><c>false</c> when the report can start at once (clinic patients).</returns>
+        public static bool KeepLabSpecialist(Entity patient, RadiologyReportHelper.FinishedExamination finished)
+        {
+            if (!HospitalizedPatientRadiologyExaminationHelper.IsOnTable(patient))
+            {
+                return false;
+            }
+
+            HospitalizedPatientRadiologyCallHelper.ReserveLabSpecialist(patient.GetComponent<BehaviorPatient>(), finished.LabSpecialist, finished.Examination);
+            return true;
+        }
+
+        /// <summary>
+        /// Starts the report of the finished examination, the lab specialist must be already released.
+        /// </summary>
+        public static void StartReport(Entity patient, Entity labSpecialist, GameDBExamination examination)
+        {
+            RadiologyReportHelper.StartReport(patient, new RadiologyReportHelper.FinishedExamination()
+            {
+                LabSpecialist = labSpecialist,
+                Examination = examination,
+                ResultsPending = false
+            });
+        }
+
+        /// <summary>
+        /// The lab specialist takes the patient back to the waiting room, so the examination room is free for others. Without a place there
+        /// (waited for a few minutes) the patient stays in the examination room until somebody takes him/her to bed.
+        /// </summary>
+        private static void UpdateAfterExamination(HospitalizationComponent hospitalization)
+        {
+            Entity patient = hospitalization.m_entity;
+            BehaviorPatient behaviorPatient = patient.GetComponent<BehaviorPatient>();
+            Entity labSpecialist = behaviorPatient.m_state.m_labSpecialist.GetEntity();
+
+            if (labSpecialist.GetComponent<WalkComponent>().IsBusy())
+            {
+                return;
+            }
+
+            RadiologyCallHelper.StandIdle(labSpecialist);
+
+            bool isStaying = hospitalization.m_state.m_dead || NurseAdmissionHelper.IsLeaving(behaviorPatient);
+
+            if ((!isStaying) && HospitalizedPatientRadiologyCallHelper.IsTimeToSelect(patient))
+            {
+                if (HospitalizedPatientRadiologyCallHelper.TryToLeaveRoom(behaviorPatient, labSpecialist))
+                {
+                    return;
+                }
+
+                isStaying = hospitalization.m_state.m_timeInState > DayTime.Instance.IngameTimeHoursToRealTimeSeconds(NoPlaceMinutes / 60f);
+            }
+
+            if (isStaying)
+            {
+                GameDBExamination examination = HospitalizedPatientRadiologyCallHelper.GetFinishedExamination(patient);
+
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, stays in examination room after {examination.DatabaseID}, {labSpecialist.Name} goes to write the report");
+
+                RadiologyCallHelper.ReleaseCall(behaviorPatient);
+                HospitalizedPatientRadiologyCallHelper.StartReport(patient, labSpecialist, examination);
+            }
+        }
+
+        private static bool TryToLeaveRoom(BehaviorPatient patient, Entity labSpecialist)
+        {
+            TileObject vehicle = patient.GetComponent<WalkComponent>().m_state.m_objectSittingOn.GetEntity();
+            Room room = null;
+            Vector2i tile = Vector2i.ZERO_VECTOR;
+            Direction direction = Direction.None;
+
+            if (vehicle != null)
+            {
+                room = HospitalizedPatientRadiologyHelper.FindWaitingRooms(patient.m_entity)
+                    .FirstOrDefault(r => WaitingRoomParkingHelper.FindPlace(r, patient.m_entity, 2, out tile, out direction));
+            }
+
+            if (room == null)
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, no free place in waiting room");
+                return false;
+            }
+
+            if (!HospitalizedPatientRadiologyCallHelper.StartTransport(patient, labSpecialist, vehicle, tile, room))
+            {
+                return false;
+            }
+
+            // the examination room stays reserved until the vehicle leaves its place, see HospitalizedPatientRadiologyHelper.GoWithPatient
+            WaitingRoomParkingHelper.Reserve(patient.m_entity, tile, direction, room.GetFloorIndex(), 2);
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, {labSpecialist.Name} takes the patient back to waiting room {room.GetEntityID()}, place {tile.m_x}, {tile.m_y} {direction}, floor {room.GetFloorIndex()}");
+
+            return true;
+        }
+
+        /// <summary>
+        /// The lab specialist goes for the vehicle with the patient and takes it to the tile.
+        /// </summary>
+        private static bool StartTransport(BehaviorPatient patient, Entity labSpecialist, TileObject vehicle, Vector2i tile, Room room)
+        {
+            StretcherComponent stretcherComponent = patient.GetComponent<StretcherComponent>();
+            Vector2f oldDestination = stretcherComponent.m_state.m_destination;
+            int oldFloor = stretcherComponent.m_state.m_destinationFloor;
+
+            // the patient stays in the same vehicle, vanilla does not search for another one then
+            stretcherComponent.m_state.m_destination = new Vector2f(tile);
+            stretcherComponent.m_state.m_destinationFloor = room.GetFloorIndex();
+            stretcherComponent.m_state.m_movingCharacter = labSpecialist;
+            stretcherComponent.m_state.m_stretcherPatientSide = vehicle;
+
+            if (stretcherComponent.SetDestination(
+                (TileObject)null, LyingState.COVERED, StretcherUse.LEAVE_STRETCHER, BedReservation.KEEP_BED_RESERVED, labSpecialist,
+                patient.m_state.m_codeBlue ? MovementType.RUNNING : MovementType.WALKING,
+                vehicle.HasTag(Tags.Vanilla.WheelchairPatient) ? Vehicle.WHEELCHAIR : Vehicle.STRETCHER))
+            {
+                return true;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, transport to room {room.GetEntityID()} can not start");
+
+            stretcherComponent.m_state.m_destination = oldDestination;
+            stretcherComponent.m_state.m_destinationFloor = oldFloor;
+            stretcherComponent.m_state.m_movingCharacter = null;
+            stretcherComponent.m_state.m_stretcherPatientSide = null;
+            return false;
+        }
+
+        /// <summary>
         /// Called in every update of the patient when the game is not paused. Releases the lab specialist when the patient is not called anymore (e.g. died, removed room).
         /// </summary>
         public static void Update(HospitalizationComponent hospitalization)
@@ -216,6 +362,8 @@ namespace ModAdvancedGameChanges.Helpers
                 && RadiologyHelper.IsRadiologyDepartment(labSpecialist.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity())
                 && patient.GetComponent<StretcherComponent>().IsIdle()
                 && (!patient.GetComponent<ProcedureComponent>().IsBusy())
+                // the examination just finished, the lab specialist is reserved for the way back (see KeepLabSpecialist)
+                && (!HospitalizedPatientRadiologyExaminationHelper.IsOnTable(patient))
                 && (!HospitalizedPatientRadiologyCallHelper.IsCalled(patient)))
             {
                 Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, not called anymore");
@@ -237,7 +385,7 @@ namespace ModAdvancedGameChanges.Helpers
             // the first equipment is the place of the patient
             TileObject table = tags.Take(1)
                 .SelectMany(t => HospitalizedPatientRadiologyCallHelper.FindObjects(room, t))
-                .Select(o => o.GetPartWithTag(TransportPointTag))
+                .Select(o => o.GetPartWithTag(Tags.Vanilla.TransportPoint))
                 .FirstOrDefault(o => o != null);
 
             List<Vector2i> used = tags.Skip(1)

@@ -102,6 +102,12 @@ namespace ModAdvancedGameChanges.Helpers
                     ? Localizations.Mod.Scripts.RadiologyTransfer.AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_GOING_PATIENT
                     : Localizations.Mod.Scripts.RadiologyTransfer.AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_TO_EXAMINATION;
             }
+            else if (HospitalizedPatientRadiologyCallHelper.GetFinishedExamination(stretcherComponent.m_entity) != null)
+            {
+                status = (stretcherComponent.m_state.m_stretcherState == StretcherComponentState.MovingCharacterWalkingToStretcher)
+                    ? Localizations.Mod.Scripts.RadiologyTransfer.AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_GOING_PATIENT
+                    : Localizations.Mod.Scripts.RadiologyTransfer.AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_BACK_TO_WAITING_ROOM;
+            }
             else if (stretcherComponent.m_state.m_stretcherState == StretcherComponentState.WaitingOnStretcherToBeUncovered)
             {
                 status = Localizations.Mod.Scripts.RadiologyTransfer.AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_REGISTERING;

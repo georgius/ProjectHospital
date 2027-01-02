@@ -113,6 +113,7 @@
     <Compile Include="Helpers\RadiologyOnCallRoomHelper.cs" />
     <Compile Include="Helpers\RadiologyReportHelper.cs" />
     <Compile Include="Helpers\HospitalizedPatientRadiologyCallHelper.cs" />
+    <Compile Include="Helpers\HospitalizedPatientRadiologyExaminationHelper.cs" />
     <Compile Include="Helpers\HospitalizedPatientRadiologyHelper.cs" />
     <Compile Include="Helpers\RadiologyQueueHelper.cs" />
     <Compile Include="Helpers\WaitingRoomParkingHelper.cs" />

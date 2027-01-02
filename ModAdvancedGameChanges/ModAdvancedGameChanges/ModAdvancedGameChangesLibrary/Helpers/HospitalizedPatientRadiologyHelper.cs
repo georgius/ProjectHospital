@@ -12,7 +12,7 @@ namespace ModAdvancedGameChanges.Helpers
     /// </summary>
     /// <remarks>
     /// The patient is in <see cref="HospitalizationState.BeingTransportedToExamination"/> during the transport and also in the waiting room. All needed data are saved by the game.
-    /// For now only planned X-ray of patients in observation room, the examination itself is not finished. Patient without a planned examination returns to bed.
+    /// For now only planned X-ray of patients in observation room. Patient without a planned examination returns to bed.
     /// </remarks>
     public static class HospitalizedPatientRadiologyHelper
     {
@@ -369,6 +369,17 @@ namespace ModAdvancedGameChanges.Helpers
             }
             else
             {
+                if (!HospitalizedPatientRadiologyCallHelper.IsCalled(stretcherComponent.m_entity))
+                {
+                    // after the examination, the place in the examination room is free now
+                    Room examinationRoom = RadiologyCallHelper.GetReservedRoom(stretcherComponent.m_entity);
+
+                    if (examinationRoom != null)
+                    {
+                        examinationRoom.m_roomPersistentData.m_reservedByCharacter = null;
+                    }
+                }
+
                 HospitalizedPatientRadiologyHelper.GoToWaitingRoom(stretcherComponent);
             }
 
@@ -445,15 +456,21 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             BehaviorLabSpecialist labSpecialist = employee?.GetComponent<BehaviorLabSpecialist>();
+            GameDBExamination finished = HospitalizedPatientRadiologyCallHelper.GetFinishedExamination(patient);
 
             if ((labSpecialist != null) && (labSpecialist.CurrentPatient == patient))
             {
-                // the examination room was removed on the way, the patient is in the waiting room again
+                // after the examination, or the examination room was removed on the way
                 labSpecialist.CurrentPatient = null;
                 patient.GetComponent<BehaviorPatient>().m_state.m_labSpecialist = null;
             }
 
             employee?.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.CANCEL_OVERRIDE_BY_MOVING_STRETCHER));
+
+            if (finished != null)
+            {
+                HospitalizedPatientRadiologyCallHelper.StartReport(patient, employee, finished);
+            }
         }
 
         /// <summary>
@@ -542,13 +559,19 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Finds waiting rooms of radiology departments which can do any planned examination, the closest one to its examination room first.
+        /// Finds waiting rooms of radiology departments which can do any planned (otherwise finished) examination, the closest one to its examination room first.
         /// </summary>
-        private static List<Room> FindWaitingRooms(Entity patient)
+        public static List<Room> FindWaitingRooms(Entity patient)
         {
             GameDBRoomType waitingRoomType = Database.Instance.GetEntry<GameDBRoomType>(RoomTypes.Vanilla.WaitingRoom);
 
-            foreach (GameDBExamination examination in HospitalizedPatientRadiologyHelper.GetPlanned(patient))
+            // the patient returns to the waiting room also after the last examination
+            IEnumerable<GameDBExamination> finished = patient.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_finishedExaminations
+                .Select(e => e.m_examination.Entry)
+                .Where(e => HospitalizedPatientRadiologyHelper.IsSupported(e))
+                .Reverse();
+
+            foreach (GameDBExamination examination in HospitalizedPatientRadiologyHelper.GetPlanned(patient).Concat(finished))
             {
                 Department department = Hospital.Instance.m_departments.FirstOrDefault(d => RadiologyHelper.CanPerformExamination(d, examination));
 

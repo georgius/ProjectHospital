@@ -75,6 +75,8 @@
             public const string Hospitalization = "hospitalization";
             public const string HospitalizedPatient = "hospitalized_patient";
             public const string StretcherPatient = "stretcher_patient";
+            public const string StretcherPatientX = "stretcher_patient_x";
+            public const string TransportPoint = "transport_point";
             public const string WheelchairPatient = "wheelchair_patient";
             public const string Inventory = "inventory";
             public const string Juice = "ui_juice";

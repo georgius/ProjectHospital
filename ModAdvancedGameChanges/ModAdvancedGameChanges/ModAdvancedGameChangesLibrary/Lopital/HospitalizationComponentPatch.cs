@@ -140,6 +140,14 @@ namespace ModAdvancedGameChanges.Lopital
             return true;
         }
 
+        // vanilla: patient examined outside of the ward returns directly to bed, here he/she first returns to the vehicle waiting in the examination room
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(HospitalizationComponent), nameof(HospitalizationComponent.UpdateStateBeingExamined))]
+        public static bool UpdateStateBeingExaminedPrefix(HospitalizationComponent __instance)
+        {
+            return (!ViewSettingsPatch.m_enabled) || (!HospitalizedPatientRadiologyExaminationHelper.TryToFinish(__instance));
+        }
+
         [HarmonyPostfix]
         [HarmonyPatch(typeof(HospitalizationComponent), nameof(HospitalizationComponent.UpdateStateBeingExamined))]
         public static void UpdateStateBeingExaminedPostfix(HospitalizationComponent __instance)
