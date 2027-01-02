@@ -77,6 +77,8 @@ When the assigned doctor has no skill for any of the planned examinations at the
 
 **Patients controlled by the player.** Ordered examinations are done the same way, in the order in which they were ordered; the ones which can not be done now are skipped. Nothing is planned or cancelled automatically. An examination at the bed can be ordered also when the assigned doctor has no skill for it, but another available doctor of the department has it and can be assigned (in the vanilla game it can not be selected).
 
+A doctor selected by the player is never changed. When he/she has no skill for an ordered examination at the bed, it waits and a notification is shown once: select another doctor, or cancel the examination.
+
 For now only in the observation room and trauma center. Samples for laboratories are not taken yet, these and other examinations stay planned and wait.
 
 ### Treatment of hospitalized patient

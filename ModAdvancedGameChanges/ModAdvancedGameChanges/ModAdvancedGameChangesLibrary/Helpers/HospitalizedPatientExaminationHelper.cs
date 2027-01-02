@@ -60,6 +60,11 @@ namespace ModAdvancedGameChanges.Helpers
 
             if (possible.Count == 0)
             {
+                if (behaviorPatient.m_state.m_doctorAssignedByPlayer && (bedExaminations.Count > 0))
+                {
+                    HospitalizedPatientExaminationHelper.NotifyDoctorWithoutSkill(patient, doctor, planned[bedExaminations[0]].m_examination.Entry);
+                }
+
                 // treatments go first, the doctor who can do them stays (otherwise two doctors would be changed again and again)
                 GameDBExamination examination = HospitalizedPatientTreatmentHelper.HasPlannedTreatmentForDoctor(hospitalization, doctor)
                     ? null
@@ -399,6 +404,36 @@ namespace ModAdvancedGameChanges.Helpers
             }
         }
 
+        /// <summary>
+        /// Shows the notification that the doctor selected by the player has no skill for the planned examination. Such doctor is never changed,
+        /// so the examination would wait without any reason visible for the player. It is shown once for the same doctor and examination.
+        /// </summary>
+        private static void NotifyDoctorWithoutSkill(Entity patient, Entity doctor, GameDBExamination examination)
+        {
+            string text = $"{doctor.GetEntityID()}, {examination.DatabaseID}";
+            float hours = (DayTime.Instance.GetDay() * 24f) + DayTime.Instance.GetDayTimeHours();
+            KeyValuePair<string, float> last;
+
+            // time is lower after loading of a saved game
+            bool isShown = HospitalizedPatientExaminationHelper.m_lastNotifications.TryGetValue(patient.GetEntityID(), out last)
+                && (last.Key == text)
+                && (last.Value <= hours);
+
+            HospitalizedPatientExaminationHelper.m_lastNotifications[patient.GetEntityID()] = new KeyValuePair<string, float>(text, hours);
+
+            if (isShown)
+            {
+                return;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, doctor {doctor.Name} selected by the player has no skill for {examination.DatabaseID}");
+
+            NotificationManager.GetInstance().AddMessage(
+                patient, Notifications.Mod.AGC_NOTIF_HOSPITALIZED_DOCTOR_WITHOUT_SKILL,
+                StringTable.GetInstance().GetLocalizedText(examination.DatabaseID.ToString(), new string[0]),
+                string.Empty, string.Empty, 0, 0, 0, 0, null, null);
+        }
+
         private static bool IsAllowedPlace(HospitalizationComponent hospitalization)
         {
             GameDBTreatment place = hospitalization.GetHospitalizationTreatment();
@@ -492,6 +527,9 @@ namespace ModAdvancedGameChanges.Helpers
 
         // the last selection of examination by entity ID, not saved
         private static readonly Dictionary<uint, string> m_lastChecks = new Dictionary<uint, string>();
+
+        // the last notification about the doctor without skill and its time by entity ID, not saved
+        private static readonly Dictionary<uint, KeyValuePair<string, float>> m_lastNotifications = new Dictionary<uint, KeyValuePair<string, float>>();
 
         // the last logged examinations which the player can not order by entity ID, not saved
         private static readonly Dictionary<uint, string> m_lastUnavailable = new Dictionary<uint, string>();

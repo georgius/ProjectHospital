@@ -276,6 +276,16 @@
 			</GameDBLocalizedString>
 
 			<GameDBLocalizedString>
+				<LocID>AGC_NOTIF_HOSPITALIZED_DOCTOR_WITHOUT_SKILL</LocID>
+				<Text>Selected doctor can't do the examination!</Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
+				<LocID>AGC_NOTIF_HOSPITALIZED_DOCTOR_WITHOUT_SKILL_TEXT</LocID>
+				<Text><![CDATA[The doctor you selected has no skill for: <i>{1}</i>.\nSelect another doctor, or cancel the examination.]]></Text>
+			</GameDBLocalizedString>
+
+			<GameDBLocalizedString>
 				<LocID>AGC_NOTIF_OBSERVATION_TIME_OVER</LocID>
 				<Text>Patient is being transported to another hospital.</Text>
 			</GameDBLocalizedString>
