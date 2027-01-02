@@ -53,6 +53,11 @@ The lab specialists are also affected by these tweakables described elsewhere:
 
 The option **[AGC] Biochemistry lab employee** forces lab specialists in *Medical laboratories* department to have *Advanced biochemistry* skill. The hiring panel of *Medical laboratories* then offers no lab specialists without the specialization; biochemists are offered only for the *Advanced biochemist* position. With **[AGC] Force employee lowest hire level** no biochemists are offered at all (same as receptionists): hire lab specialists elsewhere and let them gain the *Biochemistry* specialization.
 
+The same applies to *Radiology*: its hiring panel offers only radiologists, USG and cardiology specialists, so with **[AGC] Force employee lowest hire level** it offers no lab specialists. Lab specialists without the *Radiology* specialization cannot do X-ray, CT, MRI and other radiology examinations. To get a radiologist:
+1. Hire a lab specialist in another department and let him/her gain the [first specialization](non-linear-employee-leveling.md#lab-specialists). It is random and never *Radiology*.
+2. Change the specialization to *Radiology* in the skill panel of the employee.
+3. Move the lab specialist to *Radiology* in the character panel, when he/she is at home.
+
 # Documentation
 Lab specialists have two qualifications, as doctors and janitors: *Biochemistry* and *Documentation* (`SKILL_LAB_SPECIALIST_QUALIF_DOCUMENTATION`, writing reports and keeping records of examination results), which is tested in the [trainee exam](trainee-exam.md#evaluation) for exam level 3.
 
