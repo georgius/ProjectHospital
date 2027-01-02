@@ -240,7 +240,8 @@ namespace ModAdvancedGameChanges.Helpers
             {
                 LabSpecialist = labSpecialist,
                 Examination = examination,
-                ResultsPending = false
+                // already known in games saved by older version
+                ResultsPending = RadiologyReportHelper.GetUnknownResults(patient).Contains(examination)
             });
         }
 
@@ -371,6 +372,8 @@ namespace ModAdvancedGameChanges.Helpers
                 RadiologyCallHelper.ReleaseCall(behaviorPatient);
                 behaviorPatient.m_state.m_labSpecialist = null;
             }
+
+            RadiologyReportHelper.GiveLostResults(behaviorPatient);
         }
 
         /// <summary>

@@ -163,8 +163,20 @@ namespace ModAdvancedGameChanges.Helpers
                             .ToArray()
                         : new string[0];
 
-                    return (planned.Length == 0) ? null : StringTable.GetInstance().GetLocalizedText(
-                        Localizations.Mod.AGC_PATIENT_STATE_WAITING_FOR_RADIOLOGY, string.Join(", ", planned));
+                    if (planned.Length != 0)
+                    {
+                        return StringTable.GetInstance().GetLocalizedText(
+                            Localizations.Mod.AGC_PATIENT_STATE_WAITING_FOR_RADIOLOGY, string.Join(", ", planned));
+                    }
+
+                    string[] unknownResults = HospitalizedPatientRadiologyHelper.IsWaiting(patient.m_entity)
+                        ? RadiologyReportHelper.GetUnknownResults(patient.m_entity)
+                            .Select(e => StringTable.GetInstance().GetLocalizedText(e))
+                            .ToArray()
+                        : new string[0];
+
+                    return (unknownResults.Length == 0) ? null : StringTable.GetInstance().GetLocalizedText(
+                        Localizations.Mod.AGC_PATIENT_STATE_WAITING_FOR_RADIOLOGY_REPORT, string.Join(", ", unknownResults));
                 case PatientState.BeingExamined:
                     if (RadiologyHelper.IsInRadiology(patient)
                         && RadiologyExaminationHelper.IsExaminationRunning(patient)

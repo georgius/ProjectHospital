@@ -1295,14 +1295,14 @@ namespace ModAdvancedGameChanges.Lopital
         [HarmonyPatch(typeof(BehaviorPatient), nameof(BehaviorPatient.UncoverSymptomsFromLastExamination))]
         public static bool UncoverSymptomsFromLastExaminationPrefix(ProcedureScript procedureScript, BehaviorPatient __instance, ref int __result)
         {
-            if ((!ViewSettingsPatch.m_enabled) || (!RadiologyReportHelper.AreResultsDelayed(procedureScript, __instance.m_entity)))
+            if ((!ViewSettingsPatch.m_enabled) || (!RadiologyReportHelper.AreResultsDelayed(procedureScript)))
             {
                 // allow original method to run
                 return true;
             }
 
             // results are known when the lab specialist finishes the report, see RadiologyReportHelper.ApplyResults
-            __result = 0;
+            __result = __instance.GetComponent<HospitalizationComponent>().IsHospitalized() ? RadiologyReportHelper.UnknownResults : 0;
             return false;
         }
 

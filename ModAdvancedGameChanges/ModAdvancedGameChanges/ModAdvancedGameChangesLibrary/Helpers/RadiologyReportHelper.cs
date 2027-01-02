@@ -9,11 +9,17 @@ namespace ModAdvancedGameChanges.Helpers
 {
     /// <summary>
     /// Reports of radiology examinations. When the examination ends, the examination room is released and the lab specialist writes the report at own desk
-    /// (<see cref="ProcedureScriptRadiologyReport"/>). Results for clinic patients are known when the report is finished,
-    /// until then no doctor calls the patient, only another lab specialist can do the next planned radiology examination.
+    /// (<see cref="ProcedureScriptRadiologyReport"/>). Results are known when the report is finished, until then no doctor calls the clinic patient,
+    /// only another lab specialist can do the next planned radiology examination. Hospitalized patient is taken back to the waiting room before the report.
     /// </summary>
     public static class RadiologyReportHelper
     {
+        /// <summary>
+        /// Count of discovered symptoms of finished examination of hospitalized patient, whose results are not known yet. It is saved by the game,
+        /// so the results are not lost when nobody can write the report (see <see cref="GiveLostResults"/>).
+        /// </summary>
+        public const int UnknownResults = -1;
+
         /// <summary>
         /// Finished examination, its script does not exist anymore when the report starts.
         /// </summary>
@@ -52,12 +58,44 @@ namespace ModAdvancedGameChanges.Helpers
 
         /// <summary>
         /// Checks whether results of the examination are known only after the report.
-        /// Hospitalized patients do not wait for the report, their treatment continues at once.
         /// </summary>
-        public static bool AreResultsDelayed(ProcedureScript script, Entity patient)
+        public static bool AreResultsDelayed(ProcedureScript script)
         {
-            return RadiologyReportHelper.IsReportNeeded(script)
-                && (!patient.GetComponent<HospitalizationComponent>().IsHospitalized());
+            return RadiologyReportHelper.IsReportNeeded(script);
+        }
+
+        /// <summary>
+        /// Gets finished radiology examinations of the hospitalized patient, whose results are not known yet.
+        /// </summary>
+        public static List<GameDBExamination> GetUnknownResults(Entity patient)
+        {
+            return patient.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_finishedExaminations
+                .Where(e => e.m_discoveredSymptoms == UnknownResults)
+                .Select(e => e.m_examination.Entry)
+                .Where(e => e != null)
+                .ToList();
+        }
+
+        /// <summary>
+        /// Gives results to the hospitalized patient when nobody will write the report, e.g. the lab specialist was fired on the way from the examination room.
+        /// </summary>
+        public static void GiveLostResults(BehaviorPatient patient)
+        {
+            List<GameDBExamination> unknown = RadiologyReportHelper.GetUnknownResults(patient.m_entity);
+
+            if ((unknown.Count == 0) || (HospitalizedPatientRadiologyCallHelper.GetFinishedExamination(patient.m_entity) != null))
+            {
+                return;
+            }
+
+            List<GameDBExamination> reported = RadiologyReportHelper.GetExaminationsWithoutResults(patient);
+
+            foreach (GameDBExamination examination in unknown.Where(e => !reported.Contains(e)))
+            {
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, nobody writes the report of {examination.DatabaseID}");
+
+                RadiologyReportHelper.ApplyResults(patient, examination);
+            }
         }
 
         /// <summary>
@@ -79,7 +117,7 @@ namespace ModAdvancedGameChanges.Helpers
             {
                 LabSpecialist = script.m_stateData.m_procedureScene.m_labSpecialist.GetEntity(),
                 Examination = script.m_stateData.m_examination.Entry,
-                ResultsPending = RadiologyReportHelper.AreResultsDelayed(script, procedureComponent.m_entity)
+                ResultsPending = RadiologyReportHelper.AreResultsDelayed(script)
             };
         }
 

@@ -133,7 +133,7 @@ namespace ModAdvancedGameChanges.Helpers
                     return HospitalizedPatientDiagnosisHelper.StepContinue;
                 }
 
-                if (LabResultsHelper.HasUnfinishedTest(patient))
+                if (LabResultsHelper.IsWaitingInBed(patient))
                 {
                     return HospitalizedPatientDiagnosisHelper.StepWait;
                 }

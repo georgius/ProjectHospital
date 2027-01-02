@@ -188,7 +188,7 @@ namespace ModAdvancedGameChanges.Lopital
             {
                 if (HospitalizationComponentPatch.m_waitingForResults.Add(__instance.m_entity.GetEntityID()))
                 {
-                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, observation is over, waiting for results of lab tests");
+                    Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, observation is over, waiting for results");
                 }
 
                 __result = false;
