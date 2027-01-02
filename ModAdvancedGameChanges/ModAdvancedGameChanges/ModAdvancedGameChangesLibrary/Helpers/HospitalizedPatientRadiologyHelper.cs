@@ -12,11 +12,16 @@ namespace ModAdvancedGameChanges.Helpers
     /// </summary>
     /// <remarks>
     /// The patient is in <see cref="HospitalizationState.BeingTransportedToExamination"/> during the transport and also in the waiting room. All needed data are saved by the game.
-    /// For now only planned X-ray of patients in observation room. Patient without a planned examination returns to bed.
+    /// For now only planned X-ray, CT and MRI of patients in observation room. Patient without a planned examination returns to bed.
     /// </remarks>
     public static class HospitalizedPatientRadiologyHelper
     {
-        private const string XrayScript = "ProcedureScriptExaminationXray";
+        private static readonly string[] m_supportedScripts = new string[]
+        {
+            "ProcedureScriptExaminationXray",
+            // CT, CT enterography, MRI
+            "ProcedureScriptExaminationRadiology"
+        };
 
         // the last logged reason of waiting by entity ID, not saved
         private static readonly Dictionary<uint, string> m_lastReasons = new Dictionary<uint, string>();
@@ -31,7 +36,7 @@ namespace ModAdvancedGameChanges.Helpers
         {
             return (examination != null)
                 && RadiologyHelper.IsRadiologyExamination(examination)
-                && (examination.Procedure.ProcedureScript == XrayScript);
+                && m_supportedScripts.Contains(examination.Procedure.ProcedureScript);
         }
 
         /// <summary>
