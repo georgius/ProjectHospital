@@ -294,7 +294,7 @@ namespace ModAdvancedGameChanges.Helpers
                 // the same search as in StretcherComponent.SetDestination, which uses stretchers of nurse's department
                 TileObject stretcher = (vehicle == Vehicle.WHEELCHAIR)
                     ? MapScriptInterface.Instance.FindClosestObjectWithTag(
-                        walkComponent.GetCurrentTile(), walkComponent.GetFloorIndex(), department, Tags.Vanilla.WheelchairPatient, AccessRights.STAFF, null, false, true, false, true)
+                        walkComponent.GetCurrentTile(), walkComponent.GetFloorIndex(), department, Tags.Vanilla.WheelchairPatient, AccessRights.STAFF, null, false, true, false, false)
                     : null;
                 stretcher = stretcher ?? MapScriptInterface.Instance.FindClosestObjectWithTag(
                     walkComponent.GetCurrentTile(), walkComponent.GetFloorIndex(), department, Tags.Vanilla.StretcherPatient, AccessRights.STAFF, null, false, true, false, true);

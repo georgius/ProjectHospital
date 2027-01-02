@@ -162,10 +162,12 @@ namespace ModAdvancedGameChanges.Helpers
         {
             WalkComponent walkComponent = patient.GetComponent<WalkComponent>();
 
-            // the same search as in StretcherComponent.SetDestination
+            // the same search as in StretcherComponent.SetDestination, only a stretcher is a composite object
+            bool onlyComposite = (tag == Tags.Vanilla.StretcherPatient);
+
             return departments
                 .Select(d => MapScriptInterface.Instance.FindClosestObjectWithTag(
-                    walkComponent.GetCurrentTile(), walkComponent.GetFloorIndex(), d, tag, AccessRights.STAFF, null, false, true, false, true))
+                    walkComponent.GetCurrentTile(), walkComponent.GetFloorIndex(), d, tag, AccessRights.STAFF, null, false, true, false, onlyComposite))
                 .FirstOrDefault(o => o != null);
         }
 
