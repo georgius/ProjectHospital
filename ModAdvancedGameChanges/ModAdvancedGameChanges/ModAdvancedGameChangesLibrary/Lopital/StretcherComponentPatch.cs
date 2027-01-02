@@ -102,7 +102,8 @@ namespace ModAdvancedGameChanges.Lopital
                 return true;
             }
 
-            if ((__instance.m_state.m_timeInState > 1f) && RadiologyQueueHelper.UpdateRegistration(__instance))
+            if ((__instance.m_state.m_timeInState > 1f)
+                && (HospitalizedPatientRadiologyCallHelper.IsCalled(__instance.m_entity) || RadiologyQueueHelper.UpdateRegistration(__instance)))
             {
                 HospitalizedPatientRadiologyHelper.FinishTransport(__instance);
             }
@@ -110,7 +111,7 @@ namespace ModAdvancedGameChanges.Lopital
             return false;
         }
 
-        // way back to bed: the employee takes the vehicle with the patient, vanilla would bring it to the patient as an empty one
+        // way back to bed or to the examination room: the employee takes the vehicle with the patient, vanilla would bring it to the patient as an empty one
 
         [HarmonyPrefix]
         [HarmonyPatch(typeof(StretcherComponent), nameof(StretcherComponent.UpdateStateMovingCharacterWalkingToStretcher))]
@@ -128,9 +129,9 @@ namespace ModAdvancedGameChanges.Lopital
         {
             if (ViewSettingsPatch.m_enabled
                 && (__instance.m_state.m_stretcherState == StretcherComponentState.MovingCharacterBringingStretcher)
-                && HospitalizedPatientRadiologyHelper.IsReturning(__instance.m_entity))
+                && (HospitalizedPatientRadiologyHelper.IsReturning(__instance.m_entity) || HospitalizedPatientRadiologyHelper.IsInVehicle(__instance)))
             {
-                HospitalizedPatientRadiologyHelper.GoToBed(__instance, __state);
+                HospitalizedPatientRadiologyHelper.GoWithPatient(__instance, __state);
             }
         }
 

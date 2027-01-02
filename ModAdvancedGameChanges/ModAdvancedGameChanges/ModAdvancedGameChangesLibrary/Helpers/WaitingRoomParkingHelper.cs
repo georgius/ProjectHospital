@@ -11,6 +11,9 @@ namespace ModAdvancedGameChanges.Helpers
     /// </summary>
     public static class WaitingRoomParkingHelper
     {
+        // more than the best possible score of other places
+        private const int TableScore = 1000;
+
         private static readonly Direction[] m_directions = new Direction[] { Direction.NE, Direction.SE, Direction.SW, Direction.NW };
 
         /// <summary>
@@ -18,6 +21,13 @@ namespace ModAdvancedGameChanges.Helpers
         /// </summary>
         /// <param name="length">Count of tiles of the vehicle.</param>
         public static bool FindPlace(Room room, Entity patient, int length, out Vector2i nurseTile, out Direction direction)
+        {
+            return WaitingRoomParkingHelper.FindPlace(room, patient, length, null, new List<Vector2i>(), out nurseTile, out direction);
+        }
+
+        /// <param name="table">Preferred place is next to this object, where vanilla moves the patient from the vehicle, can be <c>null</c>.</param>
+        /// <param name="usedTiles">Other tiles which must stay free.</param>
+        public static bool FindPlace(Room room, Entity patient, int length, TileObject table, IEnumerable<Vector2i> usedTiles, out Vector2i nurseTile, out Direction direction)
         {
             nurseTile = Vector2i.ZERO_VECTOR;
             direction = Direction.None;
@@ -27,7 +37,8 @@ namespace ModAdvancedGameChanges.Helpers
             HashSet<Vector2i> entrances = new HashSet<Vector2i>(walkable.Where(t => WaitingRoomParkingHelper.IsEntrance(room, floor, t)));
             HashSet<Vector2i> used = new HashSet<Vector2i>(room.GetAllObjects(floor)
                 .Where(o => o.HasTag(Constants.Tags.Vanilla.Sitting) || o.HasTag(Constants.Tags.Vanilla.Queue))
-                .Select(o => o.GetDefaultUseTile()));
+                .Select(o => o.GetDefaultUseTile())
+                .Concat(usedTiles));
 
             int best = -1;
 
@@ -50,6 +61,11 @@ namespace ModAdvancedGameChanges.Helpers
 
                     int score = vehicle.Sum(t => m_directions.Count(d => WaitingRoomParkingHelper.IsBlocked(floor, t, WaitingRoomParkingHelper.Move(t, d))));
 
+                    if ((table != null) && (tile == table.GetDefaultStretcherTile()) && (candidate == table.GetDefaultStretcherOrientation()))
+                    {
+                        score += TableScore;
+                    }
+
                     if ((score > best) && WaitingRoomParkingHelper.IsPassable(floor, walkable, entrances, tile, vehicle))
                     {
                         best = score;
@@ -60,6 +76,29 @@ namespace ModAdvancedGameChanges.Helpers
             }
 
             return (best >= 0);
+        }
+
+        /// <summary>
+        /// Gets the place next to the object where vanilla moves the patient from the vehicle, also when the vehicle stands in the way.
+        /// </summary>
+        public static bool FindPlaceAtTable(Room room, Entity patient, int length, TileObject table, out Vector2i nurseTile, out Direction direction)
+        {
+            nurseTile = (table != null) ? table.GetDefaultStretcherTile() : Vector2i.ZERO_VECTOR;
+            direction = (table != null) ? table.GetDefaultStretcherOrientation() : Direction.None;
+
+            if (direction == Direction.None)
+            {
+                return false;
+            }
+
+            Floor floor = Hospital.Instance.m_floors[room.GetFloorIndex()];
+            List<Vector2i> vehicle = WaitingRoomParkingHelper.GetVehicleTiles(nurseTile, direction, length);
+
+            return vehicle.Concat(new Vector2i[] { nurseTile })
+                    .All(t => room.IsPositionInRoom(t)
+                        && (floor.m_tileObjects[t.m_x, t.m_y].m_centerObject == null)
+                        && WaitingRoomParkingHelper.IsFree(floor, t, patient))
+                && WaitingRoomParkingHelper.IsWithoutWalls(floor, nurseTile, vehicle);
         }
 
         public static List<Vector2i> GetVehicleTiles(Vector2i nurseTile, Direction direction, int length)
@@ -111,6 +150,46 @@ namespace ModAdvancedGameChanges.Helpers
                     MapScriptInterface.Instance.FreeTile(tile, floorIndex);
                 }
             }
+        }
+
+        /// <summary>
+        /// Removes wheelchairs and stretchers with waiting patients from their tiles. Must be followed by <see cref="ShowParkedVehicles"/>.
+        /// </summary>
+        /// <returns>Removed vehicles.</returns>
+        public static List<TileObject> HideParkedVehicles(Floor floor, List<TileObject> objects)
+        {
+            List<TileObject> vehicles = objects
+                .Where(o => (!o.m_state.m_moving)
+                    && (o.HasTag(Constants.Tags.Vanilla.WheelchairPatient) || o.HasTag(Constants.Tags.Vanilla.StretcherPatient) || WaitingRoomParkingHelper.IsPartOfStretcher(o))
+                    && (o.Owner?.GetComponent<BehaviorPatient>() != null)
+                    && (floor.m_tileObjects[o.m_state.m_position.m_x, o.m_state.m_position.m_y].m_centerObject == o))
+                .ToList();
+
+            foreach (TileObject vehicle in vehicles)
+            {
+                floor.m_tileObjects[vehicle.m_state.m_position.m_x, vehicle.m_state.m_position.m_y].m_centerObject = null;
+            }
+
+            return vehicles;
+        }
+
+        public static void ShowParkedVehicles(Floor floor, List<TileObject> vehicles)
+        {
+            foreach (TileObject vehicle in vehicles)
+            {
+                floor.m_tileObjects[vehicle.m_state.m_position.m_x, vehicle.m_state.m_position.m_y].m_centerObject = vehicle;
+            }
+        }
+
+        /// <summary>
+        /// Checks whether the object is the other part of a stretcher, at which the employee stands.
+        /// </summary>
+        private static bool IsPartOfStretcher(TileObject tileObject)
+        {
+            CompositeObject parent = tileObject.m_state.m_compositeParent.GetEntity();
+
+            return (parent != null)
+                && parent.m_compositeObjectPersistentData.m_parts.Any(p => p.GetEntity()?.HasTag(Constants.Tags.Vanilla.StretcherPatient) ?? false);
         }
 
         private static IEnumerable<Vector2i> GetTiles(Room room)

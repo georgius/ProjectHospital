@@ -289,8 +289,7 @@ namespace ModAdvancedGameChanges.Helpers
                 }
 
                 if ((previousPatient != null)
-                    && (previousPatient.m_state.m_patientState == PatientState.WaitingStandingIdle)
-                    && RadiologyHelper.IsRadiologyNext(previousPatient)
+                    && RadiologyHelper.IsReadyForExamination(previousPatient)
                     && RadiologyHelper.SelectLabSpecialistAndRoom(previousPatient, department, usedLabSpecialists, usedRooms, out examination, out labSpecialist, out room))
                 {
                     usedLabSpecialists.Add(labSpecialist);
@@ -302,6 +301,27 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Checks whether the clinic or hospitalized patient in the queue of the waiting room can be called to the examination now.
+        /// </summary>
+        public static bool IsReadyForExamination(BehaviorPatient patient)
+        {
+            return patient.GetComponent<HospitalizationComponent>().IsHospitalized()
+                ? HospitalizedPatientRadiologyCallHelper.IsReady(patient.m_entity)
+                : ((patient.m_state.m_patientState == PatientState.WaitingStandingIdle) && RadiologyHelper.IsRadiologyNext(patient));
+        }
+
+        /// <summary>
+        /// Selects another free lab specialist for the patient who already is in the examination room.
+        /// </summary>
+        public static bool SelectLabSpecialist(BehaviorPatient patient, GameDBExamination examination, Room room, out Entity labSpecialist)
+        {
+            Room selectedRoom;
+
+            return RadiologyHelper.SelectLabSpecialistAndRoom(
+                patient, room.m_roomPersistentData.m_department.GetEntity(), examination, new List<Entity>(), new List<Room>() { room }, out labSpecialist, out selectedRoom);
+        }
+
+        /// <summary>
         /// Selects free lab specialist and free examination room of the radiology department for the first possible planned examination
         /// of the patient (in order of planning).
         /// </summary>
@@ -309,10 +329,22 @@ namespace ModAdvancedGameChanges.Helpers
             BehaviorPatient patient, Department department, List<Entity> usedLabSpecialists, List<Room> usedRooms,
             out GameDBExamination examination, out Entity labSpecialist, out Room room)
         {
+            bool isHospitalized = patient.GetComponent<HospitalizationComponent>().IsHospitalized();
+
             foreach (GameDBExamination plannedExamination in RadiologyHelper.GetPlannedExaminations(patient))
             {
+                if (isHospitalized && (!HospitalizedPatientRadiologyHelper.IsSupported(plannedExamination)))
+                {
+                    continue;
+                }
+
+                List<Room> freeRooms = department.m_departmentPersistentData.m_rooms
+                    .Select(r => r.GetEntity())
+                    .Where(r => (r != null) && (!usedRooms.Contains(r)) && RadiologyHelper.IsExaminationRoomFree(r, plannedExamination))
+                    .ToList();
+
                 if (RadiologyHelper.CanPerformExamination(department, plannedExamination)
-                    && RadiologyHelper.SelectLabSpecialistAndRoom(patient, department, plannedExamination, usedLabSpecialists, usedRooms, out labSpecialist, out room))
+                    && RadiologyHelper.SelectLabSpecialistAndRoom(patient, department, plannedExamination, usedLabSpecialists, freeRooms, out labSpecialist, out room))
                 {
                     examination = plannedExamination;
                     return true;
@@ -331,16 +363,11 @@ namespace ModAdvancedGameChanges.Helpers
         /// then the pair with the shortest distance between lab specialist and room.
         /// </summary>
         private static bool SelectLabSpecialistAndRoom(
-            BehaviorPatient patient, Department department, GameDBExamination examination, List<Entity> usedLabSpecialists, List<Room> usedRooms,
+            BehaviorPatient patient, Department department, GameDBExamination examination, List<Entity> usedLabSpecialists, List<Room> freeRooms,
             out Entity labSpecialist, out Room room)
         {
             labSpecialist = null;
             room = null;
-
-            List<Room> freeRooms = department.m_departmentPersistentData.m_rooms
-                .Select(r => r.GetEntity())
-                .Where(r => (r != null) && (!usedRooms.Contains(r)) && RadiologyHelper.IsExaminationRoomFree(r, examination))
-                .ToList();
 
             if (freeRooms.Count == 0)
             {

@@ -96,6 +96,12 @@ namespace ModAdvancedGameChanges.Helpers
                     ? Localizations.Mod.Scripts.RadiologyTransfer.AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_GOING_PATIENT
                     : Localizations.Mod.Scripts.RadiologyTransfer.AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_BACK_TO_BED;
             }
+            else if (HospitalizedPatientRadiologyCallHelper.IsCalled(stretcherComponent.m_entity))
+            {
+                status = (stretcherComponent.m_state.m_stretcherState == StretcherComponentState.MovingCharacterWalkingToStretcher)
+                    ? Localizations.Mod.Scripts.RadiologyTransfer.AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_GOING_PATIENT
+                    : Localizations.Mod.Scripts.RadiologyTransfer.AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_TO_EXAMINATION;
+            }
             else if (stretcherComponent.m_state.m_stretcherState == StretcherComponentState.WaitingOnStretcherToBeUncovered)
             {
                 status = Localizations.Mod.Scripts.RadiologyTransfer.AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_REGISTERING;
@@ -206,9 +212,8 @@ namespace ModAdvancedGameChanges.Helpers
                     Room examinationRoom;
 
                     if ((patient != null)
-                        && (patient.m_state.m_patientState == PatientState.WaitingStandingIdle)
                         && (patient.m_state.m_waitingRoom.GetEntity() == room)
-                        && RadiologyHelper.IsRadiologyNext(patient)
+                        && RadiologyHelper.IsReadyForExamination(patient)
                         && RadiologyHelper.SelectLabSpecialistAndRoom(patient, out examination, out selected, out examinationRoom)
                         && (selected == labSpecialist))
                     {

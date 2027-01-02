@@ -223,11 +223,17 @@ namespace ModAdvancedGameChanges.Helpers
         /// </summary>
         public static void Release(BehaviorPatient patient)
         {
-            if (!RadiologyCallHelper.IsCalledState(patient.m_state.m_patientState))
+            if (RadiologyCallHelper.IsCalledState(patient.m_state.m_patientState))
             {
-                return;
+                RadiologyCallHelper.ReleaseCall(patient);
             }
+        }
 
+        /// <summary>
+        /// Releases lab specialist and examination room reserved by the clinic or hospitalized patient.
+        /// </summary>
+        public static void ReleaseCall(BehaviorPatient patient)
+        {
             RadiologyCallHelper.m_waitingInRoom.Remove(patient.m_entity.GetEntityID());
 
             Room room = RadiologyCallHelper.GetReservedRoom(patient.m_entity);
@@ -248,14 +254,26 @@ namespace ModAdvancedGameChanges.Helpers
                     .Select(ls => ls.GetEntity())
                     .FirstOrDefault(ls => (ls != null) && (ls.GetComponent<EmployeeComponent>().m_state.m_reservedByPatient.GetEntity() == patient.m_entity));
 
-            if ((labSpecialist != null)
-                && ((labSpecialist.GetComponent<EmployeeComponent>().m_state.m_reservedByPatient.GetEntity() == patient.m_entity)
-                    || (labSpecialist.GetComponent<BehaviorLabSpecialist>().CurrentPatient == patient.m_entity))
-                && RadiologyHelper.IsRadiologyDepartment(labSpecialist.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity()))
+            if ((labSpecialist != null) && RadiologyCallHelper.ReleaseLabSpecialist(labSpecialist, patient.m_entity))
             {
                 patient.m_state.m_labSpecialist = null;
-                RadiologyCallHelper.ReleaseLabSpecialist(labSpecialist.GetComponent<BehaviorLabSpecialist>());
             }
+        }
+
+        /// <summary>
+        /// Releases the lab specialist of radiology when he/she is reserved for the patient.
+        /// </summary>
+        public static bool ReleaseLabSpecialist(Entity labSpecialist, Entity patient)
+        {
+            if (((labSpecialist.GetComponent<EmployeeComponent>().m_state.m_reservedByPatient.GetEntity() != patient)
+                    && (labSpecialist.GetComponent<BehaviorLabSpecialist>().CurrentPatient != patient))
+                || (!RadiologyHelper.IsRadiologyDepartment(labSpecialist.GetComponent<EmployeeComponent>().m_state.m_department.GetEntity())))
+            {
+                return false;
+            }
+
+            RadiologyCallHelper.ReleaseLabSpecialist(labSpecialist.GetComponent<BehaviorLabSpecialist>());
+            return true;
         }
 
         /// <summary>
@@ -352,7 +370,7 @@ namespace ModAdvancedGameChanges.Helpers
             patient.GoToWaitingRoom();
         }
 
-        private static void GoToRoom(Entity labSpecialist, Room room)
+        public static void GoToRoom(Entity labSpecialist, Room room)
         {
             WalkComponent walkComponent = labSpecialist.GetComponent<WalkComponent>();
 
@@ -364,7 +382,7 @@ namespace ModAdvancedGameChanges.Helpers
             }
         }
 
-        private static void StandIdle(Entity character)
+        public static void StandIdle(Entity character)
         {
             if ((!character.GetComponent<WalkComponent>().IsSitting()) && character.GetComponent<AnimModelComponent>().IsIdle())
             {

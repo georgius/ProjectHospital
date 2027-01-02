@@ -3,6 +3,7 @@ using HarmonyLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
 using ModAdvancedGameChanges.Helpers;
+using System;
 using System.Collections.Generic;
 using System.Reflection.Emit;
 
@@ -166,6 +167,26 @@ namespace ModAdvancedGameChanges
             }
 
             SampleStorageHelper.OnObjectCreated(__result);
+        }
+
+        // vanilla: wheelchair or stretcher with a waiting patient blocks objects next to it (e.g. X-ray table), they are not valid
+        // and the room misses equipment, also after the patient leaves (the room is validated on load, at day start and in build mode)
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(Floor), "ValidateObjectsInARoom", new Type[] { typeof(Room), typeof(List<TileObject>) })]
+        public static void ValidateObjectsInARoomPrefix(List<TileObject> allObjects, Floor __instance, out List<TileObject> __state)
+        {
+            __state = ViewSettingsPatch.m_enabled ? WaitingRoomParkingHelper.HideParkedVehicles(__instance, allObjects) : null;
+        }
+
+        // finalizer runs also after an exception, the vehicles must not be lost
+        [HarmonyFinalizer]
+        [HarmonyPatch(typeof(Floor), "ValidateObjectsInARoom", new Type[] { typeof(Room), typeof(List<TileObject>) })]
+        public static void ValidateObjectsInARoomFinalizer(Floor __instance, List<TileObject> __state)
+        {
+            if (__state != null)
+            {
+                WaitingRoomParkingHelper.ShowParkedVehicles(__instance, __state);
+            }
         }
 
         // vanilla clears users at home only for employees; patient who left can keep a chair reserved

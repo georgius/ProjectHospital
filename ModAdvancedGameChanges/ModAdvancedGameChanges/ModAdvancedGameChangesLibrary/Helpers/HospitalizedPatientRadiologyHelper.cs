@@ -210,7 +210,20 @@ namespace ModAdvancedGameChanges.Helpers
             return HospitalizedPatientRadiologyHelper.IsOnTheWay(patient)
                 && patient.GetComponent<StretcherComponent>().IsIdle()
                 && (vehicle != null)
-                && (vehicle.HasTag(Tags.Vanilla.WheelchairPatient) || vehicle.HasTag(Tags.Vanilla.StretcherPatient));
+                && (vehicle.HasTag(Tags.Vanilla.WheelchairPatient) || vehicle.HasTag(Tags.Vanilla.StretcherPatient))
+                && (!HospitalizedPatientRadiologyCallHelper.IsCalled(patient));
+        }
+
+        /// <summary>
+        /// Checks whether the patient on the way in radiology already is in the vehicle, which the employee just took (from the waiting room to the examination room).
+        /// </summary>
+        public static bool IsInVehicle(StretcherComponent stretcherComponent)
+        {
+            TileObject vehicle = stretcherComponent.m_state.m_stretcherPatientSide.GetEntity();
+
+            return (vehicle != null)
+                && HospitalizedPatientRadiologyHelper.IsOnTheWay(stretcherComponent.m_entity)
+                && (stretcherComponent.m_entity.GetComponent<WalkComponent>().m_state.m_objectSittingOn.GetEntity() == vehicle);
         }
 
         /// <summary>
@@ -329,10 +342,11 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
-        /// Called when the employee took the vehicle with the patient. Vanilla expects an empty vehicle and the patient in bed.
+        /// Called when the employee took the vehicle with the patient, on the way to bed or to the examination room.
+        /// Vanilla expects an empty vehicle and the patient in bed.
         /// </summary>
         /// <param name="originalPlace">Place from which the vehicle was taken for the patient, vanilla replaced it by the place in the waiting room.</param>
-        public static void GoToBed(StretcherComponent stretcherComponent, VehicleReturnHelper.Place originalPlace)
+        public static void GoWithPatient(StretcherComponent stretcherComponent, VehicleReturnHelper.Place originalPlace)
         {
             StretcherComponentPersistentData state = stretcherComponent.m_state;
             TileObject bed = state.m_destinationBed.GetEntity();
@@ -349,12 +363,20 @@ namespace ModAdvancedGameChanges.Helpers
                 patientSide.GetComponent<AnimatedObjectComponent>().ForceFrame(StretcherComponent.WHEELCHAIR_MOVING_PATIENT);
             }
 
-            state.m_movingCharacter.GetEntity().GetComponent<WalkComponent>().SetDestination(bed.GetDefaultStretcherTile(), bed.GetFloorIndex(), state.m_movementType);
+            if (bed != null)
+            {
+                state.m_movingCharacter.GetEntity().GetComponent<WalkComponent>().SetDestination(bed.GetDefaultStretcherTile(), bed.GetFloorIndex(), state.m_movementType);
+            }
+            else
+            {
+                HospitalizedPatientRadiologyHelper.GoToWaitingRoom(stretcherComponent);
+            }
+
             stretcherComponent.SwitchState(StretcherComponentState.MovingCharacterWalkingWithPatient);
         }
 
         /// <summary>
-        /// Called when the employee starts to walk with the patient. Vanilla goes always to the ground floor.
+        /// Called when the employee starts to walk with the patient to the waiting room or to the examination room. Vanilla goes always to the ground floor.
         /// </summary>
         public static void GoToWaitingRoom(StretcherComponent stretcherComponent)
         {
@@ -406,13 +428,30 @@ namespace ModAdvancedGameChanges.Helpers
             TileObject vehicle = state.m_stretcherPatientSide.GetEntity();
             Room room = MapScriptInterface.Instance.GetRoomAt(patient.GetComponent<WalkComponent>());
 
-            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, waits in room {room?.GetEntityID()} {room?.m_roomPersistentData.m_roomType.Entry.DatabaseID}, {vehicle?.m_state.m_gameDBObject.Entry.DatabaseID} at {vehicle?.m_state.m_position.m_x}, {vehicle?.m_state.m_position.m_y}, moving: {vehicle?.m_state.m_moving}, owned: {vehicle?.Owner == patient}, {employee?.Name} leaves");
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, waits in room {room?.GetEntityID()} {room?.m_roomPersistentData.m_roomType.Entry.DatabaseID}, {vehicle?.m_state.m_gameDBObject.Entry.DatabaseID} at {vehicle?.m_state.m_position.m_x}, {vehicle?.m_state.m_position.m_y}, moving: {vehicle?.m_state.m_moving}, owned: {vehicle?.Owner == patient}, {employee?.Name}");
+
+            // in the examination room the lab specialist stays reserved for the examination
+            bool isCalled = HospitalizedPatientRadiologyCallHelper.IsCalled(patient);
 
             // the vehicle stays owned by the patient, so nobody else takes it
             state.m_stretcherMovingCharacterSide = null;
             state.m_stretcherPatientSide = null;
             state.m_movingCharacter = null;
             stretcherComponent.SwitchState(StretcherComponentState.Idle);
+
+            if (isCalled)
+            {
+                return;
+            }
+
+            BehaviorLabSpecialist labSpecialist = employee?.GetComponent<BehaviorLabSpecialist>();
+
+            if ((labSpecialist != null) && (labSpecialist.CurrentPatient == patient))
+            {
+                // the examination room was removed on the way, the patient is in the waiting room again
+                labSpecialist.CurrentPatient = null;
+                patient.GetComponent<BehaviorPatient>().m_state.m_labSpecialist = null;
+            }
 
             employee?.GetComponent<Behavior>().ReceiveMessage(new Message(Messages.CANCEL_OVERRIDE_BY_MOVING_STRETCHER));
         }
@@ -455,7 +494,29 @@ namespace ModAdvancedGameChanges.Helpers
 
             WaitingRoomParkingHelper.Release(patient, oldTile, state.m_destinationFloor, 2);
 
-            Room room = HospitalizedPatientRadiologyHelper.FindWaitingRooms(patient)
+            Room room = null;
+            int length = 2;
+
+            if (HospitalizedPatientRadiologyCallHelper.IsCalled(patient))
+            {
+                // e.g. after loading of a saved game, reservation of tiles is not saved
+                GameDBExamination examination = HospitalizedPatientRadiologyCallHelper.GetExamination(patient)
+                    ?? HospitalizedPatientRadiologyHelper.GetPlanned(patient).FirstOrDefault();
+
+                room = HospitalizedPatientRadiologyHelper.GetDestinationRoom(patient);
+                length = HospitalizedPatientRadiologyHelper.GetLength(stretcherComponent);
+
+                if ((examination == null)
+                    || (!HospitalizedPatientRadiologyCallHelper.FindPlace(patient, examination, room, length, out tile, out direction)))
+                {
+                    // not called anymore, going to waiting room
+                    room.m_roomPersistentData.m_reservedByCharacter = null;
+                    room = null;
+                    length = 2;
+                }
+            }
+
+            room = room ?? HospitalizedPatientRadiologyHelper.FindWaitingRooms(patient)
                 .FirstOrDefault(r => WaitingRoomParkingHelper.FindPlace(r, patient, 2, out tile, out direction));
 
             if (room == null)
@@ -467,7 +528,7 @@ namespace ModAdvancedGameChanges.Helpers
 
             HospitalizedPatientRadiologyHelper.LogWaiting(patient, $"on the way, place {oldTile.m_x}, {oldTile.m_y} can not be used, going to {tile.m_x}, {tile.m_y} {direction}, room {room.GetEntityID()}");
 
-            WaitingRoomParkingHelper.Reserve(patient, tile, direction, room.GetFloorIndex(), 2);
+            WaitingRoomParkingHelper.Reserve(patient, tile, direction, room.GetFloorIndex(), length);
             state.m_destination = new Vector2f(tile);
             state.m_destinationFloor = room.GetFloorIndex();
             HospitalizedPatientRadiologyHelper.GoToWaitingRoom(stretcherComponent);

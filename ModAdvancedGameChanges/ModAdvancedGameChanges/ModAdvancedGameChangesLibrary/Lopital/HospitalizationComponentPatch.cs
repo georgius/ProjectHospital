@@ -35,6 +35,7 @@ namespace ModAdvancedGameChanges.Lopital
                 TraumaCenterHelper.Update(__instance);
                 ObservationHelper.UpdateStay(__instance, deltaTime);
                 RadiologyQueueHelper.Update(__instance, deltaTime);
+                HospitalizedPatientRadiologyCallHelper.Update(__instance);
                 CollapseIdentificationHelper.Update(__instance, deltaTime);
                 CollapseResuscitationHelper.Update(__instance, deltaTime);
                 CollapseTransportHelper.Update(__instance, deltaTime);
@@ -111,7 +112,7 @@ namespace ModAdvancedGameChanges.Lopital
             return true;
         }
 
-        // vanilla: the examination starts right after the transport, here the patient waits in the waiting room or returns when nothing is planned
+        // vanilla: the examination starts right after the transport, here the patient waits in the waiting room until he/she is called, or returns when nothing is planned
         [HarmonyPrefix]
         [HarmonyPatch(typeof(HospitalizationComponent), nameof(HospitalizationComponent.UpdateStateBeingTransportedToExamination))]
         public static bool UpdateStateBeingTransportedToExaminationPrefix(HospitalizationComponent __instance)
@@ -119,7 +120,19 @@ namespace ModAdvancedGameChanges.Lopital
             if (ViewSettingsPatch.m_enabled && HospitalizedPatientRadiologyHelper.IsWaiting(__instance.m_entity))
             {
                 __instance.m_state.m_procedureReservationStatus = ProcedureReservationStatus.NONE;
-                HospitalizedPatientRadiologyHelper.TryToReturn(__instance);
+
+                if (!HospitalizedPatientRadiologyHelper.TryToReturn(__instance))
+                {
+                    HospitalizedPatientRadiologyCallHelper.TryToCall(__instance);
+                }
+
+                return false;
+            }
+
+            if (ViewSettingsPatch.m_enabled && HospitalizedPatientRadiologyCallHelper.IsInExaminationRoom(__instance.m_entity))
+            {
+                __instance.m_state.m_procedureReservationStatus = ProcedureReservationStatus.NONE;
+                HospitalizedPatientRadiologyCallHelper.UpdateInRoom(__instance);
                 return false;
             }
 

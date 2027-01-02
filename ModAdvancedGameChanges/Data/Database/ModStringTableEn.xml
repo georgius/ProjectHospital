@@ -578,6 +578,10 @@
 				<Text>Going for patient - {1}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_TO_EXAMINATION</LocID>
+				<Text>Transporting patient to examination room - {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_BACK_TO_BED</LocID>
 				<Text>Transporting patient back to bed - {1}</Text>
 			</GameDBLocalizedString>

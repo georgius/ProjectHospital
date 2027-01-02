@@ -136,6 +136,19 @@ namespace ModAdvancedGameChanges.Helpers
             switch (patient.m_state.m_patientState)
             {
                 case PatientState.OverriddenByHospitalization:
+                    GameDBExamination calledExamination = HospitalizedPatientRadiologyCallHelper.IsCalled(patient.m_entity)
+                        ? HospitalizedPatientRadiologyCallHelper.GetExamination(patient.m_entity)
+                        : null;
+
+                    if (calledExamination != null)
+                    {
+                        return StringTable.GetInstance().GetLocalizedText(
+                            HospitalizedPatientRadiologyCallHelper.IsInExaminationRoom(patient.m_entity)
+                                ? Localizations.Mod.AGC_PATIENT_STATE_WAITING_FOR_EXAMINATION
+                                : Localizations.Mod.AGC_PATIENT_STATE_GOING_TO_EXAMINATION,
+                            StringTable.GetInstance().GetLocalizedText(calledExamination));
+                    }
+
                     string[] planned = HospitalizedPatientRadiologyHelper.IsWaiting(patient.m_entity)
                         ? HospitalizedPatientRadiologyHelper.GetPlannedStates(patient.m_entity)
                             .Select(e => StringTable.GetInstance().GetLocalizedText(e.m_examination.Entry))
