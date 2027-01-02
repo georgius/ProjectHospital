@@ -275,6 +275,57 @@ namespace ModAdvancedGameChanges.Helpers
                 && symptom.Treatments.Any(t => (t.Entry != null) && diagnosis.Treatments.Any(d => d.Entry == t.Entry));
         }
 
+        /// <summary>
+        /// Allows the player to order examinations at the bed, for which the assigned doctor has no skill, but another doctor who can be assigned has it
+        /// (see <see cref="TryToStart"/>). Vanilla allows only examinations of the assigned doctor.
+        /// </summary>
+        public static void UpdateAvailability(ProcedureComponent procedureComponent)
+        {
+            Entity patient = procedureComponent.m_entity;
+            HospitalizationComponent hospitalization = patient.GetComponent<HospitalizationComponent>();
+            TileObject bed = hospitalization.m_state.m_bed.GetEntity();
+
+            if ((patient.GetComponent<BehaviorPatient>().GetControlMode() != PatientControlMode.PlayerControl)
+                || (bed == null)
+                || (!HospitalizedPatientExaminationHelper.IsAllowedPlace(hospitalization)))
+            {
+                return;
+            }
+
+            // the patient can be elsewhere now (e.g. toilet), the examination is done after the return to bed
+            Room room = MapScriptInterface.Instance.GetRoomAt(bed.m_state.m_position, bed.GetFloorIndex());
+            List<string> log = new List<string>();
+
+            foreach (GameDBExamination examination in procedureComponent.m_examinationAvailability.m_keys.ToList())
+            {
+                ProcedureSceneAvailability availability = procedureComponent.m_examinationAvailability[examination];
+
+                if (((availability == ProcedureSceneAvailability.DOCTOR_CAN_NOT_PRESCRIBE) || (availability == ProcedureSceneAvailability.NOT_PRESCRIBABLE_DEPARTMENT))
+                    && HospitalizedPatientExaminationHelper.IsBedExamination(examination, patient, room)
+                    && HospitalizedPatientExaminationHelper.HasOtherDoctor(hospitalization, examination))
+                {
+                    availability = ProcedureSceneAvailability.AVAILABLE;
+                    procedureComponent.m_examinationAvailability.Put(examination, availability);
+                }
+
+                if (!ProcedureScene.IsProcedureAvailable(availability))
+                {
+                    log.Add($"{examination.DatabaseID} {availability}");
+                }
+            }
+
+            // called in every frame when the panel of the patient is open
+            string unavailable = string.Join(", ", log.ToArray());
+            string lastUnavailable;
+
+            if ((!HospitalizedPatientExaminationHelper.m_lastUnavailable.TryGetValue(patient.GetEntityID(), out lastUnavailable)) || (lastUnavailable != unavailable))
+            {
+                HospitalizedPatientExaminationHelper.m_lastUnavailable[patient.GetEntityID()] = unavailable;
+
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, controlled by the player, examinations which can not be ordered '{unavailable}'");
+            }
+        }
+
         private static bool IsSeriousEnough(GameDBSymptom symptom, int certainty)
         {
             SymptomHazard hazard = (symptom.Hazard > symptom.DiscomfortLevel) ? symptom.Hazard : symptom.DiscomfortLevel;
@@ -441,5 +492,8 @@ namespace ModAdvancedGameChanges.Helpers
 
         // the last selection of examination by entity ID, not saved
         private static readonly Dictionary<uint, string> m_lastChecks = new Dictionary<uint, string>();
+
+        // the last logged examinations which the player can not order by entity ID, not saved
+        private static readonly Dictionary<uint, string> m_lastUnavailable = new Dictionary<uint, string>();
     }
 }

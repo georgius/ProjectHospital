@@ -55,6 +55,7 @@ namespace ModAdvancedGameChanges.Lopital
         /// Availability of radiology examinations of clinic patients is replaced with <see cref="RadiologyHelper.CanPerformExamination(GameDBExamination)"/>.
         /// Availability of examinations with lab test (clinic and hospitalized patients) depends on medical laboratories, see <see cref="UpdateLabTestsAvailability"/>.
         /// Differential diagnosis is not available for clinic patients when the level of clinic employees is limited.
+        /// Hospitalized patients controlled by the player can have examinations of another doctor, see <see cref="HospitalizedPatientExaminationHelper.UpdateAvailability"/>.
         /// </summary>
         [HarmonyPostfix]
         [HarmonyPatch(typeof(ProcedureComponent), nameof(ProcedureComponent.UpdateAllExaminationsForMedicalCondition))]
@@ -77,6 +78,7 @@ namespace ModAdvancedGameChanges.Lopital
 
             if (hospitalizationComponent.IsHospitalized())
             {
+                HospitalizedPatientExaminationHelper.UpdateAvailability(__instance);
                 return;
             }
 
