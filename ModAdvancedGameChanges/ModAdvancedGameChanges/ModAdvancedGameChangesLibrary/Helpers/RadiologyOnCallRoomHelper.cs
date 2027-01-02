@@ -10,7 +10,7 @@ namespace ModAdvancedGameChanges.Helpers
     /// <summary>
     /// Radiology on-call room (<see cref="RoomTypes.Mod.RadiologyOnCallRoom"/>) employs lab specialists, one at each desk.
     /// Vanilla allows only one employee per shift in any radiology room (assigning, hiring, finding a workspace),
-    /// so those checks have to skip the on-call room and also the nurses station (<see cref="RadiologyNursesStationHelper"/>).
+    /// so those checks have to skip the on-call room.
     /// </summary>
     public static class RadiologyOnCallRoomHelper
     {
@@ -28,11 +28,11 @@ namespace ModAdvancedGameChanges.Helpers
 
         /// <summary>
         /// Inserted after <c>room.m_roomPersistentData.m_department.GetEntity().GetDepartmentType()</c> in vanilla
-        /// "one employee per shift in a radiology room" checks: the radiology on-call room and nurses station don't count as a radiology room.
+        /// "one employee per shift in a radiology room" checks: the radiology on-call room doesn't count as a radiology room.
         /// </summary>
         public static GameDBDepartment GetDepartmentTypeForSingleEmployeeCheck(GameDBDepartment departmentType, Room room)
         {
-            return (IsRadiologyOnCallRoom(room) || RadiologyNursesStationHelper.IsRadiologyNursesStation(room)) ? null : departmentType;
+            return IsRadiologyOnCallRoom(room) ? null : departmentType;
         }
 
         /// <summary>

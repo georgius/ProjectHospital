@@ -2,7 +2,6 @@
 using HarmonyLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
-using ModAdvancedGameChanges.Helpers;
 
 namespace ModAdvancedGameChanges .Lopital
 {
@@ -186,12 +185,6 @@ namespace ModAdvancedGameChanges .Lopital
             {
                 // destroys the entities and their portraits, then clears the list
                 __instance.DestroyAvailableCharacters(availableCharacters, LopitalTypes.CharacterTechnologist, false);
-            }
-
-            if ((forceAllcharacters || characterType == LopitalTypes.CharacterNurse) && RadiologyNursesStationHelper.IsRadiology(gameDBDepartment))
-            {
-                // vanilla has no candidates for nurses in departments without diagnoses
-                RadiologyNursesStationHelper.GenerateNurses(availableCharacters, gameDBDepartment);
             }
         }
 

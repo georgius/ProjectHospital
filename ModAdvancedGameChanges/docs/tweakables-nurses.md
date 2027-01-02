@@ -27,11 +27,6 @@ See [Doctors in on-call rooms](tweakables-doctors.md#doctors-in-on-call-rooms) f
 An idle nurse reads books (with small skill and experience points), prints documents and rests on a sofa or watches TV (with a small reduction of rest need), in the same way and with the same tweakables as [idle doctors in on-call rooms](tweakables-doctors.md#idle-doctors-in-on-call-rooms).
 A bookcase, printer, sofa and TV are not required equipment of *Nurses station*, they have to be placed in the room, otherwise nurses only sit at their desks and check supplies.
 
-### Nurses station in radiology
-*Radiology* can have one optional *Nurses station*. Nurses are hired at its desks as in other departments, or moved to *Radiology* in the character panel (when the nurse is at home). More nurses can work there in one shift. The number of nurses is shown in the hiring panel, not in the staff overview of the department.
-
-For now they only spend time at the workplace and check supplies, as described above. Transport of hospitalized patients to radiology examinations is not finished yet.
-
 ### Admission of hospitalized patient
 When a patient comes to a bed in the observation room, regular ward or HDU, a free nurse admits the patient:
 1. The nurse goes to the bed and talks with the patient. It takes `AGC_TWEAKABLE_NURSE_ADMISSION_TALK_MINUTES` / skill ratio of *Patient care* / efficiency. The nurse gets `AGC_TWEAKABLE_NURSE_ADMISSION_TALK_SKILL_POINTS` to *Patient care* skill.

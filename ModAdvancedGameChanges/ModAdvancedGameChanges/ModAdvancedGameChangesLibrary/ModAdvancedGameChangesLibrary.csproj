@@ -110,7 +110,6 @@
     <Compile Include="Helpers\RadiologyCallHelper.cs" />
     <Compile Include="Helpers\RadiologyExaminationHelper.cs" />
     <Compile Include="Helpers\RadiologyHelper.cs" />
-    <Compile Include="Helpers\RadiologyNursesStationHelper.cs" />
     <Compile Include="Helpers\RadiologyOnCallRoomHelper.cs" />
     <Compile Include="Helpers\RadiologyReportHelper.cs" />
     <Compile Include="Helpers\NurseAdmissionHelper.cs" />
@@ -131,7 +130,6 @@
     <Compile Include="HospitalManagementDepartmentStatisticsControllerPatch.cs" />
     <Compile Include="HospitalManagementInsuranceCompanyControllerPatch.cs" />
     <Compile Include="LogisticsUIControllerAssignWorkspacePatch.cs" />
-    <Compile Include="HiringPanelControllerPatch.cs" />
     <Compile Include="LogisticsWorkspacePanelControllerPatch.cs" />
     <Compile Include="Lopital\BehaviorLabSpecialistPatch.cs" />
     <Compile Include="Lopital\BehaviorNursePatch.cs" />

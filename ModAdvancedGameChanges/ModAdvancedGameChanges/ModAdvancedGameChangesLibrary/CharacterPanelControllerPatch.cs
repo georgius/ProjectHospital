@@ -48,8 +48,8 @@ namespace ModAdvancedGameChanges
                 {
                     allowedSwitchDepartment |= (nurse.m_state.m_nurseState == NurseState.AtHome);
 
-                    // radiology can have nurses station
                     allowedSwitchDepartment &= (department.m_departmentPersistentData.m_departmentType != Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.AdministrativeDepartment));
+                    allowedSwitchDepartment &= (department.m_departmentPersistentData.m_departmentType != Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.Radiology));
                     allowedSwitchDepartment &= (department.m_departmentPersistentData.m_departmentType != Database.Instance.GetEntry<GameDBDepartment>(Departments.Vanilla.MedicalLaboratories));
                 }
                 else if (labSpecialist != null)
