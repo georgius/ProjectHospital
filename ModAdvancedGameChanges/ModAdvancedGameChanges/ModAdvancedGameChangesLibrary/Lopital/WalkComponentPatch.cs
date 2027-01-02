@@ -1,6 +1,7 @@
 using GLib;
 using HarmonyLib;
 using Lopital;
+using ModAdvancedGameChanges.Constants;
 using System.Collections.Generic;
 
 namespace ModAdvancedGameChanges.Lopital
@@ -8,6 +9,32 @@ namespace ModAdvancedGameChanges.Lopital
     [HarmonyPatch(typeof(WalkComponent))]
     public static class WalkComponentPatch
     {
+        // vanilla: character not standing at the last destination continues walking after load. Patient waiting in a wheelchair was moved by somebody else,
+        // so he/she would stand up and walk to the last destination (bed). Lying patients and patients on the way are solved by vanilla.
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(WalkComponent), nameof(WalkComponent.PostLoad))]
+        public static void PostLoadPostfix(WalkComponent __instance)
+        {
+            if (!ViewSettingsPatch.m_enabled)
+            {
+                return;
+            }
+
+            TileObject vehicle = __instance.m_state.m_objectSittingOn.GetEntity();
+
+            if ((__instance.m_state.m_walkState == WalkState.DestinationSet)
+                && (vehicle != null)
+                && vehicle.HasTag(Tags.Vanilla.WheelchairPatient)
+                && (vehicle.Owner == __instance.m_entity))
+            {
+                __instance.m_state.m_destination = __instance.m_state.m_currentPosition;
+                __instance.m_state.m_destinationFloor = __instance.GetFloorIndex();
+                __instance.SwitchState(WalkState.Idle);
+
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{__instance.m_entity.Name}, stays in wheelchair after load");
+            }
+        }
+
         // Vanilla SetDestination(Vector2i, ...) clears m_objectToSitOn, but releases the reserved object (User)
         // only when the character is already walking (Interrupt). A character who got GoSit and a new destination
         // in the same frame (e.g. patient finds a chair and is called by doctor) leaves the chair reserved forever.
