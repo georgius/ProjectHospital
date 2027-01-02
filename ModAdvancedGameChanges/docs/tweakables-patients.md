@@ -110,6 +110,7 @@ The patient gets code blue, see [below](#collapse-of-hospitalized-patients).
 
 # Collapse of hospitalized patients
 A hospitalized patient collapses in the bed as soon as the time runs out (not during shift change), also when no staff is free. In the vanilla game the patient waits with the collapse until somebody can help.
+When the time runs out during an examination or treatment, it is finished first and the patient collapses right after it (after returning to bed when it was in another room). Other planned examinations and treatments do not start before the collapse, they stay planned.
 
 The patient gets code blue, the highest priority, in the moment of the collapse, also when controlled by the player (see [Order of hospitalized patients](#order-of-hospitalized-patients), also lab samples are processed first, and the patient is the first in the waiting room when sent to a clinic). The game treats such patient as a patient with a dangerous symptom. Code blue ends when the collapse is over, the main symptom is treated and no known symptom has high hazard. Code blue set by the player before the collapse is not ended.
 

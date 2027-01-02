@@ -152,6 +152,63 @@ namespace ModAdvancedGameChanges.Helpers
         }
 
         /// <summary>
+        /// Starts the collapse of the hospitalized patient before the next step (examination, treatment, visit of the doctor) is selected.
+        /// Vanilla checks the collapse only after 15 seconds in bed, but the next planned step starts sooner, so the collapse would wait
+        /// until all planned examinations and treatments are finished. The running one is finished first.
+        /// </summary>
+        /// <param name="isStarted"><c>false</c> when the patient outside of the room has to return to bed first.</param>
+        /// <returns><c>true</c> when the next step must not be selected.</returns>
+        public static bool TryToCollapseBeforeNextStep(HospitalizationComponent hospitalization, out bool isStarted)
+        {
+            BehaviorPatient patient = hospitalization.m_entity.GetComponent<BehaviorPatient>();
+
+            isStarted = false;
+
+            if (((patient.m_state.m_collapseSymptom == null) && (patient.m_state.m_collapseProcedure == null))
+                || patient.m_state.m_fromLevelNoCollapse
+                || patient.m_state.m_deathTriggered
+                || patient.m_state.m_sentAway
+                || patient.m_state.m_sentHome
+                || hospitalization.m_state.m_dead
+                || (!patient.CanCollapse()))
+            {
+                return false;
+            }
+
+            if (hospitalization.m_state.m_oustideRoom)
+            {
+                return true;
+            }
+
+            if ((hospitalization.m_state.m_hospitalizationState != HospitalizationState.InBed) || (!hospitalization.IsInOwnBed()))
+            {
+                return false;
+            }
+
+            if (patient.GetComponent<WalkComponent>().IsBusy() || patient.GetComponent<ProcedureComponent>().IsBusy())
+            {
+                // tried again in the next update
+                isStarted = true;
+                return true;
+            }
+
+            if (patient.m_state.m_collapseSymptom != null)
+            {
+                patient.SetupCollapseProcedure(false);
+            }
+
+            if (patient.m_state.m_collapseProcedure == null)
+            {
+                return false;
+            }
+
+            Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.m_entity.Name}, collapse goes before the next step, planned examinations {patient.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_plannedExaminationStates.Count}");
+
+            isStarted = hospitalization.TryToCollapseInBed();
+            return isStarted;
+        }
+
+        /// <summary>
         /// The hospitalized patient collapses in bed. Same as vanilla <see cref="HospitalizationComponent.TryToCollapseInBed"/>, but no staff is reserved
         /// and the rescue (<see cref="ProcedureScriptCollapse"/>) is not started, only the reason is identified (<see cref="CollapseIdentificationHelper"/>)
         /// and the patient is transported after low and medium collapse (<see cref="CollapseTransportHelper"/>) or resuscitated in bed after high collapse

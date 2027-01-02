@@ -183,6 +183,24 @@ namespace ModAdvancedGameChanges.Lopital
             return false;
         }
 
+        // vanilla: the collapse waits until all planned examinations and treatments are finished
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(HospitalizationComponent), "SelectNextStep")]
+        public static bool SelectNextStepPrefix(HospitalizationComponent __instance, ref bool __result)
+        {
+            bool isStarted;
+
+            if (ViewSettingsPatch.m_enabled && CollapseHelper.TryToCollapseBeforeNextStep(__instance, out isStarted))
+            {
+                __result = isStarted;
+                return false;
+            }
+
+            // allow original method to run
+            return true;
+        }
+
         // vanilla: the patient is diagnosed at once when any doctor is assigned, wherever the doctor is
 
         [HarmonyTranspiler]
