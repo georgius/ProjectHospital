@@ -9,7 +9,8 @@ namespace ModAdvancedGameChanges.Lopital
     /// <summary>
     /// Urine and stool sampling of clinic patients: patient brings the sample from toilet back to the doctor,
     /// the doctor goes to the cabinet, to the biohazard bin, stores the sample in the cabinet and washes hands (same as other samplings).
-    /// In vanilla the sample was created on the toilet and the doctor did nothing. Hospitalized patients are not changed.
+    /// In vanilla the sample was created on the toilet and the doctor did nothing. Hospitalized patient gives the sample in bed as in vanilla,
+    /// but it is not immediate and the doctor uses the biohazard bin.
     /// </summary>
     [HarmonyPatch(typeof(ProcedureScriptExaminationUrineAnalysis))]
     public static class ProcedureScriptExaminationUrineAnalysisPatch
@@ -18,11 +19,23 @@ namespace ModAdvancedGameChanges.Lopital
 
         // script parameters (0 = vanilla, 3 is not used by vanilla script)
         private const int ParamProcedureFinished = 0;
+        private const int ParamProcedureTime = 2;
         private const int ParamBiohazardBinUsed = 3;
 
         private const int EquipmentBed = 0;
         private const int EquipmentCabinet = 1;
         private const int EquipmentSink = 2;
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(ProcedureScriptExaminationUrineAnalysis), nameof(ProcedureScriptExaminationUrineAnalysis.Activate))]
+        public static void ActivatePostfix(ProcedureScriptExaminationUrineAnalysis __instance)
+        {
+            if (ViewSettingsPatch.m_enabled && ProcedureScriptExaminationUrineAnalysisPatch.IsHospitalized(__instance))
+            {
+                // used only in bed, vanilla does not set it
+                __instance.SetParam(ProcedureScriptExaminationUrineAnalysisPatch.ParamProcedureTime, ProcedureScriptExaminationUrineAnalysisPatch.PatientOnToiletSeconds);
+            }
+        }
 
         [HarmonyPrefix]
         [HarmonyPatch(typeof(ProcedureScriptExaminationUrineAnalysis), "UpdatePatientOnToilet")]
@@ -112,10 +125,9 @@ namespace ModAdvancedGameChanges.Lopital
         public static bool UpdateStateEmployeeUsingCabinetPrefix(ProcedureScriptExaminationUrineAnalysis __instance)
         {
             if ((!ViewSettingsPatch.m_enabled)
-                || ProcedureScriptExaminationUrineAnalysisPatch.IsHospitalized(__instance)
                 || (__instance.GetParam(ProcedureScriptExaminationUrineAnalysisPatch.ParamProcedureFinished) < 1f))
             {
-                // allow original method to run (hospitalized patient or doctor preparing sampling)
+                // allow original method to run (doctor preparing sampling)
                 return true;
             }
 
@@ -164,7 +176,8 @@ namespace ModAdvancedGameChanges.Lopital
             }
 
             MethodAccessHelper.CallMethod(__instance,
-                (__instance.GetEquipment(ProcedureScriptExaminationUrineAnalysisPatch.EquipmentSink) != null) ? "ReserveSink" : "FinishProcedure");
+                (__instance.GetEquipment(ProcedureScriptExaminationUrineAnalysisPatch.EquipmentSink) != null) ? "ReserveSink"
+                    : (ProcedureScriptExaminationUrineAnalysisPatch.IsHospitalized(__instance) ? "FinishProcedureHospitalized" : "FinishProcedure"));
 
             return false;
         }

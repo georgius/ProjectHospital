@@ -426,6 +426,10 @@ namespace ModAdvancedGameChanges.Helpers
             if (patient.GetComponent<HospitalizationComponent>().IsHospitalized())
             {
                 patient.GetComponent<ProcedureComponent>().FinishLabProceduresWithResultsReady();
+
+                MedicalCondition medicalCondition = patient.GetComponent<BehaviorPatient>().m_state.m_medicalCondition;
+
+                Debug.LogDebug(System.Reflection.MethodBase.GetCurrentMethod(), $"{patient.Name}, got result of {sample.m_state.m_examination.Entry.DatabaseID}, discovered symptoms {sample.m_state.m_uncoveredSymptomCount}, known symptoms '{string.Join(", ", medicalCondition.m_symptoms.Where(s => s.m_spawned && (!s.m_hidden)).Select(s => s.m_symptom.Entry.DatabaseID.ToString()).ToArray())}', possible diagnoses {medicalCondition.m_possibleDiagnoses.Count}");
             }
         }
 

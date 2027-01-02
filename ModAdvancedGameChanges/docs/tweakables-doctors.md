@@ -79,7 +79,7 @@ When the assigned doctor has no skill for any of the planned examinations at the
 
 A doctor selected by the player is never changed. When he/she has no skill for an ordered examination at the bed, it waits and a notification is shown once: select another doctor, or cancel the examination.
 
-**Samples for laboratories.** A planned sample (ordered by the player or planned in the clinic) is taken at the bed the same way and stored in the cabinet in the room, when the hospital has a laboratory for its test. Lab specialists with the role *Hospitalized patients* [collect and test it](tweakables-lab-specialists.md), the patient gets the result in the bed. Urine and stool samples are not taken yet, and the hospital does not select samples itself yet.
+**Samples for laboratories.** A planned sample (ordered by the player or planned in the clinic) is taken at the bed the same way and stored in the cabinet in the room, when the hospital has a laboratory for its test. Lab specialists with the role *Hospitalized patients* [collect and test it](tweakables-lab-specialists.md), the patient gets the result in the bed. Urine and stool samples are given in the bed too, the patient does not go to the toilet. The hospital does not select samples itself yet.
 
 For now only in the observation room and trauma center. Other examinations stay planned and wait.
 

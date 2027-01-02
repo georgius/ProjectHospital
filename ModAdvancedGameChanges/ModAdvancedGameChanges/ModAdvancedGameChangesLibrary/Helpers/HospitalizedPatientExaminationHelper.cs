@@ -478,9 +478,7 @@ namespace ModAdvancedGameChanges.Helpers
         /// </summary>
         private static bool IsSampleTakenAtBed(GameDBExamination examination)
         {
-            return LaboratoryHelper.CanPerformLabTest(LaboratoryHelper.GetLabTest(examination))
-                // urine and stool are not taken yet
-                && (examination.Procedure.ProcedureScript != nameof(ProcedureScriptExaminationUrineAnalysis));
+            return LaboratoryHelper.CanPerformLabTest(LaboratoryHelper.GetLabTest(examination));
         }
 
         private static bool TryToStartExamination(HospitalizationComponent hospitalization, Entity doctor, Room room, int index)
