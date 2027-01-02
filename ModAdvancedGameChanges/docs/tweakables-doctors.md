@@ -60,7 +60,8 @@ The assigned doctor does planned examinations of his/her patients at the bed, on
 For a patient without diagnosis controlled by the hospital, the next examination is selected after each finished one:
 - examinations of possible diagnoses which can be done at the bed go first, in the order of vanilla priorities (interview, physical examination, chest listening, palpation, ..., evaluation),
 - examinations for which the assigned doctor has the skill go before the ones which need another doctor,
-- other planned examinations (e.g. in a laboratory or radiology) wait and do not block them,
+- samples for laboratories are the exception: they wait for all examinations at the bed with higher priority, also when another doctor has to do them (e.g. heart monitoring),
+- other planned examinations (e.g. in radiology) wait and do not block them,
 - differential diagnosis is not preferred, it is the last choice as in the vanilla game.
 
 Examinations with equipment (e.g. temperature, blood pressure, CRP, audiometry, heart monitoring, FAST) are done when all needed equipment is in the patient's room. When it is used by somebody else, the examination waits.

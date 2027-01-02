@@ -182,6 +182,7 @@ namespace ModAdvancedGameChanges.Helpers
         /// <summary>
         /// Finds the examination of possible diagnoses with the highest priority, which the doctor can do at the bed (also samples for laboratories).
         /// When there is none, the one which another doctor of the department can do (he/she is assigned then, see <see cref="TryToStart"/>).
+        /// Samples for laboratories are selected only after examinations with higher priority, also the ones of another doctor.
         /// </summary>
         private static GameDBExamination FindNextExamination(HospitalizationComponent hospitalization, Entity doctor)
         {
@@ -204,6 +205,22 @@ namespace ModAdvancedGameChanges.Helpers
                 .ToList();
 
             GameDBExamination examination = examinations.FirstOrDefault(e => HospitalizedPatientTreatmentHelper.IsQualified(doctor, e.Procedure));
+
+            if (examination?.LabTestingExaminationRef != null)
+            {
+                // samples need a lot of time and can be useless after other examinations, so they wait for more important ones of another doctor
+                int priority = examination.Procedure.Priority;
+
+                if (queue.m_plannedExaminationStates.Select(p => p.m_examination.Entry).Any(e => (e.Procedure.Priority > priority)
+                    && HospitalizedPatientExaminationHelper.IsBedExamination(e, hospitalization.m_entity, room)
+                    && HospitalizedPatientExaminationHelper.HasOtherDoctor(hospitalization, e)))
+                {
+                    return null;
+                }
+
+                examination = examinations.FirstOrDefault(e => (e.Procedure.Priority > priority) && HospitalizedPatientExaminationHelper.HasOtherDoctor(hospitalization, e))
+                    ?? examination;
+            }
 
             if ((examination != null)
                 // the planned one waits for another doctor
