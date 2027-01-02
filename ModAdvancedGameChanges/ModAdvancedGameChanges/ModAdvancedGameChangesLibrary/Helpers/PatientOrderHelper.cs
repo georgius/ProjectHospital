@@ -20,7 +20,9 @@ namespace ModAdvancedGameChanges.Helpers
         CollapseResuscitation,
         CollapseBed,
         CollapseTransport,
-        TraumaStabilization
+        TraumaStabilization,
+        // to radiology and back to bed
+        ExaminationTransport
     }
 
     /// <summary>
@@ -188,7 +190,7 @@ namespace ModAdvancedGameChanges.Helpers
         /// The higher one of the set priority and the most dangerous known symptom. The set priority is not updated in hospital
         /// and patients brought by ambulance have none.
         /// </summary>
-        private static int GetPriority(BehaviorPatient patient)
+        public static int GetPriority(BehaviorPatient patient)
         {
             if (patient.GetComponent<HospitalizationComponent>().m_state.m_dead)
             {

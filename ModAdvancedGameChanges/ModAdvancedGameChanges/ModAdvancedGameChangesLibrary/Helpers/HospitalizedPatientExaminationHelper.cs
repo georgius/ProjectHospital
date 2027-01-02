@@ -333,6 +333,16 @@ namespace ModAdvancedGameChanges.Helpers
                     procedureComponent.m_examinationAvailability.Put(examination, availability);
                 }
 
+                if ((!ProcedureScene.IsProcedureAvailable(availability))
+                    // vanilla reasons not related to radiology are kept
+                    && (availability != ProcedureSceneAvailability.NOT_AVAILABLE_DEPARTMENT)
+                    && (availability != ProcedureSceneAvailability.PATIENT_CAN_NOT_TALK)
+                    && HospitalizedPatientRadiologyHelper.CanBeOrdered(hospitalization, examination))
+                {
+                    availability = ProcedureSceneAvailability.AVAILABLE;
+                    procedureComponent.m_examinationAvailability.Put(examination, availability);
+                }
+
                 if (!ProcedureScene.IsProcedureAvailable(availability))
                 {
                     log.Add($"{examination.DatabaseID} {availability}");
@@ -393,6 +403,21 @@ namespace ModAdvancedGameChanges.Helpers
         {
             return HospitalizedPatientDoctorHelper.FindOtherDoctor(
                 hospitalization, d => HospitalizedPatientTreatmentHelper.IsQualified(d, examination.Procedure)) != null;
+        }
+
+        /// <summary>
+        /// Checks whether any planned examination can be done at the bed by the assigned doctor or another one who can be assigned.
+        /// </summary>
+        public static bool IsWaitingForBedExamination(HospitalizationComponent hospitalization)
+        {
+            Entity doctor = hospitalization.m_entity.GetComponent<BehaviorPatient>().m_state.m_doctor.GetEntity();
+            Room room = MapScriptInterface.Instance.GetRoomAt(hospitalization.m_entity.GetComponent<WalkComponent>());
+
+            return ((doctor != null) && HospitalizedPatientExaminationHelper.HasPossiblePlannedExamination(hospitalization, doctor))
+                || hospitalization.m_entity.GetComponent<ProcedureComponent>().m_state.m_procedureQueue.m_plannedExaminationStates
+                    .Select(p => p.m_examination.Entry)
+                    .Any(e => HospitalizedPatientExaminationHelper.IsBedExamination(e, hospitalization.m_entity, room)
+                        && HospitalizedPatientExaminationHelper.HasOtherDoctor(hospitalization, e));
         }
 
         /// <summary>

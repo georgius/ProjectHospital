@@ -175,6 +175,11 @@ namespace ModAdvancedGameChanges
                     __instance.m_status.GetComponent<Text>().text = StringTable.GetInstance().GetLocalizedText(Localizations.Mod.Scripts.TraineeExam.AGC_EMPLOYEE_STATE_EXAM_COMMITTEE_RESERVED, new string[] { trainee.GetComponent<CharacterPersonalInfoComponent>().m_personalInfo.GetFullName() });
                 }
             }
+            else if (RadiologyTransferHelper.GetStatusText(entity) != null)
+            {
+                // lab specialist transporting a patient (game shows only the reservation)
+                __instance.m_status.GetComponent<Text>().text = RadiologyTransferHelper.GetStatusText(entity);
+            }
             else if (ConsultantActivityHelper.GetStatusText(entity) != null)
             {
                 // consultant or employee in on-call room reading, printing or resting (idle state)

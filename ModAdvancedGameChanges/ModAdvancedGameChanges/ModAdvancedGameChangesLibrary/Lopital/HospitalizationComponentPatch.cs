@@ -94,14 +94,30 @@ namespace ModAdvancedGameChanges.Lopital
             return true;
         }
 
-        // Examinations at the bed are started with the assigned doctor, other examinations are left to vanilla.
+        // Examinations at the bed are started with the assigned doctor, for examinations in radiology a lab specialist or nurse takes the patient there, other examinations are left to vanilla.
         [HarmonyPrefix]
         [HarmonyPatch(typeof(HospitalizationComponent), nameof(HospitalizationComponent.TryToStartScheduledExamination))]
         public static bool TryToStartScheduledExaminationPrefix(HospitalizationComponent __instance, ref bool __result)
         {
-            if (ViewSettingsPatch.m_enabled && HospitalizedPatientExaminationHelper.TryToStart(__instance))
+            if (ViewSettingsPatch.m_enabled
+                && (HospitalizedPatientExaminationHelper.TryToStart(__instance) || HospitalizedPatientRadiologyHelper.TryToStart(__instance)))
             {
                 __result = true;
+                return false;
+            }
+
+            // allow original method to run
+            return true;
+        }
+
+        // vanilla: the examination starts right after the transport, here the patient waits in the waiting room
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(HospitalizationComponent), nameof(HospitalizationComponent.UpdateStateBeingTransportedToExamination))]
+        public static bool UpdateStateBeingTransportedToExaminationPrefix(HospitalizationComponent __instance)
+        {
+            if (ViewSettingsPatch.m_enabled && HospitalizedPatientRadiologyHelper.IsWaiting(__instance.m_entity))
+            {
+                __instance.m_state.m_procedureReservationStatus = ProcedureReservationStatus.NONE;
                 return false;
             }
 

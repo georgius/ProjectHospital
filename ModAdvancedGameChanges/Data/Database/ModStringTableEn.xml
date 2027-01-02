@@ -558,6 +558,18 @@
 				<Text>Stabilizing patient - {1}</Text>
 			</GameDBLocalizedString>
 			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_GETTING_WHEELCHAIR</LocID>
+				<Text>Getting a wheelchair for patient - {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_GETTING_STRETCHER</LocID>
+				<Text>Getting a stretcher for patient - {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
+				<LocID>AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_MOVING_PATIENT</LocID>
+				<Text>Transporting patient to radiology - {1}</Text>
+			</GameDBLocalizedString>
+			<GameDBLocalizedString>
 				<LocID>AGC_EMPLOYEE_STATE_DOCTOR_DIAGNOSIS_GOING_PATIENT</LocID>
 				<Text>Going to visit patient - {1}</Text>
 			</GameDBLocalizedString>

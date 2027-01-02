@@ -340,7 +340,30 @@ namespace ModAdvancedGameChanges.Lopital
                 return false;
             }
 
+            if ((message.m_messageID == Messages.OVERRIDE_BY_GOING_TO_STRETCHER) || (message.m_messageID == Messages.OVERRIDE_BY_MOVING_STRETCHER))
+            {
+                // transport of a patient, lab specialist is reserved for the patient the whole time
+                return false;
+            }
+
+            if (message.m_messageID == Messages.CANCEL_OVERRIDE_BY_MOVING_STRETCHER)
+            {
+                __instance.SetReserved(false, string.Empty, null);
+                return false;
+            }
+
             return BehaviorPatch.ReceiveMessage(message, __instance, false);
+        }
+
+        // vanilla knows walking with a stretcher or wheelchair only for nurses and paramedics, see also BehaviorPatch
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(BehaviorLabSpecialist), nameof(BehaviorLabSpecialist.GetSpecificAnimation))]
+        public static void GetSpecificAnimationPostfix(string animationID, BehaviorLabSpecialist __instance, ref string __result)
+        {
+            if (ViewSettingsPatch.m_enabled)
+            {
+                __result = RadiologyTransferHelper.GetAnimation(__instance, animationID) ?? __result;
+            }
         }
 
         [HarmonyPrefix]

@@ -1,6 +1,7 @@
 ﻿using HarmonyLib;
 using Lopital;
 using ModAdvancedGameChanges.Constants;
+using ModAdvancedGameChanges.Helpers;
 using System.Collections.Generic;
 
 namespace ModAdvancedGameChanges.Lopital
@@ -43,6 +44,31 @@ namespace ModAdvancedGameChanges.Lopital
             return skills;
         }
 
+
+        // lab specialist with a stretcher or wheelchair walks same as a nurse, nurses and paramedics have own methods
+
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(Behavior), nameof(Behavior.GetLookAheadDistance))]
+        public static void GetLookAheadDistancePostfix(Behavior __instance, ref int __result)
+        {
+            if (ViewSettingsPatch.m_enabled && RadiologyTransferHelper.IsPushing(__instance))
+            {
+                __result = 3;
+            }
+        }
+
+        // tired employee does not walk slowly with a patient
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(Behavior), nameof(Behavior.GetSpeedModifier))]
+        public static void GetSpeedModifierPostfix(Behavior __instance, ref float __result)
+        {
+            if (ViewSettingsPatch.m_enabled && RadiologyTransferHelper.IsPushing(__instance))
+            {
+                PerkSet perkSet = __instance.GetComponent<PerkComponent>().m_perkSet;
+
+                __result = perkSet.HasPerk(Perks.Vanilla.SlowWalker) ? 0.8f : (perkSet.HasPerk(Perks.Vanilla.FastWalker) ? 1.2f : 1f);
+            }
+        }
 
         public static bool ReceiveMessage(Message message, Behavior instance, bool patient)
         {

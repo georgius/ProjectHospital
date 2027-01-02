@@ -114,6 +114,13 @@
                     public const string AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_NEEDS_PATIENT = "AGC_EMPLOYEE_STATE_RADIOLOGY_REPORT_NEEDS_PATIENT";
                 }
 
+                public static class RadiologyTransfer
+                {
+                    public const string AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_GETTING_WHEELCHAIR = "AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_GETTING_WHEELCHAIR";
+                    public const string AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_GETTING_STRETCHER = "AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_GETTING_STRETCHER";
+                    public const string AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_MOVING_PATIENT = "AGC_EMPLOYEE_STATE_RADIOLOGY_TRANSFER_MOVING_PATIENT";
+                }
+
                 public static class TraineeExam
                 {
                     public const string AGC_EMPLOYEE_STATE_TRAINEE_EXAM = "AGC_EMPLOYEE_STATE_TRAINEE_EXAM";

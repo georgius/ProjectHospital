@@ -282,7 +282,8 @@ namespace ModAdvancedGameChanges.Helpers
         /// </summary>
         /// <param name="excludedNurse">The nurse who should stabilize the patient, can be <c>null</c>.</param>
         /// <param name="isCollapse">Help for a collapsed patient interrupts more activities.</param>
-        public static Entity FindNurse(HospitalizationComponent hospitalization, Entity excludedNurse, IEnumerable<Department> departments, bool isCollapse)
+        /// <param name="vehicle">A stretcher is used when there is no free wheelchair.</param>
+        public static Entity FindNurse(HospitalizationComponent hospitalization, Entity excludedNurse, IEnumerable<Department> departments, bool isCollapse, Vehicle vehicle = Vehicle.STRETCHER)
         {
             WalkComponent walkComponent = hospitalization.m_entity.GetComponent<WalkComponent>();
             Entity closest = null;
@@ -291,7 +292,11 @@ namespace ModAdvancedGameChanges.Helpers
             foreach (Department department in departments)
             {
                 // the same search as in StretcherComponent.SetDestination, which uses stretchers of nurse's department
-                TileObject stretcher = MapScriptInterface.Instance.FindClosestObjectWithTag(
+                TileObject stretcher = (vehicle == Vehicle.WHEELCHAIR)
+                    ? MapScriptInterface.Instance.FindClosestObjectWithTag(
+                        walkComponent.GetCurrentTile(), walkComponent.GetFloorIndex(), department, Tags.Vanilla.WheelchairPatient, AccessRights.STAFF, null, false, true, false, true)
+                    : null;
+                stretcher = stretcher ?? MapScriptInterface.Instance.FindClosestObjectWithTag(
                     walkComponent.GetCurrentTile(), walkComponent.GetFloorIndex(), department, Tags.Vanilla.StretcherPatient, AccessRights.STAFF, null, false, true, false, true);
 
                 if (stretcher == null)
